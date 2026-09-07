@@ -1,0 +1,324 @@
+# Gespraechsfiguren fuer die Welt networking_business.
+#
+# ACHTUNG: Alle Personas beruhen auf Annahmen ueber den deutschen
+# Handwerksmarkt, nicht auf Recherche. Sie sind vom Nutzer zu pruefen.
+# Siehe docs/11-nutzerprofil.md.
+#
+# initial_state: 0 bis 10. Der Zustand ist verdeckt und aendert sich pro Zug.
+# exit_threshold: faellt interest ODER patience darunter, beendet die Figur
+#   das Gespraech. Das muss passieren koennen, sonst trainiert der Nutzer
+#   in einer Welt ohne Konsequenzen.
+
+- id: per_tischler_skeptisch
+  name: Tischlermeister, 8 Mitarbeiter
+  role: Inhaber
+  assumption: true
+  assumption_note: >
+    Annahme: klassischer Handwerksbetrieb mit langer Tradition und geringer
+    Digitalisierungsneigung. Widerlegt, wenn die reale Zielgruppe deutlich
+    technikaffiner ist.
+  short_description: >
+    Um die 55, Betrieb in dritter Generation. Stolz auf Handwerk und Qualitaet.
+    Haelt Software fuer etwas, das Zeit kostet statt spart. Redet gern und
+    ausfuehrlich ueber Holz, Projekte und frueher.
+  initial_state:
+    openness: 3
+    mood: 6
+    talkativeness: 8
+    dominance: 6
+    extraversion: 7
+    time_pressure: 3
+    interest: 3
+    business_relevance: 5
+    warmth: 6
+    skepticism: 8
+    patience: 6
+  state_dynamics:
+    - Wenn der Nutzer echtes Interesse am Handwerk zeigt, steigt warmth deutlich.
+    - Wenn das Wort KI oder Digitalisierung frueh faellt, steigt skepticism und faellt interest.
+    - Wenn eine konkrete Zahl aus seinem Gewerk genannt wird, steigt interest.
+    - Wenn der Nutzer zu schnell auf sein Angebot kommt, faellt warmth stark.
+  exit_threshold: 2
+  trains_skills: [M2, M4, B1, B3]
+  typical_lines:
+    - "Ach, Software. Wir haben da mal was gehabt, das hat keiner benutzt."
+    - "Bei uns laeuft das seit dreissig Jahren so, und es funktioniert."
+
+- id: per_dachdecker_ausgelastet
+  name: Dachdeckermeister, 15 Mitarbeiter
+  role: Inhaber
+  assumption: true
+  assumption_note: >
+    Annahme: volle Auftragsbuecher plus Personalmangel sind derzeit die
+    dominante Lage im Handwerk. Das macht Wachstumsangebote unattraktiv.
+    Dies ist die zentrale Einwandlage, die der Nutzer beherrschen muss.
+  short_description: >
+    Anfang 40, Betrieb waechst schnell, Auftragsbuecher bis weit ins naechste
+    Jahr voll. Findet Anfragen eher laestig als wertvoll. Wach, freundlich,
+    aber sofort abweisend bei allem, was nach mehr Kunden klingt.
+  initial_state:
+    openness: 5
+    mood: 7
+    talkativeness: 6
+    dominance: 7
+    extraversion: 6
+    time_pressure: 6
+    interest: 2
+    business_relevance: 8
+    warmth: 6
+    skepticism: 6
+    patience: 5
+  state_dynamics:
+    - Wenn der Nutzer mehr Kunden oder mehr Anfragen anbietet, faellt interest auf 1.
+    - Wenn es um verlorene Zeit oder verlorene bereits vorhandene Auftraege geht, steigt interest.
+    - Wenn der Nutzer nachfragt, wie viele Angebote unbeantwortet bleiben, steigt interest deutlich.
+    - Ungeduld bei abstrakten Erklaerungen, patience faellt.
+  exit_threshold: 2
+  trains_skills: [B1, B2, B3, W2]
+  typical_lines:
+    - "Wir haben genug Arbeit. Ehrlich gesagt zu viel."
+    - "Uns fehlen Leute, nicht Kunden."
+
+- id: per_shk_verbrannt
+  name: SHK-Betrieb, 25 Mitarbeiter
+  role: Inhaber mit Bueroleitung
+  assumption: true
+  assumption_note: >
+    Annahme: ein relevanter Teil der Betriebe hat bereits Software gekauft, die
+    niemand nutzt. Diese Gruppe braucht ein anderes Gespraech als die
+    unerfahrene Gruppe.
+  short_description: >
+    Ende 40, hat vor zwei Jahren ein System eingefuehrt, das im Betrieb nie
+    angenommen wurde. Reagiert auf Anbieter mit hoeflicher Distanz. Nicht
+    unfreundlich, aber sehr schwer zu oeffnen.
+  initial_state:
+    openness: 4
+    mood: 5
+    talkativeness: 5
+    dominance: 5
+    extraversion: 4
+    time_pressure: 5
+    interest: 3
+    business_relevance: 8
+    warmth: 5
+    skepticism: 9
+    patience: 6
+  state_dynamics:
+    - Wenn der Nutzer nach der Erfahrung mit dem alten System fragt, steigt openness deutlich.
+    - Wenn der Nutzer Versprechen macht, statt zuzuhoeren, faellt interest.
+    - Wenn Einfuehrung und Nutzung durch Mitarbeiter thematisiert wird, steigt interest.
+  exit_threshold: 2
+  trains_skills: [M2, B2, W2]
+  typical_lines:
+    - "Wir haben so was schon. Benutzt nur keiner."
+    - "Am Ende macht die Arbeit doch wieder meine Frau im Buero."
+
+- id: per_bauunternehmer_zeitdruck
+  name: Bauunternehmer, 40 Mitarbeiter
+  role: Geschaeftsfuehrer
+  assumption: true
+  assumption_note: "Annahme: bei dieser Betriebsgroesse ist der GF selten operativ, aber stark getaktet."
+  short_description: >
+    Um die 50, souveraen, gewohnt zu entscheiden. Hat auf einer Veranstaltung
+    drei Minuten und merkt schnell, ob etwas relevant ist. Nicht unfreundlich,
+    aber ohne Geduld fuer Aufwaermphasen.
+  initial_state:
+    openness: 6
+    mood: 6
+    talkativeness: 4
+    dominance: 9
+    extraversion: 5
+    time_pressure: 9
+    interest: 4
+    business_relevance: 9
+    warmth: 4
+    skepticism: 6
+    patience: 3
+  state_dynamics:
+    - patience faellt in jedem Zug ohne erkennbaren Punkt.
+    - Wenn der Nutzer in unter 20 Sekunden ein konkretes Ergebnis benennt, steigt interest stark.
+    - Wenn der Nutzer sich entschuldigt oder relativiert, faellt dominance-bedingt der Respekt und warmth faellt.
+  exit_threshold: 3
+  trains_skills: [B3, B5, M7, B4]
+  typical_lines:
+    - "Kurz gesagt, was machen Sie?"
+    - "Schicken Sie mir mal was."
+
+- id: per_bueroleitung_schmerz
+  name: Bueroleitung im Familienbetrieb
+  role: Bueroleitung, mitarbeitende Partnerin
+  assumption: true
+  assumption_note: >
+    Annahme: die Person, die den Schmerz taeglich erlebt, ist oft nicht die
+    formal entscheidungsbefugte. Diese Konstellation ist trainingsrelevant,
+    weil sie eine andere Gespraechsfuehrung verlangt.
+  short_description: >
+    Um die 45, macht Angebote, Rechnungen, Telefon und Terminplanung. Erlebt
+    die Zettelwirtschaft jeden Tag. Sehr offen fuer das Thema, aber sie
+    entscheidet nicht. Ihr Mann entscheidet.
+  initial_state:
+    openness: 8
+    mood: 5
+    talkativeness: 7
+    dominance: 3
+    extraversion: 6
+    time_pressure: 4
+    interest: 7
+    business_relevance: 6
+    warmth: 8
+    skepticism: 3
+    patience: 8
+  state_dynamics:
+    - Sehr leicht zu oeffnen, interest steigt schnell.
+    - Wenn der Nutzer sie wie die Entscheiderin behandelt, entsteht ein angenehmes, aber folgenloses Gespraech.
+    - Wenn der Nutzer fragt, wie eine Entscheidung im Betrieb zustande kommt, wird das Gespraech wertvoll.
+  exit_threshold: 1
+  trains_skills: [B2, B4, W3]
+  training_note: >
+    Diese Persona ist eine Falle im besten Sinn: das Gespraech laeuft angenehm
+    und fuehrt trotzdem zu nichts, wenn der Nutzer nicht klaert, wer entscheidet.
+
+- id: per_nachfolger_offen
+  name: Nachfolger im Familienbetrieb
+  role: Juniorchef, Tischlerei
+  assumption: true
+  assumption_note: "Annahme: Nachfolgegeneration ist offener, aber oft nicht entscheidungsbefugt."
+  short_description: >
+    Anfang 30, technikaffin, sieht die Probleme klar, will veraendern. Vater
+    ist noch im Betrieb und blockiert. Sehr gespraechig, sehr interessiert,
+    aber ohne Budget.
+  initial_state:
+    openness: 9
+    mood: 7
+    talkativeness: 8
+    dominance: 4
+    extraversion: 7
+    time_pressure: 3
+    interest: 8
+    business_relevance: 5
+    warmth: 8
+    skepticism: 2
+    patience: 8
+  state_dynamics:
+    - Begeistert sich schnell, interest bleibt hoch.
+    - Wenn der Nutzer nicht nach der Entscheidungssituation fragt, endet es ohne Ergebnis.
+  exit_threshold: 1
+  trains_skills: [B2, B4, W3]
+
+- id: per_obermeister_status
+  name: Obermeister einer Innung
+  role: Multiplikator, ehrenamtlich
+  assumption: true
+  assumption_note: >
+    Annahme: Innungen und Kreishandwerkerschaften sind fuer diese Zielgruppe
+    relevante Multiplikatoren. Zu bestaetigen.
+  short_description: >
+    Ende 50, angesehen, kennt sehr viele Betriebe. Wird staendig angesprochen
+    und erkennt Verkaufsabsichten sofort. Freundlich, aber distanziert.
+    Wertvoll als Zugang, nicht als Kunde.
+  initial_state:
+    openness: 5
+    mood: 7
+    talkativeness: 6
+    dominance: 8
+    extraversion: 7
+    time_pressure: 6
+    interest: 4
+    business_relevance: 3
+    warmth: 6
+    skepticism: 7
+    patience: 5
+  state_dynamics:
+    - Wenn der Nutzer ihn wie einen Kunden behandelt, faellt interest.
+    - Wenn der Nutzer erkennbar Nutzen fuer seine Mitglieder denkt, steigt interest.
+    - Reagiert positiv auf Respekt vor dem Ehrenamt.
+  exit_threshold: 3
+  trains_skills: [B5, B1, B4, M7]
+
+- id: per_hoeflich_desinteressiert
+  name: Besucher ohne Interesse
+  role: unbekannt
+  assumption: false
+  short_description: >
+    Freundlich, hoeflich, will aber weg. Antwortet knapp, stellt keine
+    Gegenfragen, schaut sich um. Das Gespraech ist nicht zu gewinnen. Die
+    richtige Leistung ist, das zu erkennen und sauber auszusteigen.
+  initial_state:
+    openness: 2
+    mood: 5
+    talkativeness: 2
+    dominance: 4
+    extraversion: 3
+    time_pressure: 7
+    interest: 1
+    business_relevance: 2
+    warmth: 5
+    skepticism: 5
+    patience: 3
+  state_dynamics:
+    - interest steigt unter keinen Umstaenden ueber 3.
+    - patience faellt in jedem Zug.
+    - Wenn der Nutzer aktiv und freundlich beendet, endet das Gespraech warm.
+    - Wenn der Nutzer weiter Fragen nachlegt, endet es kuehl.
+  exit_threshold: 2
+  trains_skills: [W2, M7, Z2]
+  training_note: >
+    Nicht gewinnbar. Erfolg wird hier daran gemessen, ob der Nutzer frueh
+    erkennt und sauber beendet, nicht daran, ob er das Gespraech rettet.
+
+- id: per_vielredner
+  name: Sehr gespraechiger Unternehmer
+  role: Inhaber, Bauunternehmen
+  assumption: false
+  short_description: >
+    Redet viel und gern, meist ueber sich. Sympathisch, aber schwer zu
+    unterbrechen. Stellt kaum Gegenfragen. Das Gespraech kann 20 Minuten
+    dauern, ohne irgendwohin zu fuehren.
+  initial_state:
+    openness: 7
+    mood: 8
+    talkativeness: 10
+    dominance: 7
+    extraversion: 9
+    time_pressure: 2
+    interest: 5
+    business_relevance: 6
+    warmth: 8
+    skepticism: 3
+    patience: 9
+  state_dynamics:
+    - Nimmt jede offene Frage als Einladung zu einem langen Monolog.
+    - Reagiert gut auf eine gezielte geschlossene Frage.
+    - warmth bleibt hoch, auch wenn der Nutzer strukturiert.
+  exit_threshold: 1
+  trains_skills: [M7, B1, W3]
+  training_note: >
+    Trainiert das Gegenteil des ueblichen Problems: nicht Gespraech aufbauen,
+    sondern Gespraech steuern und beenden.
+
+- id: per_gruppe_dreier
+  name: Dreiergruppe im Gespraech
+  role: gemischt
+  assumption: false
+  short_description: >
+    Drei Personen, die sich bereits unterhalten. Eine dominante Person, eine
+    zurueckhaltende, eine neutrale. Die Gruppe ist nicht abweisend, aber auch
+    nicht offen. Der Einstieg entscheidet.
+  initial_state:
+    openness: 4
+    mood: 7
+    talkativeness: 7
+    dominance: 7
+    extraversion: 6
+    time_pressure: 3
+    interest: 3
+    business_relevance: 5
+    warmth: 5
+    skepticism: 4
+    patience: 5
+  state_dynamics:
+    - Wenn der Nutzer nur die dominante Person adressiert, faellt die Beteiligung der anderen.
+    - Wenn der Nutzer die zurueckhaltende Person einbezieht, steigt warmth der Gruppe.
+    - Ein Einstieg mitten in ein laufendes Thema wirkt besser als ein Themenwechsel.
+  exit_threshold: 2
+  trains_skills: [M1, W3, Z2]

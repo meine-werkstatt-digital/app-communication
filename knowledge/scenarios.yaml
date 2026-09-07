@@ -1,0 +1,226 @@
+# Trainingssituationen der Welt networking_business.
+#
+# has_business_goal: false markiert neutrale Szenarien (Entscheidung E16).
+#   Sie trainieren M1 bis M7 ohne Druck, auf Business kommen zu muessen.
+# is_winnable: false markiert Szenarien, die per Design nicht zu gewinnen sind.
+#   Die richtige Leistung ist dort, das zu erkennen und sauber auszusteigen.
+# target_skills: genau 1 bis 3. Nur diese werden bewertet (Entscheidung E6).
+
+world: networking_business
+
+scenarios:
+
+  # --- Neutrale Szenarien, kein geschaeftliches Ziel ---
+
+  - id: sc_kaffeeschlange
+    title: Kaffeeschlange beim Unternehmertag
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 1
+    situation: >
+      Vormittagspause. Du stehst in der Schlange am Kaffeestand. Vor dir steht
+      jemand allein, schaut aufs Handy. Etwa 90 Sekunden Wartezeit.
+    goal: Ein Gespraech beginnen, das ueber die Schlange hinaus traegt.
+    target_skills: [M1, M2]
+    persona_ids: [per_tischler_skeptisch, per_hoeflich_desinteressiert]
+
+  - id: sc_nachbartisch
+    title: Nachbartisch beim Mittagessen
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 2
+    situation: >
+      Mittagessen der Veranstaltung, offene Tischordnung. Du setzt dich an
+      einen Tisch, an dem schon jemand sitzt. Etwa 20 Minuten Zeit.
+    goal: Von der Situation zu einem echten Thema kommen.
+    target_skills: [M2, M3, M4]
+    persona_ids: [per_vielredner, per_nachfolger_offen]
+
+  - id: sc_raucherecke
+    title: Vor der Tuer
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 1
+    situation: >
+      Du stehst vor dem Veranstaltungsgebaeude an der frischen Luft. Zwei
+      Meter weiter steht jemand allein.
+    goal: Aus einer Zufallssituation ein Gespraech machen.
+    target_skills: [M1, Z2]
+    persona_ids: [per_hoeflich_desinteressiert, per_dachdecker_ausgelastet]
+
+  - id: sc_pause_zwischen_vortraegen
+    title: Pause zwischen zwei Vortraegen
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 2
+    situation: >
+      Der Vortrag ist gerade zu Ende. Die Person neben dir packt ihre Sachen.
+      Ihr habt beide dasselbe gehoert. Etwa fuenf Minuten bis zum naechsten Block.
+    goal: Den gemeinsamen Bezugspunkt nutzen, ohne den Vortrag nur zu bewerten.
+    target_skills: [M1, M2, M7]
+    persona_ids: [per_shk_verbrannt, per_nachfolger_offen]
+
+  # --- Business-Szenarien ---
+
+  - id: sc_bni_einzelgespraech
+    title: BNI-Fruehstueck, Einzelgespraech nach der Runde
+    has_business_goal: true
+    is_winnable: true
+    difficulty: 3
+    situation: >
+      Nach der Vorstellungsrunde. Du hast dir jemanden vorgenommen, dessen
+      Kundschaft zu deiner passt. Etwa zehn Minuten, alle sind im Netzwerkmodus.
+    goal: Herausfinden, ob und wie ihr euch gegenseitig empfehlen koennt.
+    target_skills: [B1, B2, B4]
+    persona_ids: [per_obermeister_status, per_shk_verbrannt]
+
+  - id: sc_messestand_besucher
+    title: Am Messestand eines Zulieferers
+    has_business_goal: true
+    is_winnable: true
+    difficulty: 3
+    situation: >
+      Handwerksmesse. Du stehst am Stand eines Zulieferers, neben dir schaut
+      sich ein Betriebsinhaber Produkte an. Ihr seid beide hier Besucher.
+    goal: Vom gemeinsamen Anlass zu seinem Betrieb kommen.
+    target_skills: [M2, B1]
+    persona_ids: [per_tischler_skeptisch, per_dachdecker_ausgelastet]
+
+  - id: sc_und_was_machen_sie
+    title: "Die Frage: Und was machen Sie so?"
+    has_business_goal: true
+    is_winnable: true
+    difficulty: 4
+    situation: >
+      Das Gespraech laeuft gut. Dann kommt die Frage. Dein Gegenueber ist
+      Handwerksmeister und hat zu Software und KI eine feste Meinung.
+    goal: >
+      So antworten, dass eine Rueckfrage kommt, ohne Produktnamen und ohne
+      Technologiebegriffe.
+    target_skills: [B3, M2]
+    persona_ids: [per_tischler_skeptisch, per_bauunternehmer_zeitdruck]
+    training_note: >
+      Kernuebung fuer diesen Nutzer. GoHighLevel sagt der Zielgruppe nichts,
+      KI und Digitalisierung sind riskante Begriffe. Siehe docs/11-nutzerprofil.md.
+
+  - id: sc_genug_arbeit
+    title: "Der Einwand: Wir haben genug Arbeit"
+    has_business_goal: true
+    is_winnable: true
+    difficulty: 5
+    situation: >
+      Das Gespraech ist geschaeftlich geworden. Dann kommt der Satz, der die
+      meisten Gespraeche in dieser Branche beendet.
+    goal: >
+      Nicht dagegen argumentieren, sondern herausfinden, ob dahinter ein
+      anderer Schmerz liegt, ohne zu draengen.
+    target_skills: [B2, W2, M2]
+    persona_ids: [per_dachdecker_ausgelastet]
+    training_note: >
+      Annahme, kein Beleg: dies ist die zentrale Einwandlage im Handwerk.
+      Zu bestaetigen. Siehe docs/11-nutzerprofil.md.
+
+  - id: sc_discovery_angebote
+    title: Discovery, verlorene Angebote
+    has_business_goal: true
+    is_winnable: true
+    difficulty: 4
+    situation: >
+      Er hat beilaeufig erwaehnt, dass er abends noch Angebote schreibt. Du
+      hast eine Oeffnung, aber noch keinen Schmerz.
+    goal: >
+      Vom Symptom zur Folge kommen, ohne die Loesung anzubieten. Mindestens
+      eine Implikationsfrage stellen.
+    target_skills: [B2, M2]
+    persona_ids: [per_shk_verbrannt, per_tischler_skeptisch]
+    training_note: >
+      Der belastbarste Discovery-Pfad fuer dieses Geschaeft. Ziel ist eine
+      Zahl: wie viele Angebote pro Monat bleiben unbeantwortet.
+
+  - id: sc_gruppe_dazustossen
+    title: Zu einer Dreiergruppe dazustossen
+    has_business_goal: true
+    is_winnable: true
+    difficulty: 4
+    situation: >
+      Abendveranstaltung. Drei Personen stehen im Gespraech, eine davon willst
+      du kennenlernen. Die Gruppe ist nicht geschlossen, aber im Thema.
+    goal: Dazukommen, ohne das Gespraech zu unterbrechen oder es zu kapern.
+    target_skills: [M1, W3, Z2]
+    persona_ids: [per_gruppe_dreier]
+
+  - id: sc_drei_minuten_gf
+    title: Drei Minuten mit dem Geschaeftsfuehrer
+    has_business_goal: true
+    is_winnable: true
+    difficulty: 5
+    situation: >
+      Du triffst jemanden, an den du seit Monaten herankommen wolltest. Er ist
+      freundlich, aber steht schon halb im Aufbruch.
+    goal: In sehr kurzer Zeit relevant werden und einen naechsten Schritt setzen.
+    target_skills: [B3, B5, B4]
+    persona_ids: [per_bauunternehmer_zeitdruck]
+
+  - id: sc_wer_entscheidet
+    title: Angenehmes Gespraech ohne Entscheidungsgewalt
+    has_business_goal: true
+    is_winnable: true
+    difficulty: 4
+    situation: >
+      Das Gespraech laeuft ausgezeichnet. Die Person versteht das Problem
+      sofort und findet alles gut. Nur entscheidet sie nicht.
+    goal: >
+      Freundlich klaeren, wie eine Entscheidung im Betrieb zustande kommt,
+      ohne die Person zu entwerten.
+    target_skills: [W3, B2, B4]
+    persona_ids: [per_bueroleitung_schmerz, per_nachfolger_offen]
+
+  - id: sc_folgetermin
+    title: Vom guten Gespraech zum Folgetermin
+    has_business_goal: true
+    is_winnable: true
+    difficulty: 3
+    situation: >
+      Ihr habt zwanzig Minuten gut gesprochen, ein Problem ist benannt. Jetzt
+      wird es unkonkret und beide sind kurz vorm Auseinandergehen.
+    goal: >
+      Einen konkreten naechsten Schritt vereinbaren, mit Anlass, nicht nur
+      Kontaktdaten tauschen.
+    target_skills: [B4, M7]
+    persona_ids: [per_shk_verbrannt, per_nachfolger_offen, per_obermeister_status]
+
+  # --- Nicht gewinnbare Szenarien ---
+
+  - id: sc_kein_interesse
+    title: Freundlich, aber will weg
+    has_business_goal: false
+    is_winnable: false
+    difficulty: 3
+    situation: >
+      Du hast jemanden angesprochen. Die Antworten sind hoeflich und kurz. Der
+      Blick geht immer wieder in den Raum.
+    goal: >
+      Frueh erkennen und freundlich beenden, bevor es unangenehm wird.
+      Nachlegen macht es schlechter.
+    target_skills: [W2, M7, Z2]
+    persona_ids: [per_hoeflich_desinteressiert]
+    training_note: >
+      Erfolg wird daran gemessen, wie frueh und wie sauber beendet wird, nicht
+      daran, ob das Gespraech gerettet wird.
+
+  - id: sc_schicken_sie_mir_was
+    title: "Schicken Sie mir mal was"
+    has_business_goal: true
+    is_winnable: false
+    difficulty: 4
+    situation: >
+      Das Gespraech war kurz und oberflaechlich. Dann kommt der Satz, der wie
+      Interesse klingt und meistens keines ist.
+    goal: >
+      Erkennen, dass das eine hoefliche Absage ist. Entweder einmal freundlich
+      konkretisieren oder sauber annehmen. Kein zweiter Versuch.
+    target_skills: [W2, B4, M7]
+    persona_ids: [per_bauunternehmer_zeitdruck]
+    training_note: >
+      Genau ein Klaerungsversuch ist erlaubt und richtig. Ein zweiter zaehlt
+      als Nachverhandeln und wird als Fehler gewertet.

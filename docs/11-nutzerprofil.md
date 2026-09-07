@@ -54,48 +54,97 @@ gesamten Dating-Bereichs, weil er rein sprachlich ist.
 
 ---
 
-## Was daraus für die Szenarien folgt
+## Geschäftsprofil
 
-### Zielgruppe im Gespräch
-Handwerksbetriebe. Das prägt die Personas erheblich, weil es eine sehr
-spezifische Gesprächskultur ist:
-
-**Arbeitshypothesen, noch nicht bestätigt:**
-- Gesprächspartner sind eher Inhaber und Geschäftsführer kleiner bis mittlerer
-  Betriebe, nicht Konzern-Einkäufer
-- Skepsis gegenüber Digitalisierungsversprechen ist wahrscheinlich hoch
-- Zeitdruck ist wahrscheinlich hoch, Geduld für abstrakte Erklärungen gering
-- "KI" als Begriff löst vermutlich gemischte Reaktionen aus, von Misstrauen bis
-  überzogener Erwartung
-- Die Business Transition muss vermutlich sehr konkret und sehr schnell auf ein
-  greifbares Problem kommen, nicht auf Technologie
-
-Diese Hypothesen müssen vom Nutzer bestätigt oder korrigiert werden, bevor
-Personas geschrieben werden.
-
-### Besondere Anforderung an B3 Positionierung
-"KI und Automatisierung für Handwerker" ist erklärungsbedürftig gegenüber einer
-Zielgruppe, die davon möglicherweise wenig hält. Das macht den Skill
-Positionierung wichtiger als in einem generischen Trainingssystem: Es geht nicht
-nur darum, das eigene Geschäft in 15 Sekunden zu erklären, sondern es so zu
-erklären, dass ein skeptischer Handwerksmeister nachfragt statt abzuwinken.
+| Feld | Angabe |
+|---|---|
+| Produkt | Automatisierung und GoHighLevel mit KI |
+| Zielgruppe | Handwerksbetriebe |
+| Gewerke | Tischler, Dachdecker, Bauunternehmen, SHK |
+| Genannte Kundenprobleme | Zettelwirtschaft, Angebote versanden, zu viel Zeit im Büro |
 
 ---
 
-## Offene Punkte
+## Analyse: welcher Schmerz trägt das Gespräch
 
-Diese Angaben blockieren Phase 4 (Knowledge Base), nicht aber das
-Kompetenzmodell:
+Die drei genannten Probleme zeigen unterschiedlich stark auf das Produkt. Das
+ist für das Discovery-Training entscheidend, weil ein Gespräch dorthin geführt
+werden muss, wo das eigene Angebot tatsächlich trägt.
 
-1. **Was genau verkauft das Unternehmen?**
-   In einem Satz, so wie er einem Fremden auf einer Messe gesagt würde.
-2. **Wer ist ein guter Kunde?**
-   Gewerk, Betriebsgröße, Rolle des Entscheiders.
-3. **Welches Problem hat jemand typischerweise, kurz bevor er euch braucht?**
-   Ohne diese Angabe lassen sich keine Discovery-Übungen bauen, weil Discovery
-   genau darin besteht, dieses Problem im Gespräch freizulegen.
-4. **Wann ist das nächste konkrete Event?**
-   Bestimmt, ob der Event Preparation Mode vorgezogen wird.
+| Genannter Schmerz | Passung zum Produkt | Einordnung |
+|---|---|---|
+| **Angebote versanden** | **hoch** | Nachfassen, Pipeline, automatische Erinnerungen: Kernstärke einer CRM- und Automatisierungsplattform. Der Schmerz ist konkret, messbar und dem Betrieb bewusst |
+| Zu viel Zeit im Büro | mittel | Folge mehrerer Ursachen. Trägt als Einstieg, muss aber schnell auf eine konkrete Ursache heruntergebrochen werden, sonst bleibt es unverbindlich |
+| Zettelwirtschaft | niedrig bis mittel | Klingt nach Auftrags- und Zeiterfassung, also nach Handwerkersoftware. Wer hier einsteigt, landet leicht in einem Produktvergleich mit spezialisierten Branchenlösungen |
+
+**Ableitung für das Training:** Der belastbarste Discovery-Pfad führt über
+verlorene Angebote. Er ist konkret, in Euro rechenbar und nicht mit
+Branchensoftware verwechselbar.
+
+**Status: Arbeitshypothese.** Muss vom Nutzer bestätigt oder korrigiert werden.
+
+---
+
+## Die zentrale Einwandlage im Handwerk
+
+**Arbeitshypothese, nicht recherchiert:** Der häufigste Gesprächskiller in
+diesem Markt ist derzeit vermutlich:
+
+> "Wir haben genug Arbeit."
+
+Volle Auftragsbücher und Personalmangel machen Angebote, die mehr Anfragen
+versprechen, unattraktiv bis lästig. Wer damit kommt, wird abgewinkt.
+
+**Konsequenz für die Positionierung:** Die tragende Erzählung ist vermutlich
+nicht Wachstum, sondern
+
+- kein Auftrag geht mehr verloren, der schon auf dem Tisch liegt
+- weniger Abende im Büro
+- der Betrieb läuft, ohne dass alles über den Chef läuft
+
+Das ist ein Zeit- und Verlustargument, kein Wachstumsargument. Diese Annahme
+prägt die Personas und die Einwandsimulation und muss überprüft werden.
+
+---
+
+## Begriffe, die im Gespräch riskant sind
+
+**Arbeitshypothesen, zu prüfen:**
+
+| Begriff | Risiko |
+|---|---|
+| "GoHighLevel" | Sagt einem Handwerksmeister nichts. Ein Produktname statt eines Ergebnisses. Gehört vermutlich nie in die ersten zwei Sätze |
+| "KI" | Löst gemischte Reaktionen aus, von Misstrauen bis überzogener Erwartung. In beiden Fällen entsteht ein Gespräch über KI statt über den Betrieb |
+| "Automatisierung" | Neutraler, aber abstrakt. Wird häufig als "Personal ersetzen" gehört, was bei Personalmangel am Bedarf vorbeigeht |
+| "Digitalisierung" | Verbrannt bei vielen Betrieben, die schon Software gekauft haben, die niemand nutzt |
+
+**Ableitung für Skill B3 Positionierung:** Die Antwort auf "Und was machen Sie
+so?" sollte vermutlich ein Ergebnis beschreiben, keine Technologie. Das macht
+B3 in diesem Fall schwieriger als in einem generischen Trainingssystem und
+rechtfertigt eigene Übungen dafür.
+
+---
+
+## Was daraus für die Personas folgt
+
+**Arbeitshypothesen, noch nicht bestätigt:**
+
+- Entscheider ist meist der Inhaber selbst, oft Meister, oft im operativen
+  Geschäft, oft mit sehr wenig Zeit
+- Häufige zweite Person: Büroleitung oder mitarbeitende Partnerin, die die
+  Zettelwirtschaft täglich erlebt. Häufig die eigentliche Schmerzträgerin, oft
+  nicht formal entscheidungsbefugt
+- Ein Teil der Betriebe hat bereits Software gekauft, die niemand benutzt. Diese
+  Gruppe ist besonders skeptisch und braucht ein anderes Gespräch als die
+  unerfahrene Gruppe
+- Nachfolgegeneration ist deutlich offener, hat aber häufig nicht die
+  Entscheidungsgewalt
+- Skepsis gegenüber Beratern und Agenturen ist wahrscheinlich hoch
+- Geduld für abstrakte Erklärungen ist wahrscheinlich gering, Interesse an
+  konkreten Zahlen und Beispielen aus dem eigenen Gewerk hoch
+
+Diese Hypothesen sind in `knowledge/personas.yaml` umgesetzt und dort einzeln
+als solche gekennzeichnet.
 
 ---
 

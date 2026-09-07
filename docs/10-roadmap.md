@@ -12,7 +12,7 @@ Die drei offenen Entscheidungen sind geklärt (E14 bis E16 in
 
 ---
 
-## Jetzt: Phase 4, Knowledge Base
+## Erledigt: Phase 4, Knowledge Base Networking und Business
 
 Schema finalisieren, dann Inhalte für **eine** Trainingswelt: Networking und
 Business.
@@ -28,12 +28,18 @@ Konkret zu erstellen:
 - Bewertungskriterien für die maschinell messbaren Dimensionen
 - 20 bis 30 Mission-Vorlagen über acht Level
 
-**Blockiert durch:** das Geschäftsprofil, siehe `docs/11-nutzerprofil.md`.
-Ohne das lassen sich Discovery-Szenarien nicht schreiben.
+Umgesetzt in `knowledge/`, geprüft durch `knowledge/validate.py`:
+25 Quellen, 20 Prinzipien plus 8 Mythen, 18 Skills, 10 Personas,
+15 Szenarien, 11 Bewertungskriterien, 12 Missionsvorlagen.
+
+**Offener Vorbehalt:** 7 der 10 Personas beruhen auf Annahmen über den
+deutschen Handwerksmarkt, nicht auf Recherche. Sie sind im YAML einzeln als
+`assumption: true` markiert und vom Nutzer zu prüfen, bevor auf ihrer Basis
+trainiert wird.
 
 ---
 
-## Phase 5: MVP bauen
+## Jetzt: Phase 5, MVP bauen
 
 Umfang siehe `docs/09-mvp.md`. Erst hier Code.
 
