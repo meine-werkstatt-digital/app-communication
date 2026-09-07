@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import { daysUntil, describeTiming, planEvent, type ScenarioLike } from "@/lib/eventprep";
+
+const sc = (id: string, targetSkills: string[], difficulty: number): ScenarioLike => ({
+  id,
+  title: id,
+  targetSkills,
+  difficulty,
+  isWinnable: true,
+});
+
+const SCENARIOS = [
+  sc("kaffee", ["M1", "M2"], 1),
+  sc("messestand", ["M2", "B1"], 3),
+  sc("positionierung", ["B3", "M2"], 4),
+  sc("folgetermin", ["B4", "M7"], 3),
+  sc("dating", ["D1"], 2),
+];
+
+const MISSIONS = [
+  { id: "m1", level: 1, title: "grüßen", skillIds: ["Z1"] },
+  { id: "m6", level: 6, title: "drei Personen", skillIds: ["Z1", "M1", "M7"] },
+  { id: "m7", level: 7, title: "Business Transition", skillIds: ["B1", "B2"] },
+  { id: "m8", level: 8, title: "nächster Schritt", skillIds: ["B4", "M7"] },
+];
+
+describe("planEvent", () => {
+  it("wählt für einen Unternehmertag die Business-Fähigkeiten", () => {
+    const plan = planEvent({ type: "unternehmertag", scenarios: SCENARIOS, missionTemplates: MISSIONS });
+    expect(plan.focusSkills).toContain("B3");
+    expect(plan.trainings.map((t) => t.id)).not.toContain("dating");
+  });
+
+  it("liefert höchstens drei Trainings, leicht nach schwer", () => {
+    const plan = planEvent({ type: "unternehmertag", scenarios: SCENARIOS, missionTemplates: MISSIONS });
+    expect(plan.trainings.length).toBeLessThanOrEqual(3);
+    const diffs = plan.trainings.map((t) => t.difficulty);
+    expect(diffs).toEqual([...diffs].sort((a, b) => a - b));
+  });
+
+  it("liefert höchstens zwei Missionen und nimmt die anspruchsvolleren", () => {
+    const plan = planEvent({ type: "unternehmertag", scenarios: SCENARIOS, missionTemplates: MISSIONS });
+    expect(plan.missions).toHaveLength(2);
+    expect(plan.missions.map((m) => m.level)).toEqual([7, 8]);
+  });
+
+  it("setzt bei einer Abendveranstaltung andere Schwerpunkte als bei BNI", () => {
+    const abend = planEvent({ type: "abendveranstaltung", scenarios: SCENARIOS, missionTemplates: MISSIONS });
+    const bni = planEvent({ type: "bni", scenarios: SCENARIOS, missionTemplates: MISSIONS });
+    expect(abend.focusSkills).not.toEqual(bni.focusSkills);
+    expect(abend.focusSkills).toContain("M7");
+    expect(bni.focusSkills).toContain("B3");
+  });
+
+  it("gibt jeder Erinnerung eine Prinzip-Referenz", () => {
+    const plan = planEvent({ type: "messe", scenarios: SCENARIOS, missionTemplates: MISSIONS });
+    expect(plan.reminders.length).toBeGreaterThan(3);
+    for (const r of plan.reminders) expect(r.principleId).toMatch(/^P\d+$/);
+  });
+
+  it("lässt die Discovery-Erinnerung bei einer Abendveranstaltung weg", () => {
+    const plan = planEvent({ type: "abendveranstaltung", scenarios: SCENARIOS, missionTemplates: MISSIONS });
+    expect(plan.reminders.map((r) => r.principleId)).not.toContain("P18");
+  });
+
+  it("kommt mit einer leeren Szenarienliste zurecht", () => {
+    const plan = planEvent({ type: "messe", scenarios: [], missionTemplates: [] });
+    expect(plan.trainings).toEqual([]);
+    expect(plan.missions).toEqual([]);
+  });
+});
+
+describe("daysUntil und describeTiming", () => {
+  const now = new Date("2026-09-07T12:00:00Z");
+
+  it("zählt Tage unabhängig von der Uhrzeit", () => {
+    expect(daysUntil(new Date("2026-09-07T23:00:00Z"), now)).toBe(0);
+    expect(daysUntil(new Date("2026-09-08T01:00:00Z"), now)).toBe(1);
+    expect(daysUntil(new Date("2026-09-01T12:00:00Z"), now)).toBe(-6);
+  });
+
+  it("formuliert den Abstand passend", () => {
+    expect(describeTiming(0)).toContain("Heute");
+    expect(describeTiming(1)).toContain("Morgen");
+    expect(describeTiming(5)).toContain("verteilt");
+    expect(describeTiming(30)).toContain("früh");
+    expect(describeTiming(-1)).toContain("zurück");
+  });
+});

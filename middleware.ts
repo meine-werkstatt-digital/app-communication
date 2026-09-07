@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Einfacher Zugangsschutz fuer eine Einzelnutzer-App.
+ * Einfacher Zugangsschutz für eine Einzelnutzer-App.
  *
- * Bewusst keine vollstaendige Authentifizierung: ein Nutzer, keine Rollen,
- * kein Passwort-Reset. Ein Zugangscode reicht und ist in Minuten geprueft.
+ * Bewusst keine vollständige Authentifizierung: ein Nutzer, keine Rollen,
+ * kein Passwort-Reset. Ein Zugangscode reicht und ist in Minuten geprüft.
  * Bei leerem APP_ACCESS_CODE ist der Schutz aus, was nur lokal sinnvoll ist.
  */
 export function middleware(request: NextRequest) {

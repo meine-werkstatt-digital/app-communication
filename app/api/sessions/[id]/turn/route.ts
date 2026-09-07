@@ -8,8 +8,8 @@ import type { PersonaState } from "@/db/schema";
 export const maxDuration = 120;
 
 /**
- * Ein Gespraechszug. Nimmt den Nutzerbeitrag entgegen, streamt die Antwort der
- * Figur zurueck und schreibt beide Zuege plus den neuen verdeckten Zustand.
+ * Ein Gesprächszug. Nimmt den Nutzerbeitrag entgegen, streamt die Antwort der
+ * Figur zurück und schreibt beide Züge plus den neuen verdeckten Zustand.
  */
 export async function POST(
   request: Request,

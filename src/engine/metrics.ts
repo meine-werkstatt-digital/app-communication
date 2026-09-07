@@ -1,30 +1,30 @@
 /**
- * Maschinell messbare Gespraechsmetriken.
+ * Maschinell messbare Gesprächsmetriken.
  *
  * Reine Funktionen ohne Modellaufruf. Das sind die einzigen Bewertungen, die
  * ohne Unsicherheit aus einem Sprachmodell auskommen. Siehe
  * knowledge/evaluation-criteria.yaml, measurable: machine.
  *
- * Bewusste Grenze: die Bezugserkennung arbeitet mit Wortueberlappung, nicht
- * mit Semantik. Sie erkennt woertliches Aufgreifen zuverlaessig und
- * sinngemaesses Aufgreifen nicht. Deshalb gilt: ein hoher Wert ist
- * aussagekraeftig, ein niedriger nicht zwingend ein Fehler.
+ * Bewusste Grenze: die Bezugserkennung arbeitet mit Wortüberlappung, nicht
+ * mit Semantik. Sie erkennt wörtliches Aufgreifen zuverlaessig und
+ * sinngemäßes Aufgreifen nicht. Deshalb gilt: ein hoher Wert ist
+ * aussagekräftig, ein niedriger nicht zwingend ein Fehler.
  */
 
 export type Turn = { speaker: "user" | "persona"; content: string };
 
-/** Haeufige deutsche Funktionswoerter, die keinen inhaltlichen Bezug stiften. */
+/** Häufige deutsche Funktionswörter, die keinen inhaltlichen Bezug stiften. */
 const STOPWORDS = new Set([
   "aber", "alle", "als", "also", "am", "an", "auch", "auf", "aus", "bei", "bin",
   "bis", "bist", "da", "dann", "das", "dass", "dein", "deine", "dem", "den",
   "der", "des", "die", "dies", "diese", "diesem", "diesen", "dieser", "dieses",
   "doch", "dort", "du", "durch", "ein", "eine", "einem", "einen", "einer",
-  "eines", "er", "es", "etwas", "euer", "eure", "fuer", "für", "gegen",
+  "eines", "er", "es", "etwas", "euer", "eure", "für", "für", "gegen",
   "gewesen", "hab", "habe", "haben", "hat", "hatte", "hier", "hin", "ich",
   "ihr", "ihre", "im", "in", "ist", "ja", "jetzt", "kann", "kein", "keine",
   "man", "mehr", "mein", "meine", "mit", "muss", "nach", "nicht", "noch",
   "nun", "nur", "ob", "oder", "ohne", "schon", "sehr", "sein", "seine", "sich",
-  "sie", "sind", "so", "soll", "sondern", "sonst", "ueber", "über", "um",
+  "sie", "sind", "so", "soll", "sondern", "sonst", "über", "über", "um",
   "und", "uns", "unser", "vom", "von", "vor", "war", "waren", "was", "weil",
   "welche", "wenn", "wer", "werden", "wie", "wieder", "wir", "wird", "wo",
   "wollen", "wurde", "zu", "zum", "zur", "zwar",
@@ -32,7 +32,7 @@ const STOPWORDS = new Set([
 
 const SELF_REFERENCE = /\b(ich|mir|mich|mein|meine|meinem|meinen|meiner|meines|wir|uns|unser|unsere|unserem|unseren)\b/i;
 
-const QUESTION_WORDS = /^(wie|was|wo|wann|warum|wieso|weshalb|wer|welche[rsnm]?|womit|wodurch|wofuer|wofür|woran|worauf|worueber|worüber)\b/i;
+const QUESTION_WORDS = /^(wie|was|wo|wann|warum|wieso|weshalb|wer|welche[rsnm]?|womit|wodurch|wofür|wofür|woran|worauf|worüber|worüber)\b/i;
 
 function normalise(text: string): string {
   return text
@@ -41,7 +41,7 @@ function normalise(text: string): string {
     .replace(/[^a-z0-9\s]/g, " ");
 }
 
-/** Inhaltswoerter eines Textes, ohne Funktionswoerter und Kurzformen. */
+/** Inhaltswörter eines Textes, ohne Funktionswörter und Kurzformen. */
 export function contentWords(text: string): Set<string> {
   return new Set(
     normalise(text)
@@ -50,7 +50,7 @@ export function contentWords(text: string): Set<string> {
   );
 }
 
-/** Zerlegt einen Beitrag in Saetze. */
+/** Zerlegt einen Beitrag in Sätze. */
 export function sentences(text: string): string[] {
   return text
     .split(/(?<=[.!?])\s+/)
@@ -58,7 +58,7 @@ export function sentences(text: string): string[] {
     .filter(Boolean);
 }
 
-/** Saetze, die eine Frage sind: Fragezeichen oder deutsches Fragewort am Anfang. */
+/** Sätze, die eine Frage sind: Fragezeichen oder deutsches Fragewort am Anfang. */
 export function questions(text: string): string[] {
   return sentences(text).filter(
     (s) => s.endsWith("?") || QUESTION_WORDS.test(s),
@@ -83,7 +83,7 @@ export type FollowUpResult = {
   followUpQuestions: number;
   /** null, wenn der Nutzer keine Frage gestellt hat. Kein erfundener Wert. */
   ratio: number | null;
-  /** Fragen ohne Bezug zum vorherigen Beitrag, woertlich, fuer den Beleg. */
+  /** Fragen ohne Bezug zum vorherigen Beitrag, wörtlich, für den Beleg. */
   topicSwitchExamples: string[];
 };
 
@@ -129,7 +129,7 @@ export type BoomeraskInstance = {
  * Bezug auf die Antwort selbst antworten.
  *
  * Muster: Nutzerzug mit Frage -> Personazug -> Nutzerzug, der einen
- * Selbstbezug enthaelt und sich nicht auf die Antwort bezieht.
+ * Selbstbezug enthält und sich nicht auf die Antwort bezieht.
  */
 export function detectBoomerasking(turns: Turn[]): BoomeraskInstance[] {
   const found: BoomeraskInstance[] = [];
@@ -159,7 +159,7 @@ export function detectBoomerasking(turns: Turn[]): BoomeraskInstance[] {
 export type TalkShare = {
   userChars: number;
   personaChars: number;
-  /** null bei leerem Gespraech. */
+  /** null bei leerem Gespräch. */
   share: number | null;
 };
 
@@ -175,7 +175,7 @@ export function talkShare(turns: Turn[]): TalkShare {
   return { userChars: user, personaChars: persona, share: total === 0 ? null : user / total };
 }
 
-/** Anteil der Nutzerbeitraege, die etwas ueber den Nutzer selbst aussagen. */
+/** Anteil der Nutzerbeiträge, die etwas über den Nutzer selbst aussagen. */
 export function selfDisclosureRate(turns: Turn[]): number | null {
   const userTurns = turns.filter((t) => t.speaker === "user");
   if (userTurns.length === 0) return null;

@@ -1,8 +1,8 @@
 /**
- * Fortschritt pro Faehigkeit ueber Sessions hinweg.
+ * Fortschritt pro Fähigkeit über Sessions hinweg.
  *
  * Bewusst ein laufender Mittelwert und kein Modell: bei einem Nutzer und
- * wenigen Dutzend Datenpunkten ist alles Kompliziertere Pseudo-Praezision.
+ * wenigen Dutzend Datenpunkten ist alles Kompliziertere Pseudo-Präzision.
  * Wichtiger als der Wert ist die Angabe, wie belastbar er ist.
  */
 
@@ -14,7 +14,7 @@ export type Progress = {
 
 export type Confidence = "insufficient" | "low" | "medium";
 
-/** Unter dieser Zahl an Gespraechen wird kein Wert angezeigt. */
+/** Unter dieser Zahl an Gesprächen wird kein Wert angezeigt. */
 export const MIN_FOR_LOW = 3;
 export const MIN_FOR_MEDIUM = 8;
 
@@ -36,7 +36,7 @@ export function updateProgress(previous: Progress | null, score: number): Progre
   return { dataPoints, estimate, confidence: confidenceFor(dataPoints) };
 }
 
-/** Ein Satz zum Stand, oder die ausdrueckliche Aussage, dass die Daten fehlen. */
+/** Ein Satz zum Stand, oder die ausdrückliche Aussage, dass die Daten fehlen. */
 export function describeProgress(skillName: string, p: Progress): string {
   if (p.confidence === "insufficient" || p.estimate === null) {
     return `${skillName}: noch keine belastbare Aussage, Basis ${p.dataPoints} ${

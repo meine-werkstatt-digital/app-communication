@@ -37,25 +37,25 @@ scenarios:
     persona_ids: [per_vielredner, per_nachfolger_offen]
 
   - id: sc_raucherecke
-    title: Vor der Tuer
+    title: Vor der Tür
     has_business_goal: false
     is_winnable: true
     difficulty: 1
     situation: >
-      Du stehst vor dem Veranstaltungsgebaeude an der frischen Luft. Zwei
+      Du stehst vor dem Veranstaltungsgebäude an der frischen Luft. Zwei
       Meter weiter steht jemand allein.
     goal: Aus einer Zufallssituation ein Gespräch machen.
     target_skills: [M1, Z2]
     persona_ids: [per_hoeflich_desinteressiert, per_dachdecker_ausgelastet]
 
   - id: sc_pause_zwischen_vortraegen
-    title: Pause zwischen zwei Vortraegen
+    title: Pause zwischen zwei Vorträgen
     has_business_goal: false
     is_winnable: true
     difficulty: 2
     situation: >
       Der Vortrag ist gerade zu Ende. Die Person neben dir packt ihre Sachen.
-      Ihr habt beide dasselbe gehoert. Etwa fünf Minuten bis zum nächsten Block.
+      Ihr habt beide dasselbe gehört. Etwa fünf Minuten bis zum nächsten Block.
     goal: Den gemeinsamen Bezugspunkt nutzen, ohne den Vortrag nur zu bewerten.
     target_skills: [M1, M2, M7]
     persona_ids: [per_shk_verbrannt, per_nachfolger_offen]
@@ -118,7 +118,7 @@ scenarios:
     persona_ids: [per_dachdecker_ausgelastet]
     training_note: >
       Annahme, kein Beleg: dies ist die zentrale Einwandlage im Handwerk.
-      Zu bestaetigen. Siehe docs/11-nutzerprofil.md.
+      Zu bestätigen. Siehe docs/11-nutzerprofil.md.
 
   - id: sc_discovery_angebote
     title: Discovery, verlorene Angebote
@@ -126,7 +126,7 @@ scenarios:
     is_winnable: true
     difficulty: 4
     situation: >
-      Er hat beiläufig erwaehnt, dass er abends noch Angebote schreibt. Du
+      Er hat beiläufig erwähnt, dass er abends noch Angebote schreibt. Du
       hast eine Öffnung, aber noch keinen Schmerz.
     goal: >
       Vom Symptom zur Folge kommen, ohne die Lösung anzubieten. Mindestens
@@ -150,7 +150,7 @@ scenarios:
     persona_ids: [per_gruppe_dreier]
 
   - id: sc_drei_minuten_gf
-    title: Drei Minuten mit dem Geschäftsfuehrer
+    title: Drei Minuten mit dem Geschäftsführer
     has_business_goal: true
     is_winnable: true
     difficulty: 5
@@ -170,7 +170,7 @@ scenarios:
       Das Gespräch läuft ausgezeichnet. Die Person versteht das Problem
       sofort und findet alles gut. Nur entscheidet sie nicht.
     goal: >
-      Freundlich klaeren, wie eine Entscheidung im Betrieb zustande kommt,
+      Freundlich klären, wie eine Entscheidung im Betrieb zustande kommt,
       ohne die Person zu entwerten.
     target_skills: [W3, B2, B4]
     persona_ids: [per_bueroleitung_schmerz, per_nachfolger_offen]

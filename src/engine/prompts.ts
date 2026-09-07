@@ -1,6 +1,6 @@
 /**
- * Prompt-Bausteine. Getrennt gehalten, damit sie einzeln geaendert und
- * geprueft werden koennen. Kein Master-Prompt (docs/07-architektur.md).
+ * Prompt-Bausteine. Getrennt gehalten, damit sie einzeln geändert und
+ * geprüft werden können. Kein Master-Prompt (docs/07-architektur.md).
  */
 import type { PersonaState } from "@/db/schema";
 
@@ -22,8 +22,8 @@ type SimulationInput = {
 /**
  * System-Prompt der Simulation.
  *
- * Zwei Dinge sind hier nicht verhandelbar und stehen deshalb ausdruecklich drin:
- * der Zustand darf fallen, und das Gespraech darf abbrechen. Ohne das wird
+ * Zwei Dinge sind hier nicht verhandelbar und stehen deshalb ausdrücklich drin:
+ * der Zustand darf fallen, und das Gespräch darf abbrechen. Ohne das wird
  * jede Simulation zu freundlich und der Nutzer trainiert in einer Welt ohne
  * Konsequenzen (docs/06-trainingsmethodik.md).
  */
@@ -88,7 +88,7 @@ type EvaluationInput = {
 /**
  * System-Prompt der Evaluation.
  *
- * Bekommt ausdruecklich NICHT das Skill-Profil und die Historie des Nutzers.
+ * Bekommt ausdrücklich NICHT das Skill-Profil und die Historie des Nutzers.
  * Sonst neigt das Modell dazu, das zu finden, was es erwartet
  * (docs/07-architektur.md).
  */

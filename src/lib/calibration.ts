@@ -1,9 +1,9 @@
 /**
- * Auswertung der Kalibrierung: Vorhersage gegen Realitaet.
+ * Auswertung der Kalibrierung: Vorhersage gegen Realität.
  *
  * Das ist die wichtigste Einzelmetrik der App. Sie misst nicht Leistung,
  * sondern wie gut der Nutzer soziale Situationen vorhersagt, und ist damit
- * gegen Selbsttaeuschung robuster als jeder Score
+ * gegen Selbsttäuschung robuster als jeder Score
  * (docs/06-trainingsmethodik.md).
  */
 export type CalibrationRow = {
@@ -16,13 +16,13 @@ export type CalibrationRow = {
 
 export type CalibrationSummary = {
   resolved: number;
-  /** Mittlere Ueberschaetzung der Unannehmlichkeit. Positiv heisst: schlimmer erwartet als erlebt. */
+  /** Mittlere Überschätzung der Unannehmlichkeit. Positiv heisst: schlimmer erwartet als erlebt. */
   discomfortGap: number | null;
-  /** Anteil der Faelle, in denen die konkrete Befuerchtung eingetreten ist. */
+  /** Anteil der Fälle, in denen die konkrete Befürchtung eingetreten ist. */
   fearRate: number | null;
   /** Mittlere vorhergesagte Ablehnungswahrscheinlichkeit in Prozent. */
   avgPredictedRejection: number | null;
-  /** Reicht die Datenlage fuer eine Aussage? */
+  /** Reicht die Datenlage für eine Aussage? */
   confidence: "insufficient" | "low" | "medium";
 };
 
@@ -60,7 +60,7 @@ export function summarise(rows: CalibrationRow[]): CalibrationSummary {
 }
 
 /**
- * Formuliert den Befund in einem Satz, oder sagt ausdruecklich, dass die
+ * Formuliert den Befund in einem Satz, oder sagt ausdrücklich, dass die
  * Datenlage nicht reicht. Kein erfundener Trend.
  */
 export function describe(s: CalibrationSummary): string {

@@ -3,7 +3,7 @@
  *
  * Es gibt bewusst keine eingebettete Ausweichdatenbank. Ein zweiter
  * Datenbankpfad bedeutet zwei Verhalten, zwei Fehlerbilder und Tests, die
- * nicht das pruefen, was spaeter laeuft.
+ * nicht das prüfen, was später läuft.
  */
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -43,7 +43,7 @@ export function db() {
   return instance;
 }
 
-/** Schliesst die Verbindung. In Skripten aufrufen, damit der Prozess endet. */
+/** Schließt die Verbindung. In Skripten aufrufen, damit der Prozess endet. */
 export async function closeDb(): Promise<void> {
   if (!client) return;
   const open = client;

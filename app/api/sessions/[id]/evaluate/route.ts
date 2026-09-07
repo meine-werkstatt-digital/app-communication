@@ -110,8 +110,8 @@ export async function POST(
 }
 
 /**
- * Schreibt den Fortschritt pro Faehigkeit fort. Laufender Mittelwert, damit
- * ein einzelnes Gespraech den Stand nicht kippt.
+ * Schreibt den Fortschritt pro Fähigkeit fort. Laufender Mittelwert, damit
+ * ein einzelnes Gespräch den Stand nicht kippt.
  */
 async function writeSkillProgress(
   database: ReturnType<typeof db>,

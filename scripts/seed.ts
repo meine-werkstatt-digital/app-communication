@@ -3,7 +3,7 @@
  *
  *   npm run seed
  *
- * Idempotent: bestehende Eintraege werden ueberschrieben, Nutzerdaten bleiben
+ * Idempotent: bestehende Eintraege werden überschrieben, Nutzerdaten bleiben
  * unangetastet.
  */
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -13,7 +13,7 @@ import type { PersonaState } from "../src/db/schema";
 
 async function main() {
   const database = db();
-  // Der Migrator fuehrt Buch darueber, was schon angewandt wurde. Ein zweiter
+  // Der Migrator führt Buch darüber, was schon angewandt wurde. Ein zweiter
   // Lauf ist damit ein No-op statt eines Fehlers.
   await migrate(database, { migrationsFolder: "drizzle" });
 
@@ -149,8 +149,8 @@ async function main() {
   );
 }
 
-// PGlite schreibt sein Datenverzeichnis erst beim Schliessen vollstaendig aus.
-// Ohne dieses await bleibt eine beschaedigte Datenbank zurueck.
+// PGlite schreibt sein Datenverzeichnis erst beim Schließen vollständig aus.
+// Ohne dieses await bleibt eine beschaedigte Datenbank zurück.
 main()
   .then(() => closeDb())
   .catch(async (error) => {

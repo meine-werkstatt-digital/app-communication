@@ -1,6 +1,6 @@
 "use server";
 
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
@@ -11,7 +11,7 @@ const USER = "me";
 /* ------------------------------- Missionen ------------------------------- */
 
 /**
- * Legt eine Mission an. Ausloeser, Ort und Handlung sind Pflicht: das
+ * Legt eine Mission an. Auslöser, Ort und Handlung sind Pflicht: das
  * Wenn-Dann-Format wird erzwungen, nicht vorgeschlagen (Prinzip P7, E12).
  * Die Vorhersage wird im selben Schritt erfasst (E13).
  */
@@ -48,7 +48,7 @@ export async function createMission(formData: FormData) {
   revalidatePath("/");
 }
 
-/** Loest eine Mission auf: was ist tatsaechlich passiert (E13). */
+/** Loest eine Mission auf: was ist tatsächlich passiert (E13). */
 export async function resolveMission(formData: FormData) {
   const missionId = String(formData.get("missionId"));
   const database = db();
@@ -75,7 +75,7 @@ export async function resolveMission(formData: FormData) {
 /* ------------------------------- Reflexion ------------------------------- */
 
 /**
- * Reflexion ueber ein reales Gespraech. Speichert bewusst nur eine Rolle,
+ * Reflexion über ein reales Gespräch. Speichert bewusst nur eine Rolle,
  * nie einen Namen (docs/07-architektur.md, Datenschutz).
  */
 export async function createReflection(formData: FormData) {
@@ -94,7 +94,7 @@ export async function createReflection(formData: FormData) {
   revalidatePath("/reflect");
 }
 
-/** Traegt nach, wie das Interesse tatsaechlich war (Skill W1, E15). */
+/** Traegt nach, wie das Interesse tatsächlich war (Skill W1, E15). */
 export async function resolveReflectionRead(formData: FormData) {
   const database = db();
   await database
@@ -107,9 +107,52 @@ export async function resolveReflectionRead(formData: FormData) {
   revalidatePath("/reflect");
 }
 
+/* ------------------------------ Veranstaltung ------------------------------ */
+
+/** Traegt eine anstehende Veranstaltung ein. */
+export async function createEvent(formData: FormData) {
+  const title = String(formData.get("title") ?? "").trim();
+  const date = String(formData.get("eventDate") ?? "").trim();
+  if (!title || !date) throw new Error("Name und Datum sind Pflicht.");
+
+  const database = db();
+  await database.insert(schema.events).values({
+    id: id("evt"),
+    userId: USER,
+    title,
+    type: String(formData.get("type") ?? "unternehmertag"),
+    eventDate: new Date(date),
+    goal: String(formData.get("goal") ?? "").trim() || null,
+  });
+
+  revalidatePath("/event");
+  revalidatePath("/");
+}
+
+/** Entfernt eine Veranstaltung, etwa wenn sie vorbei ist. */
+export async function deleteEvent(formData: FormData) {
+  const database = db();
+  await database.delete(schema.events).where(eq(schema.events.id, String(formData.get("eventId"))));
+  revalidatePath("/event");
+  revalidatePath("/");
+}
+
+/** Die nächste Veranstaltung, die noch nicht vorbei ist. */
+export async function nextEvent() {
+  const database = db();
+  const yesterday = new Date(Date.now() - 86400000);
+  const rows = await database
+    .select()
+    .from(schema.events)
+    .where(and(eq(schema.events.userId, USER), gte(schema.events.eventDate, yesterday)))
+    .orderBy(asc(schema.events.eventDate))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
 /* -------------------------------- Session -------------------------------- */
 
-/** Startet eine Trainingssession und leitet in das Gespraech weiter. */
+/** Startet eine Trainingssession und leitet in das Gespräch weiter. */
 export async function startSession(formData: FormData) {
   const scenarioId = String(formData.get("scenarioId"));
   const database = db();
@@ -134,7 +177,7 @@ export async function startSession(formData: FormData) {
   redirect(`/train/${sessionId}`);
 }
 
-/** Verwirft alle Zuege ab einem Index, damit ab dort neu gespielt werden kann. */
+/** Verwirft alle Züge ab einem Index, damit ab dort neu gespielt werden kann. */
 export async function startReplay(formData: FormData) {
   const sessionId = String(formData.get("sessionId"));
   const fromTurn = Number(formData.get("fromTurn"));

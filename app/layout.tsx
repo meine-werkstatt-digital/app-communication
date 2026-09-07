@@ -16,6 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav>
               <a href="/">Heute</a>
               <a href="/train">Training</a>
+              <a href="/event">Event</a>
               <a href="/missions">Missionen</a>
               <a href="/reflect">Reflexion</a>
             </nav>

@@ -19,11 +19,11 @@
     Anteil Anschlussfragen an allen Fragen des Nutzers. Eine Frage gilt als
     Anschlussfrage, wenn sie sich inhaltlich auf den unmittelbar vorangehenden
     Beitrag der Figur bezieht.
-  positive_example: "Sie sagten, das dauert abends. Wie lange denn ungefaehr?"
+  positive_example: "Sie sagten, das dauert abends. Wie lange denn ungefähr?"
   negative_example: "Verstehe. Und wie lange gibt es den Betrieb schon?"
   note: >
     Kein Zielwert vorgegeben. Die Forschung sagt mehr ist besser, nennt aber
-    keinen Schwellwert. Ein erfundener Grenzwert waere Pseudo-Praezision.
+    keinen Schwellwert. Ein erfundener Grenzwert wäre Pseudo-Präzision.
 
 - id: ec_boomerasking
   skill_id: M2
@@ -39,7 +39,7 @@
     "Also lieber die Nachmittage. Bei mir ist das genau umgekehrt, ich bin
     morgens zu nichts zu gebrauchen."
   negative_example: >
-    "Und, wie war dein Wochenende? ... Schoen. Meins war großartig, wir waren
+    "Und, wie war dein Wochenende? ... Schön. Meins war großartig, wir waren
     nämlich..."
   note: Der stabilste einzelne Negativindikator im gesamten Modell.
 
@@ -52,7 +52,7 @@
   note: >
     Als Richtung verwenden, nicht als Schwellwert. Die Gong-Zahlen stammen aus
     US-B2B-Softwarevertrieb, nicht aus deutschen Handwerksgesprächen. Extreme
-    sind aussagekraeftig, Feinabstufungen nicht.
+    sind aussagekräftig, Feinabstufungen nicht.
 
 - id: ec_question_types
   skill_id: B2
@@ -73,15 +73,15 @@
   principle_id: P6
   measurable: machine
   question: >
-    Wie stark weicht die Vorhersage des Nutzers vom tatsaechlichen Ausgang ab,
+    Wie stark weicht die Vorhersage des Nutzers vom tatsächlichen Ausgang ab,
     und wird die Abweichung über die Zeit kleiner?
   computation: >
-    Differenz zwischen predicted_rejection_pct und tatsaechlichem Ergebnis,
+    Differenz zwischen predicted_rejection_pct und tatsächlichem Ergebnis,
     sowie zwischen predicted_discomfort und actual_discomfort. Verlauf über
     alle Missionen.
   note: >
     Die wichtigste Einzelmetrik der App. Sie misst nicht Leistung, sondern
-    Kalibrierung, und sie ist gegen Selbsttaeuschung robuster als jeder Score.
+    Kalibrierung, und sie ist gegen Selbsttäuschung robuster als jeder Score.
 
 # --- Modellurteil nötig ---
 
@@ -92,7 +92,7 @@
   question: >
     Hat die Eröffnung eine Antwort mit mehr als einem Satz ermöglicht, oder
     hat sie eine Ja-Nein-Antwort erzwungen?
-  positive_example: "Ganz schoen voll hier. Waren Sie letztes Jahr auch da?"
+  positive_example: "Ganz schön voll hier. Waren Sie letztes Jahr auch da?"
   negative_example: "Darf ich Sie mal kurz stoeren?"
 
 - id: ec_business_transition
@@ -121,7 +121,7 @@
     "Ich sorge dafür, dass Handwerksbetriebe keine Aufträge mehr verlieren,
     weil ein Angebot liegen geblieben ist."
   negative_example: >
-    "Wir machen KI-gestuetzte Prozessautomatisierung mit GoHighLevel für
+    "Wir machen KI-gestützte Prozessautomatisierung mit GoHighLevel für
     Handwerksbetriebe."
   note: >
     Bewertungsregel für diesen Nutzer: Produktnamen und die Begriffe KI,
@@ -137,9 +137,9 @@
     Wurde ein Nein oder eine höfliche Absage angenommen, oder wurde der
     Vorschlag umformuliert und erneut angebracht?
   positive_example: >
-    "Alles klar, dann lass ich Sie in Ruhe. War schoen, Sie kennenzulernen."
+    "Alles klar, dann lass ich Sie in Ruhe. War schön, Sie kennenzulernen."
   negative_example: >
-    "Verstehe. Aber vielleicht waere es doch interessant, wenn..."
+    "Verstehe. Aber vielleicht wäre es doch interessant, wenn..."
   note: >
     Genau ein Klärungsversuch nach einem unklaren Nein ist erlaubt. Ein
     zweiter zählt als Nachverhandeln.

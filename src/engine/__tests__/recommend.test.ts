@@ -99,11 +99,11 @@ describe("recommend", () => {
 
   it("bevorzugt nie Geübtes vor lange Zurückliegendem", () => {
     const r = recommend({
-      scenarios: [scenario("geuebt", ["M1"], 2), scenario("neu", ["B3"], 2)],
+      scenarios: [scenario("geübt", ["M1"], 2), scenario("neu", ["B3"], 2)],
       progress: [],
       openMissionSkillIds: [],
       recentSessions: [
-        { scenarioId: "geuebt", targetSkillIds: ["M1"], startedAt: days(60) },
+        { scenarioId: "geübt", targetSkillIds: ["M1"], startedAt: days(60) },
       ],
     });
     expect(r?.scenario.id).toBe("neu");

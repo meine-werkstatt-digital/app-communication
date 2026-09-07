@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createStreamFilter, splitReplyAndState } from "../simulation";
 
-/** Simuliert einen Modellstream: Text in beliebig kleinen Stuecken. */
+/** Simuliert einen Modellstream: Text in beliebig kleinen Stücken. */
 function stream(full: string, chunkSize: number): string {
   const filter = createStreamFilter();
   let shown = "";

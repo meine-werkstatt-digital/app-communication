@@ -8,12 +8,12 @@ type Turn = { turnIndex: number; speaker: string; content: string };
 const LATE_AFTER_SECONDS = 20;
 
 /**
- * Gespraechsansicht.
+ * Gesprächsansicht.
  *
  * Zwei Dinge sind hier Absicht und kein Bedienfehler: die laufende Antwortzeit
  * und das fehlende Loeschen. Tippen erlaubt unbegrenztes Nachdenken und
- * Umformulieren, ein echtes Gespraech nicht. Ohne diese beiden Einschraenkungen
- * trainiert der Nutzer Aufsaetze statt Gespraeche (docs/09-mvp.md, Risiko R1).
+ * Umformulieren, ein echtes Gespräch nicht. Ohne diese beiden Einschraenkungen
+ * trainiert der Nutzer Aufsätze statt Gespräche (docs/09-mvp.md, Risiko R1).
  */
 export function Chat({
   sessionId,

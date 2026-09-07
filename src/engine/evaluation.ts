@@ -47,9 +47,9 @@ export type EvaluationContext = {
 };
 
 /**
- * Uebersetzt die maschinellen Metriken in Saetze, die dem Modell als
+ * Übersetzt die maschinellen Metriken in Sätze, die dem Modell als
  * feststehende Tatsachen mitgegeben werden. So kann es ihnen nicht
- * widersprechen und muss sie nicht selbst schaetzen.
+ * widersprechen und muss sie nicht selbst schätzen.
  */
 export function machineFindings(turns: Turn[]): string[] {
   const m = computeMetrics(turns);

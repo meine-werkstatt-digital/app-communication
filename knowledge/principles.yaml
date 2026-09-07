@@ -1,6 +1,6 @@
 # Belegte Trainingsprinzipien. Nur E1 bis E3 werden zu Trainingsprinzipien.
 # is_myth: true markiert widerlegte Behauptungen, gegen die aktiv gesteuert wird.
-# Ein Prinzip ohne source_ids gehoert hier nicht hinein.
+# Ein Prinzip ohne source_ids gehört hier nicht hinein.
 
 - id: P1
   statement: >
@@ -59,7 +59,7 @@
 
 - id: P7
   statement: >
-    Wenn-Dann-Plaene mit Ort und Auslöser erhoehen die Umsetzungswahrscheinlichkeit
+    Wenn-Dann-Pläne mit Ort und Auslöser erhöhen die Umsetzungswahrscheinlichkeit
     deutlich, d = 0.65 über 94 Tests.
   domain: learning
   evidence: E1
@@ -69,7 +69,7 @@
 - id: P8
   statement: >
     Feedback auf Personenebene ist die schwaechste und riskanteste Form. In über
-    einem Drittel der Faelle verschlechtert Feedback die Leistung. Wirksam ist
+    einem Drittel der Fälle verschlechtert Feedback die Leistung. Wirksam ist
     Feedback auf Aufgaben- und Prozessebene.
   domain: learning
   evidence: E1
@@ -78,7 +78,7 @@
 
 - id: P9
   statement: >
-    Gespräche enden fast nie zum gewuenschten Zeitpunkt. Nur rund 15,6 Prozent
+    Gespräche enden fast nie zum gewünschten Zeitpunkt. Nur rund 15,6 Prozent
     endeten, wenn ein Beteiligter es wollte. Aktives Beenden ist eine eigene
     Fähigkeit.
   domain: conversation
@@ -88,8 +88,8 @@
 
 - id: P10
   statement: >
-    Wirksames Übungsdesign: abgestufte Schwierigkeit, wiederholtes Ueben,
-    verteiltes Ueben, Interaktivitaet, Rueckmeldung.
+    Wirksames Übungsdesign: abgestufte Schwierigkeit, wiederholtes Üben,
+    verteiltes Üben, Interaktivität, Rückmeldung.
   domain: learning
   evidence: E1
   source_ids: [mcgaghie_2011, cepeda_2006]
@@ -151,7 +151,7 @@
   evidence: E2
   source_ids: [antonakis_2011]
   is_myth: false
-  note: "Getestet an Reden und Fuehrung, nicht an Zweiergesprächen."
+  note: "Getestet an Reden und Führung, nicht an Zweiergesprächen."
 
 - id: P17
   statement: >
@@ -184,13 +184,13 @@
 - id: P20
   statement: >
     Mittelschwache Bindungen sind für berufliche Gelegenheiten wertvoller als
-    sehr enge oder voellig fremde. Der Zusammenhang ist umgekehrt U-foermig.
+    sehr enge oder voellig fremde. Der Zusammenhang ist umgekehrt U-förmig.
   domain: business
   evidence: E1
   source_ids: [rajkumar_2022]
   is_myth: false
 
-# --- Mythen: duerfen in der App nicht als Fakt auftauchen ---
+# --- Mythen: dürfen in der App nicht als Fakt auftauchen ---
 
 - id: M1
   statement: "93 Prozent der Kommunikation ist nonverbal (7-38-55)"
@@ -199,11 +199,11 @@
   is_myth: true
   counter_statement: >
     Mehrabians Studien betrafen widerspruechliche Signale bei einzelnen
-    gesprochenen Woertern zu Gefühlen, in kleinen Laborstichproben, ohne echte
+    gesprochenen Wörtern zu Gefühlen, in kleinen Laborstichproben, ohne echte
     Gespräche. Mehrabian selbst widerspricht der 93-Prozent-Behauptung.
 
 - id: M2
-  statement: "Power Posing macht selbstbewusster und veraendert Hormone"
+  statement: "Power Posing macht selbstbewusster und verändert Hormone"
   domain: conversation
   evidence: E5
   is_myth: true
@@ -229,7 +229,7 @@
   evidence: E5
   is_myth: true
   counter_statement: >
-    Tatsaechliches Flirten wird regelmäßig übersehen, die Signale sind stark
+    Tatsächliches Flirten wird regelmäßig übersehen, die Signale sind stark
     stilabhaengig. Unsicherheit sprachlich auflösen statt sie zu deuten.
 
 - id: M5
@@ -257,7 +257,7 @@
   domain: learning
   evidence: E5
   is_myth: true
-  counter_statement: "Siehe P8. In über einem Drittel der Faelle verschlechtert es die Leistung."
+  counter_statement: "Siehe P8. In über einem Drittel der Fälle verschlechtert es die Leistung."
 
 - id: M8
   statement: "Erst Smalltalk, dann darf es persönlich werden"

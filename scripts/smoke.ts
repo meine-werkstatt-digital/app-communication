@@ -1,9 +1,9 @@
 /**
- * Rauchtest fuer Simulation und Bewertung. Braucht ANTHROPIC_API_KEY.
+ * Rauchtest für Simulation und Bewertung. Braucht ANTHROPIC_API_KEY.
  *
  *   npm run smoke
  *
- * Fuehrt ein kurzes Gespraech gegen eine echte Persona und bewertet es.
+ * Führt ein kurzes Gespräch gegen eine echte Persona und bewertet es.
  * Kostet einen kleinen Betrag an API-Nutzung. Er existiert, weil die beiden
  * Modellpfade als einzige nicht durch Unit- oder Browsertests abgedeckt sind.
  */

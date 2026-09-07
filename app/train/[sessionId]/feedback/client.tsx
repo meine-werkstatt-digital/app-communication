@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-/** Startet die Bewertung. Sie laeuft nicht automatisch, weil sie Geld kostet. */
+/** Startet die Bewertung. Sie läuft nicht automatisch, weil sie Geld kostet. */
 export function RunEvaluation({ sessionId }: { sessionId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

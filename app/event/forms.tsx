@@ -1,0 +1,47 @@
+"use client";
+
+import { createEvent, deleteEvent } from "@/lib/actions";
+
+export function CreateEventForm() {
+  return (
+    <form action={createEvent}>
+      <label htmlFor="title">Was steht an?</label>
+      <input id="title" name="title" required placeholder="Ostdeutscher Unternehmertag" />
+
+      <div className="row">
+        <div>
+          <label htmlFor="eventDate">Wann</label>
+          <input id="eventDate" name="eventDate" type="date" required />
+        </div>
+        <div>
+          <label htmlFor="type">Art</label>
+          <select id="type" name="type" defaultValue="unternehmertag">
+            <option value="unternehmertag">Unternehmertag</option>
+            <option value="messe">Messe</option>
+            <option value="bni">BNI</option>
+            <option value="konferenz">Konferenz</option>
+            <option value="abendveranstaltung">Abendveranstaltung</option>
+          </select>
+        </div>
+      </div>
+
+      <label htmlFor="goal">Was willst du dort erreichen?</label>
+      <input id="goal" name="goal" placeholder="Drei Betriebe kennenlernen, ein Folgetermin" />
+
+      <p style={{ marginTop: 16 }}>
+        <button type="submit">Vorbereitung erzeugen</button>
+      </p>
+    </form>
+  );
+}
+
+export function DeleteEventForm({ eventId }: { eventId: string }) {
+  return (
+    <form action={deleteEvent}>
+      <input type="hidden" name="eventId" value={eventId} />
+      <button className="secondary" type="submit">
+        Entfernen
+      </button>
+    </form>
+  );
+}

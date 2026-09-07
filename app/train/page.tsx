@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
  * Session-Start.
  *
  * Oben steht die Empfehlung des Systems, darunter die freie Auswahl. Der Nutzer
- * waehlt die Situation, nie die Faehigkeit: wer die Faehigkeit waehlt, waehlt
+ * wählt die Situation, nie die Fähigkeit: wer die Fähigkeit wählt, wählt
  * die, die er ohnehin kann (docs/09-mvp.md).
  */
 export default async function TrainPage() {

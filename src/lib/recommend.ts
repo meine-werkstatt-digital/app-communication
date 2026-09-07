@@ -1,15 +1,15 @@
 /**
- * Auswahl des naechsten Szenarios.
+ * Auswahl des nächsten Szenarios.
  *
  * Bewusst eine Regel und kein Modellaufruf: für einen Nutzer reichen drei
  * Kriterien, und eine Regel ist nachvollziehbar, kostenlos und testbar
- * (docs/06-trainingsmethodik.md, Abschnitt "Auswahl der naechsten Uebung").
+ * (docs/06-trainingsmethodik.md, Abschnitt "Auswahl der nächsten Übung").
  *
  * Reihenfolge:
  *   1. Gibt es eine offene Mission? Dann hat deren Skill Vorrang.
  *   2. Faellt ein Skill wiederholt auf? Dann dieser, aber in einem anderen
  *      Szenario als zuletzt (Interleaving).
- *   3. Sonst: der Skill mit dem laengsten Abstand seit der letzten Uebung
+ *   3. Sonst: der Skill mit dem laengsten Abstand seit der letzten Übung
  *      (Spacing).
  * Das zuletzt gespielte Szenario wird nie direkt wiederholt.
  */
@@ -100,7 +100,7 @@ export function recommend(input: {
     }
   }
 
-  // 3. Laengster Abstand seit der letzten Uebung
+  // 3. Laengster Abstand seit der letzten Übung
   const lastPractised = new Map<string, number>();
   for (const session of recentSessions) {
     for (const skill of session.targetSkillIds) {

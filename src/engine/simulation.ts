@@ -1,10 +1,10 @@
 /**
- * Simulation Engine. Ein Aufruf pro Gespraechszug, gestreamt.
+ * Simulation Engine. Ein Aufruf pro Gesprächszug, gestreamt.
  *
  * Der Zustand der Figur reist im Antworttext mit, in einem Block, den der
  * Server abschneidet, bevor er den Text an den Browser weitergibt. Das ist ein
- * bewusster Kompromiss: eine strukturierte Ausgabe koennte nicht als Text
- * gestreamt werden, zwei Aufrufe pro Zug wuerden Latenz und Kosten verdoppeln.
+ * bewusster Kompromiss: eine strukturierte Ausgabe könnte nicht als Text
+ * gestreamt werden, zwei Aufrufe pro Zug würden Latenz und Kosten verdoppeln.
  * Faellt der Block aus, bleibt der vorherige Zustand stehen.
  */
 import type { PersonaState } from "@/db/schema";
@@ -39,8 +39,8 @@ function toMessages(turns: SimTurn[]) {
 }
 
 /**
- * Laenge des Suffixes von `raw`, das der Anfang des Zustandstags sein koennte.
- * "Hallo.<zust" liefert 5, damit diese fuenf Zeichen zurueckgehalten werden
+ * Länge des Suffixes von `raw`, das der Anfang des Zustandstags sein könnte.
+ * "Hallo.<zust" liefert 5, damit diese fünf Zeichen zurückgehalten werden
  * und der Rest sofort gezeigt werden kann.
  */
 function possibleTagSuffix(raw: string): number {
@@ -54,9 +54,9 @@ function possibleTagSuffix(raw: string): number {
 /**
  * Filtert den verdeckten Zustandsblock aus einem Textstrom.
  *
- * Zwei Dinge duerfen nie im Browser landen: der Block selbst und ein
- * angefangener Tag. Zurueckgehalten wird deshalb nur, was tatsaechlich der
- * Anfang des Tags sein koennte, plus abschliessender Leerraum. Damit ist der
+ * Zwei Dinge dürfen nie im Browser landen: der Block selbst und ein
+ * angefangener Tag. Zurückgehalten wird deshalb nur, was tatsächlich der
+ * Anfang des Tags sein könnte, plus abschließender Leerraum. Damit ist der
  * sichtbare Strom am Ende zeichengleich mit der gespeicherten Antwort.
  */
 export function createStreamFilter() {
@@ -64,7 +64,7 @@ export function createStreamFilter() {
   let forwarded = 0;
 
   return {
-    /** Nimmt ein Stueck des Modelltexts und gibt zurueck, was gezeigt werden darf. */
+    /** Nimmt ein Stück des Modelltexts und gibt zurück, was gezeigt werden darf. */
     push(delta: string): string {
       raw += delta;
       const cut = raw.indexOf(STATE_TAG_OPEN);
@@ -106,8 +106,8 @@ export function splitReplyAndState(raw: string): {
 }
 
 /**
- * Streamt einen Gespraechszug. `onText` bekommt nur den sichtbaren Teil:
- * alles ab dem Zustandsblock wird zurueckgehalten.
+ * Streamt einen Gesprächszug. `onText` bekommt nur den sichtbaren Teil:
+ * alles ab dem Zustandsblock wird zurückgehalten.
  */
 export async function runTurn(
   ctx: SimulationContext,

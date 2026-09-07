@@ -2,7 +2,8 @@ import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { hasApiKey } from "@/engine/client";
 import { describe, summarise } from "@/lib/calibration";
-import { openMissions } from "@/lib/actions";
+import { nextEvent, openMissions } from "@/lib/actions";
+import { daysUntil, describeTiming } from "@/lib/eventprep";
 import { describeProgress } from "@/lib/progress";
 import { ResolveMissionForm } from "./missions/forms";
 
@@ -23,6 +24,8 @@ export default async function Today() {
     database.select().from(schema.skills),
   ]);
 
+  const event = await nextEvent();
+
   const summary = summarise(calibrations);
   const openIds = new Set(missions.map((m) => m.id));
   const dueForResolution = missions.filter((m) => {
@@ -37,6 +40,19 @@ export default async function Today() {
           Kein <code>ANTHROPIC_API_KEY</code> gesetzt. Missionen, Kalibrierung und Reflexion
           funktionieren. Simulation und Feedback nicht.
         </div>
+      )}
+
+      {event && (
+        <>
+          <h2>Steht an</h2>
+          <div className="card">
+            <h3>{event.title}</h3>
+            <p className="muted">{describeTiming(daysUntil(new Date(event.eventDate)))}</p>
+            <a className="button" href="/event">
+              Vorbereitung ansehen
+            </a>
+          </div>
+        </>
       )}
 
       <h2>Heute</h2>

@@ -94,10 +94,11 @@ Der wichtigste nächste Schritt, weil er das größte Risiko adressiert (R1 in
 Beinhaltet später: Sprechtempo, Pausen, Füllwörter.
 
 ### Event Preparation Mode
-Vor einem konkreten Event ein zugeschnittenes Training: Gesprächseinstiege,
-relevante Situationen, Networking-Ziele, Business Transition, Kontaktabschluss.
+**Gebaut, vorgezogen.** Veranstaltung eintragen, daraus entstehen bis zu drei
+Trainings in aufsteigender Schwierigkeit, zwei Missionen für den Tag selbst und
+eine Erinnerungsliste mit Prinzip-Referenzen. Ohne Modellaufruf, siehe E24.
 
-Priorität steigt, sobald ein konkreter Termin ansteht.
+Offen: Zuschnitt anhand der tatsächlichen Veranstaltung oder Teilnehmerliste.
 
 ### Trainingswelt 2: Dating und Social
 Mit dem in `docs/05-kompetenzmodell.md` beschriebenen Schwerpunkt auf expliziter

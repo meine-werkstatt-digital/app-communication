@@ -4,9 +4,9 @@
  *   npm run build && npm start &      (mit gesetzter DATABASE_URL)
  *   npm run e2e
  *
- * Prueft die Wege, die ohne API-Key funktionieren: Missionen, Kalibrierung,
+ * Prüft die Wege, die ohne API-Key funktionieren: Missionen, Kalibrierung,
  * Reflexion, Szenarienauswahl, Sessionstart. Die Simulation selbst braucht
- * einen Key und wird von scripts/smoke.ts geprueft.
+ * einen Key und wird von scripts/smoke.ts geprüft.
  */
 import { chromium } from "playwright";
 
@@ -102,7 +102,7 @@ await step("Vorschlag erscheint mit Begründung", async () => {
 
 await step("Vorschlag folgt einer offenen Mission", async () => {
   // Die erste Mission wurde oben aufgeloest und ist damit nicht mehr offen.
-  // Fuer diesen Test braucht es eine, die offen bleibt.
+  // Für diesen Test braucht es eine, die offen bleibt.
   await page.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
   await page.selectOption("#template", { label: "Level 4: Bei einem Thema bleiben" });
   await page.fill("#trigger", "beim nächsten Gespräch merke, dass ich abschweife");
@@ -125,6 +125,33 @@ await step("Fähigkeiten melden fehlende Datenbasis", async () => {
   if (!text.includes("Noch keine bewerteten Gespräche")) {
     throw new Error("Keine Aussage zur Datenlage der Fähigkeiten");
   }
+});
+
+await step("Veranstaltung anlegen erzeugt eine Vorbereitung", async () => {
+  await page.goto(`${BASE}/event`, { waitUntil: "networkidle" });
+  await page.fill("#title", "Ostdeutscher Unternehmertag");
+  await page.fill("#eventDate", new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10));
+  await page.selectOption("#type", "unternehmertag");
+  await page.fill("#goal", "Drei Betriebe kennenlernen, ein Folgetermin");
+  await page.click('button:has-text("Vorbereitung erzeugen")');
+  await page.waitForTimeout(1200);
+  await page.goto(`${BASE}/event`, { waitUntil: "networkidle" });
+  const text = await page.textContent("main");
+  if (!text.includes("Ostdeutscher Unternehmertag")) throw new Error("Veranstaltung fehlt");
+  if (!text.includes("Trainings davor")) throw new Error("Kein Trainingsplan");
+  if (!text.includes("In 5 Tagen")) throw new Error(`Zeitangabe fehlt`);
+});
+
+await step("Vorbereitung nennt Prinzip-Referenzen", async () => {
+  const text = await page.textContent("main");
+  if (!/\(P\d+\)/.test(text)) throw new Error("Erinnerungen ohne Prinzip-Referenz");
+});
+
+await step("Dashboard zeigt die anstehende Veranstaltung", async () => {
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  const text = await page.textContent("main");
+  if (!text.includes("Steht an")) throw new Error("Kein Hinweis auf dem Dashboard");
+  if (!text.includes("Ostdeutscher Unternehmertag")) throw new Error("Titel fehlt");
 });
 
 await step("Nicht gewinnbare Szenarien sind sichtbar", async () => {

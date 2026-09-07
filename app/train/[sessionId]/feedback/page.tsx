@@ -10,8 +10,8 @@ export const dynamic = "force-dynamic";
 /**
  * Feedback-Ansicht.
  *
- * Regeln aus Prinzip P8, sichtbar umgesetzt: jede Aussage traegt ein woertliches
- * Zitat, es gibt genau einen naechsten Schritt pro Faehigkeit, und die
+ * Regeln aus Prinzip P8, sichtbar umgesetzt: jede Aussage traegt ein wörtliches
+ * Zitat, es gibt genau einen nächsten Schritt pro Fähigkeit, und die
  * Zahlenwerte sind eingeklappt und tragen ihre Datenbasis (Entscheidung E14).
  */
 export default async function FeedbackPage({

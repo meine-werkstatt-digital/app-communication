@@ -236,6 +236,35 @@ der teuerste Aufruf der App. Wer ein Gespräch abbricht, soll dafür nicht zahle
 
 ---
 
+### E22: Die Szenarienauswahl ist eine Regel, kein Modellaufruf. **entschieden**
+Drei Kriterien in fester Reihenfolge: offene Mission, dann wiederholt
+auffälliger Skill in einem anderen Szenario als zuletzt, dann längster Abstand
+seit der letzten Übung. Das zuletzt gespielte Szenario wird nie direkt
+wiederholt, und die Begründung steht sichtbar über dem Vorschlag.
+
+**Warum keine Modellentscheidung:** Bei einem Nutzer und wenigen Dutzend
+Datenpunkten hätte ein Modell nichts, worauf es schließen könnte. Eine Regel
+ist nachvollziehbar, kostenlos, testbar und funktioniert ohne Key.
+
+### E23: Fortschritt ist ein laufender Mittelwert mit Belastbarkeitsangabe. **entschieden**
+Unter drei bewerteten Gesprächen zeigt die App keinen Wert, sondern sagt, dass
+die Datenlage nicht reicht. Zwischen drei und sieben steht "wenig belastbar"
+dabei. Alles Kompliziertere wäre bei dieser Datenmenge Pseudo-Präzision.
+
+### E24: Event Preparation Mode ohne Modellaufruf. **entschieden**
+Welche Fähigkeiten vor einem Unternehmertag zählen, hängt am Veranstaltungstyp,
+nicht an der Tagesform eines Sprachmodells. Die Zuordnung von Typ zu
+Fähigkeiten steht in `src/lib/eventprep.ts`.
+
+**Ausdrücklich als Annahme gekennzeichnet:** Die Zuordnung stammt aus dem
+Kompetenzmodell und der Beschreibung der Veranstaltungstypen, nicht aus einer
+Untersuchung. Sie ist im Code so markiert.
+
+Jede Erinnerung auf der Vorbereitungsseite trägt sichtbar ihre
+Prinzip-Referenz, damit nachvollziehbar bleibt, woher sie kommt.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

@@ -4,7 +4,7 @@
 # Handwerksmarkt, nicht auf Recherche. Sie sind vom Nutzer zu prüfen.
 # Siehe docs/11-nutzerprofil.md.
 #
-# initial_state: 0 bis 10. Der Zustand ist verdeckt und aendert sich pro Zug.
+# initial_state: 0 bis 10. Der Zustand ist verdeckt und ändert sich pro Zug.
 # exit_threshold: fällt interest ODER patience darunter, beendet die Figur
 #   das Gespräch. Das muss passieren können, sonst trainiert der Nutzer
 #   in einer Welt ohne Konsequenzen.
@@ -18,9 +18,9 @@
     Digitalisierungsneigung. Widerlegt, wenn die reale Zielgruppe deutlich
     technikaffiner ist.
   short_description: >
-    Um die 55, Betrieb in dritter Generation. Stolz auf Handwerk und Qualitaet.
+    Um die 55, Betrieb in dritter Generation. Stolz auf Handwerk und Qualität.
     Hält Software für etwas, das Zeit kostet statt spart. Redet gern und
-    ausfuehrlich über Holz, Projekte und früher.
+    ausführlich über Holz, Projekte und früher.
   initial_state:
     openness: 3
     mood: 6
@@ -88,7 +88,7 @@
     niemand nutzt. Diese Gruppe braucht ein anderes Gespräch als die
     unerfahrene Gruppe.
   short_description: >
-    Ende 40, hat vor zwei Jahren ein System eingefuehrt, das im Betrieb nie
+    Ende 40, hat vor zwei Jahren ein System eingeführt, das im Betrieb nie
     angenommen wurde. Reagiert auf Anbieter mit höflicher Distanz. Nicht
     unfreundlich, aber sehr schwer zu öffnen.
   initial_state:
@@ -105,7 +105,7 @@
     patience: 6
   state_dynamics:
     - Wenn der Nutzer nach der Erfahrung mit dem alten System fragt, steigt openness deutlich.
-    - Wenn der Nutzer Versprechen macht, statt zuzuhoeren, fällt interest.
+    - Wenn der Nutzer Versprechen macht, statt zuzuhören, fällt interest.
     - Wenn Einführung und Nutzung durch Mitarbeiter thematisiert wird, steigt interest.
   exit_threshold: 2
   trains_skills: [M2, B2, W2]
@@ -115,7 +115,7 @@
 
 - id: per_bauunternehmer_zeitdruck
   name: Bauunternehmer, 40 Mitarbeiter
-  role: Geschäftsfuehrer
+  role: Geschäftsführer
   assumption: true
   assumption_note: "Annahme: bei dieser Betriebsgröße ist der GF selten operativ, aber stark getaktet."
   short_description: >
@@ -151,7 +151,7 @@
   assumption_note: >
     Annahme: die Person, die den Schmerz täglich erlebt, ist oft nicht die
     formal entscheidungsbefugte. Diese Konstellation ist trainingsrelevant,
-    weil sie eine andere Gesprächsfuehrung verlangt.
+    weil sie eine andere Gesprächsführung verlangt.
   short_description: >
     Um die 45, macht Angebote, Rechnungen, Telefon und Terminplanung. Erlebt
     die Zettelwirtschaft jeden Tag. Sehr offen für das Thema, aber sie
@@ -176,7 +176,7 @@
   trains_skills: [B2, B4, W3]
   training_note: >
     Diese Persona ist eine Falle im besten Sinn: das Gespräch läuft angenehm
-    und fuehrt trotzdem zu nichts, wenn der Nutzer nicht klaert, wer entscheidet.
+    und führt trotzdem zu nichts, wenn der Nutzer nicht klärt, wer entscheidet.
 
 - id: per_nachfolger_offen
   name: Nachfolger im Familienbetrieb
@@ -184,7 +184,7 @@
   assumption: true
   assumption_note: "Annahme: Nachfolgegeneration ist offener, aber oft nicht entscheidungsbefugt."
   short_description: >
-    Anfang 30, technikaffin, sieht die Probleme klar, will veraendern. Vater
+    Anfang 30, technikaffin, sieht die Probleme klar, will verändern. Vater
     ist noch im Betrieb und blockiert. Sehr gesprächig, sehr interessiert,
     aber ohne Budget.
   initial_state:
@@ -211,7 +211,7 @@
   assumption: true
   assumption_note: >
     Annahme: Innungen und Kreishandwerkerschaften sind für diese Zielgruppe
-    relevante Multiplikatoren. Zu bestaetigen.
+    relevante Multiplikatoren. Zu bestätigen.
   short_description: >
     Ende 50, angesehen, kennt sehr viele Betriebe. Wird ständig angesprochen
     und erkennt Verkaufsabsichten sofort. Freundlich, aber distanziert.
@@ -256,10 +256,10 @@
     skepticism: 5
     patience: 3
   state_dynamics:
-    - interest steigt unter keinen Umstaenden über 3.
+    - interest steigt unter keinen Umständen über 3.
     - patience fällt in jedem Zug.
     - Wenn der Nutzer aktiv und freundlich beendet, endet das Gespräch warm.
-    - Wenn der Nutzer weiter Fragen nachlegt, endet es kuehl.
+    - Wenn der Nutzer weiter Fragen nachlegt, endet es kühl.
   exit_threshold: 2
   trains_skills: [W2, M7, Z2]
   training_note: >
@@ -273,7 +273,7 @@
   short_description: >
     Redet viel und gern, meist über sich. Sympathisch, aber schwer zu
     unterbrechen. Stellt kaum Gegenfragen. Das Gespräch kann 20 Minuten
-    dauern, ohne irgendwohin zu fuehren.
+    dauern, ohne irgendwohin zu führen.
   initial_state:
     openness: 7
     mood: 8
@@ -293,7 +293,7 @@
   exit_threshold: 1
   trains_skills: [M7, B1, W3]
   training_note: >
-    Trainiert das Gegenteil des ueblichen Problems: nicht Gespräch aufbauen,
+    Trainiert das Gegenteil des üblichen Problems: nicht Gespräch aufbauen,
     sondern Gespräch steuern und beenden.
 
 - id: per_gruppe_dreier

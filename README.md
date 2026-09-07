@@ -6,7 +6,7 @@ präzisem Feedback und Aufgaben in der echten Welt.
 
 ## Stand
 
-**Phase 5: MVP steht und ist getestet.**
+**Phase 5 abgeschlossen, erste Erweiterungen gebaut.**
 
 | Phase | Status |
 |---|---|
@@ -14,7 +14,8 @@ präzisem Feedback und Aufgaben in der echten Welt.
 | 2. Research, Literature Map, Evidence Map | fertig |
 | 3. Kompetenzmodell | fertig |
 | 4. Knowledge Base Networking und Business | fertig |
-| 5. MVP | Code fertig, Modellpfade noch nicht live geprüft |
+| 5. MVP | fertig |
+| 6. Über den MVP hinaus | Szenarienvorschlag, Fortschritt, Event-Modus |
 
 **Was fehlt:** Simulation und Bewertung sind nie gegen die echte API gelaufen,
 weil in der Entwicklungsumgebung kein API-Key vorhanden war. Beide Pfade sind
@@ -60,7 +61,8 @@ Für `npm run e2e` muss ein Server laufen und Chromium installiert sein
 ```
 app/                 Seiten und API-Routen (Next.js App Router)
   page.tsx           Heute: Kalibrierung, offene Missionen, letzte Gespräche
-  train/             Szenarienauswahl, Gespräch, Feedback mit Replay
+  train/             Szenarienauswahl mit Vorschlag, Gespräch, Feedback mit Replay
+  event/             Vorbereitung auf eine konkrete Veranstaltung
   missions/          Missionen anlegen und auflösen
   reflect/           Reflexion über reale Gespräche
 src/
@@ -80,6 +82,13 @@ scripts/             Seed und Rauchtest
 | Simulation | pro Gesprächszug, gestreamt | Die Figur führt einen verdeckten Zustand mit, der fallen kann. Sinkt Interesse oder Geduld unter die Schwelle, beendet sie das Gespräch. |
 | Bewertung | einmal am Ende | Strukturierte Ausgabe. Bekommt bewusst nicht das Skill-Profil des Nutzers, damit sie nicht findet, was sie erwartet. |
 | Coach | später, alle paar Sessions | Noch nicht gebaut. |
+
+### Was ohne Modell entschieden wird
+
+Zwei Dinge laufen bewusst als Regel, nicht über die API: welches Szenario als
+Nächstes vorgeschlagen wird (offene Mission vor wiederholter Schwäche vor
+längstem Abstand) und welche Trainings vor einer Veranstaltung sinnvoll sind.
+Beides ist damit kostenlos, nachvollziehbar, testbar und funktioniert ohne Key.
 
 ### Was maschinell gemessen wird, ohne Modell
 

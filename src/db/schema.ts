@@ -65,7 +65,7 @@ export const personas = pgTable("personas", {
   /** Verdeckter Startzustand, 0 bis 10 pro Dimension. */
   initialState: jsonb("initial_state").$type<PersonaState>().notNull(),
   stateDynamics: jsonb("state_dynamics").$type<string[]>().default([]),
-  /** Faellt interest oder patience darunter, beendet die Figur das Gespraech. */
+  /** Faellt interest oder patience darunter, beendet die Figur das Gespräch. */
   exitThreshold: integer("exit_threshold").notNull().default(2),
   trainsSkills: jsonb("trains_skills").$type<string[]>().default([]),
   typicalLines: jsonb("typical_lines").$type<string[]>().default([]),
@@ -131,11 +131,11 @@ export const sessionTurns = pgTable("session_turns", {
   turnIndex: integer("turn_index").notNull(),
   speaker: text("speaker").notNull(), // user | persona
   content: text("content").notNull(),
-  /** Ab Tag 1 vorhanden, damit Voice spaeter kein Umbau ist (E1). */
+  /** Ab Tag 1 vorhanden, damit Voice später kein Umbau ist (E1). */
   modality: text("modality").notNull().default("text"),
   responseTimeMs: integer("response_time_ms"),
   personaState: jsonb("persona_state").$type<PersonaState>(),
-  /** Gesetzt, wenn dieser Zug ein Replay eines frueheren Zugs ist. */
+  /** Gesetzt, wenn dieser Zug ein Replay eines früheren Zugs ist. */
   isReplayOf: text("is_replay_of"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
@@ -146,7 +146,7 @@ export const evaluations = pgTable("evaluations", {
   skillId: text("skill_id").notNull(),
   principleId: text("principle_id"),
   observation: text("observation").notNull(),
-  /** Pflichtfeld: ohne woertlichen Beleg keine Feedback-Aussage (P8). */
+  /** Pflichtfeld: ohne wörtlichen Beleg keine Feedback-Aussage (P8). */
   quote: text("quote").notNull(),
   nextStep: text("next_step").notNull(),
   source: text("source").notNull(), // machine | model_judgment
@@ -195,10 +195,25 @@ export const reflections = pgTable("reflections", {
   whatWasHard: text("what_was_hard"),
   outcome: text("outcome"),
   ownFeeling: text("own_feeling"),
-  /** Trainingsform fuer Skill W1 (E15): Einschaetzung gegen Realitaet. */
+  /** Trainingsform für Skill W1 (E15): Einschätzung gegen Realität. */
   readInterestEstimate: integer("read_interest_estimate"),
   readInterestActual: integer("read_interest_actual"),
   readResolvedAt: timestamp("read_resolved_at"),
+});
+
+/**
+ * Anstehende Veranstaltung. Der Kern des Event Preparation Mode: die App weiss,
+ * was ansteht, und richtet Vorschläge und Missionen darauf aus.
+ */
+export const events = pgTable("events", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().default("me"),
+  title: text("title").notNull(),
+  /** messe | unternehmertag | bni | abendveranstaltung | konferenz */
+  type: text("type").notNull(),
+  eventDate: timestamp("event_date").notNull(),
+  goal: text("goal"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
 export const skillProgress = pgTable("skill_progress", {
@@ -207,7 +222,7 @@ export const skillProgress = pgTable("skill_progress", {
   skillId: text("skill_id").notNull(),
   dataPoints: integer("data_points").notNull().default(0),
   estimate: real("estimate"),
-  /** insufficient ist ein gueltiger und haeufiger Zustand. */
+  /** insufficient ist ein gueltiger und häufiger Zustand. */
   confidence: text("confidence").notNull().default("insufficient"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -237,3 +252,4 @@ export type Mission = typeof missions.$inferSelect;
 export type MissionCalibration = typeof missionCalibrations.$inferSelect;
 export type MissionTemplate = typeof missionTemplates.$inferSelect;
 export type Reflection = typeof reflections.$inferSelect;
+export type AppEvent = typeof events.$inferSelect;

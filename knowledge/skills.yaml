@@ -35,7 +35,7 @@
   is_machine_measurable: false
   mvp_scored: false
   negative_indicators:
-    - Eine Pause sofort mit einer neuen Frage fuellen.
+    - Eine Pause sofort mit einer neuen Frage füllen.
     - Nach einer kurzen Antwort das Thema wechseln statt nachzufragen.
 
 - id: M1
@@ -61,7 +61,7 @@
   name: Aufnehmen und Weiterführen
   layer: mechanics
   description: >
-    Auf das reagieren, was tatsaechlich gesagt wurde, statt auf das nächste
+    Auf das reagieren, was tatsächlich gesagt wurde, statt auf das nächste
     geplante Thema.
   why_it_matters: >
     Der zentralste Einzelskill im Modell und der bestbelegte Befund im Feld.
@@ -95,8 +95,8 @@
   mvp_scored: true
   levels:
     beginner: Offene statt geschlossene Fragen stellen.
-    advanced: Eine persönliche Frage früher stellen, als es sich anfuehlt.
-    expert: Fragen gleichmaessig verteilen statt sie als Checkliste abzuarbeiten.
+    advanced: Eine persönliche Frage früher stellen, als es sich anfühlt.
+    expert: Fragen gleichmäßig verteilen statt sie als Checkliste abzuarbeiten.
   common_mistakes:
     - Zu lange oberflaechlich bleiben.
     - Mehrere Fragen in einem Zug stellen.
@@ -141,7 +141,7 @@
   mvp_scored: false
   note: >
     Im MVP nicht bewertet. Ein Sprachmodell kann in einer Textsimulation nicht
-    zuverlaessig beurteilen, ob etwas witzig gewirkt haette. Kommt zurück mit Voice.
+    zuverlaessig beurteilen, ob etwas witzig gewirkt hätte. Kommt zurück mit Voice.
 
 - id: M7
   name: Beenden
@@ -165,7 +165,7 @@
   layer: perception
   description: >
     Vorhersagen, wie eine soziale Situation ausgeht, und die Vorhersage mit der
-    Realitaet abgleichen.
+    Realität abgleichen.
   why_it_matters: >
     Drei unabhaengige Forschungslinien deuten darauf, dass verzerrte Vorhersagen
     das eigentliche Problem sind, nicht fehlende Fähigkeiten.
@@ -222,7 +222,7 @@
   name: Business Transition
   layer: goal
   description: Der Übergang vom persönlichen zum geschäftlichen Gespräch.
-  why_it_matters: Der ausdruecklich wichtigste Einzelwunsch des Nutzers.
+  why_it_matters: Der ausdrücklich wichtigste Einzelwunsch des Nutzers.
   depends_on: [M2, W3]
   principle_ids: [P11, P18]
   trained_by: [simulation, replay, mission]
@@ -231,12 +231,12 @@
   common_mistakes:
     - Zu früh pitchen, bevor ein Problem sichtbar ist.
     - Gar nicht überleiten und das Gespräch als reines Sozialgespräch beenden.
-    - Den Übergang ankuendigen statt ihn zu machen.
+    - Den Übergang ankündigen statt ihn zu machen.
 
 - id: B2
   name: Discovery
   layer: goal
-  description: Ein geschäftliches Problem freilegen, ohne zu verhoeren.
+  description: Ein geschäftliches Problem freilegen, ohne zu verhören.
   why_it_matters: >
     Im Kern M2 mit geschäftlichem Inhalt. Wer im Alltagsgespräch keine gute
     Anschlussfrage findet, findet sie hier erst recht nicht.
