@@ -80,14 +80,18 @@ export async function POST(
           (delta) => controller.enqueue(encoder.encode(delta)),
         );
 
-        await database.insert(schema.sessionTurns).values({
-          id: newId("trn"),
-          sessionId,
-          turnIndex: nextIndex + 1,
-          speaker: "persona",
-          content: result.reply,
-          personaState: result.state,
-        });
+        // Eine leere Antwort waere ein Zug ohne Inhalt: er wuerde das Transkript
+        // verfaelschen und die Kennzahlen mitzaehlen. Lieber gar keinen Zug.
+        if (result.reply.trim().length > 0) {
+          await database.insert(schema.sessionTurns).values({
+            id: newId("trn"),
+            sessionId,
+            turnIndex: nextIndex + 1,
+            speaker: "persona",
+            content: result.reply,
+            personaState: result.state,
+          });
+        }
 
         if (result.endsConversation) {
           await database

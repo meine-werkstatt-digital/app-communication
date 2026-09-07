@@ -87,10 +87,13 @@ export function Chat({
       }
 
       const reply = acc.replace("[[ENDE]]", "").replace(/\[\[FEHLER\]\].*/s, "").trim();
-      setTurns((prev) => [
-        ...prev,
-        { turnIndex: prev.length, speaker: "persona", content: reply },
-      ]);
+      // Bei einem Abbruch kommt kein Text. Dann keine leere Sprechblase zeigen.
+      if (reply) {
+        setTurns((prev) => [
+          ...prev,
+          { turnIndex: prev.length, speaker: "persona", content: reply },
+        ]);
+      }
       setStreaming("");
       if (acc.includes("[[ENDE]]")) setFinished(true);
     } catch (e) {
