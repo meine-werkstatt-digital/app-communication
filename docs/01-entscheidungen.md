@@ -178,6 +178,64 @@ jede Übungssituation geschäftlich sein sollte).
 
 ---
 
+## Beim Bauen des MVP getroffen
+
+### E17: Postgres überall, keine eingebettete Ausweichdatenbank. **entschieden**
+Erst war für die lokale Entwicklung PGlite vorgesehen (Postgres als WebAssembly,
+ohne Serverinstallation). Das wurde verworfen.
+
+**Auslöser:** Server Actions schrieben scheinbar nicht in die Datenbank. Die
+Vermutung war, dass Next.js Actions und Seiten getrennt bündelt und PGlite,
+das nur einen Zugriff pro Verzeichnis verträgt, dadurch zwei Instanzen bekommt.
+
+**Ehrliche Korrektur:** Diese Vermutung war falsch. Die eigentliche Ursache war
+ein alter Serverprozess, der noch auf dem Testport lief. Der Wechsel auf
+Postgres wurde trotzdem behalten, aber aus einem anderen Grund als dem, der ihn
+ausgelöst hat.
+
+**Warum er trotzdem bleibt:** Ein zweiter Datenbankpfad bedeutet zwei
+Verhalten, zwei Fehlerbilder und Tests, die nicht das prüfen, was später läuft.
+PGlite hatte zusätzlich beim harten Beenden eines Prozesses sein
+Datenverzeichnis beschädigt.
+
+**Preis:** Vor dem ersten Start wird eine Postgres-Datenbank gebraucht. Bei
+Neon oder Supabase sind das wenige Minuten.
+
+### E18: Der verdeckte Zustand reist im Antworttext mit. **entschieden**
+Die Figur gibt ihren Zustand in einem Block am Ende ihrer Antwort aus, den der
+Server abschneidet, bevor der Text den Browser erreicht.
+
+**Alternativen:** Strukturierte Ausgabe für die ganze Antwort (dann ist kein
+Textstreaming mehr möglich) oder ein zweiter Modellaufruf pro Zug (verdoppelt
+Latenz und Kosten).
+
+**Absicherung:** Der Filter hält genau so viele Zeichen zurück, wie ein
+angefangener Tag lang sein könnte, plus abschließenden Leerraum. Getestet mit
+Chunkgrößen von 1 bis 64 Zeichen. Fällt der Block aus, bleibt der vorherige
+Zustand stehen.
+
+### E19: Kein Löschen im Eingabefeld, sichtbare Antwortzeit. **entschieden**
+Rücktaste und Entfernen sind im Gesprächsfeld deaktiviert, die Zeit seit dem
+letzten Beitrag läuft sichtbar mit und färbt sich ab 20 Sekunden.
+
+**Begründung:** Tippen erlaubt unbegrenztes Nachdenken, Löschen und
+Umformulieren. Genau die drei Dinge, die ein echtes Gespräch nicht erlaubt.
+Ohne diese Einschränkung trainiert der Nutzer Aufsätze statt Gespräche
+(Risiko R1 in `docs/09-mvp.md`).
+
+**Bekannter Nachteil:** Tippfehler bleiben stehen. Das ist gewollt.
+
+### E20: Zugangscode statt Authentifizierung. **entschieden**
+Ein Code in `APP_ACCESS_CODE`, gesetzt als httpOnly-Cookie. Keine Registrierung,
+keine Rollen, kein Passwort-Reset. Ein Nutzer braucht nicht mehr. Leerer Wert
+schaltet den Schutz ab, was nur lokal sinnvoll ist.
+
+### E21: Bewertung startet nicht automatisch. **entschieden**
+Nach dem Gespräch steht ein Knopf, kein automatischer Lauf. Die Bewertung ist
+der teuerste Aufruf der App. Wer ein Gespräch abbricht, soll dafür nicht zahlen.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

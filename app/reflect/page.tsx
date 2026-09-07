@@ -1,0 +1,84 @@
+import { desc } from "drizzle-orm";
+import { db, schema } from "@/db";
+import { CreateReflectionForm, ResolveReadForm } from "./forms";
+
+export const dynamic = "force-dynamic";
+
+export default async function ReflectPage() {
+  const database = db();
+  const reflections = await database
+    .select()
+    .from(schema.reflections)
+    .orderBy(desc(schema.reflections.occurredAt))
+    .limit(20);
+
+  const open = reflections.filter(
+    (r) => r.readInterestEstimate !== null && r.readResolvedAt === null,
+  );
+  const resolved = reflections.filter((r) => r.readResolvedAt !== null);
+
+  const gaps = resolved
+    .filter((r) => r.readInterestEstimate !== null && r.readInterestActual !== null)
+    .map((r) => Math.abs((r.readInterestEstimate as number) - (r.readInterestActual as number)));
+  const avgGap = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : null;
+
+  return (
+    <main>
+      <h2>Reales Gespräch festhalten</h2>
+      <div className="card">
+        <CreateReflectionForm />
+      </div>
+
+      <h2>Einschätzung nachtragen ({open.length})</h2>
+      <p className="muted">
+        Signalerkennung wird ausschließlich hier trainiert, nie in der Simulation. Ein
+        Sprachmodell kann Interesse einer echten Person nicht darstellen. Deine eigene
+        Einschätzung gegen das tatsächliche Ergebnis kann das.
+      </p>
+      {open.length === 0 && <p className="empty">Nichts offen.</p>}
+      {open.map((r) => (
+        <div className="card" key={r.id}>
+          <p>
+            {r.situation} · <span className="muted">{r.personRole}</span>
+          </p>
+          <p className="muted">Du hast das Interesse damals auf {r.readInterestEstimate} von 10 geschätzt.</p>
+          <ResolveReadForm reflectionId={r.id} />
+        </div>
+      ))}
+
+      <h2>Einschätzung gegen Realität</h2>
+      <div className="card">
+        {avgGap === null ? (
+          <p className="muted">
+            Noch keine aufgelöste Einschätzung. Ab drei Fällen sage ich etwas dazu.
+          </p>
+        ) : gaps.length < 3 ? (
+          <p className="muted">
+            Basis: {gaps.length} Fälle. Zu wenig für eine Aussage über dein Muster.
+          </p>
+        ) : (
+          <p>
+            Deine Einschätzung des Interesses liegt im Schnitt {avgGap.toFixed(1)} Punkte
+            daneben. Basis: {gaps.length} Fälle{gaps.length < 8 ? ", wenig belastbar" : ""}.
+          </p>
+        )}
+      </div>
+
+      <h2>Frühere Notizen</h2>
+      {reflections.length === 0 && <p className="empty">Noch nichts festgehalten.</p>}
+      {reflections.map((r) => (
+        <div className="card" key={r.id}>
+          <p className="muted">
+            {new Date(r.occurredAt).toLocaleDateString("de-DE")} · {r.personRole}
+          </p>
+          <p>{r.situation}</p>
+          {r.whatWasHard && (
+            <p className="muted">
+              <strong>Schwierig:</strong> {r.whatWasHard}
+            </p>
+          )}
+        </div>
+      ))}
+    </main>
+  );
+}

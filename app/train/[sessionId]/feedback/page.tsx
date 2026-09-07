@@ -1,0 +1,154 @@
+import { asc, eq, inArray } from "drizzle-orm";
+import { notFound } from "next/navigation";
+import { db, schema } from "@/db";
+import { computeMetrics } from "@/engine/metrics";
+import { startReplay } from "@/lib/actions";
+import { RunEvaluation } from "./client";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Feedback-Ansicht.
+ *
+ * Regeln aus Prinzip P8, sichtbar umgesetzt: jede Aussage traegt ein woertliches
+ * Zitat, es gibt genau einen naechsten Schritt pro Faehigkeit, und die
+ * Zahlenwerte sind eingeklappt und tragen ihre Datenbasis (Entscheidung E14).
+ */
+export default async function FeedbackPage({
+  params,
+}: {
+  params: Promise<{ sessionId: string }>;
+}) {
+  const { sessionId } = await params;
+  const database = db();
+
+  const session = await database.query.userSessions.findFirst({
+    where: eq(schema.userSessions.id, sessionId),
+  });
+  if (!session) notFound();
+
+  const [scenario, turns, findings, skills] = await Promise.all([
+    database.query.scenarios.findFirst({ where: eq(schema.scenarios.id, session.scenarioId) }),
+    database.query.sessionTurns.findMany({
+      where: eq(schema.sessionTurns.sessionId, sessionId),
+      orderBy: asc(schema.sessionTurns.turnIndex),
+    }),
+    database.query.evaluations.findMany({ where: eq(schema.evaluations.sessionId, sessionId) }),
+    database.query.skills.findMany({ where: inArray(schema.skills.id, session.targetSkillIds) }),
+  ]);
+  if (!scenario) notFound();
+
+  const metrics = computeMetrics(
+    turns.map((t) => ({ speaker: t.speaker as "user" | "persona", content: t.content })),
+  );
+  const skillName = (id: string) => skills.find((s) => s.id === id)?.name ?? id;
+  const userTurns = metrics.userTurnCount;
+
+  return (
+    <main>
+      <h2>Feedback: {scenario.title}</h2>
+
+      {session.endedBy === "persona_exit" && (
+        <div className="notice">
+          Die Figur hat das Gespräch selbst beendet. Interesse oder Geduld sind unter die
+          Schwelle gefallen.
+        </div>
+      )}
+
+      <h2>Gemessen</h2>
+      <div className="card">
+        <p className="muted">
+          Diese Werte sind gerechnet, nicht geschätzt. Sie stammen aus dem Transkript.
+        </p>
+        <ul>
+          <li>
+            Anschlussfragen:{" "}
+            {metrics.followUp.ratio === null
+              ? "keine Frage gestellt"
+              : `${metrics.followUp.followUpQuestions} von ${metrics.followUp.totalQuestions}`}
+          </li>
+          <li>
+            Boomerasking:{" "}
+            {metrics.boomerasking.length === 0
+              ? "nicht erkannt"
+              : `${metrics.boomerasking.length} mal`}
+          </li>
+          <li>
+            Redeanteil:{" "}
+            {metrics.talkShare.share === null
+              ? "kein Gespräch"
+              : `${Math.round(metrics.talkShare.share * 100)} Prozent`}
+          </li>
+          <li>
+            Beiträge über dich selbst:{" "}
+            {metrics.selfDisclosureRate === null
+              ? "keine"
+              : `${Math.round(metrics.selfDisclosureRate * 100)} Prozent deiner Beiträge`}
+          </li>
+        </ul>
+        {userTurns < 4 && (
+          <p className="muted">
+            Nur {userTurns} eigene Beiträge. Für belastbare Aussagen ist das wenig.
+          </p>
+        )}
+      </div>
+
+      <h2>Bewertung</h2>
+      {findings.length === 0 ? (
+        <div className="card">
+          <p>Noch nicht ausgewertet.</p>
+          <RunEvaluation sessionId={sessionId} />
+        </div>
+      ) : (
+        findings.map((f) => (
+          <div className="card" key={f.id}>
+            <h3>{skillName(f.skillId)}</h3>
+            <p>{f.observation}</p>
+            <div className="quote">„{f.quote}“</div>
+            <p>
+              <strong>Nächster Schritt:</strong> {f.nextStep}
+            </p>
+
+            {f.replayFromTurn !== null && (
+              <form action={startReplay}>
+                <input type="hidden" name="sessionId" value={sessionId} />
+                <input type="hidden" name="fromTurn" value={f.replayFromTurn} />
+                <button className="secondary" type="submit">
+                  Ab Beitrag {f.replayFromTurn} neu spielen
+                </button>
+              </form>
+            )}
+
+            <details className="scores">
+              <summary>Zahlenwert anzeigen</summary>
+              <p className="muted">
+                {f.score !== null ? `${f.score.toFixed(1)} von 10` : "kein Wert"} · Sicherheit:{" "}
+                {f.confidence} · Basis: dieses eine Gespräch mit {userTurns} eigenen Beiträgen,
+                {userTurns < 8 ? " wenig belastbar." : " eingeschränkt belastbar."}
+              </p>
+            </details>
+          </div>
+        ))
+      )}
+
+      <h2>Transkript</h2>
+      <div className="chat">
+        {turns.map((t) => (
+          <div className={`bubble ${t.speaker}`} key={t.id}>
+            <span className="idx">
+              [{t.turnIndex}]
+              {t.responseTimeMs ? ` · ${Math.round(t.responseTimeMs / 1000)}s` : ""}
+            </span>
+            {t.content}
+          </div>
+        ))}
+      </div>
+
+      <p style={{ marginTop: 24 }}>
+        <a className="button" href="/missions">
+          Jetzt eine Mission für die echte Welt
+        </a>
+      </p>
+    </main>
+  );
+}

@@ -1,5 +1,9 @@
 # MVP
 
+**Status: gebaut.** 38 Unit-Tests, 9 Browsertests, alle grün. Simulation und
+Bewertung sind noch nie gegen die echte API gelaufen, siehe Abschnitt am Ende.
+
+
 ## Die Leitfrage
 
 > Was ist die kleinste Version dieser Anwendung, mit der innerhalb weniger Tage
@@ -166,3 +170,35 @@ für menschzentrierte Kommunikation überlegen.
 
 Deshalb ist der MVP nicht simulationszentriert. Die Simulation ist ein Zulieferer
 für die reale Welt.
+
+
+---
+
+## Was tatsächlich geprüft ist
+
+| Bereich | Wie geprüft | Ergebnis |
+|---|---|---|
+| Metriken (Anschlussfragen, Boomerasking, Redeanteil, Selbstoffenbarung) | 16 Unit-Tests | grün |
+| Kalibrierungsauswertung inklusive Unsicherheitsangabe | 4 Unit-Tests | grün |
+| Streamfilter für den verdeckten Zustand | 14 Unit-Tests, Chunkgrößen 1 bis 64 | grün |
+| Aufbereitung der Messwerte für die Bewertung | 4 Unit-Tests | grün |
+| Missionen anlegen, Pflichtformat, Auflösen | Browsertest | grün |
+| Reflexion mit Rolle statt Name | Browsertest | grün |
+| Szenarienauswahl, Sessionstart, Gesprächsansicht | Browsertest | grün |
+| Verständliche Meldung bei fehlendem API-Key | Browsertest | grün |
+| Zugangscode: Umleitung, falscher Code, Cookie httpOnly | manuell mit curl | grün |
+| **Simulation gegen die echte API** | **nicht geprüft** | kein Key in der Entwicklungsumgebung |
+| **Bewertung gegen die echte API** | **nicht geprüft** | dito |
+
+Für die beiden offenen Punkte gibt es `npm run smoke`. Das Skript führt ein
+kurzes Gespräch gegen die Persona "Dachdecker, ausgelastet", zeigt nach jedem
+Zug den verdeckten Zustand, bewertet das Gespräch und prüft am Ende, ob jeder
+Beleg wörtlich im Transkript steht.
+
+Drei Dinge sind dabei besonders zu beobachten:
+
+1. **Fällt der Zustand tatsächlich?** Wenn Interesse und Geduld über vier Züge
+   nicht sinken, ist die Simulation zu nett und Risiko R2 ist real.
+2. **Sind die Zitate echt?** Erfundene Belege wären der schwerste mögliche
+   Fehler der Feedback-Engine, weil sie das ganze Prinzip aushebeln.
+3. **Beendet die Figur das Gespräch, wenn sie soll?** Das Skript zeigt es an.

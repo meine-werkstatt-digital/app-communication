@@ -1,7 +1,7 @@
 # Architektur
 
-**Status: Hypothese. Noch nicht entschieden.**
-Wird vor der Implementierung final festgelegt.
+**Status: umgesetzt.** Der Stack unten ist gebaut und läuft.
+Abweichungen von der ursprünglichen Hypothese sind als solche gekennzeichnet.
 
 ---
 
@@ -23,11 +23,11 @@ Wird vor der Implementierung final festgelegt.
 | Baustein | Vorschlag | Begründung |
 |---|---|---|
 | Framework | Next.js (App Router), TypeScript | Ein Deployment für Frontend und Backend, Streaming eingebaut, funktioniert im Smartphone-Browser ohne Extraarbeit, gut mit Claude Code bearbeitbar |
-| UI | Tailwind plus schlankes Komponentenset | schnell, wenige Abhängigkeiten |
-| Datenbank | Postgres | braucht JSON-Felder (Gesprächsverläufe) und relationale Verknüpfung (Quelle, Prinzip, Skill, Übung, Bewertungskriterium). Beides kann Postgres nativ |
+| UI | einfaches CSS, kein Framework | **Abweichung von der Hypothese.** Tailwind wäre eine Abhängigkeit plus Build-Konfiguration für eine App mit sechs Seiten. Eine Datei mit CSS-Variablen reicht und unterstützt hellen wie dunklen Modus |
+| Datenbank | Postgres, überall | braucht JSON-Felder (Gesprächsverläufe) und relationale Verknüpfung. Bewusst keine eingebettete Ausweichdatenbank für die Entwicklung, siehe E17 |
 | DB-Zugriff | Drizzle | schlanker als Prisma, ausreichend |
 | AI | Anthropic API mit Streaming | direkt, ohne Framework-Zwischenschicht. Ausdrücklich kein LangChain: das wäre die unnötige Komplexität, die ausgeschlossen wurde |
-| Auth | im MVP ein einziger Zugangscode | ein Nutzer. Volle Auth-Infrastruktur ist Overhead ohne Nutzen |
+| Auth | ein Zugangscode als httpOnly-Cookie | ein Nutzer. Volle Auth-Infrastruktur ist Overhead ohne Nutzen. Umgesetzt in `middleware.ts`, siehe E20 |
 | Deployment | ein Anbieter mit EU-Region | Entscheidung E2 |
 | Mobil | responsive plus PWA-Manifest | vom Handy installierbar. Nativer Wrapper bleibt möglich, wird vermutlich nie nötig |
 
@@ -46,7 +46,12 @@ Läuft pro Gesprächszug, gestreamt.
 
 **Bekommt:** Persona-Definition, Szenario, verdeckten Zustand, Gesprächsverlauf
 **Gibt zurück:** die nächste Äußerung der Figur, plus eine verdeckte
-Zustandsaktualisierung
+Zustandsaktualisierung.
+
+**Umsetzung:** Der Zustand reist in einem Block am Ende des Antworttexts mit,
+den der Server abschneidet, bevor der Text den Browser erreicht (E18). Der
+Filter in `src/engine/simulation.ts` hält genau so viele Zeichen zurück, wie
+ein angefangener Tag lang sein könnte. Getestet mit Chunkgrößen von 1 bis 64.
 
 Verdeckter Zustand pro Persona:
 ```
@@ -76,6 +81,10 @@ den Zustandsverlauf der Figur
 Beobachtung, wörtliches Beleg-Zitat aus dem Nutzertext, Prinzip-Referenz.
 Plus die Replay-Marker.
 
+**Umsetzung:** Strukturierte Ausgabe gegen ein Zod-Schema. Das Zitat ist
+Pflichtfeld auf Schemaebene, eine Bewertung ohne Beleg kann also gar nicht
+entstehen. Startet nicht automatisch, sondern auf Knopfdruck (E21).
+
 **Bekommt ausdrücklich nicht:** das Skill-Profil und die Historie. Sonst neigt
 das Modell dazu, das zu finden, was es erwartet.
 
@@ -88,6 +97,18 @@ Selten, etwa wöchentlich oder alle fünf Sessions.
 **Ausdrücklich erlaubte Ausgabe:** "Dafür reichen die Daten noch nicht."
 Muss im Prompt stehen und in der UI darstellbar sein, sonst entstehen erfundene
 Muster.
+
+### Was vor den Modellaufruf gehört
+
+Anschlussfragenquote, Boomerasking, Redeanteil und Selbstoffenbarung werden in
+`src/engine/metrics.ts` aus dem Transkript gerechnet, ohne Modell. Diese Werte
+gehen als feststehende Tatsachen in den Evaluation Call, mit der ausdrücklichen
+Anweisung, ihnen nicht zu widersprechen. Das nimmt dem Modell die Schätzung ab
+und macht die Bewertung reproduzierbar.
+
+Bewusste Grenze: die Bezugserkennung arbeitet mit Wortüberlappung, nicht mit
+Semantik. Ein hoher Wert ist aussagekräftig, ein niedriger nicht zwingend ein
+Fehler. Das steht im Code und muss auch so kommuniziert werden.
 
 ### Keine vierte Recommendation Engine
 Die Übungsauswahl ist eine Regel von etwa zwanzig Zeilen plus dem Coach Call.

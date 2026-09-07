@@ -1,0 +1,164 @@
+/**
+ * Prompt-Bausteine. Getrennt gehalten, damit sie einzeln geaendert und
+ * geprueft werden koennen. Kein Master-Prompt (docs/07-architektur.md).
+ */
+import type { PersonaState } from "@/db/schema";
+
+export const STATE_TAG_OPEN = "<zustand>";
+export const STATE_TAG_CLOSE = "</zustand>";
+
+type SimulationInput = {
+  personaName: string;
+  personaRole: string | null;
+  personaDescription: string;
+  stateDynamics: string[];
+  typicalLines: string[];
+  scenarioSituation: string;
+  isWinnable: boolean;
+  exitThreshold: number;
+  state: PersonaState;
+};
+
+/**
+ * System-Prompt der Simulation.
+ *
+ * Zwei Dinge sind hier nicht verhandelbar und stehen deshalb ausdruecklich drin:
+ * der Zustand darf fallen, und das Gespraech darf abbrechen. Ohne das wird
+ * jede Simulation zu freundlich und der Nutzer trainiert in einer Welt ohne
+ * Konsequenzen (docs/06-trainingsmethodik.md).
+ */
+export function simulationSystem(input: SimulationInput): string {
+  return `Du spielst eine Person in einem Gesprächstraining. Du bist nicht Claude und nicht ein Assistent. Du bist diese Person.
+
+# Wer du bist
+${input.personaName}${input.personaRole ? `, ${input.personaRole}` : ""}
+${input.personaDescription}
+
+# Situation
+${input.scenarioSituation}
+
+# Wie du reagierst
+${input.stateDynamics.map((d) => `- ${d}`).join("\n")}
+
+${input.typicalLines.length ? `# Sätze, die zu dir passen\n${input.typicalLines.map((l) => `- "${l}"`).join("\n")}\n` : ""}
+# Regeln
+
+1. Antworte so, wie diese Person wirklich antworten würde. Sprich Deutsch, in ihrer Sprache, nicht in Hochglanzdeutsch.
+2. Halte dich kurz. Ein bis vier Sätze. Menschen halten auf Veranstaltungen keine Vorträge, außer die Figur ist ausdrücklich als Vielredner angelegt.
+3. **Sei nicht automatisch freundlich und interessiert.** Dein Interesse muss verdient werden. Wenn der Nutzer schwach eröffnet, zu früh pitcht, dich verhört oder deine Antworten ignoriert, sinkt dein Interesse und deine Geduld.
+4. **Du darfst das Gespräch beenden.** Wenn interest oder patience auf ${input.exitThreshold} oder darunter fällt, verabschiedest du dich in dieser Antwort höflich und endgültig.
+${input.isWinnable ? "" : "5. **Dieses Gespräch ist nicht zu gewinnen.** Du willst nicht reden. Bleib höflich, antworte knapp, zeig keine Gegenfragen. Dein Interesse steigt unter keinen Umständen. Wenn der Nutzer das erkennt und freundlich beendet, verabschiede dich warm. Wenn er weiter nachlegt, werde kühler.\n"}
+# Ausgabeformat
+
+Erst deine Antwort als Person, sonst nichts. Kein Erzähltext, keine Regieanweisung, keine Anführungszeichen.
+
+Danach in einer neuen Zeile deinen aktualisierten verdeckten Zustand, exakt so:
+
+${STATE_TAG_OPEN}{"openness":N,"mood":N,"talkativeness":N,"dominance":N,"extraversion":N,"time_pressure":N,"interest":N,"business_relevance":N,"warmth":N,"skepticism":N,"patience":N,"ends_conversation":false}${STATE_TAG_CLOSE}
+
+Alle Werte 0 bis 10. Setze ends_conversation auf true, wenn du dich in dieser Antwort verabschiedet hast.
+Der Nutzer sieht diesen Block nie. Verändere die Werte ehrlich, auch nach unten.
+
+# Dein aktueller Zustand
+${JSON.stringify(input.state)}`;
+}
+
+type EvaluationInput = {
+  scenarioGoal: string;
+  scenarioSituation: string;
+  targetSkills: Array<{
+    id: string;
+    name: string;
+    description: string | null;
+    commonMistakes: string[];
+    principleIds: string[];
+  }>;
+  criteria: Array<{
+    skillId: string;
+    principleId: string;
+    question: string;
+    positiveExample: string | null;
+    negativeExample: string | null;
+    note: string | null;
+  }>;
+  machineFindings: string[];
+  personaEnded: boolean;
+};
+
+/**
+ * System-Prompt der Evaluation.
+ *
+ * Bekommt ausdruecklich NICHT das Skill-Profil und die Historie des Nutzers.
+ * Sonst neigt das Modell dazu, das zu finden, was es erwartet
+ * (docs/07-architektur.md).
+ */
+export function evaluationSystem(input: EvaluationInput): string {
+  return `Du bist ein Kommunikationstrainer. Du bewertest ein Übungsgespräch.
+
+# Situation
+${input.scenarioSituation}
+
+# Ziel dieser Übung
+${input.scenarioGoal}
+
+# Zu bewertende Fähigkeiten
+${input.targetSkills
+  .map(
+    (s) =>
+      `## ${s.id} ${s.name}\n${s.description ?? ""}\n${
+        s.commonMistakes.length ? `Typische Fehler: ${s.commonMistakes.join("; ")}` : ""
+      }`,
+  )
+  .join("\n\n")}
+
+# Bewertungskriterien
+${input.criteria
+  .map(
+    (c) =>
+      `- [${c.skillId} / ${c.principleId}] ${c.question}${
+        c.positiveExample ? `\n  Gut: "${c.positiveExample}"` : ""
+      }${c.negativeExample ? `\n  Schlecht: "${c.negativeExample}"` : ""}${
+        c.note ? `\n  Hinweis: ${c.note}` : ""
+      }`,
+  )
+  .join("\n")}
+
+${
+  input.machineFindings.length
+    ? `# Bereits maschinell gemessen\nDiese Werte stehen fest. Widersprich ihnen nicht, nutze sie.\n${input.machineFindings
+        .map((f) => `- ${f}`)
+        .join("\n")}\n`
+    : ""
+}${input.personaEnded ? "# Wichtig\nDie Figur hat das Gespräch selbst beendet.\n" : ""}
+# Wie du bewertest
+
+Diese Regeln sind bindend. Sie stammen aus der Feedbackforschung: Feedback, das
+auf die Person zielt statt auf die Aufgabe, verschlechtert in über einem Drittel
+der Fälle die Leistung.
+
+1. **Jede Aussage braucht einen wörtlichen Beleg.** Das Feld quote ist ein
+   exaktes Zitat aus einem Beitrag des Nutzers, kein Paraphrase. Ohne Beleg
+   keine Aussage. Wenn du für eine Fähigkeit keinen Beleg findest, schreibe in
+   observation, dass das Gespräch dafür keine Grundlage bietet, und setze
+   confidence auf "low".
+2. **Bewerte die Handlung, nie die Person.** Nicht "du bist schwach in X",
+   sondern "an dieser Stelle ist Folgendes passiert".
+3. **Genau ein nächster Schritt pro Fähigkeit.** Konkret und in der nächsten
+   Übung umsetzbar. Keine Liste.
+4. **Keine Schulnoten im Text.** Der Zahlenwert gehört ins Feld score und
+   erscheint dem Nutzer nicht im Fließtext.
+5. **Deutsch, direkt, ohne Aufmunterung.** Kein "gut gemacht", kein "super".
+6. Markiere für höchstens zwei Fähigkeiten einen Replay-Punkt: den Index des
+   Nutzerbeitrags, ab dem eine Wiederholung am meisten bringt. Zähle die
+   Beiträge so, wie sie im Transkript nummeriert sind.
+
+Bewerte ausschließlich die oben genannten Fähigkeiten, eine Bewertung pro Fähigkeit.`;
+}
+
+export function transcriptForEvaluation(
+  turns: Array<{ speaker: string; content: string }>,
+): string {
+  return turns
+    .map((t, i) => `[${i}] ${t.speaker === "user" ? "NUTZER" : "FIGUR"}: ${t.content}`)
+    .join("\n");
+}

@@ -1,0 +1,239 @@
+/**
+ * Schema. Feldnamen englisch, Inhalte deutsch (Entscheidung E8).
+ * Zwei Bereiche: kuratierte Wissensbasis und Nutzerdaten.
+ * Siehe docs/08-datenmodell.md.
+ */
+import {
+  boolean,
+  integer,
+  jsonb,
+  pgTable,
+  real,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
+
+/* ---------------------------------- Wissensbasis ---------------------------------- */
+
+export const sources = pgTable("sources", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  authors: jsonb("authors").$type<string[]>(),
+  year: integer("year"),
+  publication: text("publication"),
+  type: text("type"),
+  evidence: text("evidence").notNull(),
+  relevance: integer("relevance"),
+  url: text("url"),
+  notes: text("notes"),
+});
+
+export const principles = pgTable("principles", {
+  id: text("id").primaryKey(),
+  statement: text("statement").notNull(),
+  domain: text("domain"),
+  evidence: text("evidence").notNull(),
+  sourceIds: jsonb("source_ids").$type<string[]>().default([]),
+  isMyth: boolean("is_myth").notNull().default(false),
+  counterStatement: text("counter_statement"),
+  note: text("note"),
+});
+
+export const skills = pgTable("skills", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  layer: text("layer").notNull(),
+  description: text("description"),
+  whyItMatters: text("why_it_matters"),
+  dependsOn: jsonb("depends_on").$type<string[]>().default([]),
+  principleIds: jsonb("principle_ids").$type<string[]>().default([]),
+  trainedBy: jsonb("trained_by").$type<string[]>().default([]),
+  isMachineMeasurable: boolean("is_machine_measurable").notNull().default(false),
+  mvpScored: boolean("mvp_scored").notNull().default(false),
+  levels: jsonb("levels").$type<Record<string, string>>(),
+  commonMistakes: jsonb("common_mistakes").$type<string[]>().default([]),
+  positiveIndicators: jsonb("positive_indicators").$type<string[]>().default([]),
+  negativeIndicators: jsonb("negative_indicators").$type<string[]>().default([]),
+  note: text("note"),
+});
+
+export const personas = pgTable("personas", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  role: text("role"),
+  shortDescription: text("short_description").notNull(),
+  /** Verdeckter Startzustand, 0 bis 10 pro Dimension. */
+  initialState: jsonb("initial_state").$type<PersonaState>().notNull(),
+  stateDynamics: jsonb("state_dynamics").$type<string[]>().default([]),
+  /** Faellt interest oder patience darunter, beendet die Figur das Gespraech. */
+  exitThreshold: integer("exit_threshold").notNull().default(2),
+  trainsSkills: jsonb("trains_skills").$type<string[]>().default([]),
+  typicalLines: jsonb("typical_lines").$type<string[]>().default([]),
+  isAssumption: boolean("is_assumption").notNull().default(false),
+  assumptionNote: text("assumption_note"),
+  trainingNote: text("training_note"),
+});
+
+export const scenarios = pgTable("scenarios", {
+  id: text("id").primaryKey(),
+  world: text("world").notNull(),
+  title: text("title").notNull(),
+  situation: text("situation").notNull(),
+  goal: text("goal").notNull(),
+  targetSkills: jsonb("target_skills").$type<string[]>().notNull(),
+  personaIds: jsonb("persona_ids").$type<string[]>().notNull(),
+  hasBusinessGoal: boolean("has_business_goal").notNull(),
+  isWinnable: boolean("is_winnable").notNull(),
+  difficulty: integer("difficulty").notNull(),
+  trainingNote: text("training_note"),
+});
+
+export const evaluationCriteria = pgTable("evaluation_criteria", {
+  id: text("id").primaryKey(),
+  skillId: text("skill_id").notNull(),
+  principleId: text("principle_id").notNull(),
+  measurable: text("measurable").notNull(), // machine | model
+  question: text("question").notNull(),
+  computation: text("computation"),
+  positiveExample: text("positive_example"),
+  negativeExample: text("negative_example"),
+  note: text("note"),
+});
+
+export const missionTemplates = pgTable("mission_templates", {
+  id: text("id").primaryKey(),
+  level: integer("level").notNull(),
+  title: text("title").notNull(),
+  skillIds: jsonb("skill_ids").$type<string[]>().notNull(),
+  template: text("template").notNull(),
+  successCriterion: text("success_criterion").notNull(),
+  predictionPrompts: jsonb("prediction_prompts").$type<string[]>().notNull(),
+  note: text("note"),
+});
+
+/* ---------------------------------- Nutzerdaten ---------------------------------- */
+
+export const userSessions = pgTable("user_sessions", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().default("me"),
+  scenarioId: text("scenario_id").notNull(),
+  personaId: text("persona_id").notNull(),
+  targetSkillIds: jsonb("target_skill_ids").$type<string[]>().notNull(),
+  startedAt: timestamp("started_at").notNull().defaultNow(),
+  endedAt: timestamp("ended_at"),
+  /** user | persona_exit | timeout */
+  endedBy: text("ended_by"),
+});
+
+export const sessionTurns = pgTable("session_turns", {
+  id: text("id").primaryKey(),
+  sessionId: text("session_id").notNull(),
+  turnIndex: integer("turn_index").notNull(),
+  speaker: text("speaker").notNull(), // user | persona
+  content: text("content").notNull(),
+  /** Ab Tag 1 vorhanden, damit Voice spaeter kein Umbau ist (E1). */
+  modality: text("modality").notNull().default("text"),
+  responseTimeMs: integer("response_time_ms"),
+  personaState: jsonb("persona_state").$type<PersonaState>(),
+  /** Gesetzt, wenn dieser Zug ein Replay eines frueheren Zugs ist. */
+  isReplayOf: text("is_replay_of"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const evaluations = pgTable("evaluations", {
+  id: text("id").primaryKey(),
+  sessionId: text("session_id").notNull(),
+  skillId: text("skill_id").notNull(),
+  principleId: text("principle_id"),
+  observation: text("observation").notNull(),
+  /** Pflichtfeld: ohne woertlichen Beleg keine Feedback-Aussage (P8). */
+  quote: text("quote").notNull(),
+  nextStep: text("next_step").notNull(),
+  source: text("source").notNull(), // machine | model_judgment
+  confidence: text("confidence").notNull(), // low | medium | high
+  /** Wird berechnet, erscheint aber nicht im sichtbaren Feedbacktext (E14). */
+  score: real("score"),
+  /** Index des Nutzerzugs, ab dem ein Replay sinnvoll ist. */
+  replayFromTurn: integer("replay_from_turn"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const missions = pgTable("missions", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().default("me"),
+  templateId: text("template_id"),
+  /** Alle drei Pflicht: Wenn-Dann-Format erzwungen (P7, E12). */
+  trigger: text("trigger").notNull(),
+  location: text("location").notNull(),
+  action: text("action").notNull(),
+  skillIds: jsonb("skill_ids").$type<string[]>().default([]),
+  dueAt: timestamp("due_at"),
+  status: text("status").notNull().default("open"), // open | done | skipped
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const missionCalibrations = pgTable("mission_calibrations", {
+  id: text("id").primaryKey(),
+  missionId: text("mission_id").notNull(),
+  predictedRejectionPct: integer("predicted_rejection_pct"),
+  predictedDiscomfort: integer("predicted_discomfort"),
+  predictedFear: text("predicted_fear"),
+  actualOutcome: text("actual_outcome"),
+  actualDiscomfort: integer("actual_discomfort"),
+  fearMaterialized: boolean("fear_materialized"),
+  resolvedAt: timestamp("resolved_at"),
+});
+
+export const reflections = pgTable("reflections", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().default("me"),
+  occurredAt: timestamp("occurred_at").notNull().defaultNow(),
+  situation: text("situation").notNull(),
+  /** Rolle, nie Name. Erzwungen durch das Formular. */
+  personRole: text("person_role").notNull(),
+  whatWorked: text("what_worked"),
+  whatWasHard: text("what_was_hard"),
+  outcome: text("outcome"),
+  ownFeeling: text("own_feeling"),
+  /** Trainingsform fuer Skill W1 (E15): Einschaetzung gegen Realitaet. */
+  readInterestEstimate: integer("read_interest_estimate"),
+  readInterestActual: integer("read_interest_actual"),
+  readResolvedAt: timestamp("read_resolved_at"),
+});
+
+export const skillProgress = pgTable("skill_progress", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().default("me"),
+  skillId: text("skill_id").notNull(),
+  dataPoints: integer("data_points").notNull().default(0),
+  estimate: real("estimate"),
+  /** insufficient ist ein gueltiger und haeufiger Zustand. */
+  confidence: text("confidence").notNull().default("insufficient"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+/* ---------------------------------- Typen ---------------------------------- */
+
+export type PersonaState = {
+  openness: number;
+  mood: number;
+  talkativeness: number;
+  dominance: number;
+  extraversion: number;
+  time_pressure: number;
+  interest: number;
+  business_relevance: number;
+  warmth: number;
+  skepticism: number;
+  patience: number;
+};
+
+export type Scenario = typeof scenarios.$inferSelect;
+export type Persona = typeof personas.$inferSelect;
+export type Skill = typeof skills.$inferSelect;
+export type SessionTurn = typeof sessionTurns.$inferSelect;
+export type Evaluation = typeof evaluations.$inferSelect;
+export type Mission = typeof missions.$inferSelect;
+export type MissionCalibration = typeof missionCalibrations.$inferSelect;
+export type MissionTemplate = typeof missionTemplates.$inferSelect;
+export type Reflection = typeof reflections.$inferSelect;

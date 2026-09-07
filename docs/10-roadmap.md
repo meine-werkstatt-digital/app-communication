@@ -39,7 +39,7 @@ trainiert wird.
 
 ---
 
-## Jetzt: Phase 5, MVP bauen
+## Erledigt: Phase 5, MVP gebaut
 
 Umfang siehe `docs/09-mvp.md`. Erst hier Code.
 
@@ -53,6 +53,23 @@ Reihenfolge innerhalb der Phase:
 
 Punkte 5 und 6 sind die einfachsten und gleichzeitig die wirksamsten. Falls die
 Zeit knapp wird, werden sie zuerst gebaut, nicht zuletzt.
+
+**Stand:** Alle sechs Punkte sind gebaut. 38 Unit-Tests und 9 Browsertests
+laufen grün. Simulation und Bewertung sind noch nie gegen die echte API
+gelaufen, weil in der Entwicklungsumgebung kein Key vorhanden war. Der erste
+Durchlauf erfolgt mit `npm run smoke`.
+
+---
+
+## Jetzt: Phase 6, erster echter Durchlauf
+
+1. Postgres in der EU anlegen (Neon oder Supabase, Frankfurt)
+2. `ANTHROPIC_API_KEY` setzen
+3. `npm run smoke`: prüft, ob die Figur sinnvoll reagiert, ob der verdeckte
+   Zustand tatsächlich fällt, und ob jeder Feedback-Beleg wörtlich im
+   Transkript steht
+4. Deployment in einer EU-Region
+5. Vier Wochen benutzen, dann bewerten
 
 ---
 

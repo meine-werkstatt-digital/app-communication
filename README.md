@@ -4,65 +4,115 @@ Ein persönliches Trainingssystem für praktische Kommunikationsfähigkeiten.
 Kein Wissensvermittler, keine Quiz-App: ein Übungssystem mit Simulation,
 präzisem Feedback und Aufgaben in der echten Welt.
 
-## Aktueller Stand
+## Stand
 
-**Phase 4 abgeschlossen: Wissensbasis für Networking und Business steht.**
-Es existiert noch kein Anwendungscode. Das ist Absicht.
-
-Nächster Schritt ist der MVP, siehe `docs/09-mvp.md`.
-
-Prüfen der Wissensbasis: `python3 knowledge/validate.py`
+**Phase 5: MVP steht und ist getestet.**
 
 | Phase | Status |
 |---|---|
 | 1. Produktverständnis und Research-Plan | fertig |
 | 2. Research, Literature Map, Evidence Map | fertig |
-| 3. Kompetenzmodell final | fertig, v2 |
+| 3. Kompetenzmodell | fertig |
 | 4. Knowledge Base Networking und Business | fertig |
-| 5. MVP-Implementierung | offen |
+| 5. MVP | Code fertig, Modellpfade noch nicht live geprüft |
 
-## Dokumente
+**Was fehlt:** Simulation und Bewertung sind nie gegen die echte API gelaufen,
+weil in der Entwicklungsumgebung kein API-Key vorhanden war. Beide Pfade sind
+über Unit-Tests abgedeckt, der erste echte Durchlauf steht aus. Dafür gibt es
+`npm run smoke`.
 
-| Datei | Inhalt |
+## Loslegen
+
+Voraussetzung ist Node 22 und eine Postgres-Datenbank. Für den Betrieb wird
+eine EU-Region empfohlen (Neon oder Supabase, Frankfurt), lokal geht auch jede
+andere Postgres-Instanz.
+
+```bash
+cp .env.example .env      # DATABASE_URL und ANTHROPIC_API_KEY eintragen
+npm install
+npm run seed              # legt das Schema an und spielt knowledge/ ein
+npm run dev               # http://localhost:3000
+```
+
+Ohne `ANTHROPIC_API_KEY` laufen Missionen, Kalibrierung und Reflexion. Die
+Simulation und das Feedback melden dann verständlich, dass der Key fehlt.
+
+## Befehle
+
+| Befehl | Zweck |
 |---|---|
-| `docs/00-produktvision.md` | Was das Produkt ist und was nicht |
-| `docs/01-entscheidungen.md` | Entscheidungslog: was, warum, welche Alternative |
-| `docs/02-research-plan.md` | Vorgehen und Abbruchkriterien der Recherche |
-| `docs/03-literature-map.md` | Quellen mit Evidenzstufe und Relevanz |
-| `docs/04-evidence-map.md` | Was gilt als belegt, plus Mythenliste |
-| `docs/05-kompetenzmodell.md` | Skill Tree mit Abhängigkeiten |
-| `docs/06-trainingsmethodik.md` | Lernpsychologie, auf dieses Produkt angewandt |
-| `docs/07-architektur.md` | Technische Hypothese (noch nicht entschieden) |
-| `docs/08-datenmodell.md` | Schema-Entwurf (noch nicht entschieden) |
-| `docs/09-mvp.md` | Kleinste sinnvolle erste Version |
-| `docs/10-roadmap.md` | Was nach dem MVP kommt |
-| `docs/11-nutzerprofil.md` | Ziele, Kontext und Geschäftsprofil des Nutzers |
+| `npm run dev` | Entwicklungsserver |
+| `npm run build` / `npm start` | Produktionsbuild und -start |
+| `npm run seed` | Schema anlegen und Wissensbasis einspielen |
+| `npm run typecheck` | TypeScript prüfen |
+| `npm test` | Unit-Tests (Metriken, Kalibrierung, Streamfilter) |
+| `npm run e2e` | Browserdurchlauf gegen einen laufenden Server |
+| `npm run smoke` | Ein echtes Gespräch gegen die API, braucht einen Key |
+| `npm run db:generate` | Migration aus dem Schema erzeugen |
+| `python3 knowledge/validate.py` | Wissensbasis auf Konsistenz prüfen |
 
-## Wissensbasis
+Für `npm run e2e` muss ein Server laufen und Chromium installiert sein
+(`npx playwright install chromium`). Die Basis-URL lässt sich über
+`E2E_BASE_URL` setzen.
 
-Die kuratierten Inhalte liegen als bearbeitbare YAML-Dateien in `knowledge/`.
-Siehe `knowledge/README.md`. Nach jeder Änderung:
+## Aufbau
 
 ```
-python3 knowledge/validate.py
+app/                 Seiten und API-Routen (Next.js App Router)
+  page.tsx           Heute: Kalibrierung, offene Missionen, letzte Gespräche
+  train/             Szenarienauswahl, Gespräch, Feedback mit Replay
+  missions/          Missionen anlegen und auflösen
+  reflect/           Reflexion über reale Gespräche
+src/
+  db/                Schema und Verbindung
+  engine/            Simulation, Bewertung, Metriken, Prompts
+  lib/               Server Actions, Kalibrierungsauswertung
+knowledge/           Kuratierte Wissensbasis als YAML
+docs/                Produktvision, Research, Entscheidungen, Architektur
+tests/e2e.mjs        Browserdurchlauf
+scripts/             Seed und Rauchtest
 ```
 
-Prüft alle Querverweise und die Regeln aus dem Entscheidungslog.
+### Drei Modellaufrufe, klar getrennt
+
+| Aufruf | Wann | Besonderheit |
+|---|---|---|
+| Simulation | pro Gesprächszug, gestreamt | Die Figur führt einen verdeckten Zustand mit, der fallen kann. Sinkt Interesse oder Geduld unter die Schwelle, beendet sie das Gespräch. |
+| Bewertung | einmal am Ende | Strukturierte Ausgabe. Bekommt bewusst nicht das Skill-Profil des Nutzers, damit sie nicht findet, was sie erwartet. |
+| Coach | später, alle paar Sessions | Noch nicht gebaut. |
+
+### Was maschinell gemessen wird, ohne Modell
+
+Anschlussfragenquote, Boomerasking, Redeanteil und Selbstoffenbarung werden aus
+dem Transkript gerechnet, nicht geschätzt. Diese Werte gehen als feststehende
+Tatsachen in die Bewertung ein, damit das Modell ihnen nicht widerspricht.
 
 ## Grundregeln des Projekts
 
 1. **Ehrlichkeit vor Hilfsbereitschaft.** Wenn eine Empfehlung nicht belegt ist,
-   steht das dran. Kommunikationsmythen werden aktiv gekennzeichnet, nicht wiederholt.
+   steht das dran. Kommunikationsmythen werden gekennzeichnet, nicht wiederholt.
+   Reicht die Datenlage nicht, sagt die App das, statt einen Trend zu erfinden.
 2. **Simplicity first.** Funktionierende Software vor perfekter Architektur.
-   Monolith vor Microservices. Wenige Abhängigkeiten.
-3. **Der Erfolgsmaßstab ist nicht die App.** Er ist die Anzahl realer Gespräche,
-   die der Nutzer tatsächlich führt.
-4. **Respekt ist keine Zusatzfunktion.** Kein manipulatives Training. Grenzen erkennen
-   und annehmen ist ein eigener trainierter Skill, kein Disclaimer.
+   Eine Datenbank, ein Deployment, wenige Abhängigkeiten.
+3. **Der Erfolgsmaßstab ist nicht die App.** Er ist die Anzahl realer Gespräche.
+   Deshalb ist die Hauptmetrik die Zahl abgeschlossener Missionen, nicht die
+   Zahl der Trainingssessions.
+4. **Respekt ist keine Zusatzfunktion.** Grenzen erkennen und annehmen ist ein
+   eigener trainierter Skill, kein Disclaimer. Zwei Szenarien sind per Design
+   nicht zu gewinnen.
+
+## Datenschutz
+
+- Reale Personen werden nur mit einer Rolle erfasst, nie mit Namen. Das
+  Formular erzwingt das.
+- Ein Zugangscode (`APP_ACCESS_CODE`) schützt die App. Leer lassen schaltet ihn
+  ab, was nur lokal sinnvoll ist.
+- Gesprächsinhalte gehen an den AI-Anbieter. Die AVV-Lage ist noch ungeprüft,
+  siehe `docs/01-entscheidungen.md`.
 
 ## Sprachregelung
 
-Doku und App-Oberfläche auf Deutsch, weil das Training für deutschsprachige
-Events und Situationen gedacht ist. Code, Datenbankfelder und technische
-Bezeichner auf Englisch. Die Wissensbasis stützt sich auf englischsprachige
-Forschung, siehe `docs/03-literature-map.md`.
+Doku und Oberfläche auf Deutsch, weil das Training für deutschsprachige Events
+gedacht ist. Code, Datenbankfelder und technische Bezeichner auf Englisch. Die
+Wissensbasis stützt sich auf englischsprachige Forschung, siehe
+`docs/03-literature-map.md`.

@@ -1,0 +1,187 @@
+"use server";
+
+import { and, desc, eq, isNull } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { db, schema } from "@/db";
+import { id } from "./id";
+
+const USER = "me";
+
+/* ------------------------------- Missionen ------------------------------- */
+
+/**
+ * Legt eine Mission an. Ausloeser, Ort und Handlung sind Pflicht: das
+ * Wenn-Dann-Format wird erzwungen, nicht vorgeschlagen (Prinzip P7, E12).
+ * Die Vorhersage wird im selben Schritt erfasst (E13).
+ */
+export async function createMission(formData: FormData) {
+  const trigger = String(formData.get("trigger") ?? "").trim();
+  const location = String(formData.get("location") ?? "").trim();
+  const action = String(formData.get("action") ?? "").trim();
+  if (!trigger || !location || !action) {
+    throw new Error("Auslöser, Ort und Handlung sind Pflicht. Ohne sie wirkt die Mission nicht.");
+  }
+
+  const database = db();
+  const missionId = id("mis");
+
+  await database.insert(schema.missions).values({
+    id: missionId,
+    userId: USER,
+    templateId: (formData.get("templateId") as string) || null,
+    trigger,
+    location,
+    action,
+    skillIds: JSON.parse((formData.get("skillIds") as string) || "[]"),
+  });
+
+  await database.insert(schema.missionCalibrations).values({
+    id: id("cal"),
+    missionId,
+    predictedRejectionPct: numberOrNull(formData.get("predictedRejectionPct")),
+    predictedDiscomfort: numberOrNull(formData.get("predictedDiscomfort")),
+    predictedFear: String(formData.get("predictedFear") ?? "").trim() || null,
+  });
+
+  revalidatePath("/missions");
+  revalidatePath("/");
+}
+
+/** Loest eine Mission auf: was ist tatsaechlich passiert (E13). */
+export async function resolveMission(formData: FormData) {
+  const missionId = String(formData.get("missionId"));
+  const database = db();
+
+  await database
+    .update(schema.missions)
+    .set({ status: String(formData.get("status") ?? "done") })
+    .where(eq(schema.missions.id, missionId));
+
+  await database
+    .update(schema.missionCalibrations)
+    .set({
+      actualOutcome: String(formData.get("actualOutcome") ?? "").trim() || null,
+      actualDiscomfort: numberOrNull(formData.get("actualDiscomfort")),
+      fearMaterialized: formData.get("fearMaterialized") === "ja",
+      resolvedAt: new Date(),
+    })
+    .where(eq(schema.missionCalibrations.missionId, missionId));
+
+  revalidatePath("/missions");
+  revalidatePath("/");
+}
+
+/* ------------------------------- Reflexion ------------------------------- */
+
+/**
+ * Reflexion ueber ein reales Gespraech. Speichert bewusst nur eine Rolle,
+ * nie einen Namen (docs/07-architektur.md, Datenschutz).
+ */
+export async function createReflection(formData: FormData) {
+  const database = db();
+  await database.insert(schema.reflections).values({
+    id: id("ref"),
+    userId: USER,
+    situation: String(formData.get("situation") ?? "").trim(),
+    personRole: String(formData.get("personRole") ?? "").trim(),
+    whatWorked: String(formData.get("whatWorked") ?? "").trim() || null,
+    whatWasHard: String(formData.get("whatWasHard") ?? "").trim() || null,
+    outcome: String(formData.get("outcome") ?? "").trim() || null,
+    ownFeeling: String(formData.get("ownFeeling") ?? "").trim() || null,
+    readInterestEstimate: numberOrNull(formData.get("readInterestEstimate")),
+  });
+  revalidatePath("/reflect");
+}
+
+/** Traegt nach, wie das Interesse tatsaechlich war (Skill W1, E15). */
+export async function resolveReflectionRead(formData: FormData) {
+  const database = db();
+  await database
+    .update(schema.reflections)
+    .set({
+      readInterestActual: numberOrNull(formData.get("readInterestActual")),
+      readResolvedAt: new Date(),
+    })
+    .where(eq(schema.reflections.id, String(formData.get("reflectionId"))));
+  revalidatePath("/reflect");
+}
+
+/* -------------------------------- Session -------------------------------- */
+
+/** Startet eine Trainingssession und leitet in das Gespraech weiter. */
+export async function startSession(formData: FormData) {
+  const scenarioId = String(formData.get("scenarioId"));
+  const database = db();
+
+  const scenario = await database.query.scenarios.findFirst({
+    where: eq(schema.scenarios.id, scenarioId),
+  });
+  if (!scenario) throw new Error(`Unbekanntes Szenario: ${scenarioId}`);
+
+  const personaId =
+    scenario.personaIds[Math.floor(Math.random() * scenario.personaIds.length)];
+
+  const sessionId = id("ses");
+  await database.insert(schema.userSessions).values({
+    id: sessionId,
+    userId: USER,
+    scenarioId,
+    personaId,
+    targetSkillIds: scenario.targetSkills,
+  });
+
+  redirect(`/train/${sessionId}`);
+}
+
+/** Verwirft alle Zuege ab einem Index, damit ab dort neu gespielt werden kann. */
+export async function startReplay(formData: FormData) {
+  const sessionId = String(formData.get("sessionId"));
+  const fromTurn = Number(formData.get("fromTurn"));
+  const database = db();
+
+  const turns = await database.query.sessionTurns.findMany({
+    where: eq(schema.sessionTurns.sessionId, sessionId),
+  });
+
+  for (const turn of turns) {
+    if (turn.turnIndex >= fromTurn) {
+      await database.delete(schema.sessionTurns).where(eq(schema.sessionTurns.id, turn.id));
+    }
+  }
+
+  await database
+    .update(schema.userSessions)
+    .set({ endedAt: null, endedBy: null })
+    .where(eq(schema.userSessions.id, sessionId));
+
+  await database.delete(schema.evaluations).where(eq(schema.evaluations.sessionId, sessionId));
+
+  redirect(`/train/${sessionId}?replayFrom=${fromTurn}`);
+}
+
+/* -------------------------------- Lesen -------------------------------- */
+
+export async function openMissions() {
+  const database = db();
+  return database
+    .select()
+    .from(schema.missions)
+    .where(and(eq(schema.missions.userId, USER), eq(schema.missions.status, "open")))
+    .orderBy(desc(schema.missions.createdAt));
+}
+
+export async function unresolvedReflections() {
+  const database = db();
+  return database
+    .select()
+    .from(schema.reflections)
+    .where(and(eq(schema.reflections.userId, USER), isNull(schema.reflections.readResolvedAt)))
+    .orderBy(desc(schema.reflections.occurredAt));
+}
+
+function numberOrNull(value: FormDataEntryValue | null): number | null {
+  if (value === null || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
