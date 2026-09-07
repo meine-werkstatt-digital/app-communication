@@ -1,0 +1,127 @@
+# Architektur
+
+**Status: Hypothese. Noch nicht entschieden.**
+Wird vor der Implementierung final festgelegt.
+
+---
+
+## Leitlinien
+
+- simplicity first
+- MVP first
+- funktionierende Software vor perfekter Architektur
+- bestehende Dienste vor Selbstbau
+- Monolith vor Microservices
+- wenige Abhängigkeiten
+- saubere Datenmodelle
+- Erweiterbarkeit ohne Overengineering
+
+---
+
+## Vorschlag Tech-Stack
+
+| Baustein | Vorschlag | Begründung |
+|---|---|---|
+| Framework | Next.js (App Router), TypeScript | Ein Deployment für Frontend und Backend, Streaming eingebaut, funktioniert im Smartphone-Browser ohne Extraarbeit, gut mit Claude Code bearbeitbar |
+| UI | Tailwind plus schlankes Komponentenset | schnell, wenige Abhängigkeiten |
+| Datenbank | Postgres | braucht JSON-Felder (Gesprächsverläufe) und relationale Verknüpfung (Quelle, Prinzip, Skill, Übung, Bewertungskriterium). Beides kann Postgres nativ |
+| DB-Zugriff | Drizzle | schlanker als Prisma, ausreichend |
+| AI | Anthropic API mit Streaming | direkt, ohne Framework-Zwischenschicht. Ausdrücklich kein LangChain: das wäre die unnötige Komplexität, die ausgeschlossen wurde |
+| Auth | im MVP ein einziger Zugangscode | ein Nutzer. Volle Auth-Infrastruktur ist Overhead ohne Nutzen |
+| Deployment | ein Anbieter mit EU-Region | Entscheidung E2 |
+| Mobil | responsive plus PWA-Manifest | vom Handy installierbar. Nativer Wrapper bleibt möglich, wird vermutlich nie nötig |
+
+Offener Punkt: die AVV- und Datenlokalisierungslage beim AI-Anbieter. Muss vor
+der Implementierung geprüft werden.
+
+---
+
+## AI-Architektur
+
+Ein Master-Prompt für alles funktioniert nicht. Vier getrennte Engines wären
+aber zu viel. Vorschlag: **drei Aufrufe mit klar getrennten Aufgaben.**
+
+### 1. Simulation Call
+Läuft pro Gesprächszug, gestreamt.
+
+**Bekommt:** Persona-Definition, Szenario, verdeckten Zustand, Gesprächsverlauf
+**Gibt zurück:** die nächste Äußerung der Figur, plus eine verdeckte
+Zustandsaktualisierung
+
+Verdeckter Zustand pro Persona:
+```
+openness            Offenheit
+mood                Stimmung
+talkativeness       Gesprächsbereitschaft
+dominance           Dominanz
+extraversion        Extraversion
+time_pressure       Zeitdruck
+interest            Interesse
+business_relevance  Business-Relevanz
+warmth              soziale Wärme
+skepticism          Skepsis
+patience            Geduld
+```
+
+**Kritisch:** Der Zustand darf fallen. Unter einem Schwellwert beendet die Figur
+das Gespräch. Ohne das ist die Simulation eine Welt ohne Konsequenzen. Siehe
+`docs/06-trainingsmethodik.md`.
+
+### 2. Evaluation Call
+Einmal am Ende, kein Streaming.
+
+**Bekommt:** den vollständigen Verlauf, die drei Zieldimensionen dieser Session,
+den Zustandsverlauf der Figur
+**Gibt zurück:** strukturierte Daten, keinen Fließtext. Pro Dimension:
+Beobachtung, wörtliches Beleg-Zitat aus dem Nutzertext, Prinzip-Referenz.
+Plus die Replay-Marker.
+
+**Bekommt ausdrücklich nicht:** das Skill-Profil und die Historie. Sonst neigt
+das Modell dazu, das zu finden, was es erwartet.
+
+### 3. Coach Call
+Selten, etwa wöchentlich oder alle fünf Sessions.
+
+**Bekommt:** aggregierte Evaluationen und Reflexionen über Zeit
+**Gibt zurück:** Muster, aktuelle Trainingspriorität, nächstes Szenario
+
+**Ausdrücklich erlaubte Ausgabe:** "Dafür reichen die Daten noch nicht."
+Muss im Prompt stehen und in der UI darstellbar sein, sonst entstehen erfundene
+Muster.
+
+### Keine vierte Recommendation Engine
+Die Übungsauswahl ist eine Regel von etwa zwanzig Zeilen plus dem Coach Call.
+Siehe `docs/06-trainingsmethodik.md`.
+
+---
+
+## Vorbereitung auf Voice
+
+Entscheidung E1: Text zuerst, Voice später. Damit Voice kein Umbau wird:
+
+- Jeder Gesprächszug speichert `modality` (`text` oder `voice`) und
+  `response_time_ms`
+- Die Simulation kennt bereits das Konzept Antwortzeit und kann es bewerten
+- Transkript bleibt die kanonische Repräsentation. Audio wäre ein zusätzlicher
+  Anhang, nicht ein anderer Datentyp
+
+Später möglich, ohne Schemaänderung: Sprechtempo, Pausen, Füllwörter.
+
+---
+
+## Datenschutz, eingebaut statt nachgerüstet
+
+Die App enthält sehr persönliche Inhalte: Gesprächsprobleme, Dating-Erfahrungen,
+berufliche Kontakte, Reflexionen.
+
+- Reflexionen und Gesprächsverläufe verschlüsselt in der Datenbank
+- **Reale Personen niemals mit Namen.** In der Reflexion nur Rolle plus
+  unpersönliche Kennung, zum Beispiel "GF Maschinenbau, Messe Leipzig".
+  Das erzwingt das Formular, nicht die Disziplin des Nutzers
+- Export als JSON und vollständiges Löschen von Anfang an, nicht als
+  nachgelagertes Feature
+- Aufbewahrungsfrist: Rohtranskripte nach einer festzulegenden Frist automatisch
+  löschen, aggregierte Bewertungen behalten. Reduziert das Schadensausmaß
+  erheblich und kostet beim Training nichts
+- Minimale Datenspeicherung: keine personenbezogenen Daten über Dritte, die für
+  das Training nicht gebraucht werden
