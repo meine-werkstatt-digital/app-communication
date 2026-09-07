@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { accessToken, constantTimeEqual } from "@/lib/access";
 
 /**
  * Einfacher Zugangsschutz für eine Einzelnutzer-App.
@@ -7,7 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * kein Passwort-Reset. Ein Zugangscode reicht und ist in Minuten geprüft.
  * Bei leerem APP_ACCESS_CODE ist der Schutz aus, was nur lokal sinnvoll ist.
  */
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const code = process.env.APP_ACCESS_CODE;
   if (!code) return NextResponse.next();
 
@@ -16,7 +17,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (request.cookies.get("access")?.value === code) return NextResponse.next();
+  const cookie = request.cookies.get("access")?.value ?? "";
+  if (constantTimeEqual(cookie, await accessToken(code))) return NextResponse.next();
 
   const url = request.nextUrl.clone();
   url.pathname = "/login";

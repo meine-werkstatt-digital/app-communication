@@ -1,0 +1,84 @@
+# Betrieb
+
+Wie die App in Betrieb geht. Alles hier ist geprüft, außer den beiden
+ausdrücklich markierten Punkten.
+
+## 1. Datenbank
+
+Postgres in einer EU-Region. Geprüft wurde gegen Postgres 16.
+
+**Neon** (empfohlen, kostenloser Tarif reicht für einen Nutzer):
+1. Projekt anlegen, Region **Europe (Frankfurt)**
+2. Verbindungszeichenfolge kopieren
+3. In `.env` als `DATABASE_URL` eintragen
+
+**Supabase** geht genauso, Region Frankfurt.
+
+Danach:
+
+```bash
+npm run seed
+```
+
+Das legt das Schema über den Migrator an und spielt `knowledge/` ein. Der
+Befehl ist idempotent und lässt Nutzerdaten unangetastet.
+
+## 2. API-Key
+
+`ANTHROPIC_API_KEY` in `.env`. Ohne ihn laufen Missionen, Kalibrierung,
+Reflexion und die Event-Vorbereitung. Simulation und Feedback nicht.
+
+**Vor dem ersten echten Einsatz:**
+
+```bash
+npm run smoke
+```
+
+Führt ein kurzes Gespräch gegen die Persona "Dachdecker, ausgelastet" und
+bewertet es. Drei Dinge sind dabei zu prüfen:
+
+1. Fällt der verdeckte Zustand über die Züge? Wenn nicht, ist die Simulation zu
+   nett und das Training wertlos.
+2. Steht jedes Feedback-Zitat wörtlich im Transkript? Das Skript prüft es und
+   warnt.
+3. Beendet die Figur das Gespräch, wenn Interesse und Geduld fallen?
+
+## 3. Zugangscode
+
+`APP_ACCESS_CODE` setzen. Im Browser landet nur der SHA-256-Hash, nicht der
+Code. Leerer Wert schaltet den Schutz ab, was nur lokal sinnvoll ist.
+
+## 4. Deployment
+
+**Noch nicht durchgeführt.** Der Build läuft, das Deployment selbst steht aus.
+
+Vorschlag Vercel:
+1. Repository verbinden, Branch wählen
+2. Function Region auf `fra1` (Frankfurt) stellen
+3. `DATABASE_URL`, `ANTHROPIC_API_KEY`, `APP_ACCESS_CODE` als Umgebungsvariablen
+4. Deployen, danach einmal `npm run seed` gegen dieselbe Datenbank
+
+Für die Simulation ist eine Function-Laufzeit von mindestens 60 Sekunden nötig,
+für die Bewertung mehr. Beide Routen setzen `maxDuration` bereits.
+
+## 5. Datenschutz, offene Punkte
+
+- **Ungeprüft: die AVV-Lage beim AI-Anbieter.** Gesprächsinhalte und
+  Reflexionen gehen dorthin. Das ist vor dem Produktivbetrieb zu klären. Die
+  Entscheidung liegt beim Nutzer als Verantwortlichem.
+- Noch nicht gebaut: automatische Löschung von Rohtranskripten nach Frist,
+  Export als JSON, vollständiges Löschen auf Knopfdruck. Alle drei stehen in
+  `docs/07-architektur.md` und sind offen.
+- Server Actions prüfen keine Eigentümerschaft. Bei einem Nutzer unkritisch,
+  vor jeder Mehrbenutzernutzung nachzuholen.
+
+## 6. Prüfung vor jedem Commit
+
+```bash
+npx tsc --noEmit
+npm test                      # 67 Unit-Tests
+python3 knowledge/validate.py
+npm run build
+npm start &                   # dann:
+npm run e2e                   # 15 Browsertests
+```
