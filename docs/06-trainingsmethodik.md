@@ -45,8 +45,15 @@ Ohne Beleg keine Aussage.
 Ausgewählt nach Szenario und Trainingsziel. Alles andere wird gemessen, aber
 nicht gezeigt.
 
-### Regel 4: Keine Zahlen im Session-Feedback
-**Status: offene Entscheidung O1.** Begründung siehe `docs/01-entscheidungen.md`.
+### Regel 4: Keine Zahlen im sichtbaren Session-Feedback
+Entscheidung E14. Zahlen werden berechnet und gespeichert, erscheinen aber nicht
+im Feedbacktext. Sie sind aufklappbar, erst ab einer Mindestzahl von Sessions
+pro Dimension, und tragen immer ihre Datenbasis sichtbar mit
+("Basis: 3 Gespräche, wenig belastbar").
+
+Der problematische Mechanismus aus P8 ist die Aufmerksamkeitslenkung auf die
+Person **im Moment der Rückmeldung**. Eine Zahl, die bewusst aufgeklappt werden
+muss, lenkt in diesem Moment nicht.
 
 ### Regel 5: Unsicherheit ausweisen
 Wenn die Datenbasis eine Aussage nicht trägt, sagt das System das.

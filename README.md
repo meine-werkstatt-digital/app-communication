@@ -6,14 +6,18 @@ präzisem Feedback und Aufgaben in der echten Welt.
 
 ## Aktueller Stand
 
-**Phase 2 abgeschlossen: Research und Evidenzbasis.**
+**Phase 3 abgeschlossen: Kompetenzmodell steht.**
 Es existiert noch kein Anwendungscode. Das ist Absicht.
+
+Nächster Schritt ist die Knowledge Base für die Trainingswelt Networking und
+Business. Dafür fehlen noch Angaben zum Geschäft, siehe
+`docs/11-nutzerprofil.md`, Abschnitt "Offene Punkte".
 
 | Phase | Status |
 |---|---|
 | 1. Produktverständnis und Research-Plan | fertig |
 | 2. Research, Literature Map, Evidence Map | fertig |
-| 3. Kompetenzmodell final | Entwurf v2, drei offene Entscheidungen |
+| 3. Kompetenzmodell final | fertig, v2 |
 | 4. Knowledge Base (Schema und Inhalte) | offen |
 | 5. MVP-Implementierung | offen |
 

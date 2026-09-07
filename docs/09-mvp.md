@@ -26,6 +26,10 @@ Szenariospezifisch. Struktur pro Dimension:
 was funktioniert hat, eine konkrete Stelle mit wörtlichem Zitat, das Prinzip
 dahinter, ein konkreter nächster Schritt.
 
+Keine Zahlen im sichtbaren Text. Werte werden berechnet und sind aufklappbar,
+sobald genug Sessions vorliegen, immer mit sichtbarer Datenbasis.
+Entscheidung E14.
+
 ### 4. Replay ab markierter Stelle
 Die Evaluation markiert ein bis zwei Momente. Der Nutzer klickt, spielt ab da
 neu, das System reagiert neu.
@@ -47,7 +51,8 @@ Die App zeigt Vorhersage und Realität nebeneinander.
 
 ## Was ausdrücklich nicht in den MVP kommt
 
-- alle acht Trainingswelten (nur Networking und Business)
+- alle acht Trainingswelten (nur Networking und Business, darin aber auch
+  neutrale Szenarien ohne geschäftliches Ziel, siehe E16)
 - Skill-Tree-Oberfläche
 - Punkte, Badges, Achievements
 - Voice
@@ -123,7 +128,8 @@ In über einem Drittel der Fälle verschlechtert Feedback die Leistung,
 insbesondere wenn es auf die Person zielt statt auf die Aufgabe.
 
 **Gegenmaßnahme:** Feedback immer an einer konkreten Transkriptstelle
-festmachen, nie an der Person. Siehe offene Entscheidung O1.
+festmachen, nie an der Person. Zahlen sind eingeklappt und tragen ihre
+Datenbasis sichtbar mit. Entscheidung E14.
 
 ### R4: Die Simulation ist überzeugend, aber falsch
 Ein Sprachmodell hat kein Wissen darüber, wie eine echte Person in einer echten

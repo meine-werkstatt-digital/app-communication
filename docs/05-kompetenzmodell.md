@@ -148,7 +148,12 @@ würde die Kalibrierung eher verschlechtern.
 **Belege:** P13, P14
 **Trainiert wird stattdessen:** eine Frage oder ein Vorschlag, der Klarheit
 schafft, statt Deutung von Körpersprache
-**Status: Teil der offenen Entscheidung O2 in `docs/01-entscheidungen.md`.**
+
+**Trainingsform (Entscheidung E15):** Signalerkennung wird trainiert, aber
+ausschließlich an realen Fällen aus der Reflexionsschleife, nie in der
+Simulation. Der Nutzer trägt seine Einschätzung einer realen Begegnung ein,
+später das tatsächliche Ergebnis. Die App zeigt die Differenz und über Zeit das
+Muster. Damit ist W1 ein Spezialfall von W0 Kalibrierung.
 
 ### W2 Grenzen erkennen und annehmen
 Erkennen, wann ein Nein ein Nein ist, auch höflich verpackt, und sauber
@@ -256,15 +261,18 @@ Querliegend, wirken auf alles:  Z2 Ambiguitätstoleranz, W2 Grenzen
 
 ---
 
-## Offene Punkte
+## Getroffene Entscheidungen mit Wirkung auf dieses Modell
 
-Drei Entscheidungen sind noch nicht getroffen und betreffen dieses Dokument
-direkt. Siehe `docs/01-entscheidungen.md`, Abschnitte O1 bis O3:
+Alle drei zuvor offenen Punkte sind entschieden. Siehe
+`docs/01-entscheidungen.md`, E14 bis E16.
 
-- **O1** Keine Scores im Session-Feedback
-- **O2** Kein Training im Lesen von Flirtsignalen (betrifft W1 und D1)
-- **O3** Kein eigener Smalltalk-Modus
+- **E14** Scores existieren, sind aber eingeklappt und tragen ihre Datenbasis.
+  Wirkung: keine, das Modell bleibt unverändert. Betrifft nur die Darstellung.
+- **E15** Signalerkennung wird an realen Fällen trainiert, nicht in der
+  Simulation. Wirkung: W1 bleibt im Modell, wechselt die Trainingsform und wird
+  zu einem Spezialfall von W0.
+- **E16** Kein eigener Smalltalk-Modus, aber Szenarien ohne geschäftliches Ziel
+  innerhalb der bestehenden Welten. Wirkung: keine auf das Modell. Die Skills
+  M1 bis M7 werden identisch trainiert, nur in weiteren Szenariokontexten.
 
-Die Skills M1 bis M7 werden in beiden Varianten von O3 identisch trainiert,
-nur in unterschiedlichen Szenariokontexten. O3 verändert das Kompetenzmodell
-also nicht, nur die Szenarienliste.
+Das Kompetenzmodell gilt damit als **final**.

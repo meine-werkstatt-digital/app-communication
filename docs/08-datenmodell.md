@@ -100,8 +100,13 @@ title, situation_description
 goal                was in dieser Situation gelingen soll
 target_skills       genau 1 bis 3 skill_ids
 is_winnable         bool, siehe unten
+has_business_goal   bool, siehe unten
 difficulty          1..5
 ```
+
+`has_business_goal = false` markiert neutrale Szenarien ohne geschäftliches Ziel
+(Kaffeeschlange, Nachbartisch, Raucherecke, Pause). Sie trainieren dieselben
+Skills M1 bis M7 ohne den Druck, auf Business kommen zu müssen. Entscheidung E16.
 
 `is_winnable = false` markiert Szenarien, die per Design nicht zu gewinnen sind.
 Die richtige Antwort ist dort, das zu erkennen und sauber auszusteigen. Siehe
@@ -157,7 +162,13 @@ quote               wörtliches Zitat aus dem Nutzertext, Pflichtfeld
 next_step           genau eine Sache
 source              machine | model_judgment
 confidence          low | medium | high
+score               1..10 oder null, siehe unten
 ```
+
+`score` wird berechnet und gespeichert, erscheint aber nicht im sichtbaren
+Feedbacktext. Sichtbar nur nach bewusstem Aufklappen, erst ab einer Mindestzahl
+von Sessions pro Dimension, und immer zusammen mit `skill_progress.confidence`
+und `data_points`. Entscheidung E14.
 
 `quote` ist Pflichtfeld. Ohne Beleg keine Feedback-Aussage.
 Siehe `docs/06-trainingsmethodik.md`, Regel 1.
@@ -193,7 +204,14 @@ id, user_id, occurred_at
 situation, person_role       Rolle, nie Name
 opener, what_worked, what_was_hard, where_stuck
 what_i_wanted_to_say, outcome, own_feeling
+read_interest_estimate       eigene Einschätzung des Interesses, 1..10
+read_interest_actual         tatsächliches Ergebnis, später nachgetragen
+read_resolved_at             wann nachgetragen wurde, oder null
 ```
+
+Die drei `read_*`-Felder sind die Trainingsform für Skill W1. Signalerkennung
+wird ausschließlich hier trainiert, nie in der Simulation. Entscheidung E15.
+Die App wertet die Differenz zwischen Einschätzung und Realität über Zeit aus.
 
 `person_role` statt `person_name`: Das Formular erzwingt, dass keine
 personenbezogenen Daten Dritter gespeichert werden. Siehe
@@ -217,5 +235,4 @@ ihn darstellen können. Ein Wert aus einem einzigen Gespräch ist Rauschen.
 
 - Verschlüsselung: feldweise oder auf Datenbankebene
 - Aufbewahrungsfrist für `session_turns`
-- Ob `evaluations` überhaupt einen numerischen Wert bekommen. Betrifft die
-  offene Entscheidung O1 in `docs/01-entscheidungen.md`
+- Mindestzahl an Sessions, ab der ein `score` sichtbar werden darf

@@ -99,69 +99,82 @@ im gesamten Konzept und trivial zu bauen.
 
 ---
 
-## Offen: braucht eine Entscheidung des Nutzers
+## Nachträglich entschieden (ursprünglich offen)
 
-Der Nutzer hat den drei folgenden Vorschlägen widersprochen, ohne zu
-präzisieren, welchem. Bis zur Klärung gelten sie als **nicht entschieden**.
-Das Kompetenzmodell in `docs/05-kompetenzmodell.md` ist an diesen drei Stellen
-entsprechend markiert.
+Zu diesen drei Punkten gab es Widerspruch gegen den ersten Vorschlag von Claude.
+In allen drei Fällen wurde der Kompromiss gewählt.
 
-### O1: Keine Scores im Session-Feedback. **offen**
-**Vorschlag Claude:** Kein "Empathie: 6 von 10". Zahlen nur in der
-Langzeitansicht, aggregiert über viele Sessions, mit Unsicherheitsangabe.
+### E14: Scores existieren, sind aber standardmäßig eingeklappt. **entschieden**
 
-**Begründung:** Meta-Analyse mit 607 Effektstärken aus 23.663 Beobachtungen:
-Feedback wirkt im Mittel positiv (d = .41), verschlechtert die Leistung aber in
-über einem Drittel der Fälle. Der bekannte Mechanismus: Sobald Feedback auf die
-**Person** zielt statt auf die **Aufgabe**, kippt es. Eine Punktzahl pro
-Fähigkeit ist per Definition Feedback auf Personenebene. Bei jemandem, der in
-sozialen Situationen ohnehin unsicher ist, kann eine App, die jeden Abend eine 6
-vergibt, aktiv schaden.
+**Regelung:**
+- Das Textfeedback nach einer Session enthält **keine Zahlen**. Es bleibt
+  zitatbasiert: Beobachtung, wörtlicher Beleg, ein nächster Schritt.
+- Zahlen werden im Hintergrund berechnet und gespeichert.
+- Sie sind sichtbar, wenn der Nutzer sie aufklappt. Nicht vorher.
+- Sie erscheinen erst ab einer Mindestzahl von Sessions pro Dimension.
+- Jede Zahl trägt sichtbar ihre Datenbasis, zum Beispiel
+  "Basis: 3 Gespräche, wenig belastbar".
 
-**Gegenargument:** Ohne Zahlen fehlt ein Fortschrittsgefühl, und der Nutzer hat
-ein Bewertungssystem ausdrücklich gewünscht.
+**Warum dieser Kompromiss trägt:** Der problematische Mechanismus ist die
+Aufmerksamkeitslenkung auf die Person **im Moment der Rückmeldung**. Eine Zahl,
+die man bewusst aufklappen muss, lenkt in diesem Moment nicht. Der
+Fortschrittseindruck bleibt erhalten, das Risiko aus P8 wird entschärft.
 
-**Möglicher Kompromiss:** Zahlen existieren, sind aber standardmäßig
-eingeklappt. Sichtbar nur auf Klick, und nur ab einer Mindestzahl von Sessions,
-mit ausgewiesener Datenbasis ("Basis: 3 Gespräche, wenig belastbar").
+**Verworfene Alternativen:** Volle Scores direkt nach jeder Session (genau das
+Format, dessen Risiko belegt ist). Gar keine Zahlen (ursprünglicher Vorschlag
+Claude, verworfen wegen fehlendem Fortschrittsgefühl).
 
-### O2: Kein Training im Lesen von Flirtsignalen. **offen**
-**Vorschlag Claude:** "Flirtsignale besser verstehen" entfällt als trainierbarer
-Skill in der Simulation. Ersetzt durch: Unsicherheit sprachlich reduzieren,
-explizit kommunizieren, Ablehnung robust annehmen.
+**Umsetzungspflichten:**
+- `evaluations` bekommt ein optionales numerisches Feld
+- `skill_progress.confidence` steuert die Sichtbarkeit
+- Die UI braucht einen Zustand "Datenbasis reicht nicht"
 
-**Begründung:** In zwei Studien wurde Nicht-Flirten zuverlässiger erkannt als
-Flirten, Menschen übersehen tatsächliches Flirten also regelmäßig. Zusätzlich
-ist die Anziehung zu einer konkreten Person mit über 100 erhobenen Merkmalen
-und Machine Learning vorab praktisch nicht vorhersagbar. Ein Sprachmodell hat
-kein Wissen darüber, wie eine echte Person reagiert, sondern nur darüber, wie
-über solche Szenen geschrieben wird. Ein Training, das Signalerkennung übt,
-würde die Kalibrierung eher verschlechtern als verbessern.
+### E15: Signalerkennung wird trainiert, aber nur an realen Fällen. **entschieden**
 
-**Gegenargument:** Der Nutzer hat es ausdrücklich gewünscht, und die Fähigkeit
-ist real relevant.
+**Regelung:**
+- In der Simulation wird **nicht** trainiert, Interesse zu erkennen. Ein
+  Sprachmodell kann Interesse einer echten Person nicht valide darstellen.
+- Trainiert wird stattdessen gegen die eigenen Reflexionen: Der Nutzer trägt
+  bei einer realen Begegnung seine Einschätzung ein, später das tatsächliche
+  Ergebnis. Die App zeigt die Differenz und über Zeit das Muster.
+- Damit ist Signalerkennung ein Spezialfall von W0 Kalibrierung, nicht ein
+  eigener Simulationsskill.
 
-**Möglicher Kompromiss:** Signalerkennung wird trainiert, aber ausschließlich
-gegen reale Daten aus der Reflexionsschleife, nicht in der Simulation. Also:
-"Du hast damals eingeschätzt X, tatsächlich passiert ist Y." Das ist
-Kalibrierung an echten Fällen statt Mustererkennung an Fiktion.
+**Warum dieser Kompromiss trägt:** Die Fähigkeit wird trainiert, aber am
+richtigen Material. Menschen erkennen tatsächliches Flirten schlecht (P13), und
+Anziehung ist vorab nicht vorhersagbar (P14). Kalibrierung an echten Fällen kann
+das verbessern, Mustererkennung an Fiktion würde es verschlechtern.
 
-### O3: Kein eigener Smalltalk-Modus. **offen**
-**Vorschlag Claude:** Die Gesprächsmechanik (Einstieg, Anschlussfragen,
-Selbstoffenbarung, Beenden) wird innerhalb der Networking-Szenarien trainiert.
-Keine separate Trainingswelt "Smalltalk".
+**Verworfene Alternativen:** Signalerkennung in der Simulation trainieren
+(Risiko: der Nutzer lernt, was ein Sprachmodell für Interesse hält). Ganz
+streichen (ursprünglicher Vorschlag Claude).
 
-**Begründung:** Der Nutzer hat Smalltalk selbst ans Ende der Prioritätenliste
-gesetzt. Zusätzlich legt die Forschung nahe, dass die Fixierung auf
-oberflächliche Anfangsgespräche selbst ein Fehler ist: Menschen unterschätzen
-systematisch, wie gut tiefere Gespräche ankommen, und bevorzugen sie im
-Nachhinein.
+**Umsetzungspflichten:**
+- `reflections` bekommt Felder für Einschätzung und tatsächliches Ergebnis
+- Eine eigene Auswertungsansicht "Einschätzung gegen Realität"
+- Skill W1 bleibt im Modell, wechselt aber die Trainingsform
 
-**Gegenargument:** Nicht jede Situation ist ein Business-Event. Ein neutraler
-Übungsraum ohne geschäftliches Ziel könnte den Einstieg erleichtern.
+### E16: Kein eigener Smalltalk-Modus, aber neutrale Szenarien. **entschieden**
 
-**Möglicher Kompromiss:** Kein eigener Modus, aber Szenarien ohne Business-Ziel
-innerhalb der bestehenden Welten (Kaffeeschlange, Nachbartisch, Pause).
+**Regelung:**
+- Keine separate Trainingswelt "Smalltalk".
+- Innerhalb der bestehenden Welten gibt es Szenarien **ohne geschäftliches
+  Ziel**: Kaffeeschlange, Nachbartisch, Raucherecke, Pause zwischen zwei
+  Vorträgen, Warteschlange an der Garderobe.
+- Diese Szenarien trainieren dieselben Skills M1 bis M7, nur ohne den Druck,
+  auf Business kommen zu müssen.
+
+**Warum dieser Kompromiss trägt:** Niedrigere Einstiegshürde für die
+Gesprächsmechanik, ohne eine zweite Welt mit eigenen Personas und
+Bewertungskriterien pflegen zu müssen.
+
+**Verworfene Alternativen:** Eigene Trainingswelt (mehr Pflegeaufwand). Nur
+Business-Event-Szenarien (ursprünglicher Vorschlag Claude, verworfen weil nicht
+jede Übungssituation geschäftlich sein sollte).
+
+**Umsetzungspflicht:**
+- `scenarios` bekommt ein Feld `has_business_goal` (bool)
+- Mindestens vier neutrale Szenarien in der ersten Wissensbasis
 
 ---
 
