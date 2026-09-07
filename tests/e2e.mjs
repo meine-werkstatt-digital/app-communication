@@ -160,7 +160,38 @@ await step("Nicht gewinnbare Szenarien sind sichtbar", async () => {
   if (count < 2) throw new Error(`nur ${count} nicht gewinnbare Szenarien`);
 });
 
+await step("Datenseite zeigt Bestand und Aufbewahrung", async () => {
+  await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
+  const text = await page.textContent("main");
+  if (!text.includes("Reflexionen über reale Gespräche")) throw new Error("Kein Bestand");
+  if (!text.includes("Aufbewahrung")) throw new Error("Kein Aufbewahrungsabschnitt");
+});
+
+await step("Export liefert JSON mit den eigenen Daten", async () => {
+  const res = await page.request.get(`${BASE}/api/export`);
+  if (!res.ok()) throw new Error(`Status ${res.status()}`);
+  const disposition = res.headers()["content-disposition"] ?? "";
+  if (!disposition.includes("attachment")) throw new Error("Kein Download-Header");
+  const body = await res.json();
+  for (const key of ["sessions", "turns", "missions", "reflections", "calibrations"]) {
+    if (!(key in body)) throw new Error(`Feld ${key} fehlt im Export`);
+  }
+  if (!Array.isArray(body.reflections) || body.reflections.length === 0) {
+    throw new Error("Reflexion fehlt im Export");
+  }
+});
+
+await step("Löschen verlangt ein getipptes Bestätigungswort", async () => {
+  await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
+  await page.click('button:has-text("Alle eigenen Daten löschen")');
+  await page.waitForTimeout(400);
+  if (await page.$eval("#confirm", (el) => el.checkValidity())) {
+    throw new Error("Bestätigung wurde nicht erzwungen");
+  }
+});
+
 await step("Session startet und zeigt das Gespräch", async () => {
+  await page.goto(`${BASE}/train`, { waitUntil: "networkidle" });
   // Das Szenario kann doppelt vorkommen: einmal als Vorschlag, einmal in der Liste.
   await page.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
   await page.waitForURL("**/train/ses_*", { timeout: 15000 });
@@ -176,6 +207,27 @@ await step("Fehlender API-Key wird verständlich gemeldet", async () => {
   await page.waitForTimeout(2500);
   const text = await page.textContent("main");
   if (!text.includes("ANTHROPIC_API_KEY")) throw new Error("Kein verständlicher Hinweis");
+});
+
+// Bewusst als letzter Schritt: er raeumt die Daten der vorherigen Schritte ab.
+await step("Löschen entfernt tatsächlich alle eigenen Daten", async () => {
+  const before = await (await page.request.get(`${BASE}/api/export`)).json();
+  if (before.missions.length === 0) throw new Error("Testdaten fehlen, Löschen wäre aussagelos");
+
+  await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
+  await page.fill("#confirm", "LOESCHEN");
+  await page.click('button:has-text("Alle eigenen Daten löschen")');
+  await page.waitForTimeout(1500);
+
+  const after = await (await page.request.get(`${BASE}/api/export`)).json();
+  for (const key of ["sessions", "turns", "evaluations", "missions", "calibrations", "reflections", "progress", "events"]) {
+    if (after[key].length !== 0) throw new Error(`${key} nicht geleert: ${after[key].length}`);
+  }
+
+  // Die Wissensbasis muss bleiben, sonst waere die App leer statt zurueckgesetzt.
+  await page.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+  const text = await page.textContent("main");
+  if (!text.includes("Kaffeeschlange")) throw new Error("Wissensbasis wurde mitgelöscht");
 });
 
 await browser.close();

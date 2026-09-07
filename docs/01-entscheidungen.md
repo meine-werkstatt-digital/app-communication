@@ -265,6 +265,24 @@ Prinzip-Referenz, damit nachvollziehbar bleibt, woher sie kommt.
 
 ---
 
+### E25: Export und Löschung sind gebaut, nicht vertagt. **entschieden**
+Unter `/daten`: Export als JSON, Löschung von Gesprächsverläufen älter als
+90 Tage, vollständiges Löschen aller eigenen Daten.
+
+**Warum nicht später:** Die App sammelt Reflexionen über reale Gespräche,
+Dating-Erfahrungen und geschäftliche Kontakte. Wer solche Daten sammelt, muss
+sie herausgeben und löschen können, bevor sie sich ansammeln, nicht danach.
+
+**Details:** Das vollständige Löschen verlangt ein getipptes Bestätigungswort,
+weil ein Knopf allein für eine nicht rückgängig zu machende Handlung zu leicht
+zu treffen ist. Die Wissensbasis bleibt stehen, sonst wäre die App danach leer
+statt zurückgesetzt. Die Löschung alter Verläufe lässt Bewertungen und
+Kalibrierung unangetastet: dort steckt der Trainingswert, im Wortlaut nicht.
+
+**Offen:** Die Löschung nach Frist ist ein Knopf, kein Zeitplan.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

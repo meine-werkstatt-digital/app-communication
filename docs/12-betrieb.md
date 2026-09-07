@@ -66,9 +66,11 @@ für die Bewertung mehr. Beide Routen setzen `maxDuration` bereits.
 - **Ungeprüft: die AVV-Lage beim AI-Anbieter.** Gesprächsinhalte und
   Reflexionen gehen dorthin. Das ist vor dem Produktivbetrieb zu klären. Die
   Entscheidung liegt beim Nutzer als Verantwortlichem.
-- Noch nicht gebaut: automatische Löschung von Rohtranskripten nach Frist,
-  Export als JSON, vollständiges Löschen auf Knopfdruck. Alle drei stehen in
-  `docs/07-architektur.md` und sind offen.
+- **Gebaut:** Export als JSON, Löschung von Rohtranskripten älter als 90 Tage,
+  vollständiges Löschen aller eigenen Daten. Alles unter `/daten`. Das Löschen
+  verlangt ein getipptes Bestätigungswort und lässt die Wissensbasis stehen.
+- Noch nicht gebaut: automatische Löschung nach Frist ohne Zutun. Aktuell ist
+  es ein Knopf, kein Zeitplan.
 - Server Actions prüfen keine Eigentümerschaft. Bei einem Nutzer unkritisch,
   vor jeder Mehrbenutzernutzung nachzuholen.
 
@@ -76,9 +78,9 @@ für die Bewertung mehr. Beide Routen setzen `maxDuration` bereits.
 
 ```bash
 npx tsc --noEmit
-npm test                      # 67 Unit-Tests
+npm test                      # 73 Unit-Tests
 python3 knowledge/validate.py
 npm run build
 npm start &                   # dann:
-npm run e2e                   # 15 Browsertests
+npm run e2e                   # 19 Browsertests
 ```

@@ -1,10 +1,11 @@
 "use server";
 
-import { and, asc, desc, eq, gte, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lt } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { id } from "./id";
+import { cutoffDate, DEFAULT_RETENTION_DAYS } from "./retention";
 
 const USER = "me";
 
@@ -201,6 +202,49 @@ export async function startReplay(formData: FormData) {
   await database.delete(schema.evaluations).where(eq(schema.evaluations.sessionId, sessionId));
 
   redirect(`/train/${sessionId}?replayFrom=${fromTurn}`);
+}
+
+/* ------------------------------- Eigene Daten ------------------------------- */
+
+/** Alle Tabellen mit Nutzerdaten. Die Wissensbasis gehoert ausdruecklich nicht dazu. */
+const USER_DATA_TABLES = [
+  schema.missionCalibrations,
+  schema.missions,
+  schema.evaluations,
+  schema.sessionTurns,
+  schema.userSessions,
+  schema.reflections,
+  schema.skillProgress,
+  schema.events,
+] as const;
+
+/**
+ * Loescht alle Nutzerdaten. Die Wissensbasis bleibt, sonst waere die App danach
+ * leer statt zurueckgesetzt.
+ *
+ * Verlangt ein getipptes Bestaetigungswort. Ein Knopf allein waere zu leicht
+ * versehentlich getroffen fuer eine Handlung, die nicht rueckgaengig zu machen ist.
+ */
+export async function deleteAllUserData(formData: FormData) {
+  if (String(formData.get("confirm") ?? "").trim().toUpperCase() !== "LOESCHEN") {
+    throw new Error('Zum Loeschen bitte LOESCHEN eintippen.');
+  }
+  const database = db();
+  for (const table of USER_DATA_TABLES) {
+    await database.delete(table);
+  }
+  revalidatePath("/");
+  revalidatePath("/daten");
+}
+
+/** Loescht Rohtranskripte aelter als die Frist. Bewertungen bleiben erhalten. */
+export async function pruneTranscripts(formData: FormData) {
+  const days = Number(formData.get("days") ?? DEFAULT_RETENTION_DAYS);
+  const database = db();
+  await database
+    .delete(schema.sessionTurns)
+    .where(lt(schema.sessionTurns.createdAt, cutoffDate(days)));
+  revalidatePath("/daten");
 }
 
 /* -------------------------------- Lesen -------------------------------- */

@@ -65,6 +65,7 @@ app/                 Seiten und API-Routen (Next.js App Router)
   event/             Vorbereitung auf eine konkrete Veranstaltung
   missions/          Missionen anlegen und auflösen
   reflect/           Reflexion über reale Gespräche
+  daten/             Export, Aufbewahrung, Löschung
 src/
   db/                Schema und Verbindung
   engine/            Simulation, Bewertung, Metriken, Prompts
@@ -114,6 +115,8 @@ Tatsachen in die Bewertung ein, damit das Modell ihnen nicht widerspricht.
 
 - Reale Personen werden nur mit einer Rolle erfasst, nie mit Namen. Das
   Formular erzwingt das.
+- Unter `/daten` liegen Export als JSON, Löschung alter Gesprächsverläufe und
+  vollständiges Löschen. Das Löschen verlangt ein getipptes Bestätigungswort.
 - Ein Zugangscode (`APP_ACCESS_CODE`) schützt die App. Leer lassen schaltet ihn
   ab, was nur lokal sinnvoll ist.
 - Gesprächsinhalte gehen an den AI-Anbieter. Die AVV-Lage ist noch ungeprüft,
