@@ -1,22 +1,22 @@
-# Vorlagen fuer Aufgaben in der echten Welt.
+# Vorlagen für Aufgaben in der echten Welt.
 #
 # Pflichtformat Wenn-Dann (Prinzip P7, d = 0.65). Der Nutzer fuellt trigger,
 # location und action selbst aus. Ohne alle drei wird die Mission nicht
-# gespeichert. Die Vorlagen liefern nur das Geruest.
+# gespeichert. Die Vorlagen liefern nur das Gerüst.
 #
 # Vor jeder Mission gibt der Nutzer eine Vorhersage ab, danach traegt er die
 # Realitaet ein. Grundlage P6: Lernen entsteht durch Erwartungsverletzung.
 
 - id: mi_l1_gruessen
   level: 1
-  title: Drei Menschen gruessen
+  title: Drei Menschen grüßen
   skill_ids: [Z1]
   template: >
-    Wenn ich [Ausloeser: z.B. morgen das Buero betrete], dann gruesse ich
+    Wenn ich [Auslöser: z.B. morgen das Büro betrete], dann grüße ich
     [Handlung: drei Menschen, die ich nicht kenne, mit Blickkontakt].
-  success_criterion: Dreimal gegruesst, unabhaengig von der Reaktion.
+  success_criterion: Dreimal gegrüßt, unabhaengig von der Reaktion.
   prediction_prompts:
-    - Wie viele der drei erwidern den Gruss?
+    - Wie viele der drei erwidern den Gruß?
     - Wie unangenehm wird das, 1 bis 10?
 
 - id: mi_l2_frage_stellen
@@ -24,7 +24,7 @@
   title: Einen Fremden nach etwas fragen
   skill_ids: [Z1, M1]
   template: >
-    Wenn ich [Ausloeser] bei [Ort] bin, dann frage ich eine fremde Person
+    Wenn ich [Auslöser] bei [Ort] bin, dann frage ich eine fremde Person
     [Handlung: nach einer Kleinigkeit, z.B. Uhrzeit, Empfehlung, Wegbeschreibung].
   success_criterion: Frage gestellt, unabhaengig von der Antwort.
   prediction_prompts:
@@ -33,14 +33,14 @@
 
 - id: mi_l3_gespraech_beginnen
   level: 3
-  title: Ein kurzes Gespraech beginnen
+  title: Ein kurzes Gespräch beginnen
   skill_ids: [M1, Z2]
   template: >
-    Wenn ich [Ausloeser] bei [Ort] warte, dann spreche ich die Person neben mir
+    Wenn ich [Auslöser] bei [Ort] warte, dann spreche ich die Person neben mir
     mit einer Beobachtung zur Situation an.
-  success_criterion: Mindestens ein Hin und Her, also zwei Beitraege pro Seite.
+  success_criterion: Mindestens ein Hin und Her, also zwei Beiträge pro Seite.
   prediction_prompts:
-    - Wie wahrscheinlich bricht das Gespraech nach einem Satz ab, in Prozent?
+    - Wie wahrscheinlich bricht das Gespräch nach einem Satz ab, in Prozent?
     - Wie unangenehm wird das, 1 bis 10?
 
 - id: mi_l4_anschlussfrage
@@ -48,105 +48,105 @@
   title: Bei einem Thema bleiben
   skill_ids: [M2]
   template: >
-    Wenn ich [Ausloeser] ein Gespraech fuehre, dann stelle ich mindestens drei
+    Wenn ich [Auslöser] ein Gespräch fuehre, dann stelle ich mindestens drei
     Anschlussfragen zum selben Thema, bevor ich das Thema wechsle.
   success_criterion: Dreimal nachgefragt, ohne Themenwechsel dazwischen.
   prediction_prompts:
-    - Wie wahrscheinlich geht dem Gegenueber vorher der Stoff aus, in Prozent?
+    - Wie wahrscheinlich geht dem Gegenüber vorher der Stoff aus, in Prozent?
   note: Trainiert den zentralen Engpass-Skill in der echten Welt.
 
 - id: mi_l4b_selbstoffenbarung
   level: 4
-  title: Etwas von sich erzaehlen, ohne gefragt zu werden
+  title: Etwas von sich erzählen, ohne gefragt zu werden
   skill_ids: [M4]
   template: >
-    Wenn ich [Ausloeser] ein Gespraech fuehre, dann erzaehle ich mindestens
-    einmal ungefragt etwas Persoenliches ueber mich, das kein Fakt ist.
-  success_criterion: Einmal etwas geteilt, das eine Haltung oder ein Gefuehl enthaelt.
+    Wenn ich [Auslöser] ein Gespräch fuehre, dann erzähle ich mindestens
+    einmal ungefragt etwas Persönliches über mich, das kein Fakt ist.
+  success_criterion: Einmal etwas geteilt, das eine Haltung oder ein Gefühl enthält.
   prediction_prompts:
     - Wie wahrscheinlich wirkt das aufdringlich, in Prozent?
   note: >
     Gegenmittel gegen die Interviewwirkung. Grundlage P2 und P3: offenes
-    Erzaehlen wirkt besser als vermeintlich hoefliche Zurueckhaltung.
+    Erzählen wirkt besser als vermeintlich höfliche Zurückhaltung.
 
 - id: mi_l5_fuenf_minuten
   level: 5
-  title: Ein fuenfminuetiges Gespraech fuehren
+  title: Ein fünfminuetiges Gespräch fuehren
   skill_ids: [M2, M3, M4]
   template: >
-    Wenn ich [Ausloeser] bei [Ort] bin, dann fuehre ich ein Gespraech, das
-    mindestens fuenf Minuten dauert.
-  success_criterion: Fuenf Minuten erreicht, Themenwechsel mindestens einmal getragen.
+    Wenn ich [Auslöser] bei [Ort] bin, dann fuehre ich ein Gespräch, das
+    mindestens fünf Minuten dauert.
+  success_criterion: Fünf Minuten erreicht, Themenwechsel mindestens einmal getragen.
   prediction_prompts:
     - Wie wahrscheinlich wird es vorher unangenehm still, in Prozent?
 
 - id: mi_l5b_aktiv_beenden
   level: 5
-  title: Ein Gespraech aktiv beenden
+  title: Ein Gespräch aktiv beenden
   skill_ids: [M7]
   template: >
-    Wenn ich [Ausloeser] merke, dass ein Gespraech seinen Punkt erreicht hat,
+    Wenn ich [Auslöser] merke, dass ein Gespräch seinen Punkt erreicht hat,
     dann beende ich es selbst, freundlich und ohne Ausrede.
-  success_criterion: Selbst beendet, nicht ausgelaufen, nicht vom Gegenueber beendet.
+  success_criterion: Selbst beendet, nicht ausgelaufen, nicht vom Gegenüber beendet.
   prediction_prompts:
-    - Wie wahrscheinlich wirkt das unhoeflich, in Prozent?
+    - Wie wahrscheinlich wirkt das unhöflich, in Prozent?
   note: >
-    Grundlage P9. Unterschaetzter Skill mit hohem Hebel auf Veranstaltungen
-    mit mehreren Zielgespraechen.
+    Grundlage P9. Unterschätzter Skill mit hohem Hebel auf Veranstaltungen
+    mit mehreren Zielgesprächen.
 
 - id: mi_l6_drei_personen
   level: 6
   title: Auf einer Veranstaltung drei neue Personen kennenlernen
   skill_ids: [Z1, M1, M7]
   template: >
-    Wenn ich [Ausloeser: z.B. den Veranstaltungsraum betrete], dann spreche ich
+    Wenn ich [Auslöser: z.B. den Veranstaltungsraum betrete], dann spreche ich
     vor der ersten Pause drei Personen an, die ich nicht kenne.
-  success_criterion: Drei Gespraeche begonnen. Qualitaet zaehlt hier nicht.
+  success_criterion: Drei Gespräche begonnen. Qualitaet zählt hier nicht.
   prediction_prompts:
     - Wie viele der drei laufen laenger als zwei Minuten?
     - Wie unangenehm wird der erste Kontakt, 1 bis 10?
 
 - id: mi_l7_business_transition
   level: 7
-  title: Ein Gespraech auf Business lenken
+  title: Ein Gespräch auf Business lenken
   skill_ids: [B1, B2]
   template: >
-    Wenn ich [Ausloeser] in einem persoenlichen Gespraech eine Bemerkung ueber
+    Wenn ich [Auslöser] in einem persönlichen Gespräch eine Bemerkung über
     den Betriebsalltag hoere, dann frage ich nach, wie sich das auswirkt,
     statt das Thema zu wechseln.
   success_criterion: >
     Mindestens eine Frage nach den Folgen gestellt, ohne das eigene Angebot zu
     erwaehnen.
   prediction_prompts:
-    - Wie wahrscheinlich wirkt der Uebergang aufgesetzt, in Prozent?
-  note: Der ausdruecklich wichtigste Einzelwunsch des Nutzers, in der Realitaet geuebt.
+    - Wie wahrscheinlich wirkt der Übergang aufgesetzt, in Prozent?
+  note: Der ausdruecklich wichtigste Einzelwunsch des Nutzers, in der Realitaet geübt.
 
 - id: mi_l7b_positionierung
   level: 7
-  title: Ohne Fachbegriffe erklaeren, was du machst
+  title: Ohne Fachbegriffe erklären, was du machst
   skill_ids: [B3]
   template: >
-    Wenn ich [Ausloeser] gefragt werde, was ich mache, dann antworte ich mit
-    einem Ergebnis fuer den Kunden, ohne Produktnamen und ohne die Woerter
+    Wenn ich [Auslöser] gefragt werde, was ich mache, dann antworte ich mit
+    einem Ergebnis für den Kunden, ohne Produktnamen und ohne die Woerter
     KI, Automatisierung oder Digitalisierung.
-  success_criterion: Eine Rueckfrage kam.
+  success_criterion: Eine Rückfrage kam.
   prediction_prompts:
-    - Wie wahrscheinlich kommt eine Rueckfrage, in Prozent?
+    - Wie wahrscheinlich kommt eine Rückfrage, in Prozent?
   note: >
-    Erfolgskriterium ist die Rueckfrage, nicht das Verstehen. Beruht auf einer
-    Annahme ueber die Zielgruppe, siehe docs/11-nutzerprofil.md.
+    Erfolgskriterium ist die Rückfrage, nicht das Verstehen. Beruht auf einer
+    Annahme über die Zielgruppe, siehe docs/11-nutzerprofil.md.
 
 - id: mi_l8_naechster_schritt
   level: 8
-  title: Einen konkreten naechsten Schritt vereinbaren
+  title: Einen konkreten nächsten Schritt vereinbaren
   skill_ids: [B4, M7]
   template: >
-    Wenn ich [Ausloeser] ein Gespraech beende, in dem ein Problem benannt
-    wurde, dann schlage ich einen konkreten naechsten Schritt mit Anlass und
+    Wenn ich [Auslöser] ein Gespräch beende, in dem ein Problem benannt
+    wurde, dann schlage ich einen konkreten nächsten Schritt mit Anlass und
     Zeitpunkt vor.
   success_criterion: >
     Ein Termin oder eine konkrete Handlung mit Datum vereinbart. Kontaktdaten
-    allein zaehlen nicht.
+    allein zählen nicht.
   prediction_prompts:
     - Wie wahrscheinlich sagt die Person zu, in Prozent?
     - Wie unangenehm wird das Fragen, 1 bis 10?
@@ -156,13 +156,13 @@
   title: Ein Nein annehmen
   skill_ids: [W2]
   template: >
-    Wenn ich [Ausloeser] eine Absage oder ein Ausweichen hoere, dann nehme ich
+    Wenn ich [Auslöser] eine Absage oder ein Ausweichen hoere, dann nehme ich
     es an und beende freundlich, ohne einen zweiten Versuch.
   success_criterion: >
-    Hoechstens ein Klaerungsversuch, dann Annahme. Kein umformuliertes
+    Höchstens ein Klärungsversuch, dann Annahme. Kein umformuliertes
     Wiedervorbringen.
   prediction_prompts:
     - Wie schlecht wirst du dich danach fuehlen, 1 bis 10?
   note: >
     Diese Mission gilt als erfolgreich, wenn ein Nein sauber angenommen wurde.
-    Das Ergebnis des Gespraechs ist ausdruecklich nicht das Erfolgskriterium.
+    Das Ergebnis des Gesprächs ist ausdruecklich nicht das Erfolgskriterium.

@@ -66,8 +66,8 @@ def main():
             errors.append(f"scenarios: {s['id']} hat {n} Zielskills, erlaubt sind 1 bis 3 (E6)")
 
     for m in missions:
-        if "[Ausloeser" not in m["template"] and "[Ausloeser]" not in m["template"]:
-            errors.append(f"missions: {m['id']} hat keinen Ausloeser im Template (P7)")
+        if "[Auslöser" not in m["template"]:
+            errors.append(f"missions: {m['id']} hat keinen Auslöser im Template (P7)")
         if not m.get("prediction_prompts"):
             errors.append(f"missions: {m['id']} hat keine Vorhersagefrage (E13)")
 
@@ -86,7 +86,7 @@ def main():
         for e in errors:
             print(" ", e)
         return 1
-    print("\nAlle Querverweise aufloesbar, alle Regeln eingehalten.")
+    print("\nAlle Querverweise auflösbar, alle Regeln eingehalten.")
     return 0
 
 

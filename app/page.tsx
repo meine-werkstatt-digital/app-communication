@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { hasApiKey } from "@/engine/client";
 import { describe, summarise } from "@/lib/calibration";
 import { openMissions } from "@/lib/actions";
+import { describeProgress } from "@/lib/progress";
 import { ResolveMissionForm } from "./missions/forms";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function Today() {
   const database = db();
 
-  const [missions, calibrations, sessions] = await Promise.all([
+  const [missions, calibrations, sessions, progress, skills] = await Promise.all([
     openMissions(),
     database.select().from(schema.missionCalibrations),
     database
@@ -18,6 +19,8 @@ export default async function Today() {
       .from(schema.userSessions)
       .orderBy(desc(schema.userSessions.startedAt))
       .limit(3),
+    database.select().from(schema.skillProgress),
+    database.select().from(schema.skills),
   ]);
 
   const summary = summarise(calibrations);
@@ -78,6 +81,30 @@ export default async function Today() {
         </div>
       ))}
 
+      <h2>Fähigkeiten</h2>
+      <div className="card">
+        {progress.length === 0 ? (
+          <p className="muted">
+            Noch keine bewerteten Gespräche. Nach der ersten Auswertung steht hier, wie es
+            um die einzelnen Fähigkeiten steht, und ab wann das belastbar ist.
+          </p>
+        ) : (
+          <ul>
+            {progress
+              .slice()
+              .sort((a, b) => (a.estimate ?? 99) - (b.estimate ?? 99))
+              .map((p) => (
+                <li key={p.id} className={p.confidence === "insufficient" ? "muted" : undefined}>
+                  {describeProgress(
+                    skills.find((s) => s.id === p.skillId)?.name ?? p.skillId,
+                    { dataPoints: p.dataPoints, estimate: p.estimate, confidence: p.confidence as never },
+                  )}
+                </li>
+              ))}
+          </ul>
+        )}
+      </div>
+
       {sessions.length > 0 && (
         <>
           <h2>Letzte Gespräche</h2>
@@ -96,8 +123,9 @@ export default async function Today() {
       )}
 
       <p className="muted" style={{ marginTop: 32 }}>
-        {openIds.size} offene Missionen. Die Zahl abgeschlossener Missionen ist die
-        Hauptmetrik dieser App, nicht die Zahl der Trainingssessions.
+        {openIds.size === 1 ? "Eine offene Mission" : `${openIds.size} offene Missionen`}. Die
+        Zahl abgeschlossener Missionen ist die Hauptmetrik dieser App, nicht die Zahl der
+        Trainingssessions.
       </p>
     </main>
   );

@@ -90,6 +90,43 @@ await step("Reflexion speichert Rolle statt Name", async () => {
   }
 });
 
+await step("Vorschlag erscheint mit Begründung", async () => {
+  await page.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+  if (!(await page.getByRole("heading", { name: "Vorschlag" }).isVisible())) {
+    throw new Error("Kein Vorschlag");
+  }
+  if (!(await page.getByText("Dieses Training starten").isVisible())) {
+    throw new Error("Kein Startknopf am Vorschlag");
+  }
+});
+
+await step("Vorschlag folgt einer offenen Mission", async () => {
+  // Die erste Mission wurde oben aufgeloest und ist damit nicht mehr offen.
+  // Fuer diesen Test braucht es eine, die offen bleibt.
+  await page.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
+  await page.selectOption("#template", { label: "Level 4: Bei einem Thema bleiben" });
+  await page.fill("#trigger", "beim nächsten Gespräch merke, dass ich abschweife");
+  await page.fill("#location", "egal wo");
+  await page.fill("#action", "bleibe ich drei Fragen lang beim selben Thema");
+  await page.fill("#dis", "4");
+  await page.click('button:has-text("Mission speichern")');
+  await page.waitForTimeout(1200);
+
+  await page.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+  const text = await page.textContent("main");
+  if (!text.includes("offene Mission")) {
+    throw new Error("Begründung nennt die offene Mission nicht");
+  }
+});
+
+await step("Fähigkeiten melden fehlende Datenbasis", async () => {
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  const text = await page.textContent("main");
+  if (!text.includes("Noch keine bewerteten Gespräche")) {
+    throw new Error("Keine Aussage zur Datenlage der Fähigkeiten");
+  }
+});
+
 await step("Nicht gewinnbare Szenarien sind sichtbar", async () => {
   await page.goto(`${BASE}/train`, { waitUntil: "networkidle" });
   const count = await page.locator("text=nicht gewinnbar").count();
@@ -97,7 +134,8 @@ await step("Nicht gewinnbare Szenarien sind sichtbar", async () => {
 });
 
 await step("Session startet und zeigt das Gespräch", async () => {
-  await page.locator('form:has(input[value="sc_kaffeeschlange"]) button').click();
+  // Das Szenario kann doppelt vorkommen: einmal als Vorschlag, einmal in der Liste.
+  await page.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
   await page.waitForURL("**/train/ses_*", { timeout: 15000 });
   if (!(await page.getByPlaceholder(/Löschen ist bewusst deaktiviert/).isVisible())) {
     throw new Error("Eingabefeld fehlt");

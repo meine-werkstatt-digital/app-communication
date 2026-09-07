@@ -6,33 +6,16 @@
  * Idempotent: bestehende Eintraege werden ueberschrieben, Nutzerdaten bleiben
  * unangetastet.
  */
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { closeDb, db, schema } from "../src/db";
 import { loadKnowledge } from "../src/knowledge/load";
 import type { PersonaState } from "../src/db/schema";
 
-/** Spielt alle Migrationen aus drizzle/ ein. Bereits vorhandene Tabellen sind kein Fehler. */
-async function applySchema(database: ReturnType<typeof db>) {
-  const dir = join(process.cwd(), "drizzle");
-  const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-  for (const file of files) {
-    const sql = readFileSync(join(dir, file), "utf8");
-    for (const statement of sql.split("--> statement-breakpoint")) {
-      const trimmed = statement.trim();
-      if (!trimmed) continue;
-      try {
-        await database.execute(trimmed);
-      } catch (error) {
-        if (!String(error).includes("already exists")) throw error;
-      }
-    }
-  }
-}
-
 async function main() {
   const database = db();
-  await applySchema(database);
+  // Der Migrator fuehrt Buch darueber, was schon angewandt wurde. Ein zweiter
+  // Lauf ist damit ein No-op statt eines Fehlers.
+  await migrate(database, { migrationsFolder: "drizzle" });
 
   const k = loadKnowledge();
 

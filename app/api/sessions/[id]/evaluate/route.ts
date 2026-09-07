@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { hasApiKey } from "@/engine/client";
 import { evaluateSession } from "@/engine/evaluation";
 import { id as newId } from "@/lib/id";
+import { updateProgress } from "@/lib/progress";
 
 export const maxDuration = 300;
 
@@ -93,6 +94,11 @@ export async function POST(
     );
   }
 
+  await writeSkillProgress(
+    database,
+    findings.map((f) => ({ skillId: f.skill_id, score: f.score })),
+  );
+
   if (!session.endedAt) {
     await database
       .update(schema.userSessions)
@@ -101,4 +107,50 @@ export async function POST(
   }
 
   return Response.json({ ok: true, count: findings.length });
+}
+
+/**
+ * Schreibt den Fortschritt pro Faehigkeit fort. Laufender Mittelwert, damit
+ * ein einzelnes Gespraech den Stand nicht kippt.
+ */
+async function writeSkillProgress(
+  database: ReturnType<typeof db>,
+  scores: Array<{ skillId: string; score: number }>,
+) {
+  for (const { skillId, score } of scores) {
+    const existing = await database.query.skillProgress.findFirst({
+      where: eq(schema.skillProgress.skillId, skillId),
+    });
+
+    const next = updateProgress(
+      existing
+        ? {
+            dataPoints: existing.dataPoints,
+            estimate: existing.estimate,
+            confidence: "insufficient",
+          }
+        : null,
+      score,
+    );
+
+    if (existing) {
+      await database
+        .update(schema.skillProgress)
+        .set({
+          dataPoints: next.dataPoints,
+          estimate: next.estimate,
+          confidence: next.confidence,
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.skillProgress.id, existing.id));
+    } else {
+      await database.insert(schema.skillProgress).values({
+        id: newId("prg"),
+        skillId,
+        dataPoints: next.dataPoints,
+        estimate: next.estimate,
+        confidence: next.confidence,
+      });
+    }
+  }
 }

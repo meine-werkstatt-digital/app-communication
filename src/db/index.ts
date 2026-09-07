@@ -29,7 +29,15 @@ function connectionString(): string {
 /** Liefert die geteilte Verbindung. Wird pro Prozess einmal aufgebaut. */
 export function db() {
   if (!instance) {
-    client = postgres(connectionString(), { max: 5 });
+    client = postgres(connectionString(), {
+      max: 5,
+      // "existiert bereits" beim Migrieren ist erwartet und keine Meldung wert.
+      // Alles andere bleibt sichtbar.
+      onnotice: (notice) => {
+        if (notice.code === "42P06" || notice.code === "42P07") return;
+        console.warn(`[postgres] ${notice.severity}: ${notice.message}`);
+      },
+    });
     instance = drizzle(client, { schema });
   }
   return instance;

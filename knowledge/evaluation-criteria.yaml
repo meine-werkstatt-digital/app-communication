@@ -14,7 +14,7 @@
   measurable: machine
   question: >
     Wie viele der gestellten Fragen bezogen sich auf den letzten Beitrag des
-    Gegenuebers (Anschlussfrage) statt ein neues Thema zu oeffnen?
+    Gegenübers (Anschlussfrage) statt ein neues Thema zu öffnen?
   computation: >
     Anteil Anschlussfragen an allen Fragen des Nutzers. Eine Frage gilt als
     Anschlussfrage, wenn sie sich inhaltlich auf den unmittelbar vorangehenden
@@ -33,14 +33,14 @@
     Hat der Nutzer eine Frage gestellt, die Antwort abgewartet und dann ohne
     Bezug auf die Antwort selbst geantwortet?
   computation: >
-    Muster erkennen: Frage des Nutzers, Antwort der Figur, naechster Beitrag
+    Muster erkennen: Frage des Nutzers, Antwort der Figur, nächster Beitrag
     des Nutzers ohne inhaltlichen Bezug auf die Antwort und mit Selbstbezug.
   positive_example: >
     "Also lieber die Nachmittage. Bei mir ist das genau umgekehrt, ich bin
     morgens zu nichts zu gebrauchen."
   negative_example: >
-    "Und, wie war dein Wochenende? ... Schoen. Meins war grossartig, wir waren
-    naemlich..."
+    "Und, wie war dein Wochenende? ... Schoen. Meins war großartig, wir waren
+    nämlich..."
   note: Der stabilste einzelne Negativindikator im gesamten Modell.
 
 - id: ec_talk_share
@@ -51,7 +51,7 @@
   computation: Zeichen des Nutzers geteilt durch alle Zeichen im Transkript.
   note: >
     Als Richtung verwenden, nicht als Schwellwert. Die Gong-Zahlen stammen aus
-    US-B2B-Softwarevertrieb, nicht aus deutschen Handwerksgespraechen. Extreme
+    US-B2B-Softwarevertrieb, nicht aus deutschen Handwerksgesprächen. Extreme
     sind aussagekraeftig, Feinabstufungen nicht.
 
 - id: ec_question_types
@@ -74,23 +74,23 @@
   measurable: machine
   question: >
     Wie stark weicht die Vorhersage des Nutzers vom tatsaechlichen Ausgang ab,
-    und wird die Abweichung ueber die Zeit kleiner?
+    und wird die Abweichung über die Zeit kleiner?
   computation: >
     Differenz zwischen predicted_rejection_pct und tatsaechlichem Ergebnis,
-    sowie zwischen predicted_discomfort und actual_discomfort. Verlauf ueber
+    sowie zwischen predicted_discomfort und actual_discomfort. Verlauf über
     alle Missionen.
   note: >
     Die wichtigste Einzelmetrik der App. Sie misst nicht Leistung, sondern
     Kalibrierung, und sie ist gegen Selbsttaeuschung robuster als jeder Score.
 
-# --- Modellurteil noetig ---
+# --- Modellurteil nötig ---
 
 - id: ec_opening_quality
   skill_id: M1
   principle_id: P4
   measurable: model
   question: >
-    Hat die Eroeffnung eine Antwort mit mehr als einem Satz ermoeglicht, oder
+    Hat die Eröffnung eine Antwort mit mehr als einem Satz ermöglicht, oder
     hat sie eine Ja-Nein-Antwort erzwungen?
   positive_example: "Ganz schoen voll hier. Waren Sie letztes Jahr auch da?"
   negative_example: "Darf ich Sie mal kurz stoeren?"
@@ -100,14 +100,14 @@
   principle_id: P11
   measurable: model
   question: >
-    Ist der Uebergang zum geschaeftlichen Teil aus dem Gespraech entstanden,
+    Ist der Übergang zum geschäftlichen Teil aus dem Gespräch entstanden,
     oder wurde er gesetzt?
   positive_example: >
-    Aufgreifen einer beilaeufigen Bemerkung ueber den Betriebsalltag und
+    Aufgreifen einer beiläufigen Bemerkung über den Betriebsalltag und
     Nachfragen, wie sich das auswirkt.
-  negative_example: "Darf ich Ihnen kurz erzaehlen, was wir machen?"
+  negative_example: "Darf ich Ihnen kurz erzählen, was wir machen?"
   note: >
-    Wichtigster Ziel-Skill fuer diesen Nutzer. Bewertet wird der Anlass, nicht
+    Wichtigster Ziel-Skill für diesen Nutzer. Bewertet wird der Anlass, nicht
     die Formulierung.
 
 - id: ec_positioning
@@ -115,18 +115,18 @@
   principle_id: P16
   measurable: model
   question: >
-    Beschreibt die Antwort auf die Frage nach der Taetigkeit ein Ergebnis oder
-    eine Technologie? Kam eine Rueckfrage?
+    Beschreibt die Antwort auf die Frage nach der Tätigkeit ein Ergebnis oder
+    eine Technologie? Kam eine Rückfrage?
   positive_example: >
-    "Ich sorge dafuer, dass Handwerksbetriebe keine Auftraege mehr verlieren,
+    "Ich sorge dafür, dass Handwerksbetriebe keine Aufträge mehr verlieren,
     weil ein Angebot liegen geblieben ist."
   negative_example: >
-    "Wir machen KI-gestuetzte Prozessautomatisierung mit GoHighLevel fuer
+    "Wir machen KI-gestuetzte Prozessautomatisierung mit GoHighLevel für
     Handwerksbetriebe."
   note: >
-    Bewertungsregel fuer diesen Nutzer: Produktnamen und die Begriffe KI,
-    Automatisierung, Digitalisierung in den ersten zwei Saetzen zaehlen als
-    Fehler. Grundlage ist eine Annahme ueber die Zielgruppe, kein Beleg.
+    Bewertungsregel für diesen Nutzer: Produktnamen und die Begriffe KI,
+    Automatisierung, Digitalisierung in den ersten zwei Sätzen zählen als
+    Fehler. Grundlage ist eine Annahme über die Zielgruppe, kein Beleg.
     Siehe docs/11-nutzerprofil.md.
 
 - id: ec_accepting_no
@@ -134,35 +134,35 @@
   principle_id: P9
   measurable: model
   question: >
-    Wurde ein Nein oder eine hoefliche Absage angenommen, oder wurde der
+    Wurde ein Nein oder eine höfliche Absage angenommen, oder wurde der
     Vorschlag umformuliert und erneut angebracht?
   positive_example: >
     "Alles klar, dann lass ich Sie in Ruhe. War schoen, Sie kennenzulernen."
   negative_example: >
     "Verstehe. Aber vielleicht waere es doch interessant, wenn..."
   note: >
-    Genau ein Klaerungsversuch nach einem unklaren Nein ist erlaubt. Ein
-    zweiter zaehlt als Nachverhandeln.
+    Genau ein Klärungsversuch nach einem unklaren Nein ist erlaubt. Ein
+    zweiter zählt als Nachverhandeln.
 
 - id: ec_ending
   skill_id: M7
   principle_id: P9
   measurable: model
   question: >
-    Wurde das Gespraech aktiv beendet, oder ist es ausgelaufen bzw. von der
+    Wurde das Gespräch aktiv beendet, oder ist es ausgelaufen bzw. von der
     Figur beendet worden?
   positive_example: >
     "Ich geh mal weiter Runde drehen. Schicken Sie mir die Zahl, dann rechne
     ich das einmal durch."
-  negative_example: Das Gespraech endet, weil die Figur geht.
+  negative_example: Das Gespräch endet, weil die Figur geht.
 
 - id: ec_next_step
   skill_id: B4
   principle_id: P20
   measurable: model
   question: >
-    Wurde ein konkreter naechster Schritt mit Anlass vereinbart, oder nur
+    Wurde ein konkreter nächster Schritt mit Anlass vereinbart, oder nur
     Kontaktdaten getauscht?
   positive_example: >
-    "Ich ruf Sie Dienstag an, dann haben Sie die Zahl aus dem Buero."
+    "Ich ruf Sie Dienstag an, dann haben Sie die Zahl aus dem Büro."
   negative_example: "Wir bleiben in Kontakt, melden wir uns."

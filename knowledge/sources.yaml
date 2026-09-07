@@ -1,5 +1,5 @@
 # Quellen der Wissensbasis. Evidenzstufen siehe docs/02-research-plan.md.
-# Vollstaendige Einordnung mit Vorbehalten: docs/03-literature-map.md
+# Vollständige Einordnung mit Vorbehalten: docs/03-literature-map.md
 
 - id: brooks_yeomans_2025
   title: "Boomerasking: Answering Your Own Questions"
@@ -23,7 +23,7 @@
   notes: >
     Herabgestuft wegen Koautorschaft Francesca Gino. Harvard hat
     Forschungsbetrug festgestellt, dieses Paper ist nicht unter den
-    zurueckgezogenen. Der Kernbefund wird durch brooks_yeomans_2025 und
+    zurückgezogenen. Der Kernbefund wird durch brooks_yeomans_2025 und
     yeomans_followup gestuetzt.
 
 - id: yeomans_followup
@@ -123,7 +123,7 @@
   evidence: E1
   relevance: 8
   url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3102783/
-  notes: "Domaene Medizin. Transfer auf Gespraechsfuehrung nicht belegt."
+  notes: "Domaene Medizin. Transfer auf Gesprächsfuehrung nicht belegt."
 
 - id: yeomans_circumplex_2022
   title: "The Conversational Circumplex"
@@ -174,9 +174,9 @@
   relevance: 8
   url: https://www.journalofsalestransformation.com/spin-selling/
   notes: >
-    Beruht auf 35.000 beobachteten Verkaufsgespraechen, aber nicht
-    peer-reviewed und aus dem B2B-Grossgeschaeft der 1980er.
-    USER INPUT EMPFOHLEN fuer die konkreten Formulierungsbeispiele.
+    Beruht auf 35.000 beobachteten Verkaufsgesprächen, aber nicht
+    peer-reviewed und aus dem B2B-Großgeschäft der 1980er.
+    USER INPUT EMPFOHLEN für die konkreten Formulierungsbeispiele.
 
 - id: gong_labs
   title: "Gong Labs: Auswertungen zu Discovery Calls und Redeanteil"
@@ -185,8 +185,8 @@
   relevance: 7
   url: https://www.gong.io/blog/nailing-your-sales-discovery-calls
   notes: >
-    Sehr grosse Fallzahlen, aber Firmendaten ohne unabhaengige Pruefung,
-    aus dem US-B2B-Softwarevertrieb. Uebertragbarkeit auf deutsche
+    Sehr große Fallzahlen, aber Firmendaten ohne unabhaengige Pruefung,
+    aus dem US-B2B-Softwarevertrieb. Übertragbarkeit auf deutsche
     Handwerksbetriebe ist nicht belegt.
 
 - id: felsman_2019
@@ -226,7 +226,7 @@
   evidence: E2
   relevance: 9
   url: https://www.penguinrandomhouse.com/books/708473/talk-by-alison-wood-brooks/
-  notes: "USER INPUT EMPFOHLEN fuer die Kapitel Topics und Asking."
+  notes: "USER INPUT EMPFOHLEN für die Kapitel Topics und Asking."
 
 - id: hall_2015
   title: "Accurately Detecting Flirting"
@@ -255,5 +255,5 @@
   relevance: 8
   url: https://pubmed.ncbi.nlm.nih.gov/39576567/
   notes: >
-    Steht stellvertretend fuer die Uebersichtsliteratur zu Konsensframeworks
-    (SSC, RACK, 4Cs). Relevant fuer Welt dating_social, noch nicht ausgebaut.
+    Steht stellvertretend für die Übersichtsliteratur zu Konsensframeworks
+    (SSC, RACK, 4Cs). Relevant für Welt dating_social, noch nicht ausgebaut.

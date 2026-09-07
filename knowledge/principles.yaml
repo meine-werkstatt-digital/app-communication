@@ -5,7 +5,7 @@
 - id: P1
   statement: >
     Anschlussfragen sind der Hebel, nicht die Zahl der Fragen. Eine Anschlussfrage
-    haelt das Thema und geht tiefer, statt es zu wechseln.
+    hält das Thema und geht tiefer, statt es zu wechseln.
   domain: conversation
   evidence: E2
   source_ids: [huang_2017, yeomans_followup]
@@ -14,7 +14,7 @@
 - id: P2
   statement: >
     Eine Frage stellen, antworten lassen und dann ohne Anschluss selbst antworten
-    (Boomerasking) wirkt unaufrichtiger als offenes Erzaehlen ueber sich.
+    (Boomerasking) wirkt unaufrichtiger als offenes Erzählen über sich.
   domain: conversation
   evidence: E2
   source_ids: [brooks_yeomans_2025]
@@ -22,7 +22,7 @@
 
 - id: P3
   statement: >
-    Tiefere Gespraeche laufen besser als erwartet. Die Erwartung, es werde
+    Tiefere Gespräche laufen besser als erwartet. Die Erwartung, es werde
     peinlich, ist systematisch zu pessimistisch.
   domain: conversation
   evidence: E1
@@ -32,7 +32,7 @@
 - id: P4
   statement: >
     Die Ablehnungswahrscheinlichkeit beim Ansprechen Fremder wird massiv
-    ueberschaetzt. In einer Interventionsstudie fanden 87 Prozent der Gespraeche
+    überschätzt. In einer Interventionsstudie fanden 87 Prozent der Gespräche
     mit der ersten angesprochenen Person statt.
   domain: exposure
   evidence: E2
@@ -41,8 +41,8 @@
 
 - id: P5
   statement: >
-    Menschen unterschaetzen nach einem Gespraech systematisch, wie sehr das
-    Gegenueber sie mochte.
+    Menschen unterschätzen nach einem Gespräch systematisch, wie sehr das
+    Gegenüber sie mochte.
   domain: exposure
   evidence: E1
   source_ids: [boothby_2018]
@@ -50,8 +50,8 @@
 
 - id: P6
   statement: >
-    Exposition wirkt ueber Erwartungsverletzung, nicht ueber Angstabbau waehrend
-    der Uebung. Je klarer die Erwartung vorher, desto mehr wird gelernt.
+    Exposition wirkt über Erwartungsverletzung, nicht über Angstabbau während
+    der Übung. Je klarer die Erwartung vorher, desto mehr wird gelernt.
   domain: exposure
   evidence: E1
   source_ids: [craske_2014]
@@ -59,8 +59,8 @@
 
 - id: P7
   statement: >
-    Wenn-Dann-Plaene mit Ort und Ausloeser erhoehen die Umsetzungswahrscheinlichkeit
-    deutlich, d = 0.65 ueber 94 Tests.
+    Wenn-Dann-Plaene mit Ort und Auslöser erhoehen die Umsetzungswahrscheinlichkeit
+    deutlich, d = 0.65 über 94 Tests.
   domain: learning
   evidence: E1
   source_ids: [gollwitzer_sheeran_2006]
@@ -68,7 +68,7 @@
 
 - id: P8
   statement: >
-    Feedback auf Personenebene ist die schwaechste und riskanteste Form. In ueber
+    Feedback auf Personenebene ist die schwaechste und riskanteste Form. In über
     einem Drittel der Faelle verschlechtert Feedback die Leistung. Wirksam ist
     Feedback auf Aufgaben- und Prozessebene.
   domain: learning
@@ -78,9 +78,9 @@
 
 - id: P9
   statement: >
-    Gespraeche enden fast nie zum gewuenschten Zeitpunkt. Nur rund 15,6 Prozent
+    Gespräche enden fast nie zum gewuenschten Zeitpunkt. Nur rund 15,6 Prozent
     endeten, wenn ein Beteiligter es wollte. Aktives Beenden ist eine eigene
-    Faehigkeit.
+    Fähigkeit.
   domain: conversation
   evidence: E2
   source_ids: [mastroianni_2021]
@@ -88,7 +88,7 @@
 
 - id: P10
   statement: >
-    Wirksames Uebungsdesign: abgestufte Schwierigkeit, wiederholtes Ueben,
+    Wirksames Übungsdesign: abgestufte Schwierigkeit, wiederholtes Ueben,
     verteiltes Ueben, Interaktivitaet, Rueckmeldung.
   domain: learning
   evidence: E1
@@ -97,8 +97,8 @@
 
 - id: P11
   statement: >
-    Gespraechspartner verfolgen informationale und relationale Motive.
-    Fehlpassung der Motive erklaert zaehe Gespraeche besser als Technikmangel.
+    Gesprächspartner verfolgen informationale und relationale Motive.
+    Fehlpassung der Motive erklärt zähe Gespräche besser als Technikmangel.
   domain: conversation
   evidence: E2
   source_ids: [yeomans_circumplex_2022, duhigg_2024]
@@ -106,7 +106,7 @@
 
 - id: P12
   statement: >
-    Gegenseitige, gestufte Selbstoffenbarung erzeugt Naehe. Entscheidend ist die
+    Gegenseitige, gestufte Selbstoffenbarung erzeugt Nähe. Entscheidend ist die
     Gegenseitigkeit, nicht die Tiefe allein.
   domain: conversation
   evidence: E2
@@ -121,7 +121,7 @@
   evidence: E2
   source_ids: [hall_2015]
   is_myth: false
-  note: "Quelle in docs/03-literature-map.md. Relevant fuer Welt dating_social."
+  note: "Quelle in docs/03-literature-map.md. Relevant für Welt dating_social."
 
 - id: P14
   statement: >
@@ -131,31 +131,31 @@
   evidence: E1
   source_ids: [joel_2017]
   is_myth: false
-  note: "Quelle in docs/03-literature-map.md. Relevant fuer Welt dating_social."
+  note: "Quelle in docs/03-literature-map.md. Relevant für Welt dating_social."
 
 - id: P15
   statement: >
-    Explizite Aushandlung von Wuenschen und Grenzen ist eine erlernbare, rein
-    sprachliche Faehigkeit und in sex-positiven Kontexten die Norm.
+    Explizite Aushandlung von Wünschen und Grenzen ist eine erlernbare, rein
+    sprachliche Fähigkeit und in sex-positiven Kontexten die Norm.
   domain: dating
   evidence: E3
   source_ids: [konsensnormen_kink]
   is_myth: false
-  note: "Quelle in docs/03-literature-map.md. Relevant fuer Welt dating_social."
+  note: "Quelle in docs/03-literature-map.md. Relevant für Welt dating_social."
 
 - id: P16
   statement: >
     Charismatisches Wirken beruht auf benennbaren, trainierbaren Verhaltensweisen,
-    nicht auf Ausstrahlung. Ueberdosierung wirkt als Selbstparodie.
+    nicht auf Ausstrahlung. Überdosierung wirkt als Selbstparodie.
   domain: conversation
   evidence: E2
   source_ids: [antonakis_2011]
   is_myth: false
-  note: "Getestet an Reden und Fuehrung, nicht an Zweiergespraechen."
+  note: "Getestet an Reden und Fuehrung, nicht an Zweiergesprächen."
 
 - id: P17
   statement: >
-    Improvisationsuebungen senken soziale Angst und Unsicherheitsintoleranz.
+    Improvisationsübungen senken soziale Angst und Unsicherheitsintoleranz.
   domain: exposure
   evidence: E2
   source_ids: [felsman_2019]
@@ -163,7 +163,7 @@
 
 - id: P18
   statement: >
-    In Verkaufsgespraechen unterscheidet der Anteil an Implikations- und
+    In Verkaufsgesprächen unterscheidet der Anteil an Implikations- und
     Nutzenfragen die Top-Performer, nicht die Zahl der Fragen.
   domain: business
   evidence: E3
@@ -172,18 +172,18 @@
 
 - id: P19
   statement: >
-    Ein zu hoher eigener Redeanteil senkt die Erfolgsquote im Verkaufsgespraech.
+    Ein zu hoher eigener Redeanteil senkt die Erfolgsquote im Verkaufsgespräch.
   domain: business
   evidence: E3
   source_ids: [gong_labs]
   is_myth: false
   note: >
-    Zahlen stammen aus US-B2B-Softwarevertrieb. Uebertragbarkeit auf deutsche
+    Zahlen stammen aus US-B2B-Softwarevertrieb. Übertragbarkeit auf deutsche
     Handwerksbetriebe nicht belegt. Als Richtung verwenden, nicht als Schwellwert.
 
 - id: P20
   statement: >
-    Mittelschwache Bindungen sind fuer berufliche Gelegenheiten wertvoller als
+    Mittelschwache Bindungen sind für berufliche Gelegenheiten wertvoller als
     sehr enge oder voellig fremde. Der Zusammenhang ist umgekehrt U-foermig.
   domain: business
   evidence: E1
@@ -199,8 +199,8 @@
   is_myth: true
   counter_statement: >
     Mehrabians Studien betrafen widerspruechliche Signale bei einzelnen
-    gesprochenen Woertern zu Gefuehlen, in kleinen Laborstichproben, ohne echte
-    Gespraeche. Mehrabian selbst widerspricht der 93-Prozent-Behauptung.
+    gesprochenen Woertern zu Gefühlen, in kleinen Laborstichproben, ohne echte
+    Gespräche. Mehrabian selbst widerspricht der 93-Prozent-Behauptung.
 
 - id: M2
   statement: "Power Posing macht selbstbewusster und veraendert Hormone"
@@ -209,17 +209,17 @@
   is_myth: true
   counter_statement: >
     Replikation mit groesserer Stichprobe fand keine Effekte. Die Erstautorin
-    der Originalstudie erklaerte 2016 oeffentlich, sie glaube nicht an die
-    Existenz des Effekts. Ein kleiner subjektiver Effekt auf das Gefuehl von
-    Macht ueberlebt moeglicherweise.
+    der Originalstudie erklärte 2016 oeffentlich, sie glaube nicht an die
+    Existenz des Effekts. Ein kleiner subjektiver Effekt auf das Gefühl von
+    Macht überlebt möglicherweise.
 
 - id: M3
-  statement: "Spiegle die Koerpersprache, dann entsteht Rapport"
+  statement: "Spiegle die Körpersprache, dann entsteht Rapport"
   domain: conversation
   evidence: E4
   is_myth: true
   counter_statement: >
-    Der Effekt existiert, ist aber in spaeteren Arbeiten deutlich kleiner und
+    Der Effekt existiert, ist aber in späteren Arbeiten deutlich kleiner und
     heterogener als urspruenglich berichtet. Als bewusst eingesetzte Technik
     nicht belastbar und oft als unangenehm bemerkt.
 
@@ -229,8 +229,8 @@
   evidence: E5
   is_myth: true
   counter_statement: >
-    Tatsaechliches Flirten wird regelmaessig uebersehen, die Signale sind stark
-    stilabhaengig. Unsicherheit sprachlich aufloesen statt sie zu deuten.
+    Tatsaechliches Flirten wird regelmäßig übersehen, die Signale sind stark
+    stilabhaengig. Unsicherheit sprachlich auflösen statt sie zu deuten.
 
 - id: M5
   statement: "Mit dem richtigen Typ-Match findet man die passende Person"
@@ -238,18 +238,18 @@
   evidence: E5
   is_myth: true
   counter_statement: >
-    Ueber 100 Merkmale plus Machine Learning sagen die Anziehung zu einer
+    Über 100 Merkmale plus Machine Learning sagen die Anziehung zu einer
     konkreten Person vorab praktisch nicht vorher.
 
 - id: M6
-  statement: "10.000 Stunden gezielte Uebung machen zum Experten"
+  statement: "10.000 Stunden gezielte Übung machen zum Experten"
   domain: learning
   evidence: E5
   is_myth: true
   counter_statement: >
-    Die Meta-Analyse findet 26 Prozent erklaerte Varianz bei Spielen bis unter
+    Die Meta-Analyse findet 26 Prozent erklärte Varianz bei Spielen bis unter
     1 Prozent bei Berufen. Wichtig: das misst Unterschiede zwischen Personen,
-    nicht ob Uebung eine einzelne Person verbessert. Die Methode bleibt sinnvoll,
+    nicht ob Übung eine einzelne Person verbessert. Die Methode bleibt sinnvoll,
     das Heilsversprechen nicht.
 
 - id: M7
@@ -257,13 +257,13 @@
   domain: learning
   evidence: E5
   is_myth: true
-  counter_statement: "Siehe P8. In ueber einem Drittel der Faelle verschlechtert es die Leistung."
+  counter_statement: "Siehe P8. In über einem Drittel der Faelle verschlechtert es die Leistung."
 
 - id: M8
-  statement: "Erst Smalltalk, dann darf es persoenlich werden"
+  statement: "Erst Smalltalk, dann darf es persönlich werden"
   domain: conversation
   evidence: E4
   is_myth: true
   counter_statement: >
-    Menschen unterschaetzen systematisch, wie gut tiefere Gespraeche ankommen,
-    und bevorzugen sie im Nachhinein gegenueber oberflaechlichen.
+    Menschen unterschätzen systematisch, wie gut tiefere Gespräche ankommen,
+    und bevorzugen sie im Nachhinein gegenüber oberflaechlichen.
