@@ -1,4 +1,4 @@
-import { asc } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { nextEvent, startSession } from "@/lib/actions";
 import { daysUntil, describeTiming, planEvent, type EventType } from "@/lib/eventprep";
@@ -17,7 +17,13 @@ export default async function EventPage() {
   const database = db();
   const [event, scenarios, templates, skills] = await Promise.all([
     nextEvent(),
-    database.select().from(schema.scenarios).orderBy(asc(schema.scenarios.difficulty)),
+    // Nur die Business-Welt: eine Veranstaltungsvorbereitung, die ein
+    // Bargespräch vorschlägt, wäre am Anlass vorbei.
+    database
+      .select()
+      .from(schema.scenarios)
+      .where(eq(schema.scenarios.world, "networking_business"))
+      .orderBy(asc(schema.scenarios.difficulty)),
     database.select().from(schema.missionTemplates),
     database.select().from(schema.skills),
   ]);

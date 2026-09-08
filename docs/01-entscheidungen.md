@@ -303,6 +303,57 @@ Worten auf dasselbe eingeht, wird weiterhin nicht erkannt.
 
 ---
 
+### E27: W1 wird doch in der Simulation trainiert, aber anders. **entschieden, mit Vorbehalt**
+
+**Achtung, das berührt eine Entscheidung des Nutzers (E15) und ist deshalb
+ausdrücklich zu prüfen.**
+
+E15 lautete: Signalerkennung wird nur an realen Fällen trainiert, nie in der
+Simulation. Beim Bau der Welt dating_social wurde klar, dass darin zwei
+verschiedene Dinge stecken:
+
+| | in der Simulation |
+|---|---|
+| Signale **deuten** ("wirkt sie interessiert?") | bleibt ausgeschlossen |
+| Unsicherheit **auflösen** ("ich frage nach") | wird jetzt trainiert |
+
+**Warum die Trennung trägt:** Ein Sprachmodell kann echte Signale nicht
+darstellen, deshalb wäre jedes Deutungstraining eine Übung an Fiktion. Eine
+Frage zu formulieren, die Klarheit schafft, ist dagegen reine Sprache, und die
+kann simuliert werden.
+
+**Wie es umgesetzt ist:** Die Figur `per_ds_gemischte_signale` bleibt
+mehrdeutig, solange der Nutzer rät, und antwortet klar, sobald er fragt. Das
+Bewertungskriterium `ec_uncertainty_resolution` bewertet ausdrücklich nicht,
+ob die Antwort Ja oder Nein war, sondern ob die Unsicherheit sprachlich
+aufgelöst wurde statt gedeutet.
+
+**Unverändert:** Die Kalibrierung der eigenen Einschätzung gegen die Realität
+läuft weiterhin ausschließlich über die Reflexionsschleife.
+
+**Wenn der Nutzer das anders sieht,** wird `sc_ds_unklarheit_aufloesen`
+entfernt und W1 wieder auf `trained_by: [reflection]` gesetzt. Das ist eine
+Änderung von zehn Minuten.
+
+---
+
+### E28: Eine Datei je Trainingswelt. **entschieden**
+`knowledge/scenarios-networking-business.yaml` und
+`knowledge/scenarios-dating-social.yaml`. Loader und Prüfer lesen alle Dateien,
+die mit `scenarios` beginnen.
+
+**Warum nicht eine Datei:** Die Welten haben unterschiedliche Gestaltungsregeln
+und werden getrennt bearbeitet. In einer Datei wären sie nach der dritten Welt
+nicht mehr zu überblicken. Der Prüfer stellt sicher, dass IDs über alle Welten
+hinweg eindeutig bleiben.
+
+**Folge in der App:** Die Trainingsseite hat eine Weltauswahl, und der
+Vorschlag wird innerhalb der gewählten Welt berechnet. Eine Empfehlung, die
+zwischen Messegespräch und Bar springt, wäre nicht hilfreich. Die
+Veranstaltungsvorbereitung ist auf die Business-Welt begrenzt.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

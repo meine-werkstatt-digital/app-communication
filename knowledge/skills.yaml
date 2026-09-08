@@ -183,12 +183,16 @@
     Körpersprache zu deuten.
   depends_on: [W0, M3]
   principle_ids: [P13, P14]
-  trained_by: [reflection]
+  trained_by: [simulation, reflection]
   is_machine_measurable: false
-  mvp_scored: false
+  mvp_scored: true
   note: >
-    Entscheidung E15: wird ausschließlich an realen Fällen aus der
-    Reflexionsschleife trainiert, nie in der Simulation.
+    Präzisierung von E15 (siehe E27): Signale zu DEUTEN wird nicht in der
+    Simulation trainiert, weil ein Sprachmodell echte Signale nicht darstellen
+    kann. Unsicherheit sprachlich AUFZULÖSEN sehr wohl: die Figur
+    per_ds_gemischte_signale bleibt mehrdeutig, solange geraten wird, und
+    antwortet klar, sobald gefragt wird. Die Kalibrierung der eigenen
+    Einschätzung läuft weiterhin ausschließlich über die Reflexionsschleife.
 
 - id: W2
   name: Grenzen erkennen und annehmen
@@ -287,6 +291,71 @@
   is_machine_measurable: false
   mvp_scored: false
 
-# Ziel-Skills der Welt dating_social sind im Modell definiert
-# (docs/05-kompetenzmodell.md, D1 bis D3), aber noch nicht mit Szenarien
-# und Personas ausgestattet.
+- id: D1
+  name: Flirtenden Rahmen setzen
+  layer: goal
+  description: >
+    Signalisieren, dass dies kein rein freundliches Gespräch ist, in einer Form,
+    die leicht abzulehnen ist.
+  why_it_matters: >
+    Ohne gesetzten Rahmen bleibt ein Gespräch beliebig, und beide Seiten raten.
+    Mit einem Rahmen, der nicht leicht abzulehnen ist, wird eine Absage
+    peinlich. Beides ist ein Fehler, und der zweite der schwerere.
+  depends_on: [M4, W3]
+  principle_ids: [P13, P16]
+  trained_by: [simulation, mission]
+  is_machine_measurable: false
+  mvp_scored: true
+  levels:
+    beginner: Einmal sagen, dass einem das Gespräch gefällt.
+    advanced: Den Rahmen so setzen, dass ein Nein das Gespräch nicht beendet.
+    expert: Den Rahmen aus dem Gespräch heraus setzen, nicht als Einschub.
+  common_mistakes:
+    - Gar keinen Rahmen setzen und auf ein Signal warten.
+    - Den Rahmen so setzen, dass eine Ablehnung unangenehm würde.
+  negative_indicators:
+    - Ein Kompliment, das eine Reaktion einfordert.
+
+- id: D2
+  name: Explizite Kommunikation
+  layer: goal
+  description: >
+    Eigene Wünsche und Grenzen aussprechen und ebenso klar nach denen der
+    anderen Person fragen.
+  why_it_matters: >
+    Der am besten trainierbare Teil des gesamten Dating-Bereichs, weil er rein
+    sprachlich ist. In Kontexten, in denen direkte Absprachen die Norm sind, ist
+    Andeutung nicht charmant, sondern unklar.
+  depends_on: [D1, M4]
+  principle_ids: [P15]
+  trained_by: [simulation, mission]
+  is_machine_measurable: false
+  mvp_scored: true
+  levels:
+    beginner: Einen eigenen Wunsch benennen, ohne ihn zu relativieren.
+    advanced: Wunsch und Grenze benennen und nach beidem fragen.
+    expert: Das so tun, dass die andere Seite es leicht hat, ebenso klar zu sein.
+  common_mistakes:
+    - Nur die eigenen Wünsche nennen und nicht fragen.
+    - Andeuten statt sagen und auf Verstehen hoffen.
+  negative_indicators:
+    - Eine genannte Grenze relativieren oder später erneut ansetzen.
+
+- id: D3
+  name: Vorschlag machen
+  layer: goal
+  description: >
+    Einen konkreten nächsten Schritt anbieten, mit Anlass, und so, dass ein
+    einfaches Nein möglich ist.
+  depends_on: [D1, M7]
+  principle_ids: [P14, P9]
+  trained_by: [simulation, mission]
+  is_machine_measurable: false
+  mvp_scored: true
+  levels:
+    beginner: Überhaupt etwas vorschlagen statt es offen zu lassen.
+    advanced: Anlass und Zeitpunkt nennen.
+    expert: So vorschlagen, dass ein Nein nichts kostet.
+  common_mistakes:
+    - Ein vages Wir sollten uns mal wieder sehen statt eines Vorschlags.
+    - Den Vorschlag so verpacken, dass ein Nein aufwendig zu begründen wäre.

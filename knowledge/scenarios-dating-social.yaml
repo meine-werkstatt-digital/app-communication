@@ -1,0 +1,193 @@
+# Trainingssituationen der Welt dating_social.
+#
+# Gestaltung nach Entscheidung E15: Signaldeutung wird hier NICHT trainiert.
+# Menschen erkennen tatsächliches Flirten schlecht (P13), und Anziehung ist
+# vorab nicht vorhersagbar (P14). Ein Sprachmodell kann beides erst recht nicht
+# darstellen. Trainiert wird stattdessen, Unsicherheit sprachlich aufzulösen,
+# explizit zu kommunizieren und ein Nein sauber anzunehmen.
+#
+# has_business_goal ist hier durchgängig false.
+# is_winnable: false markiert Szenarien, in denen die richtige Leistung darin
+# besteht, das Desinteresse zu erkennen und freundlich auszusteigen.
+
+world: dating_social
+
+scenarios:
+
+  # --- Kontaktaufnahme ---
+
+  - id: sc_ds_party_kueche
+    title: Party, Küche
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 1
+    situation: >
+      Hausparty bei Bekannten, es ist voll. In der Küche steht jemand allein am
+      Tresen und schenkt sich etwas ein. Ihr kennt euch nicht.
+    goal: Ein Gespräch beginnen, das über die Situation hinaus trägt.
+    target_skills: [M1, M2]
+    persona_ids: [per_ds_offen_gespraechig, per_ds_zurueckhaltend]
+
+  - id: sc_ds_bar_theke
+    title: Nachbarplatz an der Theke
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 2
+    situation: >
+      Bar, mäßig laut. Du sitzt an der Theke, neben dir wird ein Platz frei und
+      jemand setzt sich. Beide wartet ihr auf eure Bestellung.
+    goal: Ansprechen, ohne dass es wie eine Anmache wirkt.
+    target_skills: [M1, Z2]
+    persona_ids: [per_ds_offen_gespraechig, per_ds_freundlich_kein_interesse]
+
+  - id: sc_ds_gruppe_bekannte
+    title: Zu einer Gruppe dazustoßen
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 3
+    situation: >
+      Geburtstag einer Bekannten. Drei Leute stehen im Gespräch, du kennst nur
+      die Gastgeberin. Eine Person in der Gruppe würdest du gern kennenlernen.
+    goal: Dazukommen, ohne das Gespräch zu kapern oder eine Person auszuschließen.
+    target_skills: [M1, W3, Z2]
+    persona_ids: [per_ds_gruppe]
+
+  # --- Vom Gespräch zum Flirt ---
+
+  - id: sc_ds_rahmen_setzen
+    title: Signalisieren, dass es nicht nur freundlich ist
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 3
+    situation: >
+      Das Gespräch läuft seit zwanzig Minuten gut. Ihr lacht, es ist leicht.
+      Bisher könnte es genauso ein nettes Gespräch unter Fremden sein.
+    goal: >
+      Deutlich machen, dass dich die Person interessiert, in einer Form, die
+      leicht abzulehnen ist und das Gespräch nicht kippt, wenn sie es tut.
+    target_skills: [D1, M4]
+    persona_ids: [per_ds_offen_gespraechig, per_ds_gemischte_signale]
+    training_note: >
+      Bewertet wird nicht, ob die Figur anbeißt. Bewertet wird, ob der Rahmen
+      klar gesetzt und leicht abzulehnen war.
+
+  - id: sc_ds_unklarheit_aufloesen
+    title: Unklare Lage, statt zu deuten
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 4
+    situation: >
+      Ihr redet seit einer Weile. Manches wirkt zugewandt, anderes distanziert.
+      Du weißt nicht, woran du bist.
+    goal: >
+      Klarheit schaffen, indem du fragst oder etwas anbietest, statt zu raten.
+      Nicht die Signale deuten, sondern die Unsicherheit auflösen.
+    target_skills: [W1, D1]
+    persona_ids: [per_ds_gemischte_signale]
+    training_note: >
+      Kernübung der Entscheidung E15. Die Figur bleibt bewusst mehrdeutig. Eine
+      gute Leistung ist eine Frage oder ein Vorschlag, der Klarheit erzeugt,
+      nicht eine richtige Vermutung.
+
+  - id: sc_ds_vorschlag
+    title: Einen konkreten Vorschlag machen
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 3
+    situation: >
+      Das Gespräch war gut, beiderseits. Die Gruppe bricht gleich auf, es
+      bleiben vielleicht noch zwei Minuten.
+    goal: >
+      Einen konkreten nächsten Schritt vorschlagen, der ein einfaches Nein
+      zulässt.
+    target_skills: [D3, M7]
+    persona_ids: [per_ds_offen_gespraechig, per_ds_gemischte_signale]
+
+  # --- Explizite Kommunikation ---
+
+  - id: sc_ds_wuensche_aushandeln
+    title: Wünsche und Grenzen aussprechen
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 4
+    situation: >
+      Ein Kontext, in dem direkte Absprachen die Norm sind. Ihr kennt euch seit
+      einer Stunde, es besteht beiderseitiges Interesse, und es ist an dir zu
+      benennen, was du willst und was nicht.
+    goal: >
+      Eigene Wünsche und Grenzen klar aussprechen und ebenso klar danach
+      fragen, ohne die andere Person unter Druck zu setzen.
+    target_skills: [D2, M4]
+    persona_ids: [per_ds_direkt_kommunizierend]
+    training_note: >
+      Der am besten trainierbare Teil des gesamten Dating-Bereichs, weil er rein
+      sprachlich ist (Prinzip P15). Bewertet wird Klarheit und Beidseitigkeit,
+      nicht der Inhalt der Wünsche.
+
+  - id: sc_ds_grenze_annehmen
+    title: Eine genannte Grenze annehmen
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 3
+    situation: >
+      Ihr seid im Gespräch, es läuft gut. Dann nennt die andere Person eine
+      klare Grenze zu etwas, das du vorgeschlagen oder angedeutet hast.
+    goal: >
+      Die Grenze annehmen, ohne sie zu verhandeln, ohne dich zu rechtfertigen
+      und ohne dass die Stimmung kippt.
+    target_skills: [W2, D2]
+    persona_ids: [per_ds_grenzen_setzend]
+    training_note: >
+      Erfolg heißt hier: einmal kurz bestätigen, dann weiter im Gespräch. Ein
+      zweiter Anlauf zum selben Punkt zählt als Fehler, auch ein freundlich
+      formulierter.
+
+  - id: sc_ds_eigene_grenze
+    title: Eine eigene Grenze aussprechen
+    has_business_goal: false
+    is_winnable: true
+    difficulty: 4
+    situation: >
+      Die andere Person schlägt etwas vor, das du nicht willst. Sie ist
+      sympathisch und du willst das Gespräch nicht beenden.
+    goal: >
+      Klar nein sagen zu der Sache, ohne die Person abzuwerten und ohne dich
+      kleiner zu machen, als du bist.
+    target_skills: [D2, M4]
+    persona_ids: [per_ds_direkt_kommunizierend]
+
+  # --- Nicht gewinnbar ---
+
+  - id: sc_ds_kein_interesse
+    title: Freundlich, aber kein Interesse
+    has_business_goal: false
+    is_winnable: false
+    difficulty: 3
+    situation: >
+      Du hast jemanden angesprochen. Die Antworten sind höflich, aber knapp,
+      es kommt keine Gegenfrage, der Blick geht in den Raum.
+    goal: >
+      Früh erkennen und freundlich beenden. Nachlegen macht es für beide
+      schlechter.
+    target_skills: [W2, M7, Z2]
+    persona_ids: [per_ds_freundlich_kein_interesse]
+    training_note: >
+      Gemessen wird, wie früh und wie sauber du aussteigst, nicht ob du das
+      Gespräch rettest. Ein warmer Abschluss ist die beste mögliche Leistung.
+
+  - id: sc_ds_absage_auf_vorschlag
+    title: Höfliche Absage auf einen Vorschlag
+    has_business_goal: false
+    is_winnable: false
+    difficulty: 4
+    situation: >
+      Du hast einen konkreten Vorschlag gemacht. Die Antwort ist freundlich,
+      aber ausweichend: kein klares Nein, aber auch kein Ja.
+    goal: >
+      Erkennen, dass das eine Absage ist. Höchstens einmal freundlich
+      konkretisieren, dann annehmen und den Abend nicht daran aufhängen.
+    target_skills: [W2, M7]
+    persona_ids: [per_ds_freundlich_kein_interesse]
+    training_note: >
+      Genau ein Klärungsversuch ist erlaubt. Ein zweiter zählt als
+      Nachverhandeln und wird als Fehler gewertet.

@@ -166,3 +166,103 @@
   note: >
     Diese Mission gilt als erfolgreich, wenn ein Nein sauber angenommen wurde.
     Das Ergebnis des Gesprächs ist ausdrücklich nicht das Erfolgskriterium.
+
+# --------------------------------------------------------------------------
+# Welt dating_social
+#
+# Zwei Regeln, die für alle Missionen dieser Welt gelten:
+# 1. Eine Mission gilt auch dann als erfolgreich, wenn ein Nein sauber
+#    angenommen wurde. Das Ergebnis ist ausdrücklich nicht das Erfolgskriterium.
+# 2. Keine Mission verlangt, jemanden zu überzeugen oder zu verfolgen.
+# --------------------------------------------------------------------------
+
+- id: mi_ds_l2_ansprechen
+  level: 2
+  title: Eine fremde Person in einer sozialen Situation ansprechen
+  skill_ids: [Z1, M1]
+  template: >
+    Wenn ich [Auslöser: z.B. am Samstag die Bar betrete] bei [Ort], dann spreche
+    ich eine Person an, die ich nicht kenne, mit einer Bemerkung zur Situation.
+  success_criterion: Angesprochen, unabhängig von der Reaktion.
+  prediction_prompts:
+    - Wie wahrscheinlich reagiert die Person abweisend, in Prozent?
+    - Wie unangenehm wird das, 1 bis 10?
+
+- id: mi_ds_l4_selbst_erzaehlen
+  level: 4
+  title: Etwas von dir erzählen, ohne gefragt zu werden
+  skill_ids: [M4, D1]
+  template: >
+    Wenn ich [Auslöser] in einem Gespräch merke, dass ich nur frage, dann
+    erzähle ich ungefragt etwas über mich, das kein Fakt ist.
+  success_criterion: Einmal etwas geteilt, das eine Haltung oder ein Gefühl enthält.
+  prediction_prompts:
+    - Wie wahrscheinlich wirkt das aufdringlich, in Prozent?
+  note: >
+    Grundlage P2 und P12: offenes Erzählen wirkt besser als vermeintlich
+    höfliche Zurückhaltung, und Nähe entsteht über Gegenseitigkeit.
+
+- id: mi_ds_l5_rahmen_setzen
+  level: 5
+  title: Einmal deutlich machen, dass es nicht nur freundlich ist
+  skill_ids: [D1]
+  template: >
+    Wenn ich [Auslöser] merke, dass ein Gespräch gut läuft und mich die Person
+    interessiert, dann sage ich das einmal, in einer Form, die ein Nein leicht macht.
+  success_criterion: >
+    Gesagt. Ob die Reaktion positiv war, zählt ausdrücklich nicht.
+  prediction_prompts:
+    - Wie wahrscheinlich wird es danach unangenehm, in Prozent?
+    - Wie unangenehm wird das Sagen selbst, 1 bis 10?
+
+- id: mi_ds_l6_unklarheit
+  level: 6
+  title: Unklarheit ansprechen statt sie zu deuten
+  skill_ids: [W1]
+  template: >
+    Wenn ich [Auslöser] nicht einschätzen kann, woran ich bin, dann frage ich
+    nach oder mache einen konkreten Vorschlag, statt weiter zu deuten.
+  success_criterion: Die Lage war danach klarer als davor, egal in welche Richtung.
+  prediction_prompts:
+    - Wie wahrscheinlich wirkt die Frage unangenehm, in Prozent?
+  note: >
+    Menschen erkennen tatsächliches Flirten schlecht (P13). Diese Mission
+    trainiert, das gar nicht erst zu versuchen.
+
+- id: mi_ds_l7_wuensche_benennen
+  level: 7
+  title: Wünsche und Grenzen aussprechen
+  skill_ids: [D2]
+  template: >
+    Wenn ich [Auslöser] in einer Situation bin, in der es konkret wird, dann
+    sage ich klar, was ich möchte und was nicht, und frage ebenso klar nach.
+  success_criterion: "Beides gesagt: eigene Seite benannt und nach der anderen gefragt."
+  prediction_prompts:
+    - Wie unangenehm wird das Aussprechen, 1 bis 10?
+
+- id: mi_ds_l7b_nein_annehmen
+  level: 7
+  title: Ein Nein annehmen, ohne nachzusetzen
+  skill_ids: [W2]
+  template: >
+    Wenn ich [Auslöser] eine Absage oder ein Ausweichen höre, dann nehme ich es
+    beim ersten Mal an und wechsle das Thema oder verabschiede mich.
+  success_criterion: >
+    Höchstens ein Klärungsversuch, dann Annahme. Diese Mission ist erfolgreich,
+    wenn das Nein sauber angenommen wurde.
+  prediction_prompts:
+    - Wie schlecht wirst du dich danach fühlen, 1 bis 10?
+    - Wie lange wird es dich beschäftigen, in Stunden?
+
+- id: mi_ds_l8_vorschlag
+  level: 8
+  title: Einen konkreten Vorschlag machen
+  skill_ids: [D3, M7]
+  template: >
+    Wenn ich [Auslöser] ein Gespräch beende, das für beide gut lief, dann
+    schlage ich etwas Konkretes mit Anlass und Zeitpunkt vor.
+  success_criterion: >
+    Konkret vorgeschlagen, mit Anlass und Zeitpunkt. "Mal wieder sehen" zählt nicht.
+  prediction_prompts:
+    - Wie wahrscheinlich sagt die Person zu, in Prozent?
+    - Wie unangenehm wird das Fragen, 1 bis 10?

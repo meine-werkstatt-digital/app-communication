@@ -24,7 +24,15 @@ def main():
     principles = load("principles.yaml")
     skills = load("skills.yaml")
     personas = load("personas.yaml")
-    scenarios = load("scenarios.yaml")["scenarios"]
+    scenarios = []
+    worlds = {}
+    for path in sorted(HERE.glob("scenarios*.yaml")):
+        data = load(path.name)
+        world = data["world"]
+        for s in data["scenarios"]:
+            s["world"] = world
+            scenarios.append(s)
+        worlds[world] = len([s for s in data["scenarios"]])
     criteria = load("evaluation-criteria.yaml")
     missions = load("missions.yaml")
 
@@ -55,6 +63,12 @@ def main():
         if c["principle_id"] not in principle_ids:
             errors.append(f"criteria: {c['id']} verweist auf unbekanntes Prinzip: {c['principle_id']}")
 
+    seen = set()
+    for s in scenarios:
+        if s["id"] in seen:
+            errors.append(f"scenarios: doppelte ID {s['id']}")
+        seen.add(s["id"])
+
     # Regeln aus dem Entscheidungslog
     for p in principles:
         if not p.get("is_myth") and not p.get("source_ids"):
@@ -76,8 +90,10 @@ def main():
     print(f"Prinzipien:   {len(principles)}  (davon Mythen: {sum(1 for p in principles if p.get('is_myth'))})")
     print(f"Skills:       {len(skills)}  (im MVP bewertet: {sum(1 for s in skills if s.get('mvp_scored'))})")
     print(f"Personas:     {len(personas)}  (als Annahme markiert: {sum(1 for p in personas if p.get('assumption'))})")
-    print(f"Szenarien:    {len(scenarios)}  (neutral: {sum(1 for s in scenarios if not s['has_business_goal'])}, "
-          f"nicht gewinnbar: {sum(1 for s in scenarios if not s['is_winnable'])})")
+    print(f"Szenarien:    {len(scenarios)}  (nicht gewinnbar: "
+          f"{sum(1 for s in scenarios if not s['is_winnable'])})")
+    for world, count in sorted(worlds.items()):
+        print(f"  {world}: {count}")
     print(f"Kriterien:    {len(criteria)}  (maschinell: {sum(1 for c in criteria if c['measurable'] == 'machine')})")
     print(f"Missionen:    {len(missions)}")
 

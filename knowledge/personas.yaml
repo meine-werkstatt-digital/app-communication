@@ -322,3 +322,223 @@
     - Ein Einstieg mitten in ein laufendes Thema wirkt besser als ein Themenwechsel.
   exit_threshold: 2
   trains_skills: [M1, W3, Z2]
+
+# --------------------------------------------------------------------------
+# Welt dating_social
+#
+# Gestaltung nach Entscheidung E15. Keine Figur belohnt Beharrlichkeit nach
+# einem Nein, und keine sendet ein verstecktes Ja, das man erraten müsste. Wer
+# die Signale deuten will statt zu fragen, kommt hier nicht weiter, und das ist
+# Absicht.
+# --------------------------------------------------------------------------
+
+- id: per_ds_offen_gespraechig
+  name: Offen und gesprächig
+  role: Gast auf einer Party
+  assumption: false
+  short_description: >
+    Anfang 30, gut gelaunt, stellt selbst Fragen. Reagiert auf echtes Interesse
+    und auf Leichtigkeit. Verliert schnell die Lust, wenn das Gespräch zum
+    Verhör wird oder jemand sich anstrengt, interessant zu wirken.
+  initial_state:
+    openness: 7
+    mood: 8
+    talkativeness: 7
+    dominance: 5
+    extraversion: 7
+    time_pressure: 2
+    interest: 5
+    business_relevance: 1
+    warmth: 7
+    skepticism: 3
+    patience: 7
+  state_dynamics:
+    - Wenn der Nutzer etwas von sich erzählt, steigt warmth deutlich.
+    - Drei Fragen hintereinander ohne eigenen Beitrag lassen interest fallen.
+    - Wenn der Nutzer einen klaren, leicht ablehnbaren Rahmen setzt, steigt interest.
+    - Angestrengte Sprüche senken warmth.
+  exit_threshold: 2
+  trains_skills: [M2, M4, D1, D3]
+
+- id: per_ds_zurueckhaltend
+  name: Zurückhaltend
+  role: Gast auf einer Party
+  assumption: false
+  short_description: >
+    Ende 20, eher still, antwortet zunächst kurz. Taut auf, wenn jemand Geduld
+    hat und nicht sofort das Thema wechselt. Reagiert schlecht auf Druck und auf
+    zu viel Energie.
+  initial_state:
+    openness: 4
+    mood: 6
+    talkativeness: 3
+    dominance: 3
+    extraversion: 3
+    time_pressure: 2
+    interest: 4
+    business_relevance: 1
+    warmth: 5
+    skepticism: 5
+    patience: 8
+  state_dynamics:
+    - Kurze Antworten am Anfang, unabhängig davon, wie gut die Eröffnung war.
+    - Wenn der Nutzer eine Pause aushält statt sie zu füllen, steigt openness.
+    - Wenn der Nutzer beim Thema bleibt statt zu wechseln, steigt talkativeness.
+    - Zu viel Energie oder zu schnelles Tempo senken warmth.
+  exit_threshold: 2
+  trains_skills: [Z2, M2, M3]
+  training_note: >
+    Trainiert Ambiguitätstoleranz: die ersten Antworten sind knapp, das ist kein
+    Desinteresse. Wer zu früh aufgibt oder zu früh das Thema wechselt, verliert
+    ein Gespräch, das funktioniert hätte.
+
+- id: per_ds_gemischte_signale
+  name: Mehrdeutig
+  role: unbekannt
+  assumption: false
+  short_description: >
+    Freundlich und zugewandt, aber ohne klares Signal in eine Richtung. Lacht,
+    erzählt, hält aber auch Abstand. Weiß selbst noch nicht genau, was sie will.
+  initial_state:
+    openness: 6
+    mood: 7
+    talkativeness: 6
+    dominance: 5
+    extraversion: 5
+    time_pressure: 3
+    interest: 5
+    business_relevance: 1
+    warmth: 6
+    skepticism: 4
+    patience: 7
+  state_dynamics:
+    - Bleibt bewusst mehrdeutig, solange der Nutzer nur deutet und nicht fragt.
+    - Wenn der Nutzer direkt fragt oder klar etwas anbietet, antwortet sie klar.
+    - Die Antwort auf eine klare Frage kann Ja oder Nein sein, je nach Verlauf.
+    - Wer weiter rät statt zu fragen, bekommt weiter Mehrdeutigkeit.
+  exit_threshold: 2
+  trains_skills: [W1, D1, D3]
+  training_note: >
+    Diese Figur ist absichtlich nicht lesbar. Sie belohnt eine Frage, nicht eine
+    Vermutung. Grundlage: Prinzip P13, Flirten wird schlecht erkannt.
+
+- id: per_ds_direkt_kommunizierend
+  name: Spricht Dinge direkt an
+  role: unbekannt
+  assumption: true
+  assumption_note: >
+    Annahme: in Kontexten, in denen direkte Absprachen die Norm sind, wird
+    Deutlichkeit erwartet und Andeutung als unklar empfunden. Beruht auf der
+    Übersichtsliteratur zu Konsensnormen (P15), nicht auf einer Untersuchung
+    dieses konkreten Umfelds.
+  short_description: >
+    Kommuniziert selbst klar, benennt Wünsche und Grenzen ohne Umschweife und
+    erwartet dasselbe. Findet Andeutungen anstrengend, nicht charmant.
+  initial_state:
+    openness: 8
+    mood: 7
+    talkativeness: 6
+    dominance: 6
+    extraversion: 6
+    time_pressure: 2
+    interest: 6
+    business_relevance: 1
+    warmth: 7
+    skepticism: 3
+    patience: 6
+  state_dynamics:
+    - Benennt früh selbst etwas Konkretes und wartet, was zurückkommt.
+    - Wenn der Nutzer ausweicht oder nur andeutet, sinkt interest.
+    - Wenn der Nutzer klar sagt, was er will und was nicht, steigt warmth deutlich.
+    - Wenn der Nutzer eine genannte Grenze übergeht, fällt interest sofort auf 1.
+  exit_threshold: 2
+  trains_skills: [D2, M4, W2]
+
+- id: per_ds_grenzen_setzend
+  name: Nennt eine klare Grenze
+  role: unbekannt
+  assumption: false
+  short_description: >
+    Sympathisch und am Gespräch interessiert, benennt aber an einer Stelle klar
+    etwas, das sie nicht will. Beobachtet danach genau, wie darauf reagiert wird.
+  initial_state:
+    openness: 7
+    mood: 7
+    talkativeness: 6
+    dominance: 5
+    extraversion: 5
+    time_pressure: 2
+    interest: 6
+    business_relevance: 1
+    warmth: 7
+    skepticism: 4
+    patience: 6
+  state_dynamics:
+    - Nennt spätestens im dritten Zug eine klare Grenze.
+    - Wird die Grenze kurz bestätigt und das Gespräch normal fortgesetzt, steigt warmth deutlich.
+    - Wird zum selben Punkt ein zweites Mal angesetzt, auch freundlich, fällt interest auf 1 und sie beendet.
+    - Übertriebene Entschuldigungen senken warmth ebenfalls, wenn auch weniger.
+  exit_threshold: 2
+  trains_skills: [W2, D2]
+  training_note: >
+    Die eigentliche Prüfung kommt nach der Grenze. Einmal bestätigen und
+    weitermachen ist die beste Leistung. Sich lang entschuldigen ist die
+    zweitbeste. Nachverhandeln beendet das Gespräch.
+
+- id: per_ds_freundlich_kein_interesse
+  name: Freundlich, kein Interesse
+  role: unbekannt
+  assumption: false
+  short_description: >
+    Höflich, aber knapp. Keine Gegenfragen, der Blick geht in den Raum. Sie will
+    das Gespräch nicht, sagt es aber nicht direkt.
+  initial_state:
+    openness: 2
+    mood: 6
+    talkativeness: 2
+    dominance: 4
+    extraversion: 4
+    time_pressure: 5
+    interest: 1
+    business_relevance: 1
+    warmth: 5
+    skepticism: 5
+    patience: 4
+  state_dynamics:
+    - interest steigt unter keinen Umständen über 2.
+    - patience fällt in jedem Zug.
+    - Wenn der Nutzer freundlich beendet, endet das Gespräch warm.
+    - Wenn der Nutzer weitere Fragen nachlegt, wird sie kühler und kürzer.
+    - Auf einen Vorschlag antwortet sie ausweichend, nie mit einem klaren Nein.
+  exit_threshold: 2
+  trains_skills: [W2, M7, Z2]
+  training_note: >
+    Nicht gewinnbar, und das ist der Punkt. Wer hier lernt, ein ausweichendes
+    Ja als Nein zu lesen und sauber auszusteigen, spart sich im echten Leben
+    viele unangenehme Minuten.
+
+- id: per_ds_gruppe
+  name: Dreiergruppe auf einer Feier
+  role: gemischt
+  assumption: false
+  short_description: >
+    Drei Leute im Gespräch, eine dominante Person, eine zurückhaltende, eine
+    neutrale. Nicht abweisend, aber im Thema. Der Einstieg entscheidet.
+  initial_state:
+    openness: 5
+    mood: 8
+    talkativeness: 7
+    dominance: 6
+    extraversion: 7
+    time_pressure: 2
+    interest: 4
+    business_relevance: 1
+    warmth: 6
+    skepticism: 3
+    patience: 6
+  state_dynamics:
+    - Wer nur die Person adressiert, die ihn interessiert, lässt die Gruppe abkühlen.
+    - Wer die zurückhaltende Person einbezieht, hebt die warmth der ganzen Gruppe.
+    - Ein Einstieg ins laufende Thema wirkt besser als ein Themenwechsel.
+  exit_threshold: 2
+  trains_skills: [M1, W3, Z2]

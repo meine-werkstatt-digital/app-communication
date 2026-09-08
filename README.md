@@ -15,7 +15,7 @@ präzisem Feedback und Aufgaben in der echten Welt.
 | 3. Kompetenzmodell | fertig |
 | 4. Knowledge Base Networking und Business | fertig |
 | 5. MVP | fertig |
-| 6. Über den MVP hinaus | Szenarienvorschlag, Fortschritt, Event-Modus |
+| 6. Über den MVP hinaus | Szenarienvorschlag, Fortschritt, Event-Modus, Datenverwaltung, Welt 2 |
 
 **Was fehlt:** Simulation und Bewertung sind nie gegen die echte API gelaufen,
 weil in der Entwicklungsumgebung kein API-Key vorhanden war. Beide Pfade sind

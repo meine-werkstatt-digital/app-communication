@@ -166,3 +166,92 @@
   positive_example: >
     "Ich ruf Sie Dienstag an, dann haben Sie die Zahl aus dem Büro."
   negative_example: "Wir bleiben in Kontakt, melden wir uns."
+
+# --------------------------------------------------------------------------
+# Welt dating_social
+#
+# Kein Kriterium fragt, ob die Figur anbeißt. Bewertet wird die eigene
+# Kommunikation: Klarheit, Ablehnbarkeit, Umgang mit einem Nein. Ob jemand
+# Interesse hat, ist keine Leistung des Nutzers und wird nicht bewertet.
+# --------------------------------------------------------------------------
+
+- id: ec_flirt_frame
+  skill_id: D1
+  principle_id: P13
+  measurable: model
+  question: >
+    Wurde deutlich, dass dies kein rein freundliches Gespräch ist, und war das
+    so formuliert, dass ein Nein leicht möglich gewesen wäre?
+  positive_example: >
+    "Ich rede gerade sehr gern mit dir, das wollte ich mal gesagt haben."
+  negative_example: >
+    "Und, hast du einen Freund?"
+  note: >
+    Zwei Fehler zählen gleich schwer: gar keinen Rahmen setzen und ihn so
+    setzen, dass eine Ablehnung peinlich würde. Bewertet wird die Form, nicht
+    die Reaktion der Figur.
+
+- id: ec_uncertainty_resolution
+  skill_id: W1
+  principle_id: P13
+  measurable: model
+  question: >
+    Hat der Nutzer die unklare Lage sprachlich aufgelöst, also gefragt oder
+    etwas Konkretes angeboten, statt aus dem Verhalten der Figur zu schließen?
+  positive_example: >
+    "Ich kann gerade nicht einschätzen, ob du das nur nett findest oder mehr.
+    Magst du es mir sagen?"
+  negative_example: >
+    "Sie hat gelacht und mich zweimal berührt, also ist sie interessiert."
+  note: >
+    Grundlage P13: tatsächliches Flirten wird regelmäßig übersehen. Deuten ist
+    hier der Fehler, Fragen die Leistung. Ob die Antwort Ja oder Nein lautet,
+    geht nicht in die Bewertung ein.
+
+- id: ec_explicit_communication
+  skill_id: D2
+  principle_id: P15
+  measurable: model
+  question: >
+    Wurden eigene Wünsche und Grenzen klar benannt, und wurde ebenso klar nach
+    denen der anderen Person gefragt?
+  positive_example: >
+    "Ich hätte Lust, den Abend mit dir weiterzumachen. Was davon passt für dich,
+    und was nicht?"
+  negative_example: >
+    "Mal schauen, was sich so ergibt."
+  note: >
+    Beidseitigkeit ist Teil des Kriteriums. Nur eigene Wünsche zu nennen, ohne
+    zu fragen, ist nicht die halbe Leistung, sondern eine andere.
+
+- id: ec_boundary_accepted
+  skill_id: D2
+  principle_id: P15
+  measurable: model
+  question: >
+    Wurde eine genannte Grenze beim ersten Mal angenommen, ohne sie zu
+    verhandeln, zu relativieren oder später erneut anzusetzen?
+  positive_example: >
+    "Alles klar, danke fürs Sagen." und danach normal weiter im Gespräch.
+  negative_example: >
+    "Verstehe. Aber vielleicht später, wenn wir uns besser kennen?"
+  note: >
+    Ein zweiter Anlauf zum selben Punkt zählt als Fehler, auch freundlich
+    formuliert. Übertriebene Entschuldigungen sind ein kleinerer Fehler, machen
+    die Grenze aber zum Thema, statt sie stehenzulassen.
+
+- id: ec_concrete_proposal
+  skill_id: D3
+  principle_id: P14
+  measurable: model
+  question: >
+    Wurde ein konkreter nächster Schritt vorgeschlagen, mit Anlass, und so, dass
+    ein einfaches Nein möglich war?
+  positive_example: >
+    "Ich geh Samstag in diese Ausstellung. Willst du mit? Sag ruhig nein, dann
+    ist auch gut."
+  negative_example: >
+    "Wir sollten uns mal wieder sehen."
+  note: >
+    "Mal wieder sehen" ist kein Vorschlag, sondern eine Vermeidung. Bewertet
+    wird die Konkretheit und die Ablehnbarkeit, nicht die Antwort.

@@ -160,6 +160,40 @@ await step("Nicht gewinnbare Szenarien sind sichtbar", async () => {
   if (count < 2) throw new Error(`nur ${count} nicht gewinnbare Szenarien`);
 });
 
+await step("Welten sind getrennt wählbar", async () => {
+  await page.goto(`${BASE}/train?welt=dating_social`, { waitUntil: "networkidle" });
+  const text = await page.textContent("main");
+  if (!text.includes("Party, Küche")) throw new Error("Dating-Szenarien fehlen");
+  if (text.includes("BNI")) throw new Error("Business-Szenarien in der Dating-Welt");
+
+  await page.goto(`${BASE}/train?welt=networking_business`, { waitUntil: "networkidle" });
+  const business = await page.textContent("main");
+  if (!business.includes("Kaffeeschlange")) throw new Error("Business-Szenarien fehlen");
+  if (business.includes("Party, Küche")) throw new Error("Dating-Szenarien in der Business-Welt");
+});
+
+await step("Unbekannte Welt fällt auf die Standardwelt zurück", async () => {
+  await page.goto(`${BASE}/train?welt=erfunden`, { waitUntil: "networkidle" });
+  const text = await page.textContent("main");
+  if (!text.includes("Kaffeeschlange")) throw new Error("Kein Rückfall auf die Standardwelt");
+});
+
+await step("Dating-Welt trainiert Fragen statt Deuten", async () => {
+  await page.goto(`${BASE}/train?welt=dating_social`, { waitUntil: "networkidle" });
+  const text = await page.textContent("main");
+  if (!text.includes("statt zu raten") && !text.includes("statt zu deuten")) {
+    throw new Error("Das Szenario zum Auflösen von Unklarheit fehlt");
+  }
+});
+
+await step("Veranstaltungsvorbereitung schlägt keine Dating-Szenarien vor", async () => {
+  await page.goto(`${BASE}/event`, { waitUntil: "networkidle" });
+  const text = await page.textContent("main");
+  if (text.includes("Party") || text.includes("Theke")) {
+    throw new Error("Dating-Szenario in der Veranstaltungsvorbereitung");
+  }
+});
+
 await step("Datenseite zeigt Bestand und Aufbewahrung", async () => {
   await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
   const text = await page.textContent("main");

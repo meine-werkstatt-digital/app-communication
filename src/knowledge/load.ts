@@ -2,7 +2,7 @@
  * Liest die YAML-Wissensbasis aus knowledge/.
  * Wird nur vom Seed-Skript benutzt, nicht zur Laufzeit der App.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 
@@ -105,15 +105,28 @@ export type RawMission = {
   note?: string;
 };
 
+/**
+ * Liest alle Szenariendateien. Jede Datei ist eine Trainingswelt, damit die
+ * Welten getrennt bearbeitet werden koennen und nicht in einer Datei
+ * zusammenwachsen.
+ */
+function loadScenarios(): Array<RawScenario & { world: string }> {
+  const files = readdirSync(DIR)
+    .filter((f) => f.startsWith("scenarios") && f.endsWith(".yaml"))
+    .sort();
+  return files.flatMap((file) => {
+    const data = read<{ world: string; scenarios: RawScenario[] }>(file);
+    return data.scenarios.map((s) => ({ ...s, world: data.world }));
+  });
+}
+
 export function loadKnowledge() {
-  const scenarioFile = read<{ world: string; scenarios: RawScenario[] }>("scenarios.yaml");
   return {
     sources: read<RawSource[]>("sources.yaml"),
     principles: read<RawPrinciple[]>("principles.yaml"),
     skills: read<RawSkill[]>("skills.yaml"),
     personas: read<RawPersona[]>("personas.yaml"),
-    world: scenarioFile.world,
-    scenarios: scenarioFile.scenarios,
+    scenarios: loadScenarios(),
     criteria: read<RawCriterion[]>("evaluation-criteria.yaml"),
     missions: read<RawMission[]>("missions.yaml"),
   };

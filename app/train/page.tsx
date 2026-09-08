@@ -1,21 +1,42 @@
-import { asc, desc } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { openMissions, startSession } from "@/lib/actions";
 import { recommend } from "@/lib/recommend";
 
 export const dynamic = "force-dynamic";
 
+const WORLDS = [
+  { id: "networking_business", label: "Networking und Business" },
+  { id: "dating_social", label: "Dating und Social" },
+] as const;
+
+const DEFAULT_WORLD = WORLDS[0].id;
+
 /**
  * Session-Start.
  *
- * Oben steht die Empfehlung des Systems, darunter die freie Auswahl. Der Nutzer
- * wählt die Situation, nie die Fähigkeit: wer die Fähigkeit wählt, wählt
- * die, die er ohnehin kann (docs/09-mvp.md).
+ * Oben steht der Vorschlag des Systems, darunter die freie Auswahl. Der Nutzer
+ * wählt die Situation, nie die Fähigkeit: wer die Fähigkeit wählt, wählt die,
+ * die er ohnehin kann (docs/09-mvp.md).
+ *
+ * Der Vorschlag wird innerhalb der gewählten Welt berechnet. Eine Empfehlung,
+ * die zwischen Messegespräch und Bar hin und her springt, wäre nicht hilfreich.
  */
-export default async function TrainPage() {
+export default async function TrainPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ welt?: string }>;
+}) {
+  const { welt } = await searchParams;
+  const world = WORLDS.some((w) => w.id === welt) ? (welt as string) : DEFAULT_WORLD;
+
   const database = db();
   const [scenarios, skills, progress, recent, missions] = await Promise.all([
-    database.select().from(schema.scenarios).orderBy(asc(schema.scenarios.difficulty)),
+    database
+      .select()
+      .from(schema.scenarios)
+      .where(eq(schema.scenarios.world, world))
+      .orderBy(asc(schema.scenarios.difficulty)),
     database.select().from(schema.skills),
     database.select().from(schema.skillProgress),
     database
@@ -26,6 +47,7 @@ export default async function TrainPage() {
     openMissions(),
   ]);
 
+  const inWorld = new Set(scenarios.map((s) => s.id));
   const suggestion = recommend({
     scenarios: scenarios.map((s) => ({
       id: s.id,
@@ -41,17 +63,20 @@ export default async function TrainPage() {
       updatedAt: p.updatedAt,
     })),
     openMissionSkillIds: missions.flatMap((m) => m.skillIds ?? []),
-    recentSessions: recent.map((s) => ({
-      scenarioId: s.scenarioId,
-      targetSkillIds: s.targetSkillIds,
-      startedAt: s.startedAt,
-    })),
+    // Nur Sessions aus dieser Welt, sonst verschiebt ein Bargespräch die
+    // Reihenfolge der Messeszenarien.
+    recentSessions: recent
+      .filter((s) => inWorld.has(s.scenarioId))
+      .map((s) => ({
+        scenarioId: s.scenarioId,
+        targetSkillIds: s.targetSkillIds,
+        startedAt: s.startedAt,
+      })),
   });
 
   const skillName = (id: string) => skills.find((s) => s.id === id)?.name ?? id;
   const byId = new Map(scenarios.map((s) => [s.id, s]));
-  const neutral = scenarios.filter((s) => !s.hasBusinessGoal);
-  const business = scenarios.filter((s) => s.hasBusinessGoal);
+  const suggested = suggestion ? byId.get(suggestion.scenario.id) : undefined;
 
   const Card = ({ s, primary }: { s: (typeof scenarios)[number]; primary?: boolean }) => (
     <div className="card">
@@ -64,6 +89,9 @@ export default async function TrainPage() {
             {skillName(id)}
           </span>
         ))}
+        {!s.hasBusinessGoal && world === "networking_business" && (
+          <span className="tag">ohne Geschäftsziel</span>
+        )}
         {!s.isWinnable && <span className="tag warn">nicht gewinnbar</span>}
       </p>
       <form action={startSession}>
@@ -75,10 +103,21 @@ export default async function TrainPage() {
     </div>
   );
 
-  const suggested = suggestion ? byId.get(suggestion.scenario.id) : undefined;
-
   return (
     <main>
+      <p>
+        {WORLDS.map((w) => (
+          <a
+            key={w.id}
+            href={`/train?welt=${w.id}`}
+            className={w.id === world ? "button" : "button secondary"}
+            style={{ marginRight: 8 }}
+          >
+            {w.label}
+          </a>
+        ))}
+      </p>
+
       {suggested && suggestion && (
         <>
           <h2>Vorschlag</h2>
@@ -92,14 +131,7 @@ export default async function TrainPage() {
         Das System wählt die Figur. Manche Gespräche sind nicht zu gewinnen. Dort ist die
         richtige Leistung, das zu erkennen und sauber auszusteigen.
       </p>
-
-      <h3>Ohne geschäftliches Ziel</h3>
-      {neutral.map((s) => (
-        <Card key={s.id} s={s} />
-      ))}
-
-      <h3>Business</h3>
-      {business.map((s) => (
+      {scenarios.map((s) => (
         <Card key={s.id} s={s} />
       ))}
     </main>

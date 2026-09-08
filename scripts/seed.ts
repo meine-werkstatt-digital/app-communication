@@ -92,7 +92,7 @@ async function main() {
   await database.insert(schema.scenarios).values(
     k.scenarios.map((s) => ({
       id: s.id,
-      world: k.world,
+      world: s.world,
       title: s.title,
       situation: s.situation,
       goal: s.goal,

@@ -13,7 +13,7 @@ Business Transition und Discovery, später Dating und Social.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 24 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 28 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
@@ -34,6 +34,9 @@ Business Transition und Discovery, später Dating und Social.
    Deutsch mit echten Umlauten.
 7. **Kein Modellaufruf, wo eine Regel reicht.** Szenarienvorschlag und
    Event-Vorbereitung laufen bewusst ohne API.
+8. **In der Welt dating_social wird nie bewertet, ob die Figur anbeißt.**
+   Bewertet werden Klarheit, Ablehnbarkeit und der Umgang mit einem Nein. Keine
+   Figur belohnt Beharrlichkeit nach einem Nein.
 
 ## Was wo liegt
 
@@ -46,6 +49,7 @@ src/lib/recommend.ts       Welches Szenario als Nächstes
 src/lib/eventprep.ts       Vorbereitung auf eine Veranstaltung
 src/lib/calibration.ts     Vorhersage gegen Realität
 knowledge/*.yaml           Wissensbasis, mit validate.py geprüft
+knowledge/scenarios-*.yaml Eine Datei je Trainingswelt
 ```
 
 ## Vor dem Commit

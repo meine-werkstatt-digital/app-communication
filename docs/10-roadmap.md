@@ -101,9 +101,15 @@ eine Erinnerungsliste mit Prinzip-Referenzen. Ohne Modellaufruf, siehe E24.
 Offen: Zuschnitt anhand der tatsächlichen Veranstaltung oder Teilnehmerliste.
 
 ### Trainingswelt 2: Dating und Social
-Mit dem in `docs/05-kompetenzmodell.md` beschriebenen Schwerpunkt auf expliziter
-Kommunikation. Signalerkennung wird nach E15 ausschließlich über die
-Reflexionsschleife trainiert, nicht in der Simulation.
+**Gebaut.** 11 Szenarien, 7 Personas, 5 Bewertungskriterien, 7 Missionen.
+Schwerpunkt auf expliziter Kommunikation und dem Umgang mit einem Nein.
+
+Zwei Gestaltungsregeln, die konsequent durchgehalten sind:
+- Keine Figur belohnt Beharrlichkeit nach einem Nein.
+- Kein Kriterium bewertet, ob die Figur anbeißt.
+
+Signale zu deuten bleibt aus der Simulation ausgeschlossen, Unsicherheit
+sprachlich aufzulösen wird trainiert. Siehe E27.
 
 ### Coach Call und Skill Map
 Erst wenn genug Sessions vorliegen, dass Muster nicht Rauschen sind.

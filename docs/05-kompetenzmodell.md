@@ -149,11 +149,18 @@ würde die Kalibrierung eher verschlechtern.
 **Trainiert wird stattdessen:** eine Frage oder ein Vorschlag, der Klarheit
 schafft, statt Deutung von Körpersprache
 
-**Trainingsform (Entscheidung E15):** Signalerkennung wird trainiert, aber
-ausschließlich an realen Fällen aus der Reflexionsschleife, nie in der
-Simulation. Der Nutzer trägt seine Einschätzung einer realen Begegnung ein,
-später das tatsächliche Ergebnis. Die App zeigt die Differenz und über Zeit das
-Muster. Damit ist W1 ein Spezialfall von W0 Kalibrierung.
+**Trainingsform (E15, präzisiert durch E27):** Zwei Dinge werden getrennt.
+
+*Signale deuten* wird nicht in der Simulation trainiert. Ein Sprachmodell kann
+echte Signale nicht darstellen, jedes Deutungstraining wäre Übung an Fiktion.
+Stattdessen läuft es über die Reflexionsschleife: eigene Einschätzung eintragen,
+später das tatsächliche Ergebnis, Differenz über Zeit. Insoweit ist W1 ein
+Spezialfall von W0.
+
+*Unsicherheit auflösen* wird in der Simulation trainiert. Eine Frage zu
+formulieren, die Klarheit schafft, ist reine Sprache. Die Figur
+`per_ds_gemischte_signale` bleibt mehrdeutig, solange geraten wird, und
+antwortet klar, sobald gefragt wird.
 
 ### W2 Grenzen erkennen und annehmen
 Erkennen, wann ein Nein ein Nein ist, auch höflich verpackt, und sauber
@@ -197,6 +204,13 @@ ist, ist verschwendete Zeit.
 | **D1** | Flirtenden Rahmen setzen: signalisieren, dass dies kein rein freundliches Gespräch ist, in einer Form, die leicht abzulehnen ist | P13 |
 | **D2** | Explizite Kommunikation: Wünsche, Grenzen und Rahmen direkt aussprechen und direkt danach fragen | P15 |
 | **D3** | Vorschlag machen: einen konkreten nächsten Schritt anbieten bei beidseitigem Interesse | P14 |
+
+Alle drei sind seit dem Ausbau der Welt dating_social mit Szenarien, Personas
+und Bewertungskriterien ausgestattet und werden bewertet.
+
+**Was in dieser Welt ausdrücklich nicht bewertet wird:** ob die Figur anbeißt.
+Das ist keine Leistung des Nutzers. Bewertet werden Klarheit, Ablehnbarkeit und
+der Umgang mit einem Nein.
 
 **Anmerkung zu D2:** In sex-positiven Kontexten ist explizite Aushandlung die
 Norm, nicht die Ausnahme. Das ist gleichzeitig der **am besten trainierbare
