@@ -65,8 +65,9 @@ Nach jeder Änderung an `knowledge/*.yaml`: `npm run seed`.
 
 - **Simulation und Bewertung sind nie gegen die echte API gelaufen.** In der
   Entwicklungsumgebung gab es keinen Key. `npm run smoke` holt das nach.
-- Die Bezugserkennung in `metrics.ts` arbeitet mit Wortüberlappung, nicht mit
-  Semantik. Ein hoher Wert ist aussagekräftig, ein niedriger nicht zwingend ein
+- Die Bezugserkennung in `metrics.ts` arbeitet mit Wortstämmen und Komposita,
+  nicht mit Bedeutung. Wer mit anderen Worten auf dasselbe eingeht, wird nicht
+  erkannt. Ein Treffer ist aussagekräftig, ein Nicht-Treffer nicht zwingend ein
   Fehler.
 - 7 von 10 Personas beruhen auf Annahmen über den Handwerksmarkt. Sie tragen
   `assumption: true` und sind vom Nutzer noch nicht bestätigt.

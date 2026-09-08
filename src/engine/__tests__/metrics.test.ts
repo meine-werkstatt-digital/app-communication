@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   computeMetrics,
+  contentWords,
+  stem,
   detectBoomerasking,
   followUpRatio,
   questions,
@@ -28,6 +30,42 @@ describe("questions", () => {
   });
 });
 
+describe("stem", () => {
+  it("streicht Flexionsendungen", () => {
+    expect(stem("angebote")).toBe("angebot");
+    expect(stem("arbeiten")).toBe("arbeit");
+    expect(stem("kunden")).toBe("kund");
+    expect(stem("baustellen")).toBe("baustell");
+  });
+
+  it("bildet Umlaute auf den Grundvokal ab, damit Plural zusammenfällt", () => {
+    expect(stem("aufträge")).toBe(stem("auftrag"));
+    expect(stem("höfe")).toBe(stem("hof"));
+  });
+
+  it("lässt kurze Wörter unangetastet", () => {
+    expect(stem("gut")).toBe("gut");
+    expect(stem("bau")).toBe("bau");
+  });
+
+  it("streicht keine Ableitungen", () => {
+    // "Zeitung" darf nicht zu "Zeit" werden, sonst fallen Themen zusammen,
+    // die nichts miteinander zu tun haben.
+    expect(stem("zeitung")).toBe("zeitung");
+  });
+});
+
+describe("contentWords", () => {
+  it("hält Funktionswörter heraus, auch kurze", () => {
+    const words = contentWords("Das ist ja mal ganz gut so.");
+    expect(words.size).toBe(0);
+  });
+
+  it("behält kurze Inhaltswörter", () => {
+    expect(contentWords("Der Bau läuft.")).toContain("bau");
+  });
+});
+
 describe("referencesPrevious", () => {
   it("erkennt wörtliches Aufgreifen", () => {
     expect(
@@ -49,6 +87,35 @@ describe("referencesPrevious", () => {
 
   it("wertet reine Funktionswörter nicht als Bezug", () => {
     expect(referencesPrevious("Und was ist mit dem?", "Das ist so und so.")).toBe(false);
+  });
+
+  // Diese Fälle stammen aus echten Handwerksgesprächen. Ohne Stemmer erkannte
+  // die alte Fassung nur vier von neun davon.
+  it.each([
+    ["Ich sitze abends noch am Angebot.", "Wie viele Angebote schreiben Sie denn die Woche?"],
+    ["Wir haben genug Arbeit.", "Und woran arbeiten Sie gerade am liebsten?"],
+    ["Wir verlieren Aufträge.", "Wie oft geht denn ein Auftrag verloren?"],
+    ["Wir sind ein Familienbetrieb.", "Seit wann gibt es den Betrieb schon?"],
+    ["Die Baustelle liegt in Leipzig.", "Wie viele Baustellen laufen parallel?"],
+    ["Uns fehlen Leute.", "Woran scheitert es beim Finden von Leuten?"],
+    ["Der Kunde hat sich nie gemeldet.", "Melden sich Kunden öfter nicht zurück?"],
+  ])("erkennt Bezug trotz Beugung: %s", (previous, question) => {
+    expect(referencesPrevious(question, previous)).toBe(true);
+  });
+
+  it.each([
+    ["Ich komme jedes Jahr hierher.", "Wie viele Mitarbeiter haben Sie?"],
+    ["Wir sind ein Familienbetrieb.", "Wo haben Sie geparkt?"],
+    ["Die Baustelle liegt in Leipzig.", "Was machen Sie beruflich?"],
+    ["Uns fehlen Leute.", "Sind Sie zum ersten Mal hier?"],
+    ["Das Wetter war furchtbar.", "Wie viele Angebote schreiben Sie?"],
+    ["Ich habe drei Kinder.", "Nutzen Sie schon Software im Büro?"],
+  ])("erkennt einen echten Themenwechsel: %s", (previous, question) => {
+    expect(referencesPrevious(question, previous)).toBe(false);
+  });
+
+  it("wertet ein zufällig gleiches Wortende nicht als Bezug", () => {
+    expect(referencesPrevious("Da war eine Maus.", "Wir bauen ein Haus.")).toBe(false);
   });
 });
 

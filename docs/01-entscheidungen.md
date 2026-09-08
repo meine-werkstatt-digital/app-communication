@@ -283,6 +283,26 @@ Kalibrierung unangetastet: dort steckt der Trainingswert, im Wortlaut nicht.
 
 ---
 
+### E26: Stemmer statt roher Wortvergleich in der Bezugserkennung. **entschieden**
+Die Anschlussfragenquote und die Boomerasking-Erkennung hängen daran, ob ein
+Beitrag sich auf den vorherigen bezieht. Der rohe Wortvergleich scheiterte im
+Deutschen an Beugung und Komposita.
+
+**Messung vorher und nachher:** An 16 Fällen aus Handwerksgesprächen erkannte
+die alte Fassung weniger als die Hälfte, die neue alle 16. Alle Fälle stehen
+als Tests in `src/engine/__tests__/metrics.test.ts`, positive wie negative.
+
+**Umsetzung:** Leichter Stemmer, der nur Flexionsendungen streicht, keine
+Ableitungen. "Zeitung" bleibt "Zeitung" und wird nicht zu "Zeit". Umlaute
+werden auf den Grundvokal abgebildet, damit Plural mit Umlaut zusammenfällt.
+Dazu eine Kompositumsregel: ein Grundwort ab fünf Zeichen zählt als Bezug,
+"Familienbetrieb" und "Betrieb" gehören zusammen, "Haus" und "Maus" nicht.
+
+**Bewusste Grenze:** Das bleibt Wortform, nicht Bedeutung. Wer mit anderen
+Worten auf dasselbe eingeht, wird weiterhin nicht erkannt.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

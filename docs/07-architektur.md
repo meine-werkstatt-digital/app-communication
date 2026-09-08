@@ -106,9 +106,16 @@ gehen als feststehende Tatsachen in den Evaluation Call, mit der ausdrücklichen
 Anweisung, ihnen nicht zu widersprechen. Das nimmt dem Modell die Schätzung ab
 und macht die Bewertung reproduzierbar.
 
-Bewusste Grenze: die Bezugserkennung arbeitet mit Wortüberlappung, nicht mit
-Semantik. Ein hoher Wert ist aussagekräftig, ein niedriger nicht zwingend ein
-Fehler. Das steht im Code und muss auch so kommuniziert werden.
+Die Bezugserkennung nutzt einen leichten deutschen Stemmer plus eine
+Kompositumsregel. Ohne den Stemmer scheiterte sie an Beugung: "Angebot" und
+"Angebote" galten als verschiedene Wörter. Gemessen an 16 Fällen aus
+Handwerksgesprächen stieg die Trefferquote von deutlich unter der Hälfte auf
+alle 16.
+
+Bewusste Grenze: das ist Wortform, keine Bedeutung. Wer mit anderen Worten auf
+dasselbe eingeht, wird nicht erkannt. Ein Treffer ist deshalb aussagekräftig,
+ein Nicht-Treffer nicht zwingend ein Fehler. Das steht im Code und muss auch so
+kommuniziert werden.
 
 ### Keine vierte Recommendation Engine
 Die Übungsauswahl ist eine Regel von etwa zwanzig Zeilen plus dem Coach Call.

@@ -28,26 +28,62 @@ const STOPWORDS = new Set([
   "und", "uns", "unser", "vom", "von", "vor", "war", "waren", "was", "weil",
   "welche", "wenn", "wer", "werden", "wie", "wieder", "wir", "wird", "wo",
   "wollen", "wurde", "zu", "zum", "zur", "zwar",
+  // Kurze Wörter, die durch die niedrigere Längenschwelle sonst durchrutschen
+  "als", "am", "art", "bin", "da", "dir", "dich", "eben", "eher", "etwa", "gar",
+  "gut", "her", "hin", "ihm", "ihn", "immer", "je", "kaum", "klar", "los",
+  "mal", "man", "mehr", "nein", "nie", "oft", "sehr", "seit", "statt", "toll",
+  "tun", "viel", "viele", "vielleicht", "voll", "weit", "wohl", "ziemlich",
+  "denn", "eigentlich", "einfach", "ganz", "gerade", "halt", "irgendwie",
+  "jemand", "leider", "meist", "nichts", "schnell", "sicher", "spaeter",
+  "wenig", "wieso", "wirklich", "zusammen",
 ]);
+
+/**
+ * Leichter deutscher Stemmer.
+ *
+ * Ohne ihn scheitert die Bezugserkennung an Beugung: "Angebot" und "Angebote"
+ * waeren verschiedene Woerter, obwohl sie dasselbe meinen. Der Stemmer streicht
+ * nur Flexionsendungen, keine Ableitungen. "Zeitung" bleibt "zeitung" und wird
+ * nicht zu "zeit".
+ *
+ * Umlaute werden auf den Grundvokal abgebildet, damit Plural mit Umlaut
+ * ("Auftrag" gegen "Auftraege") zusammenfaellt.
+ */
+export function stem(word: string): string {
+  let w = word;
+  for (const [from, to] of [["ä", "a"], ["ö", "o"], ["ü", "u"], ["ß", "ss"]] as const) {
+    w = w.split(from).join(to);
+  }
+  for (const suffix of ["ern", "em", "er", "en", "es", "e", "n", "s"]) {
+    if (w.length - suffix.length >= 3 && w.endsWith(suffix)) return w.slice(0, -suffix.length);
+  }
+  return w;
+}
 
 const SELF_REFERENCE = /\b(ich|mir|mich|mein|meine|meinem|meinen|meiner|meines|wir|uns|unser|unsere|unserem|unseren)\b/i;
 
 const QUESTION_WORDS = /^(wie|was|wo|wann|warum|wieso|weshalb|wer|welche[rsnm]?|womit|wodurch|wofür|wofür|woran|worauf|worüber|worüber)\b/i;
 
 function normalise(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
-    .replace(/[^a-z0-9\s]/g, " ");
+  return text.toLowerCase().replace(/[^a-zäöüß0-9\s]/g, " ");
 }
 
-/** Inhaltswörter eines Textes, ohne Funktionswörter und Kurzformen. */
+/**
+ * Inhaltswörter eines Textes als Stammformen, ohne Funktionswörter.
+ *
+ * Die Längenschwelle liegt bei drei Zeichen, damit kurze Inhaltswörter wie
+ * "Bau" oder "Zeit" nicht verlorengehen. Was dadurch an Funktionswörtern
+ * durchrutschen würde, fängt die Stoppwortliste ab.
+ */
 export function contentWords(text: string): Set<string> {
-  return new Set(
-    normalise(text)
-      .split(/\s+/)
-      .filter((w) => w.length > 3 && !STOPWORDS.has(w)),
-  );
+  const out = new Set<string>();
+  for (const raw of normalise(text).split(/\s+/)) {
+    if (raw.length < 3 || STOPWORDS.has(raw)) continue;
+    const s = stem(raw);
+    if (s.length < 3 || STOPWORDS.has(s)) continue;
+    out.add(s);
+  }
+  return out;
 }
 
 /** Zerlegt einen Beitrag in Sätze. */
@@ -66,14 +102,38 @@ export function questions(text: string): string[] {
 }
 
 /**
+ * Mindestlänge, ab der ein Wortstamm als Bestandteil eines Kompositums zählt.
+ * Kürzer wäre zu grob: fast jedes lange Wort endet auf irgendeine kurze Silbe.
+ */
+const COMPOUND_MIN = 5;
+
+/**
+ * Ist ein Stamm das Grundwort des anderen?
+ * "familienbetrieb" und "betrieb" gehören zusammen, "haus" und "maus" nicht.
+ */
+function sharesHead(a: string, b: string): boolean {
+  if (a === b) return true;
+  const [shorter, longer] = a.length <= b.length ? [a, b] : [b, a];
+  return shorter.length >= COMPOUND_MIN && longer.endsWith(shorter);
+}
+
+/**
  * Bezieht sich `text` inhaltlich auf `previous`?
- * Kriterium: mindestens ein gemeinsames Inhaltswort.
+ *
+ * Kriterium: ein gemeinsamer Wortstamm, oder ein Kompositum, dessen Grundwort
+ * im anderen Text vorkommt.
+ *
+ * Bewusste Grenze: das ist Wortform, keine Bedeutung. Wer mit anderen Worten
+ * auf dasselbe eingeht, wird nicht erkannt. Ein Treffer ist deshalb
+ * aussagekräftig, ein Nicht-Treffer nicht zwingend ein Fehler.
  */
 export function referencesPrevious(text: string, previous: string): boolean {
   const prev = contentWords(previous);
   if (prev.size === 0) return false;
   for (const word of contentWords(text)) {
-    if (prev.has(word)) return true;
+    for (const earlier of prev) {
+      if (sharesHead(word, earlier)) return true;
+    }
   }
   return false;
 }
