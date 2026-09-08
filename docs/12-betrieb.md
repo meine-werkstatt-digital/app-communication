@@ -61,7 +61,21 @@ Vorschlag Vercel:
 Für die Simulation ist eine Function-Laufzeit von mindestens 60 Sekunden nötig,
 für die Bewertung mehr. Beide Routen setzen `maxDuration` bereits.
 
-## 5. Datenschutz, offene Punkte
+## 5. Spracheingabe
+
+Im Gespräch lässt sich auf "Sprechen statt tippen" umschalten. Das läuft über
+die Web Speech API des Browsers, ohne zusätzlichen Dienst und ohne Kosten. Es
+funktioniert in Chrome und Edge, in Firefox und Safari nicht. Dort bleibt die
+Texteingabe.
+
+**Wichtig:** Chrome schickt die Aufnahme zur Erkennung an einen Dienst des
+Browserherstellers. Für eine App mit persönlichen Gesprächen ist das eine
+bewusste Entscheidung. Die Funktion ist standardmäßig aus.
+
+Ausgewertet werden Sprechtempo und Füllwörter aus dem erkannten Text. Audio
+wird nirgends gespeichert.
+
+## 6. Datenschutz, offene Punkte
 
 - **Ungeprüft: die AVV-Lage beim AI-Anbieter.** Gesprächsinhalte und
   Reflexionen gehen dorthin. Das ist vor dem Produktivbetrieb zu klären. Die
@@ -74,13 +88,13 @@ für die Bewertung mehr. Beide Routen setzen `maxDuration` bereits.
 - Server Actions prüfen keine Eigentümerschaft. Bei einem Nutzer unkritisch,
   vor jeder Mehrbenutzernutzung nachzuholen.
 
-## 6. Prüfung vor jedem Commit
+## 7. Prüfung vor jedem Commit
 
 ```bash
 npx tsc --noEmit
-npm test                      # 73 Unit-Tests
+npm test                      # 119 Unit-Tests
 python3 knowledge/validate.py
 npm run build
 npm start &                   # dann:
-npm run e2e                   # 19 Browsertests
+npm run e2e                   # 26 Browsertests
 ```

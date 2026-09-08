@@ -251,6 +251,39 @@ await step("Session startet und zeigt das Gespräch", async () => {
   }
 });
 
+await step("Spracheingabe lässt sich umschalten und warnt vor der Übertragung", async () => {
+  const toggle = page.locator('input[type="checkbox"]');
+  if ((await toggle.count()) === 0) {
+    // Browser ohne Spracherkennung: die App muss dann einfach beim Tippen bleiben.
+    if ((await page.locator("textarea").count()) !== 1) {
+      throw new Error("Ohne Spracherkennung fehlt die Texteingabe");
+    }
+    return;
+  }
+
+  const readOnly = () => page.locator("textarea").evaluate((el) => el.readOnly);
+  try {
+    await toggle.check();
+    const text = await page.textContent("main");
+    if (!text.includes("Browserherstellers")) {
+      throw new Error("Kein Hinweis auf die Übertragung der Aufnahme");
+    }
+    if ((await page.getByRole("button", { name: "Sprechen" }).count()) !== 1) {
+      throw new Error("Kein Aufnahmeknopf");
+    }
+    if (!(await readOnly())) {
+      throw new Error("Textfeld ist im Sprachmodus nicht gesperrt");
+    }
+  } finally {
+    // Immer zurückschalten, sonst scheitern die folgenden Schritte am
+    // gesperrten Textfeld statt an ihrer eigenen Sache.
+    await toggle.uncheck().catch(() => {});
+  }
+  if (await readOnly()) {
+    throw new Error("Textfeld bleibt nach dem Zurückschalten gesperrt");
+  }
+});
+
 await step("Fehlender API-Key wird verständlich gemeldet", async () => {
   if (process.env.ANTHROPIC_API_KEY) return; // mit Key greift stattdessen smoke.ts
   await page.fill("textarea", "Ganz schön voll hier. Waren Sie letztes Jahr auch da?");

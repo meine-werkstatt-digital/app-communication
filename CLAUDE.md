@@ -13,7 +13,7 @@ Business Transition und Discovery, später Dating und Social.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 28 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 31 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
@@ -48,6 +48,8 @@ src/engine/prompts.ts      Alle Prompttexte, an einer Stelle
 src/lib/recommend.ts       Welches Szenario als Nächstes
 src/lib/eventprep.ts       Vorbereitung auf eine Veranstaltung
 src/lib/calibration.ts     Vorhersage gegen Realität
+src/lib/speech.ts          Sprechtempo und Füllwörter
+src/lib/daily.ts           Der Tagesablauf in vier Schritten
 knowledge/*.yaml           Wissensbasis, mit validate.py geprüft
 knowledge/scenarios-*.yaml Eine Datei je Trainingswelt
 ```

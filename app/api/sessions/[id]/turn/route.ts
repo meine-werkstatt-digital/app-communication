@@ -23,7 +23,11 @@ export async function POST(
     });
   }
 
-  const body = (await request.json()) as { message: string; responseTimeMs?: number };
+  const body = (await request.json()) as {
+    message: string;
+    responseTimeMs?: number;
+    modality?: string;
+  };
   const database = db();
 
   const session = await database.query.userSessions.findFirst({
@@ -51,7 +55,7 @@ export async function POST(
     turnIndex: nextIndex,
     speaker: "user",
     content: body.message,
-    modality: "text",
+    modality: body.modality === "voice" ? "voice" : "text",
     responseTimeMs: body.responseTimeMs ?? null,
   });
 

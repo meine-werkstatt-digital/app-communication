@@ -28,14 +28,18 @@ const STOPWORDS = new Set([
   "und", "uns", "unser", "vom", "von", "vor", "war", "waren", "was", "weil",
   "welche", "wenn", "wer", "werden", "wie", "wieder", "wir", "wird", "wo",
   "wollen", "wurde", "zu", "zum", "zur", "zwar",
-  // Kurze Wörter, die durch die niedrigere Längenschwelle sonst durchrutschen
+  // Kurze Wörter, die durch die niedrigere Längenschwelle sonst durchrutschen.
+  //
+  // Bewusst NICHT enthalten: "viel", "viele", "oft", "wenig", "schnell",
+  // "weit", "immer", "nie". Sie sind im Gespräch über einen Betrieb meistens
+  // Inhalt und nicht Füllwort ("wie oft", "zu wenig Leute").
   "als", "am", "art", "bin", "da", "dir", "dich", "eben", "eher", "etwa", "gar",
-  "gut", "her", "hin", "ihm", "ihn", "immer", "je", "kaum", "klar", "los",
-  "mal", "man", "mehr", "nein", "nie", "oft", "sehr", "seit", "statt", "toll",
-  "tun", "viel", "viele", "vielleicht", "voll", "weit", "wohl", "ziemlich",
+  "gut", "her", "hin", "ihm", "ihn", "je", "kaum", "klar", "los",
+  "mal", "man", "mehr", "nein", "sehr", "seit", "statt", "toll",
+  "tun", "vielleicht", "voll", "wohl", "ziemlich",
   "denn", "eigentlich", "einfach", "ganz", "gerade", "halt", "irgendwie",
-  "jemand", "leider", "meist", "nichts", "schnell", "sicher", "spaeter",
-  "wenig", "wieso", "wirklich", "zusammen",
+  "jemand", "leider", "meist", "nichts", "sicher",
+  "wieso", "wirklich", "zusammen",
 ]);
 
 /**
@@ -94,11 +98,31 @@ export function sentences(text: string): string[] {
     .filter(Boolean);
 }
 
-/** Sätze, die eine Frage sind: Fragezeichen oder deutsches Fragewort am Anfang. */
+/**
+ * Wörter, die einer Frage vorausgehen können, ohne sie zu einer Aussage zu
+ * machen. Sie werden vor der Prüfung abgeschnitten.
+ *
+ * Nötig geworden durch die Spracheingabe: die Erkennung liefert keine
+ * Satzzeichen, und gesprochene Fragen beginnen selten mit dem Fragewort.
+ * "Und was heißt denn zu gut" ist eine Frage, "was" steht nur nicht vorn.
+ */
+const LEADING_NOISE = /^(?:(?:und|aber|oder|also|ja|nee|nein|okay|ok|gut|naja|ähm|äh|hm|hmm|sag mal|mal)\s+)+/i;
+
+/**
+ * Sätze, die eine Frage sind: Fragezeichen, oder ein deutsches Fragewort am
+ * Anfang, gegebenenfalls nach einleitenden Füllwörtern.
+ *
+ * Bewusste Grenze: Entscheidungsfragen ohne Fragezeichen ("Waren Sie schon
+ * mal hier") werden nicht erkannt, weil sie sich ohne Satzbauanalyse nicht von
+ * einer Aussage unterscheiden lassen. Bei getipptem Text steht dort ein
+ * Fragezeichen, bei gesprochenem nicht. Die Zahl der Fragen ist bei
+ * gesprochenen Beiträgen deshalb eher zu niedrig als zu hoch.
+ */
 export function questions(text: string): string[] {
-  return sentences(text).filter(
-    (s) => s.endsWith("?") || QUESTION_WORDS.test(s),
-  );
+  return sentences(text).filter((s) => {
+    if (s.endsWith("?")) return true;
+    return QUESTION_WORDS.test(s.replace(LEADING_NOISE, ""));
+  });
 }
 
 /**

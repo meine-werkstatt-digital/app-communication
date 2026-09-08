@@ -28,6 +28,22 @@ describe("questions", () => {
   it("hält Aussagesätze heraus", () => {
     expect(questions("Ich mache das seit zehn Jahren.")).toHaveLength(0);
   });
+
+  // Die Spracherkennung liefert keine Satzzeichen. Ohne diese Fälle würde bei
+  // gesprochenen Beiträgen fast keine Frage erkannt.
+  it.each([
+    "Und was heißt denn zu gut",
+    "Also wie lange machen Sie das schon",
+    "Ähm woran merken Sie das",
+    "Ja aber warum eigentlich",
+    "Sag mal wie viele Leute seid ihr",
+  ])("erkennt gesprochene Fragen ohne Satzzeichen: %s", (spoken) => {
+    expect(questions(spoken)).toHaveLength(1);
+  });
+
+  it("macht aus einer Aussage mit Und keine Frage", () => {
+    expect(questions("Und ich mache das seit zehn Jahren")).toHaveLength(0);
+  });
 });
 
 describe("stem", () => {

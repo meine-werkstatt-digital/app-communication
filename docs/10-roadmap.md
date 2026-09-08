@@ -88,10 +88,13 @@ Bewertungsfragen:
 ## Danach, nach Nutzen sortiert
 
 ### Voice
-Der wichtigste nächste Schritt, weil er das größte Risiko adressiert (R1 in
-`docs/09-mvp.md`). Das Datenmodell ist darauf vorbereitet.
+**Gebaut, erste Stufe.** Spracheingabe über die Web Speech API des Browsers,
+ohne zusätzlichen Dienst und ohne Kosten. Sprechtempo und Füllwörter werden
+ausgewertet, Audio wird nirgends gespeichert. Siehe E30.
 
-Beinhaltet später: Sprechtempo, Pausen, Füllwörter.
+Offen: Sprachausgabe der Figur, Pausen innerhalb eines Beitrags (die
+Spracherkennung liefert Text, keine Zeitstempel pro Wort), und eine serverseitige
+Erkennung als datenschutzfreundlichere Alternative.
 
 ### Event Preparation Mode
 **Gebaut, vorgezogen.** Veranstaltung eintragen, daraus entstehen bis zu drei

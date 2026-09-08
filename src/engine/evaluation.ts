@@ -57,9 +57,12 @@ export function machineFindings(turns: Turn[]): string[] {
 
   if (m.followUp.ratio !== null) {
     out.push(
-      `Von ${m.followUp.totalQuestions} Fragen des Nutzers waren ${m.followUp.followUpQuestions} Anschlussfragen (${Math.round(
-        m.followUp.ratio * 100,
-      )} Prozent).`,
+      `Von ${m.followUp.totalQuestions} erkannten Fragen des Nutzers greifen ${m.followUp.followUpQuestions} ein Wort aus der vorherigen Antwort auf.`,
+    );
+    out.push(
+      "Diese Zählung ist eine Untergrenze: sie vergleicht Wortstämme, nicht Bedeutung. " +
+        "Wer sinngemäß anknüpft, ohne ein Wort zu wiederholen, wird nicht mitgezählt. " +
+        "Ein hoher Wert ist ein Beleg, ein niedriger allein noch kein Fehler.",
     );
     if (m.followUp.topicSwitchExamples.length) {
       out.push(

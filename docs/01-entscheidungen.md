@@ -376,6 +376,49 @@ trainieren sie dasselbe Falsche wie eine reine Textsimulation.
 
 ---
 
+### E30: Voice über den Browser, nicht über einen Dienst. **entschieden, mit Datenschutzvorbehalt**
+Die Spracheingabe nutzt die Web Speech API des Browsers. Kein zusätzlicher
+Dienst, kein API-Key, keine neue Abhängigkeit, keine Kosten.
+
+**Warum überhaupt jetzt:** Risiko R1 aus `docs/09-mvp.md` ist das größte des
+Projekts: Tippen erlaubt unbegrenztes Nachdenken, Löschen und Umformulieren,
+ein echtes Gespräch nicht. Solange nur getippt wird, trainiert die App
+möglicherweise Aufsätze.
+
+**Datenschutzvorbehalt, ausdrücklich:** Chrome schickt die Aufnahme zur
+Erkennung an einen Dienst des Browserherstellers. Für eine App mit
+persönlichen Gesprächen ist das eine bewusste Entscheidung, keine Kleinigkeit.
+Die Funktion ist deshalb standardmäßig aus, und der Hinweis steht direkt neben
+dem Schalter, nicht in einer Fußnote.
+
+**Was ausgewertet wird:** Sprechtempo und Füllwörter, gerechnet aus dem
+erkannten Text und der gemessenen Dauer. Kein Audio wird gespeichert. Für
+gutes Sprechtempo gibt es keinen belegten Richtwert, deshalb nennt die App
+keinen: sie zeigt die Zahl und sagt dazu, dass sie keinen Zielwert hat.
+
+**Wo Spracherkennung fehlt** (Firefox, Safari), bleibt die Texteingabe, ohne
+Fehlermeldung und ohne Hinweis auf etwas Fehlendes.
+
+---
+
+### E31: Die Anschlussfragenquote wird als Untergrenze ausgewiesen. **entschieden**
+Beim Bau der Spracheingabe fiel ein Fall auf, der die Grenze der Methode zeigt:
+Die Figur sagt "läuft, ehrlich gesagt zu gut", der Nutzer fragt "was heißt denn
+zu gut". Das ist eine mustergültige Anschlussfrage, wird aber nicht gezählt,
+weil "gut" als Füllwort gilt.
+
+**Konsequenz:** Die Zahl wird nicht mehr als Quote präsentiert, sondern als
+das, was sie ist. Im Feedback und im Prompt an das Bewertungsmodell steht
+ausdrücklich: gezählt wird, wer ein Wort aus der vorherigen Antwort aufgreift,
+ein hoher Wert ist ein Beleg, ein niedriger allein noch kein Fehler.
+
+**Zusätzlich:** Wörter, die in Gesprächen über einen Betrieb meistens Inhalt
+sind ("viel", "oft", "wenig", "schnell", "immer", "nie"), stehen nicht mehr auf
+der Stoppwortliste. "gut", "klar" und "toll" bleiben drauf, dort überwiegt die
+Füllwortverwendung.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

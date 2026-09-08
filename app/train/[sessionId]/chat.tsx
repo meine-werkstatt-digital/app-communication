@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { listen, speechSupported, type Listener } from "./voice";
 
 type Turn = { turnIndex: number; speaker: string; content: string };
 
@@ -31,8 +32,14 @@ export function Chat({
   const [finished, setFinished] = useState(ended);
   const [error, setError] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(0);
+  const [voice, setVoice] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [canSpeak, setCanSpeak] = useState(false);
   const startedAt = useRef(Date.now());
   const bottom = useRef<HTMLDivElement>(null);
+  const listener = useRef<Listener | null>(null);
+
+  useEffect(() => setCanSpeak(speechSupported()), []);
 
   useEffect(() => {
     if (busy || finished) return;
@@ -46,9 +53,13 @@ export function Chat({
     bottom.current?.scrollIntoView({ behavior: "smooth" });
   }, [turns.length, streaming]);
 
-  async function send() {
+  const send = useCallback(async () => {
     const message = draft.trim();
     if (!message || busy) return;
+
+    listener.current?.stop();
+    listener.current = null;
+    setListening(false);
 
     const responseTimeMs = Date.now() - startedAt.current;
     setBusy(true);
@@ -63,7 +74,7 @@ export function Chat({
       const res = await fetch(`/api/sessions/${sessionId}/turn`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ message, responseTimeMs }),
+        body: JSON.stringify({ message, responseTimeMs, modality: voice ? "voice" : "text" }),
       });
 
       if (!res.ok || !res.body) {
@@ -103,6 +114,26 @@ export function Chat({
       startedAt.current = Date.now();
       setSeconds(0);
     }
+  }, [busy, draft, sessionId, voice]);
+
+  function toggleListening() {
+    if (listening) {
+      listener.current?.stop();
+      listener.current = null;
+      setListening(false);
+      return;
+    }
+    setError(null);
+    setDraft("");
+    listener.current = listen({
+      onText: (text) => setDraft(text),
+      onError: (message) => {
+        setError(message);
+        setListening(false);
+      },
+      onEnd: () => setListening(false),
+    });
+    setListening(listener.current !== null);
   }
 
   return (
@@ -134,6 +165,30 @@ export function Chat({
         </div>
       ) : (
         <>
+          {canSpeak && (
+            <p className="muted" style={{ marginBottom: 8 }}>
+              <label style={{ display: "inline", margin: 0 }}>
+                <input
+                  type="checkbox"
+                  checked={voice}
+                  onChange={(e) => {
+                    setVoice(e.target.checked);
+                    if (!e.target.checked && listening) toggleListening();
+                  }}
+                  style={{ width: "auto", marginRight: 8 }}
+                />
+                Sprechen statt tippen
+              </label>
+              {voice && (
+                <span>
+                  {" · "}Dein Browser schickt die Aufnahme zur Erkennung an einen Dienst des
+                  Browserherstellers. Für persönliche Gespräche ist das eine bewusste
+                  Entscheidung.
+                </span>
+              )}
+            </p>
+          )}
+
           <textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -145,14 +200,28 @@ export function Chat({
                 void send();
               }
             }}
-            placeholder="Deine Antwort. Löschen ist bewusst deaktiviert, so wie im echten Gespräch."
-            disabled={busy}
+            placeholder={
+              voice
+                ? "Sprich. Was erkannt wird, erscheint hier."
+                : "Deine Antwort. Löschen ist bewusst deaktiviert, so wie im echten Gespräch."
+            }
+            disabled={busy || listening}
+            readOnly={voice}
           />
           <div className="row" style={{ alignItems: "center", marginTop: 8 }}>
             <span className={`timer ${seconds >= LATE_AFTER_SECONDS ? "late" : ""}`}>
               {busy ? "Figur antwortet …" : `${seconds}s seit dem letzten Beitrag`}
             </span>
             <span style={{ flex: "0 0 auto", display: "flex", gap: 8 }}>
+              {voice && (
+                <button
+                  className={listening ? undefined : "secondary"}
+                  onClick={toggleListening}
+                  disabled={busy}
+                >
+                  {listening ? "Aufnahme stoppen" : "Sprechen"}
+                </button>
+              )}
               <button onClick={() => void send()} disabled={busy || !draft.trim()}>
                 Senden
               </button>
@@ -162,8 +231,11 @@ export function Chat({
             </span>
           </div>
           <p className="muted" style={{ marginTop: 8 }}>
-            Cmd oder Strg plus Enter sendet. Ab {LATE_AFTER_SECONDS} Sekunden färbt sich die
-            Zeit: im echten Gespräch hättest du diese Pause nicht.
+            {voice
+              ? "Gesprochen zählt mehr als getippt: hier gibt es kein Zurücknehmen, genau wie im echten Gespräch."
+              : "Cmd oder Strg plus Enter sendet. Löschen ist deaktiviert."}{" "}
+            Ab {LATE_AFTER_SECONDS} Sekunden färbt sich die Zeit: im echten Gespräch hättest
+            du diese Pause nicht.
           </p>
         </>
       )}

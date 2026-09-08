@@ -2,6 +2,7 @@ import { asc, eq, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db, schema } from "@/db";
 import { computeMetrics } from "@/engine/metrics";
+import { analyseSpeech, describeSpeech } from "@/lib/speech";
 import { startReplay } from "@/lib/actions";
 import { RunEvaluation } from "./client";
 
@@ -44,6 +45,15 @@ export default async function FeedbackPage({
   const skillName = (id: string) => skills.find((s) => s.id === id)?.name ?? id;
   const userTurns = metrics.userTurnCount;
 
+  // Gesprochene Beiträge liefern zusätzlich Tempo und Füllwörter. Bei getippten
+  // Beiträgen wäre beides bedeutungslos.
+  const spokenTurns = turns.filter((t) => t.speaker === "user" && t.modality === "voice");
+  const spoken = analyseSpeech(
+    spokenTurns.map((t) => t.content).join(" "),
+    spokenTurns.reduce((sum, t) => sum + (t.responseTimeMs ?? 0), 0) || null,
+  );
+  const spokenSummary = spokenTurns.length > 0 ? describeSpeech(spoken) : null;
+
   return (
     <main>
       <h2>Feedback: {scenario.title}</h2>
@@ -58,7 +68,10 @@ export default async function FeedbackPage({
       <h2>Gemessen</h2>
       <div className="card">
         <p className="muted">
-          Diese Werte sind gerechnet, nicht geschätzt. Sie stammen aus dem Transkript.
+          Diese Werte sind gerechnet, nicht geschätzt. Sie stammen aus dem Transkript. Die
+          Anschlussfragen sind eine Untergrenze: gezählt wird, wer ein Wort aus der
+          vorherigen Antwort aufgreift. Sinngemäßes Anknüpfen ohne Wortwiederholung fällt
+          durch.
         </p>
         <ul>
           <li>
@@ -86,6 +99,15 @@ export default async function FeedbackPage({
               : `${Math.round(metrics.selfDisclosureRate * 100)} Prozent deiner Beiträge`}
           </li>
         </ul>
+        {spokenSummary && (
+          <p>
+            <strong>Gesprochen:</strong> {spokenSummary}{" "}
+            <span className="muted">
+              Für gutes Sprechtempo gibt es keinen belegten Richtwert, deshalb steht hier
+              keiner. Genannt wird nur, was auffällt.
+            </span>
+          </p>
+        )}
         {userTurns < 4 && (
           <p className="muted">
             Nur {userTurns} eigene Beiträge. Für belastbare Aussagen ist das wenig.
@@ -138,6 +160,7 @@ export default async function FeedbackPage({
             <span className="idx">
               [{t.turnIndex}]
               {t.responseTimeMs ? ` · ${Math.round(t.responseTimeMs / 1000)}s` : ""}
+              {t.modality === "voice" ? " · gesprochen" : ""}
             </span>
             {t.content}
           </div>
