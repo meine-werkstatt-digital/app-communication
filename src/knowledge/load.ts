@@ -94,6 +94,16 @@ export type RawCriterion = {
   note?: string;
 };
 
+export type RawWarmup = {
+  id: string;
+  title: string;
+  duration_seconds: number;
+  skill_ids: string[];
+  principle_id: string;
+  instruction: string;
+  why: string;
+};
+
 export type RawMission = {
   id: string;
   level: number;
@@ -129,5 +139,6 @@ export function loadKnowledge() {
     scenarios: loadScenarios(),
     criteria: read<RawCriterion[]>("evaluation-criteria.yaml"),
     missions: read<RawMission[]>("missions.yaml"),
+    warmups: read<RawWarmup[]>("warmups.yaml"),
   };
 }

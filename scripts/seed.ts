@@ -134,6 +134,19 @@ async function main() {
     })),
   );
 
+  await database.delete(schema.warmups);
+  await database.insert(schema.warmups).values(
+    k.warmups.map((w) => ({
+      id: w.id,
+      title: w.title,
+      durationSeconds: w.duration_seconds,
+      skillIds: w.skill_ids,
+      principleId: w.principle_id,
+      instruction: w.instruction,
+      why: w.why,
+    })),
+  );
+
   console.log(
     [
       `Quellen:    ${k.sources.length}`,
@@ -143,6 +156,7 @@ async function main() {
       `Szenarien:  ${k.scenarios.length}`,
       `Kriterien:  ${k.criteria.length}`,
       `Missionen:  ${k.missions.length}`,
+      `Warmups:    ${k.warmups.length}`,
       "",
       "Wissensbasis eingespielt.",
     ].join("\n"),

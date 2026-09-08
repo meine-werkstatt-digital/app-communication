@@ -5,6 +5,7 @@ import { describe, summarise } from "@/lib/calibration";
 import { nextEvent, openMissions } from "@/lib/actions";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
 import { describeProgress } from "@/lib/progress";
+import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
 import { ResolveMissionForm } from "./missions/forms";
 
 export const dynamic = "force-dynamic";
@@ -12,19 +13,38 @@ export const dynamic = "force-dynamic";
 export default async function Today() {
   const database = db();
 
-  const [missions, calibrations, sessions, progress, skills] = await Promise.all([
+  const [missions, calibrations, sessions, progress, skills, evaluations, warmups] =
+    await Promise.all([
     openMissions(),
     database.select().from(schema.missionCalibrations),
     database
       .select()
       .from(schema.userSessions)
-      .orderBy(desc(schema.userSessions.startedAt))
-      .limit(3),
+      .orderBy(desc(schema.userSessions.startedAt)),
     database.select().from(schema.skillProgress),
     database.select().from(schema.skills),
+    database.select().from(schema.evaluations),
+    database.select().from(schema.warmups),
   ]);
 
   const event = await nextEvent();
+
+  const now = new Date();
+  const steps = dailyPlan({
+    now,
+    sessionStarts: sessions.map((s) => new Date(s.startedAt)),
+    evaluationTimes: evaluations.map((e) => new Date(e.createdAt)),
+    missionTimes: missions.map((m) => new Date(m.createdAt)),
+    unresolvedCalibrations: calibrations.filter((c) => c.resolvedAt === null).length,
+  });
+  const open = nextStep(steps);
+  const warmup = warmupForDay(warmups, now);
+  const stepLink: Record<string, string> = {
+    warmup: "#warmup",
+    conversation: "/train",
+    feedback: "/",
+    mission: "/missions",
+  };
 
   const summary = summarise(calibrations);
   const openIds = new Set(missions.map((m) => m.id));
@@ -59,14 +79,40 @@ export default async function Today() {
 
       <div className="card">
         <h3>15 Minuten Training</h3>
-        <p className="muted">
-          2 Minuten Kalibrierung, 8 Minuten Gespräch, 3 Minuten Feedback und ein Replay,
-          2 Minuten Mission.
-        </p>
-        <a className="button" href="/train">
-          Training starten
-        </a>
+        <ul style={{ listStyle: "none", padding: 0, margin: "0 0 12px" }}>
+          {steps.map((s) => (
+            <li key={s.id} style={{ marginBottom: 6 }}>
+              <span aria-hidden style={{ marginRight: 8 }}>
+                {s.done ? "✓" : "○"}
+              </span>
+              <span className={s.done ? "muted" : undefined}>
+                {s.title} <span className="muted">· {s.minutes} Min · {s.detail}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {open ? (
+          <a className="button" href={stepLink[open.id]}>
+            Weiter: {open.title}
+          </a>
+        ) : (
+          <p className="muted">
+            Heute ist alles durch. Mehr ist nicht besser: verteiltes Üben schlägt
+            Wiederholung am Stück.
+          </p>
+        )}
       </div>
+
+      {warmup && (
+        <div className="card" id="warmup">
+          <h3>Aufwärmen: {warmup.title}</h3>
+          <p>{warmup.instruction}</p>
+          <p className="muted">
+            {warmup.why} · {Math.round(warmup.durationSeconds / 60) || 1} Minute, laut
+            gesprochen, nicht getippt.
+          </p>
+        </div>
+      )}
 
       <h2>Kalibrierung</h2>
       <div className="card">
@@ -124,7 +170,7 @@ export default async function Today() {
       {sessions.length > 0 && (
         <>
           <h2>Letzte Gespräche</h2>
-          {sessions.map((s) => (
+          {sessions.slice(0, 3).map((s) => (
             <div className="card" key={s.id}>
               <p className="muted">
                 {new Date(s.startedAt).toLocaleString("de-DE")} ·{" "}
@@ -139,7 +185,12 @@ export default async function Today() {
       )}
 
       <p className="muted" style={{ marginTop: 32 }}>
-        {openIds.size === 1 ? "Eine offene Mission" : `${openIds.size} offene Missionen`}. Die
+        {openIds.size === 0
+          ? "Keine offene Mission"
+          : openIds.size === 1
+            ? "Eine offene Mission"
+            : `${openIds.size} offene Missionen`}
+        . Die
         Zahl abgeschlossener Missionen ist die Hauptmetrik dieser App, nicht die Zahl der
         Trainingssessions.
       </p>

@@ -52,6 +52,9 @@ Simulation und das Feedback melden dann verständlich, dass der Key fehlt.
 | `npm run db:generate` | Migration aus dem Schema erzeugen |
 | `python3 knowledge/validate.py` | Wissensbasis auf Konsistenz prüfen |
 
+Die Wissensbasis umfasst zwei Trainingswelten: Networking und Business sowie
+Dating und Social.
+
 Für `npm run e2e` muss ein Server laufen und Chromium installiert sein
 (`npx playwright install chromium`). Die Basis-URL lässt sich über
 `E2E_BASE_URL` setzen.
@@ -60,7 +63,7 @@ Für `npm run e2e` muss ein Server laufen und Chromium installiert sein
 
 ```
 app/                 Seiten und API-Routen (Next.js App Router)
-  page.tsx           Heute: Kalibrierung, offene Missionen, letzte Gespräche
+  page.tsx           Heute: Tagesablauf, Aufwärmübung, Kalibrierung, Fähigkeiten
   train/             Szenarienauswahl mit Vorschlag, Gespräch, Feedback mit Replay
   event/             Vorbereitung auf eine konkrete Veranstaltung
   missions/          Missionen anlegen und auflösen

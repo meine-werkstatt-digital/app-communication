@@ -111,6 +111,16 @@ export const missionTemplates = pgTable("mission_templates", {
   note: text("note"),
 });
 
+export const warmups = pgTable("warmups", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  durationSeconds: integer("duration_seconds").notNull(),
+  skillIds: jsonb("skill_ids").$type<string[]>().notNull(),
+  principleId: text("principle_id").notNull(),
+  instruction: text("instruction").notNull(),
+  why: text("why").notNull(),
+});
+
 /* ---------------------------------- Nutzerdaten ---------------------------------- */
 
 export const userSessions = pgTable("user_sessions", {
@@ -253,3 +263,4 @@ export type MissionCalibration = typeof missionCalibrations.$inferSelect;
 export type MissionTemplate = typeof missionTemplates.$inferSelect;
 export type Reflection = typeof reflections.$inferSelect;
 export type AppEvent = typeof events.$inferSelect;
+export type Warmup = typeof warmups.$inferSelect;

@@ -354,6 +354,28 @@ Veranstaltungsvorbereitung ist auf die Business-Welt begrenzt.
 
 ---
 
+### E29: Der Tagesablauf ist eine Liste mit Zustand, kein Assistent. **entschieden**
+Das Dashboard zeigt die vier Schritte des 15-Minuten-Trainings, hakt ab, was
+heute schon passiert ist, und verlinkt auf den ersten offenen Schritt.
+
+**Warum keine Führung durch einen Ablauf:** Ein Assistent, der Schritt für
+Schritt weiterschaltet, erzwingt eine Reihenfolge, die nicht immer passt. Wer
+zehn Minuten Zeit hat, will vielleicht nur das Gespräch. Eine Liste mit Zustand
+zeigt dasselbe, lässt aber springen.
+
+**Kein zusätzlicher Zustand:** Was heute passiert ist, steht ohnehin in den
+Tabellen. Der Plan wird daraus abgeleitet, nichts wird doppelt gespeichert.
+
+**Aufwärmübungen:** 10 Stück in `knowledge/warmups.yaml`, jede unter zwei
+Minuten, ohne Partner, mit Prinzip-Referenz. Die Auswahl ist deterministisch
+nach Datum: an einem Tag steht dieselbe Übung, über die Woche wird gewechselt.
+Grundlage ist P17, Improvisationsübungen senken Unsicherheitsintoleranz.
+
+Alle Übungen sind ausdrücklich laut zu sprechen, nicht zu tippen. Sonst
+trainieren sie dasselbe Falsche wie eine reine Textsimulation.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

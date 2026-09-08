@@ -34,6 +34,23 @@ await step("Dashboard lädt", async () => {
   if (!(await page.getByText("15 Minuten Training").isVisible())) throw new Error("Karte fehlt");
 });
 
+await step("Tagesplan zeigt vier Schritte mit Zustand", async () => {
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  const text = await page.textContent("main");
+  for (const title of ["Aufwärmen und Kalibrierung", "Gespräch", "Feedback und ein Replay", "Mission für die echte Welt"]) {
+    if (!text.includes(title)) throw new Error(`Schritt fehlt: ${title}`);
+  }
+  if (!text.includes("Weiter:")) throw new Error("Kein Hinweis auf den nächsten Schritt");
+});
+
+await step("Aufwärmübung des Tages steht mit Begründung da", async () => {
+  const text = await page.textContent("main");
+  if (!text.includes("Aufwärmen:")) throw new Error("Keine Aufwärmübung");
+  if (!text.includes("laut gesprochen, nicht getippt")) {
+    throw new Error("Hinweis zur Ausführung fehlt");
+  }
+});
+
 await step("Mission ohne Wenn-Dann wird abgelehnt", async () => {
   await page.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
   await page.click('button:has-text("Mission speichern")');

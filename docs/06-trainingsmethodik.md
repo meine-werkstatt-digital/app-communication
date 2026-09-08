@@ -125,6 +125,13 @@ wenn ein Nein sauber angenommen wurde.
 Das Warm-up nutzt Improv-Prinzipien (P17), weil deren Wirkung auf
 Unsicherheitsintoleranz belegt ist und sie ohne Partner funktionieren.
 
+**Umgesetzt:** 10 Übungen in `knowledge/warmups.yaml`, Auswahl deterministisch
+nach Datum. Alle sind laut zu sprechen, nicht zu tippen: eine getippte
+Sprechübung trainiert dasselbe Falsche wie eine reine Textsimulation.
+
+Der Tagesablauf steht als Liste mit Zustand auf dem Dashboard und hakt ab, was
+heute schon passiert ist. Siehe E29.
+
 ---
 
 ## Auswahl der nächsten Übung

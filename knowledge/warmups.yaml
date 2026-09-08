@@ -1,0 +1,133 @@
+# Aufwärmübungen für die ersten zwei Minuten des Tagestrainings.
+#
+# Grundlage ist Prinzip P17: Improvisationsübungen senken soziale Angst und
+# Unsicherheitsintoleranz. Alle Übungen funktionieren ohne Partner, dauern unter
+# zwei Minuten und trainieren Reaktion, nicht Formulierung.
+#
+# Die Auswahl ist deterministisch nach Datum, damit an einem Tag dieselbe Übung
+# steht, egal wie oft die Seite geladen wird, und über die Woche gewechselt wird.
+
+- id: wu_ja_und
+  title: Ja, und
+  duration_seconds: 90
+  skill_ids: [M2, Z2]
+  principle_id: P17
+  instruction: >
+    Nimm die letzte Nachricht, die dir jemand geschrieben hat. Formuliere laut
+    drei Antworten, die alle mit einem Gedanken der anderen Person weitermachen.
+    Keine davon darf das Thema wechseln.
+  why: >
+    Das Weiterführen ist der Engpass in fast jedem zähen Gespräch. Hier übst du
+    es ohne Gegenüber und ohne Risiko.
+
+- id: wu_drei_anschlussfragen
+  title: Drei Anschlussfragen
+  duration_seconds: 60
+  skill_ids: [M2, M3]
+  principle_id: P17
+  instruction: >
+    Denk an den letzten Satz, den heute jemand zu dir gesagt hat. Formuliere
+    laut drei verschiedene Anschlussfragen dazu. Nicht bewerten, einfach sagen.
+  why: >
+    Anschlussfragen sind der bestbelegte Hebel für Sympathie im Gespräch
+    (Prinzip P1). Drei Varianten zu produzieren löst die Fixierung auf die eine
+    richtige Frage.
+
+- id: wu_ohne_fragezeichen
+  title: Sechzig Sekunden ohne Frage
+  duration_seconds: 60
+  skill_ids: [M4, M5]
+  principle_id: P17
+  instruction: >
+    Erzähl laut eine Minute lang, was du gestern gemacht hast, ohne eine einzige
+    Frage zu stellen und ohne dich zu unterbrechen. Füllwörter sind erlaubt.
+  why: >
+    Wer im Gespräch nur fragt, wirkt wie ein Interviewer. Diese Übung trainiert
+    den Eigenanteil, der dagegen hilft.
+
+- id: wu_pause_aushalten
+  title: Zehn Sekunden Stille
+  duration_seconds: 60
+  skill_ids: [Z2]
+  principle_id: P17
+  instruction: >
+    Sag einen Satz laut. Dann zähl innerlich bis zehn, ohne etwas zu sagen und
+    ohne zum Handy zu greifen. Wiederhole das dreimal.
+  why: >
+    Überkompensation im Gespräch beginnt fast immer mit einer Pause, die jemand
+    nicht aushält.
+
+- id: wu_beobachtung_ohne_urteil
+  title: Der Raum in drei Sätzen
+  duration_seconds: 60
+  skill_ids: [M1]
+  principle_id: P17
+  instruction: >
+    Beschreib laut den Raum, in dem du bist, in drei Sätzen, ohne etwas zu
+    bewerten. Kein schön, kein hässlich, kein zu viel.
+  why: >
+    Gute Gesprächseinstiege sind Beobachtungen, keine Urteile. Ein Urteil zwingt
+    das Gegenüber zur Zustimmung oder zum Widerspruch.
+
+- id: wu_positionierung_15
+  title: Fünfzehn Sekunden
+  duration_seconds: 90
+  skill_ids: [B3]
+  principle_id: P16
+  instruction: >
+    Erklär laut in höchstens fünfzehn Sekunden, was du beruflich machst, ohne
+    Produktnamen und ohne die Wörter KI, Automatisierung oder Digitalisierung.
+    Dann noch einmal, kürzer.
+  why: >
+    Die Zielgruppe steht diesen Begriffen skeptisch gegenüber. Was zählt, ist
+    das Ergebnis für den Kunden, nicht die Technologie.
+
+- id: wu_nein_annehmen
+  title: Ein Nein annehmen
+  duration_seconds: 60
+  skill_ids: [W2]
+  principle_id: P17
+  instruction: >
+    Stell dir vor, jemand sagt gerade freundlich nein zu deinem Vorschlag.
+    Formuliere laut drei verschiedene Antworten darauf, die alle das Nein
+    annehmen und keine davon nachverhandelt.
+  why: >
+    Nach einem Nein läuft die erste Reaktion automatisch ab. Wer sie einmal
+    geübt hat, greift auf etwas Besseres zurück als auf ein Aber.
+
+- id: wu_gespraech_beenden
+  title: Freundlich beenden
+  duration_seconds: 60
+  skill_ids: [M7]
+  principle_id: P9
+  instruction: >
+    Formuliere laut drei Sätze, mit denen du ein Gespräch beendest, ohne eine
+    Ausrede zu erfinden und ohne dass es nach Abwendung klingt.
+  why: >
+    Nur etwa 15 Prozent der Gespräche enden, wenn jemand es will. Aktiv beenden
+    ist eine eigene Fähigkeit und auf Veranstaltungen ein direkter Hebel.
+
+- id: wu_tiefer_fragen
+  title: Eine Stufe tiefer
+  duration_seconds: 60
+  skill_ids: [M3]
+  principle_id: P3
+  instruction: >
+    Nimm eine harmlose Frage wie "Was machst du beruflich?" und formuliere laut
+    drei Fassungen davon, die jeweils eine Stufe persönlicher sind.
+  why: >
+    Menschen unterschätzen systematisch, wie gut tiefere Fragen ankommen. Die
+    Hemmung sitzt beim Fragenden, nicht beim Gefragten.
+
+- id: wu_klar_statt_deuten
+  title: Fragen statt raten
+  duration_seconds: 60
+  skill_ids: [W1]
+  principle_id: P13
+  instruction: >
+    Denk an eine Situation, in der du nicht wusstest, woran du bist. Formuliere
+    laut zwei Sätze, mit denen du das damals hättest klären können, ohne die
+    andere Person in die Enge zu treiben.
+  why: >
+    Tatsächliches Flirten wird regelmäßig übersehen. Deuten ist der Fehler,
+    Fragen die Fähigkeit.

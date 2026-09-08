@@ -35,6 +35,7 @@ def main():
         worlds[world] = len([s for s in data["scenarios"]])
     criteria = load("evaluation-criteria.yaml")
     missions = load("missions.yaml")
+    warmups = load("warmups.yaml")
 
     source_ids = {s["id"] for s in sources}
     principle_ids = {p["id"] for p in principles}
@@ -56,6 +57,7 @@ def main():
     check(scenarios, "target_skills", skill_ids, "scenarios")
     check(scenarios, "persona_ids", persona_ids, "scenarios")
     check(missions, "skill_ids", skill_ids, "missions")
+    check(warmups, "skill_ids", skill_ids, "warmups")
 
     for c in criteria:
         if c["skill_id"] not in skill_ids:
@@ -79,6 +81,12 @@ def main():
         if not 1 <= n <= 3:
             errors.append(f"scenarios: {s['id']} hat {n} Zielskills, erlaubt sind 1 bis 3 (E6)")
 
+    for w in warmups:
+        if w["principle_id"] not in principle_ids:
+            errors.append(f"warmups: {w['id']} verweist auf unbekanntes Prinzip: {w['principle_id']}")
+        if w["duration_seconds"] > 120:
+            errors.append(f"warmups: {w['id']} dauert laenger als zwei Minuten")
+
     for m in missions:
         if "[Auslöser" not in m["template"]:
             errors.append(f"missions: {m['id']} hat keinen Auslöser im Template (P7)")
@@ -96,6 +104,7 @@ def main():
         print(f"  {world}: {count}")
     print(f"Kriterien:    {len(criteria)}  (maschinell: {sum(1 for c in criteria if c['measurable'] == 'machine')})")
     print(f"Missionen:    {len(missions)}")
+    print(f"Warmups:      {len(warmups)}")
 
     if errors:
         print("\nFEHLER:")
