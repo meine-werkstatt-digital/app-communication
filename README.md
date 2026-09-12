@@ -22,6 +22,14 @@ weil in der Entwicklungsumgebung kein API-Key vorhanden war. Beide Pfade sind
 über Unit-Tests abgedeckt, der erste echte Durchlauf steht aus. Dafür gibt es
 `npm run smoke`.
 
+## Deployment
+
+Alles für die Übergabe an einen Entwickler steht in **`HANDOVER.md`**: Supabase
+einrichten, Umgebungsvariablen, Vercel oder Container, Prüfliste danach.
+
+Kurz vorweg, weil es die häufigste Fehlannahme ist: Supabase hostet die
+Datenbank, nicht die Anwendung. Next.js braucht zusätzlich einen eigenen Host.
+
 ## Loslegen
 
 Voraussetzung ist Node 22 und eine Postgres-Datenbank. Für den Betrieb wird
@@ -45,6 +53,7 @@ Simulation und das Feedback melden dann verständlich, dass der Key fehlt.
 | `npm run dev` | Entwicklungsserver |
 | `npm run build` / `npm start` | Produktionsbuild und -start |
 | `npm run seed` | Schema anlegen und Wissensbasis einspielen |
+| `npm run check` | Konfiguration prüfen und in Klartext ausgeben |
 | `npm run typecheck` | TypeScript prüfen |
 | `npm test` | Unit-Tests (Metriken, Kalibrierung, Streamfilter) |
 | `npm run e2e` | Browserdurchlauf gegen einen laufenden Server |

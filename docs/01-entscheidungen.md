@@ -436,6 +436,50 @@ für Symbole und die Offline-Seite.
 
 ---
 
+### E33: Der Pooler wird im Code erkannt, nicht in der Anleitung erklärt. **entschieden**
+Supabase bietet drei Wege in dieselbe Datenbank. Der Transaktions-Pooler auf
+Port 6543 verträgt keine Prepared Statements. Wer das nicht abschaltet, bekommt
+sporadische Fehler, die erst unter Last auftreten.
+
+**Umsetzung:** `src/lib/connection.ts` leitet die Verbindungsoptionen aus der
+URL ab und schaltet Prepared Statements im Transaktions-Pooler automatisch ab.
+Sieben Tests decken die Fälle ab.
+
+**Warum nicht per Anleitung:** Eine Anleitung wird überlesen, und der Fehler
+zeigt sich nicht sofort. Was der Code selbst erkennen kann, gehört in den Code.
+
+**Was nicht abgefangen werden kann:** `npm run seed` legt Tabellen an, das geht
+über den Transaktions-Pooler nicht zuverlässig. Dafür braucht es den
+Session-Pooler oder die direkte Verbindung. Steht in `HANDOVER.md`.
+
+---
+
+### E34: Zwei Deployment-Wege, kein bevorzugter. **entschieden**
+`vercel.json` für Vercel (Region Frankfurt, Laufzeiten für Gesprächszug und
+Bewertung) und ein `Dockerfile` für beliebige Container-Hoster. `next.config.ts`
+baut dafür einen eigenständigen Server.
+
+**Warum beides:** Der Entwickler, der das deployt, hat womöglich eine
+Hausmeinung. Ein Projekt, das nur auf einem Hoster läuft, erzwingt eine
+Diskussion, die nichts mit dem Produkt zu tun hat. Der eigenständige Server ist
+getestet und startet ohne weitere Abhängigkeiten.
+
+---
+
+### E35: Selbstauskunft statt Logsuche. **entschieden**
+`/api/health` liefert in einem Aufruf: Datenbankverbindung mit Antwortzeit und
+erkannter Verbindungsart, Stand der Wissensbasis, ob der API-Key da ist, ob der
+Zugangsschutz aktiv ist. Dazu `npm run check` für dasselbe auf der Kommandozeile,
+in Klartext.
+
+**Warum:** Nach einem Deployment ist die Frage immer dieselbe: läuft es, und
+wenn nicht, woran liegt es. Ein Stacktrace beantwortet das schlecht.
+
+**Datenschutz:** Der Endpunkt liegt hinter dem Zugangscode. Zugangsdaten stehen
+nicht drin, die Datenbank-URL ist auf Host und Port gekürzt.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

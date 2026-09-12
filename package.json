@@ -13,7 +13,8 @@
     "seed": "tsx scripts/seed.ts",
     "db:reset": "rm -rf .pgdata && npm run seed",
     "e2e": "node tests/e2e.mjs",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "check": "tsx scripts/check-env.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
@@ -34,5 +35,8 @@
     "typescript": "^5.7.0",
     "vitest": "^2.1.0",
     "playwright": "^1.49.0"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

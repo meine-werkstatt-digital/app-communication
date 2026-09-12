@@ -1,0 +1,100 @@
+import { sql } from "drizzle-orm";
+import { db, schema } from "@/db";
+import { hasApiKey, MODEL } from "@/engine/client";
+import { profileFor, redact } from "@/lib/connection";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Selbstauskunft der Installation.
+ *
+ * Gedacht für den Moment nach dem Deployment: statt sich durch Logs zu
+ * arbeiten, sagt dieser Endpunkt in einem Aufruf, was steht und was fehlt.
+ *
+ * Liegt hinter dem Zugangscode, weil er die Konfiguration beschreibt.
+ * Zugangsdaten stehen nirgends drin, die Datenbank-URL wird gekürzt.
+ */
+export async function GET() {
+  const checks: Record<string, unknown> = {};
+  let ok = true;
+
+  // Datenbank
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    ok = false;
+    checks.datenbank = { ok: false, problem: "DATABASE_URL ist nicht gesetzt" };
+  } else {
+    const profile = profileFor(url);
+    try {
+      const database = db();
+      const started = Date.now();
+      await database.execute(sql`select 1`);
+      checks.datenbank = {
+        ok: true,
+        ziel: redact(url),
+        art: profile.kind,
+        preparedStatements: profile.prepare,
+        antwortzeitMs: Date.now() - started,
+      };
+    } catch (error) {
+      ok = false;
+      checks.datenbank = {
+        ok: false,
+        ziel: redact(url),
+        art: profile.kind,
+        problem: (error as Error).message,
+      };
+    }
+  }
+
+  // Wissensbasis
+  if (checks.datenbank && (checks.datenbank as { ok: boolean }).ok) {
+    try {
+      const database = db();
+      const [scenarios, skills, personas, warmups] = await Promise.all([
+        database.select().from(schema.scenarios),
+        database.select().from(schema.skills),
+        database.select().from(schema.personas),
+        database.select().from(schema.warmups),
+      ]);
+      const seeded = scenarios.length > 0 && skills.length > 0;
+      if (!seeded) ok = false;
+      checks.wissensbasis = {
+        ok: seeded,
+        szenarien: scenarios.length,
+        welten: [...new Set(scenarios.map((s) => s.world))].sort(),
+        skills: skills.length,
+        personas: personas.length,
+        aufwaermuebungen: warmups.length,
+        ...(seeded ? {} : { problem: "Leer. Einmal npm run seed ausführen." }),
+      };
+    } catch (error) {
+      ok = false;
+      checks.wissensbasis = {
+        ok: false,
+        problem: `Tabellen fehlen. Einmal npm run seed ausführen. (${(error as Error).message})`,
+      };
+    }
+  }
+
+  // AI-Zugang. Ohne ihn läuft die App, nur ohne Simulation und Feedback.
+  checks.ai = hasApiKey()
+    ? { ok: true, modell: MODEL }
+    : {
+        ok: false,
+        modell: MODEL,
+        problem: "ANTHROPIC_API_KEY fehlt. Missionen und Reflexion laufen, Simulation nicht.",
+      };
+  if (!hasApiKey()) ok = false;
+
+  // Zugangsschutz
+  checks.zugangsschutz = process.env.APP_ACCESS_CODE
+    ? { ok: true }
+    : { ok: false, problem: "APP_ACCESS_CODE ist leer, die App ist öffentlich erreichbar." };
+  if (!process.env.APP_ACCESS_CODE) ok = false;
+
+  return Response.json(
+    { ok, zeitpunkt: new Date().toISOString(), checks },
+    { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } },
+  );
+}

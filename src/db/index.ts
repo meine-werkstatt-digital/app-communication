@@ -8,6 +8,7 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
+import { profileFor } from "@/lib/connection";
 
 type Client = ReturnType<typeof postgres>;
 
@@ -29,8 +30,13 @@ function connectionString(): string {
 /** Liefert die geteilte Verbindung. Wird pro Prozess einmal aufgebaut. */
 export function db() {
   if (!instance) {
-    client = postgres(connectionString(), {
-      max: 5,
+    const url = connectionString();
+    const profile = profileFor(url);
+    client = postgres(url, {
+      max: profile.max,
+      // Der Supabase-Transaktions-Pooler vertraegt keine Prepared Statements.
+      // Siehe src/lib/connection.ts.
+      prepare: profile.prepare,
       // "existiert bereits" beim Migrieren ist erwartet und keine Meldung wert.
       // Alles andere bleibt sichtbar.
       onnotice: (notice) => {
