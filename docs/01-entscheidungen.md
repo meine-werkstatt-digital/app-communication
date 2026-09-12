@@ -419,6 +419,23 @@ Füllwortverwendung.
 
 ---
 
+### E32: Installierbare Web-App für Android, keine native App. **entschieden**
+Manifest, Icons inklusive maskierbarer Fassung, Service Worker und eine
+Offline-Seite. Damit lässt sich die App über Chrome zum Startbildschirm
+hinzufügen und läuft ohne Browserleiste.
+
+**Warum nicht nativ:** Ein App Store bedeutet eine zweite Codebasis, ein
+Entwicklerkonto, Freigabeprozesse und eine getrennte Auslieferung. Für einen
+Nutzer steht das in keinem Verhältnis. Der Nutzer hat Android bestätigt, damit
+entfallen auch die iOS-Eigenheiten.
+
+**Was der Service Worker ausdrücklich nicht tut:** Seiten und API
+zwischenspeichern. Der Inhalt ist persönlich und ändert sich laufend, ein alter
+Stand wäre schlimmer als eine Fehlermeldung. Netz zuerst, Zwischenspeicher nur
+für Symbole und die Offline-Seite.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

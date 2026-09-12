@@ -15,7 +15,7 @@ präzisem Feedback und Aufgaben in der echten Welt.
 | 3. Kompetenzmodell | fertig |
 | 4. Knowledge Base Networking und Business | fertig |
 | 5. MVP | fertig |
-| 6. Über den MVP hinaus | Szenarienvorschlag, Fortschritt, Event-Modus, Datenverwaltung, Welt 2 |
+| 6. Über den MVP hinaus | Szenarienvorschlag, Fortschritt, Event-Modus, Datenverwaltung, Welt 2, Tagesablauf, Spracheingabe, Android-App |
 
 **Was fehlt:** Simulation und Bewertung sind nie gegen die echte API gelaufen,
 weil in der Entwicklungsumgebung kein API-Key vorhanden war. Beide Pfade sind
@@ -58,6 +58,13 @@ Dating und Social.
 Für `npm run e2e` muss ein Server laufen und Chromium installiert sein
 (`npx playwright install chromium`). Die Basis-URL lässt sich über
 `E2E_BASE_URL` setzen.
+
+## Auf dem Handy
+
+Installierbare Web-App für Android: aufrufen, im Chrome-Menü "App installieren".
+Danach liegt sie als Symbol auf dem Startbildschirm und startet ohne
+Browserleiste. Kein App Store, keine zweite Codebasis. Details in
+`docs/12-betrieb.md`.
 
 ## Aufbau
 

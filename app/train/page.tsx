@@ -126,14 +126,17 @@ export default async function TrainPage({
         </>
       )}
 
-      <h2>Oder selbst wählen</h2>
+      <h2>{suggested ? "Oder etwas anderes" : "Szenario wählen"}</h2>
       <p className="muted">
         Das System wählt die Figur. Manche Gespräche sind nicht zu gewinnen. Dort ist die
         richtige Leistung, das zu erkennen und sauber auszusteigen.
       </p>
-      {scenarios.map((s) => (
-        <Card key={s.id} s={s} />
-      ))}
+      {scenarios
+        // Der Vorschlag steht schon oben, doppelt braucht ihn niemand.
+        .filter((s) => s.id !== suggested?.id)
+        .map((s) => (
+          <Card key={s.id} s={s} />
+        ))}
     </main>
   );
 }

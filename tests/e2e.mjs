@@ -29,6 +29,56 @@ async function step(name, fn) {
 const browser = await chromium.launch(EXECUTABLE ? { executablePath: EXECUTABLE } : {});
 const page = await browser.newPage({ viewport: { width: 900, height: 1200 } });
 
+await step("Als App auf dem Handy installierbar", async () => {
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  const head = await page.evaluate(() => ({
+    manifest: document.querySelector('link[rel="manifest"]')?.getAttribute("href") ?? null,
+    theme: document.querySelectorAll('meta[name="theme-color"]').length,
+    apple: document.querySelector('link[rel="apple-touch-icon"]') !== null,
+    capable:
+      document.querySelector('meta[name="mobile-web-app-capable"]') !== null ||
+      document.querySelector('meta[name="apple-mobile-web-app-capable"]') !== null,
+  }));
+  if (!head.manifest) throw new Error("Kein Manifest verlinkt");
+  if (head.theme < 1) throw new Error("Keine theme-color");
+  if (!head.apple) throw new Error("Kein Apple-Touch-Icon");
+  if (!head.capable) throw new Error("Kein Vollbild-Meta");
+
+  const manifest = await (await page.request.get(BASE + head.manifest)).json();
+  if (manifest.display !== "standalone") throw new Error("Manifest oeffnet nicht im Vollbild");
+  if (manifest.icons.length < 3) throw new Error("Zu wenige Icons");
+  if (!manifest.icons.some((i) => i.purpose === "maskable")) {
+    throw new Error("Kein maskierbares Icon, Android schneidet sonst zu");
+  }
+  for (const icon of manifest.icons) {
+    const res = await page.request.get(BASE + icon.src);
+    if (!res.ok()) throw new Error(`Icon fehlt: ${icon.src}`);
+  }
+  if (!(await page.request.get(`${BASE}/sw.js`)).ok()) throw new Error("Kein Service Worker");
+  if (!(await page.request.get(`${BASE}/offline.html`)).ok()) throw new Error("Keine Offline-Seite");
+});
+
+await step("Layout passt auf ein Handy", async () => {
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const small = await mobile.newPage();
+  try {
+    for (const path of ["/", "/train", "/missions", "/event"]) {
+      await small.goto(BASE + path, { waitUntil: "networkidle" });
+      const check = await small.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        tinyInputs: [...document.querySelectorAll("input,textarea,select")].filter(
+          (el) => parseFloat(getComputedStyle(el).fontSize) < 16,
+        ).length,
+      }));
+      if (check.overflow) throw new Error(`${path}: horizontaler Ueberlauf`);
+      // Unter 16px zoomt iOS beim Antippen ins Feld hinein.
+      if (check.tinyInputs) throw new Error(`${path}: ${check.tinyInputs} zu kleine Eingabefelder`);
+    }
+  } finally {
+    await mobile.close();
+  }
+});
+
 await step("Dashboard lädt", async () => {
   await page.goto(BASE, { waitUntil: "networkidle" });
   if (!(await page.getByText("15 Minuten Training").isVisible())) throw new Error("Karte fehlt");
@@ -243,7 +293,6 @@ await step("Löschen verlangt ein getipptes Bestätigungswort", async () => {
 
 await step("Session startet und zeigt das Gespräch", async () => {
   await page.goto(`${BASE}/train`, { waitUntil: "networkidle" });
-  // Das Szenario kann doppelt vorkommen: einmal als Vorschlag, einmal in der Liste.
   await page.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
   await page.waitForURL("**/train/ses_*", { timeout: 15000 });
   if (!(await page.getByPlaceholder(/Löschen ist bewusst deaktiviert/).isVisible())) {

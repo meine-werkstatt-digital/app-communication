@@ -36,7 +36,13 @@ body {
 
 a { color: var(--accent); }
 
-.shell { max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; }
+.shell {
+  max-width: 720px;
+  margin: 0 auto;
+  /* Aussparungen und Home-Indikator auf dem Handy beruecksichtigen */
+  padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
+    calc(96px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+}
 
 header.top {
   display: flex; gap: 16px; align-items: baseline;
@@ -45,7 +51,18 @@ header.top {
   flex-wrap: wrap;
 }
 header.top h1 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
-header.top nav { display: flex; gap: 14px; margin-left: auto; font-size: 14px; }
+header.top nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-left: auto;
+  font-size: 14px;
+}
+
+/* Auf schmalen Geraeten steht die Navigation unter dem Titel, nicht daneben. */
+@media (max-width: 560px) {
+  header.top nav { margin-left: 0; width: 100%; }
+}
 header.top nav a { text-decoration: none; color: var(--muted); }
 header.top nav a:hover { color: var(--text); }
 

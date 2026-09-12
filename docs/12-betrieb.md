@@ -48,9 +48,35 @@ bewertet es. Drei Dinge sind dabei zu prüfen:
 `APP_ACCESS_CODE` setzen. Im Browser landet nur der SHA-256-Hash, nicht der
 Code. Leerer Wert schaltet den Schutz ab, was nur lokal sinnvoll ist.
 
-## 4. Deployment
+## 4. Auf dem Handy
+
+Die App ist eine installierbare Web-App (PWA), ausgelegt auf **Android**.
+
+Aufrufen, im Chrome-Menü "Zum Startbildschirm hinzufügen" oder "App
+installieren". Danach liegt sie als Symbol auf dem Startbildschirm, startet
+ohne Browserleiste und hat eigene Verknüpfungen (Training starten, Mission
+anlegen, Reflexion) beim langen Antippen des Symbols.
+
+Voraussetzung ist HTTPS. Auf einer öffentlichen Adresse ist das gegeben, lokal
+über `http://localhost` ebenfalls.
+
+Was dafür vorhanden ist: Manifest mit Vollbildmodus, Icons in 192 und 512
+Pixeln plus ein maskierbares Icon (sonst schneidet Android das Symbol zu),
+Service Worker, und eine verständliche Seite statt des Browser-Dinosauriers,
+wenn die Verbindung fehlt.
+
+**Kein App Store, keine native Hülle, keine zweite Codebasis.** Für einen
+Nutzer wäre alles andere unverhältnismäßig.
+
+Die Spracheingabe funktioniert in Chrome auf Android. Das ist derselbe Weg wie
+am Desktop.
+
+## 5. Deployment
 
 **Noch nicht durchgeführt.** Der Build läuft, das Deployment selbst steht aus.
+
+**Wichtig zur Arbeitsteilung:** Supabase hostet die Datenbank, nicht die App.
+Next.js braucht einen eigenen Host. Beides zusammen ist der übliche Aufbau.
 
 Vorschlag Vercel:
 1. Repository verbinden, Branch wählen
@@ -61,7 +87,7 @@ Vorschlag Vercel:
 Für die Simulation ist eine Function-Laufzeit von mindestens 60 Sekunden nötig,
 für die Bewertung mehr. Beide Routen setzen `maxDuration` bereits.
 
-## 5. Spracheingabe
+## 6. Spracheingabe
 
 Im Gespräch lässt sich auf "Sprechen statt tippen" umschalten. Das läuft über
 die Web Speech API des Browsers, ohne zusätzlichen Dienst und ohne Kosten. Es
@@ -75,8 +101,14 @@ bewusste Entscheidung. Die Funktion ist standardmäßig aus.
 Ausgewertet werden Sprechtempo und Füllwörter aus dem erkannten Text. Audio
 wird nirgends gespeichert.
 
-## 6. Datenschutz, offene Punkte
+## 7. Datenschutz, offene Punkte
 
+- **Supabase ist eine US-Gesellschaft.** Die Region Frankfurt löst die Frage
+  des Speicherorts, nicht die des Zugriffs: ein US-Unternehmen kann unter dem
+  CLOUD Act zur Herausgabe verpflichtet werden, auch für Daten in Frankfurt.
+  Für diese App mit Dating-Reflexionen und Geschäftskontakten ist das eine
+  bewusste Abwägung. Alternativen wären ein europäischer Postgres-Anbieter oder
+  eine eigene Instanz.
 - **Ungeprüft: die AVV-Lage beim AI-Anbieter.** Gesprächsinhalte und
   Reflexionen gehen dorthin. Das ist vor dem Produktivbetrieb zu klären. Die
   Entscheidung liegt beim Nutzer als Verantwortlichem.
@@ -88,7 +120,7 @@ wird nirgends gespeichert.
 - Server Actions prüfen keine Eigentümerschaft. Bei einem Nutzer unkritisch,
   vor jeder Mehrbenutzernutzung nachzuholen.
 
-## 7. Prüfung vor jedem Commit
+## 8. Prüfung vor jedem Commit
 
 ```bash
 npx tsc --noEmit
@@ -96,5 +128,5 @@ npm test                      # 119 Unit-Tests
 python3 knowledge/validate.py
 npm run build
 npm start &                   # dann:
-npm run e2e                   # 26 Browsertests
+npm run e2e                   # 28 Browsertests
 ```

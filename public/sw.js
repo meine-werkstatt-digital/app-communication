@@ -1,0 +1,50 @@
+/**
+ * Service Worker.
+ *
+ * Zweck ist nicht Offline-Betrieb: die App braucht Datenbank und API, das
+ * lässt sich nicht sinnvoll zwischenspeichern. Zweck ist erstens die
+ * Installierbarkeit auf dem Handy und zweitens eine verständliche Seite statt
+ * des Browser-Dinosauriers, wenn die Verbindung weg ist.
+ *
+ * Deshalb: Netz zuerst, Zwischenspeicher nur als Notnagel. Nichts von dem, was
+ * der Nutzer sieht, ist jemals veraltet.
+ */
+const CACHE = "training-shell-v1";
+const OFFLINE_URL = "/offline.html";
+const PRECACHE = [OFFLINE_URL, "/icon-192.png", "/icon-512.png"];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Niemals zwischenspeichern: Seiten und API. Der Inhalt ist persönlich und
+  // ändert sich laufend, ein alter Stand wäre schlimmer als eine Fehlermeldung.
+  if (request.mode === "navigate") {
+    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
+    return;
+  }
+  if (url.pathname.startsWith("/api/")) return;
+
+  // Statische Dateien: Zwischenspeicher zuerst, sonst Netz.
+  event.respondWith(
+    caches.match(request).then((hit) => hit ?? fetch(request)),
+  );
+});
