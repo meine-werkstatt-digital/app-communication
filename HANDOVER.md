@@ -31,7 +31,7 @@ Row-Level-Security-Policies. Der Anbieter ist damit jederzeit austauschbar.
 |---|---|
 | Node | 22 oder neuer |
 | Datenbank | Postgres 16, Region Frankfurt |
-| AI | Anthropic API-Key |
+| AI | Google-Gemini-Key (Alternative: Anthropic) |
 | Host | Vercel oder ein Container-Host |
 
 ---
@@ -94,8 +94,15 @@ Gibt in Klartext aus, was steht und was fehlt.
 | Variable | Pflicht | Wirkung wenn leer |
 |---|---|---|
 | `DATABASE_URL` | ja | App startet nicht |
-| `ANTHROPIC_API_KEY` | ja | Missionen, Kalibrierung, Reflexion und Veranstaltungsvorbereitung laufen. Simulation und Feedback melden verständlich, dass der Key fehlt |
+| `GEMINI_API_KEY` | ja | Missionen, Kalibrierung, Reflexion und Veranstaltungsvorbereitung laufen. Simulation und Feedback melden verständlich, dass der Key fehlt |
 | `APP_ACCESS_CODE` | ja | **die App wäre öffentlich erreichbar** |
+| `AI_PROVIDER` | nein | `gemini`, wenn ein Gemini-Key da ist |
+| `MODEL_SIMULATION` | nein | Standard des Anbieters |
+| `MODEL_EVALUATION` | nein | Standard des Anbieters |
+
+Für Anthropic statt Gemini: `AI_PROVIDER=anthropic` und `ANTHROPIC_API_KEY`
+setzen. Sonst ändert sich nichts, beide laufen über dieselbe Schnittstelle in
+`src/engine/providers/`. Details in `GEMINI-UMSTELLUNG.md`.
 
 Zum Zugangscode: im Browser landet nur sein SHA-256-Hash, nicht der Code selbst.
 Vergleich in konstanter Zeit. Das ist kein Ersatz für eine Authentifizierung,
@@ -106,7 +113,7 @@ sondern ein Riegel für eine Einzelnutzer-App.
 ## Schritt 4a: Deployment auf Vercel
 
 1. Repository verbinden, Branch `claude/communication-skills-app-d6739w`
-2. Die drei Umgebungsvariablen setzen
+2. Die drei Pflicht-Umgebungsvariablen setzen
 3. Deployen
 
 `vercel.json` liegt bereit und setzt die Region auf `fra1` (Frankfurt) sowie die
@@ -124,7 +131,7 @@ unprivilegiertem Benutzer.
 docker build -t kommunikationstraining .
 docker run -p 3000:3000 \
   -e DATABASE_URL=... \
-  -e ANTHROPIC_API_KEY=... \
+  -e GEMINI_API_KEY=... \
   -e APP_ACCESS_CODE=... \
   kommunikationstraining
 ```
@@ -201,7 +208,7 @@ dann `npm run seed`. Der Migrator führt Buch, was schon angewandt wurde.
 
 ```bash
 npx tsc --noEmit
-npm test                        # 126 Unit-Tests
+npm test                        # 155 Unit-Tests
 python3 knowledge/validate.py
 npm run build
 npm start & npm run e2e         # 28 Browsertests
@@ -236,7 +243,8 @@ Vier Kennzahlen werden ohne Modell aus dem Transkript gerechnet:
 Anschlussfragen, Boomerasking, Redeanteil, Selbstoffenbarung. Szenarienvorschlag
 und Veranstaltungsvorbereitung laufen ebenfalls ohne API.
 
-Abhängigkeiten: Next, React, Drizzle, postgres, Anthropic SDK, yaml, zod. Kein
+Abhängigkeiten: Next, React, Drizzle, postgres, Google-GenAI-SDK, Anthropic SDK,
+yaml, zod. Kein
 UI-Framework, kein LangChain, kein Supabase-SDK.
 
 ---
@@ -260,7 +268,7 @@ Ehrlich, damit niemand überrascht wird:
    Löschen, alles manuell ausgelöst.
 6. **Server Actions prüfen keine Eigentümerschaft an Datensätzen.** Bei einem
    Nutzer unkritisch, vor jeder Mehrbenutzernutzung nachzuholen.
-7. **Sieben von siebzehn Personas beruhen auf Annahmen** über den
+7. **Acht von siebzehn Personas beruhen auf Annahmen** über den
    Handwerksmarkt, nicht auf Recherche. Sie tragen `assumption: true` in
    `knowledge/personas.yaml`.
 

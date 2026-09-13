@@ -5,8 +5,7 @@
  * das Modell nicht findet, was es erwartet (docs/07-architektur.md).
  */
 import { z } from "zod";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { MODEL, anthropic } from "./client";
+import { provider } from "./providers";
 import { evaluationSystem, transcriptForEvaluation } from "./prompts";
 import { computeMetrics, type Turn } from "./metrics";
 
@@ -102,29 +101,68 @@ export function machineFindings(turns: Turn[]): string[] {
   return out;
 }
 
+/**
+ * Vereinheitlicht Leerraum und typografische Anfuehrungszeichen.
+ *
+ * Ein Modell, das sonst woertlich zitiert, ersetzt gern " durch „ oder faellt
+ * ueber einen Zeilenumbruch. Das ist kein erfundener Beleg und soll nicht als
+ * einer behandelt werden. Inhaltliche Abweichungen ueberlebt diese Normalisierung
+ * nicht, und das ist Absicht.
+ */
+function normalize(text: string): string {
+  return text
+    .replace(/[\u201c\u201d\u201e\u201f\u00ab\u00bb]/g, '"')
+    .replace(/[\u2018\u2019\u201a\u201b]/g, "'")
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Steht das Zitat wirklich in einem Beitrag des Nutzers? */
+export function quoteIsGenuine(quote: string, turns: Turn[]): boolean {
+  const needle = normalize(quote);
+  if (!needle) return false;
+  return turns.some((t) => t.speaker === "user" && normalize(t.content).includes(needle));
+}
+
+/**
+ * Bewertet eine Session.
+ *
+ * Die Belegpflicht ist eine Produktregel, keine Bitte an das Modell. Deshalb
+ * wird jeder Beleg gegen das Transkript geprueft. Fehlt einer, geht genau eine
+ * Nachfrage raus, die die betroffenen Faelle benennt. Was danach immer noch
+ * nicht belegt ist, wird verworfen: lieber eine Aussage weniger als eine
+ * Aussage, die sich auf einen Satz stuetzt, den der Nutzer nie gesagt hat.
+ */
 export async function evaluateSession(
   ctx: EvaluationContext,
   turns: Turn[],
 ): Promise<Finding[]> {
-  const response = await anthropic().messages.parse({
-    model: MODEL,
-    max_tokens: 8000,
-    output_config: {
-      effort: "high",
-      format: zodOutputFormat(EvaluationSchema),
-    },
-    system: evaluationSystem({ ...ctx, machineFindings: machineFindings(turns) }),
-    messages: [
-      {
-        role: "user",
-        content: `Hier ist das Transkript. Bewerte es nach den Regeln.\n\n${transcriptForEvaluation(turns)}`,
-      },
-    ],
-  });
-
-  const parsed = response.parsed_output;
-  if (!parsed) throw new Error("Evaluation lieferte kein auswertbares Ergebnis.");
-
+  const system = evaluationSystem({ ...ctx, machineFindings: machineFindings(turns) });
+  const transcript = transcriptForEvaluation(turns);
   const allowed = new Set(ctx.targetSkills.map((s) => s.id));
-  return parsed.findings.filter((f) => allowed.has(f.skill_id));
+
+  const ask = (prompt: string) =>
+    provider().evaluate({ system, prompt, schema: EvaluationSchema });
+
+  const first = await ask(
+    `Hier ist das Transkript. Bewerte es nach den Regeln.\n\n${transcript}`,
+  );
+  const findings = first.findings.filter((f) => allowed.has(f.skill_id));
+
+  const unproven = findings.filter((f) => !quoteIsGenuine(f.quote, turns));
+  if (unproven.length === 0) return findings;
+
+  const second = await ask(
+    `Hier ist das Transkript. Bewerte es nach den Regeln.\n\n${transcript}\n\n` +
+      "Ein vorheriger Versuch enthielt Belege, die so nicht im Transkript stehen:\n" +
+      unproven.map((f) => `- ${f.skill_id}: "${f.quote}"`).join("\n") +
+      "\n\nKopiere jeden Beleg Zeichen für Zeichen aus einem NUTZER-Beitrag. " +
+      "Findest du für eine Fähigkeit keinen passenden Satz, sage genau das in " +
+      'observation und setze confidence auf "low", statt einen Beleg zu bilden.',
+  );
+
+  return second.findings
+    .filter((f) => allowed.has(f.skill_id))
+    .filter((f) => quoteIsGenuine(f.quote, turns));
 }

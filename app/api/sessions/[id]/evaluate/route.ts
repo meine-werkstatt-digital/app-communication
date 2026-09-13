@@ -1,6 +1,6 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { hasApiKey } from "@/engine/client";
+import { hasApiKey, provider } from "@/engine/providers";
 import { evaluateSession } from "@/engine/evaluation";
 import { id as newId } from "@/lib/id";
 import { updateProgress } from "@/lib/progress";
@@ -16,7 +16,7 @@ export async function POST(
 
   if (!hasApiKey()) {
     return Response.json(
-      { error: "Kein ANTHROPIC_API_KEY gesetzt. Feedback nicht verfügbar." },
+      { error: `Kein API-Key für ${provider().id} gesetzt. Feedback nicht verfügbar.` },
       { status: 503 },
     );
   }

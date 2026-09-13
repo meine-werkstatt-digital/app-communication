@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { hasApiKey, MODEL } from "@/engine/client";
+import { hasApiKey, keyName, provider } from "@/engine/providers";
 import { profileFor, redact } from "@/lib/connection";
 
 export const dynamic = "force-dynamic";
@@ -78,14 +78,32 @@ export async function GET() {
   }
 
   // AI-Zugang. Ohne ihn läuft die App, nur ohne Simulation und Feedback.
-  checks.ai = hasApiKey()
-    ? { ok: true, modell: MODEL }
-    : {
-        ok: false,
-        modell: MODEL,
-        problem: "ANTHROPIC_API_KEY fehlt. Missionen und Reflexion laufen, Simulation nicht.",
-      };
-  if (!hasApiKey()) ok = false;
+  //
+  // Die Modellnamen werden hier wirklich beim Anbieter nachgeschlagen, nicht nur
+  // ausgegeben. Abgeschaltete Modelle sind der wahrscheinlichste Grund, warum
+  // eine App, die gestern lief, heute nicht mehr läuft.
+  const ai = provider();
+  const basis = {
+    anbieter: ai.id,
+    simulationsmodell: ai.simulationModel,
+    bewertungsmodell: ai.evaluationModel,
+  };
+  if (!hasApiKey()) {
+    ok = false;
+    checks.ai = {
+      ...basis,
+      ok: false,
+      problem: `${keyName()} fehlt. Missionen und Reflexion laufen, Simulation nicht.`,
+    };
+  } else {
+    const models = await ai.verifyModels();
+    if (!models.ok) ok = false;
+    checks.ai = {
+      ...basis,
+      ok: models.ok,
+      ...(models.ok ? { modelle: models.detail } : { problem: models.detail }),
+    };
+  }
 
   // Zugangsschutz
   checks.zugangsschutz = process.env.APP_ACCESS_CODE

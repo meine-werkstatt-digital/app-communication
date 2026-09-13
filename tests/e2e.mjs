@@ -334,12 +334,14 @@ await step("Spracheingabe lässt sich umschalten und warnt vor der Übertragung"
 });
 
 await step("Fehlender API-Key wird verständlich gemeldet", async () => {
-  if (process.env.ANTHROPIC_API_KEY) return; // mit Key greift stattdessen smoke.ts
+  // Mit Key greift stattdessen smoke.ts. Welcher Anbieter laeuft, entscheidet
+  // die Umgebung, deshalb wird hier kein bestimmter Variablenname erwartet.
+  if (process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY) return;
   await page.fill("textarea", "Ganz schön voll hier. Waren Sie letztes Jahr auch da?");
   await page.click('button:has-text("Senden")');
   await page.waitForTimeout(2500);
   const text = await page.textContent("main");
-  if (!text.includes("ANTHROPIC_API_KEY")) throw new Error("Kein verständlicher Hinweis");
+  if (!/API-Key|API_KEY/.test(text)) throw new Error("Kein verständlicher Hinweis");
 });
 
 // Bewusst als letzter Schritt: er raeumt die Daten der vorherigen Schritte ab.

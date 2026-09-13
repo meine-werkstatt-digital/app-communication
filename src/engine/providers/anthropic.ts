@@ -1,0 +1,84 @@
+/**
+ * Anthropic. Der ursprüngliche Anbieter, weiterhin voll unterstützt.
+ */
+import Anthropic from "@anthropic-ai/sdk";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { ModelRefusedError, type Provider, type ProviderTurn } from "./types";
+
+const DEFAULT_MODEL = "claude-opus-5";
+
+let client: Anthropic | null = null;
+
+function api(): Anthropic {
+  client ??= new Anthropic();
+  return client;
+}
+
+export function anthropicProvider(): Provider {
+  const simulationModel = process.env.MODEL_SIMULATION ?? DEFAULT_MODEL;
+  const evaluationModel = process.env.MODEL_EVALUATION ?? DEFAULT_MODEL;
+
+  return {
+    id: "anthropic",
+    simulationModel,
+    evaluationModel,
+
+    hasCredentials: () =>
+      Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
+
+    async streamTurn({ system, history, onText }) {
+      const stream = api().messages.stream({
+        model: simulationModel,
+        max_tokens: 2000,
+        output_config: { effort: "medium" },
+        system,
+        messages: history.map((t) => ({ role: t.role, content: t.content })),
+      });
+
+      let raw = "";
+      stream.on("text", (delta) => {
+        raw += delta;
+        onText(delta);
+      });
+
+      const message = await stream.finalMessage();
+      if (message.stop_reason === "refusal") {
+        throw new ModelRefusedError(
+          "Das Modell hat die Antwort zurückgehalten.",
+          message.stop_details?.category ?? "refusal",
+        );
+      }
+      if (!raw.trim()) throw new ModelRefusedError("Leere Antwort des Modells.");
+      return raw;
+    },
+
+    async evaluate({ system, prompt, schema }) {
+      const response = await api().messages.parse({
+        model: evaluationModel,
+        max_tokens: 8000,
+        output_config: { effort: "high", format: zodOutputFormat(schema) },
+        system,
+        messages: [{ role: "user", content: prompt }],
+      });
+
+      const parsed = response.parsed_output;
+      if (!parsed) throw new ModelRefusedError("Bewertung lieferte kein auswertbares Ergebnis.");
+      return parsed;
+    },
+
+    async verifyModels() {
+      try {
+        const models = await api().models.list();
+        const known = new Set(models.data.map((m) => m.id));
+        const missing = [simulationModel, evaluationModel].filter((m) => !known.has(m));
+        return missing.length === 0
+          ? { ok: true, detail: `${simulationModel} und ${evaluationModel} verfügbar` }
+          : { ok: false, detail: `unbekannte Modelle: ${missing.join(", ")}` };
+      } catch (error) {
+        return { ok: false, detail: `Modellliste nicht abrufbar: ${(error as Error).message}` };
+      }
+    },
+  };
+}
+
+export type { ProviderTurn };

@@ -8,7 +8,7 @@
  * Faellt der Block aus, bleibt der vorherige Zustand stehen.
  */
 import type { PersonaState } from "@/db/schema";
-import { MODEL, anthropic } from "./client";
+import { provider } from "./providers";
 import { STATE_TAG_CLOSE, STATE_TAG_OPEN, simulationSystem } from "./prompts";
 
 export type SimTurn = { speaker: "user" | "persona"; content: string };
@@ -114,24 +114,18 @@ export async function runTurn(
   turns: SimTurn[],
   onText: (delta: string) => void,
 ): Promise<SimulationResult> {
-  const stream = anthropic().messages.stream({
-    model: MODEL,
-    max_tokens: 2000,
-    output_config: { effort: "medium" },
-    system: simulationSystem(ctx),
-    messages: toMessages(turns),
-  });
-
   const filter = createStreamFilter();
 
-  stream.on("text", (delta) => {
-    const visible = filter.push(delta);
-    if (visible) onText(visible);
+  const raw = await provider().streamTurn({
+    system: simulationSystem(ctx),
+    history: toMessages(turns),
+    onText: (delta) => {
+      const visible = filter.push(delta);
+      if (visible) onText(visible);
+    },
   });
 
-  await stream.finalMessage();
-
-  const { reply, state } = splitReplyAndState(filter.raw());
+  const { reply, state } = splitReplyAndState(raw);
   const rest = filter.flush(reply);
   if (rest) onText(rest);
 

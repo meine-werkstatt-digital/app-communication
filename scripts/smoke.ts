@@ -1,5 +1,5 @@
 /**
- * Rauchtest für Simulation und Bewertung. Braucht ANTHROPIC_API_KEY.
+ * Rauchtest für Simulation und Bewertung. Braucht einen API-Key.
  *
  *   npm run smoke
  *
@@ -9,9 +9,9 @@
  */
 import { closeDb, db, schema } from "../src/db";
 import { eq } from "drizzle-orm";
-import { hasApiKey } from "../src/engine/client";
+import { hasApiKey, keyName, provider } from "../src/engine/providers";
 import { runTurn } from "../src/engine/simulation";
-import { evaluateSession, machineFindings } from "../src/engine/evaluation";
+import { evaluateSession, machineFindings, quoteIsGenuine } from "../src/engine/evaluation";
 
 const SCENARIO = process.env.SMOKE_SCENARIO ?? "sc_genug_arbeit";
 
@@ -23,8 +23,20 @@ const SCRIPTED_USER_TURNS = [
 ];
 
 async function main() {
+  const ai = provider();
   if (!hasApiKey()) {
-    console.error("ANTHROPIC_API_KEY fehlt. Rauchtest übersprungen.");
+    console.error(`${keyName()} fehlt. Rauchtest übersprungen.`);
+    process.exitCode = 1;
+    return;
+  }
+
+  // Erst klaeren, ob die eingestellten Modelle ueberhaupt existieren. Sonst
+  // scheitert der Rauchtest weiter unten mit einer Meldung ueber das Gespraech,
+  // obwohl es am Modellnamen liegt.
+  const models = await ai.verifyModels();
+  console.log(`Anbieter: ${ai.id} (${models.detail})`);
+  if (!models.ok) {
+    console.error("Modellnamen korrigieren, dann erneut.");
     process.exitCode = 1;
     return;
   }
@@ -119,14 +131,22 @@ async function main() {
     console.log(`  Sicherheit: ${f.confidence}, Replay ab Beitrag: ${f.replay_from_turn ?? "keiner"}`);
   }
 
-  const withoutQuote = findings.filter((f) => !turns.some((t) => t.content.includes(f.quote)));
+  // evaluateSession prueft die Belege bereits und verwirft, was nicht standhaelt.
+  // Diese Zeilen pruefen also die Pruefung. Schlaegt sie an, liegt der Fehler im
+  // Filter, nicht im Modell.
+  const withoutQuote = findings.filter((f) => !quoteIsGenuine(f.quote, turns));
   if (withoutQuote.length) {
     console.log(
-      `\nWARNUNG: ${withoutQuote.length} Befund(e) mit einem Zitat, das nicht wörtlich im Transkript steht.`,
+      `\nFEHLER: ${withoutQuote.length} Befund(e) mit unbelegtem Zitat sind durchgerutscht.`,
     );
+    process.exitCode = 1;
   } else if (findings.length) {
     console.log("\nAlle Belege stehen wörtlich im Transkript.");
   }
+
+  console.log(
+    `\n${findings.length} Befund(e) fuer ${new Set(findings.map((f) => f.skill_id)).size} Faehigkeit(en).`,
+  );
 }
 
 main()

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { machineFindings } from "../evaluation";
+import { machineFindings, quoteIsGenuine } from "../evaluation";
 import type { Turn } from "../metrics";
 
 const t = (speaker: "user" | "persona", content: string): Turn => ({ speaker, content });
@@ -31,5 +31,38 @@ describe("machineFindings", () => {
     ]).join(" ");
     expect(joined).toMatch(/Redeanteil des Nutzers: \d+ Prozent/);
     expect(joined).toMatch(/\d+ Prozent der Nutzerbeiträge/);
+  });
+});
+
+describe("quoteIsGenuine", () => {
+  const turns: Turn[] = [
+    t("user", "Was passiert denn mit Anfragen,\ndie gerade  nicht bedient werden können?"),
+    t("persona", "Die bleiben liegen. Ehrlich gesagt zu oft."),
+  ];
+
+  it("erkennt ein wörtliches Zitat", () => {
+    expect(quoteIsGenuine("Was passiert denn mit Anfragen", turns)).toBe(true);
+  });
+
+  it("verzeiht Zeilenumbruch und doppelte Leerzeichen", () => {
+    expect(quoteIsGenuine("Anfragen, die gerade nicht bedient werden können?", turns)).toBe(true);
+  });
+
+  it("verzeiht typografische Anführungszeichen", () => {
+    const mit = [t("user", 'Er sagte „ja" und ging.')];
+    expect(quoteIsGenuine('Er sagte "ja" und ging.', mit)).toBe(true);
+  });
+
+  it("verwirft eine Paraphrase", () => {
+    expect(quoteIsGenuine("Sie fragten nach unbearbeiteten Anfragen", turns)).toBe(false);
+  });
+
+  it("verwirft ein Zitat aus dem Mund der Figur", () => {
+    // Bewertet wird der Nutzer. Ein Beleg aus der Figur waere kein Beleg.
+    expect(quoteIsGenuine("Die bleiben liegen", turns)).toBe(false);
+  });
+
+  it("verwirft ein leeres Zitat", () => {
+    expect(quoteIsGenuine("   ", turns)).toBe(false);
   });
 });

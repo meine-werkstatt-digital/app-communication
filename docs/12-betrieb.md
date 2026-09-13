@@ -25,8 +25,24 @@ Befehl ist idempotent und lässt Nutzerdaten unangetastet.
 
 ## 2. API-Key
 
-`ANTHROPIC_API_KEY` in `.env`. Ohne ihn laufen Missionen, Kalibrierung,
-Reflexion und die Event-Vorbereitung. Simulation und Feedback nicht.
+`GEMINI_API_KEY` in `.env`, dazu `AI_PROVIDER=gemini`. Ohne Key laufen
+Missionen, Kalibrierung, Reflexion und die Event-Vorbereitung. Simulation und
+Feedback nicht.
+
+Das Google-Cloud-Projekt hinter dem Key muss auf **Paid Tier** stehen. Auf der
+kostenlosen Stufe dürfen Eingaben zur Produktverbesserung verwendet werden, und
+diese App speichert Dating-Reflexionen und Geschäftskontakte.
+
+Für Anthropic statt Gemini: `AI_PROVIDER=anthropic` und `ANTHROPIC_API_KEY`.
+
+```bash
+npm run check
+```
+
+prüft die Verbindung, die Wissensbasis, den Zugangscode und schlägt die
+eingestellten Modellnamen beim Anbieter nach. Der letzte Punkt ist nicht
+kosmetisch: Modelle werden abgeschaltet, und ohne diese Prüfung fällt es erst
+mitten im Gespräch auf.
 
 **Vor dem ersten echten Einsatz:**
 
@@ -81,7 +97,7 @@ Next.js braucht einen eigenen Host. Beides zusammen ist der übliche Aufbau.
 Vorschlag Vercel:
 1. Repository verbinden, Branch wählen
 2. Function Region auf `fra1` (Frankfurt) stellen
-3. `DATABASE_URL`, `ANTHROPIC_API_KEY`, `APP_ACCESS_CODE` als Umgebungsvariablen
+3. `DATABASE_URL`, `GEMINI_API_KEY`, `APP_ACCESS_CODE` als Umgebungsvariablen
 4. Deployen, danach einmal `npm run seed` gegen dieselbe Datenbank
 
 Für die Simulation ist eine Function-Laufzeit von mindestens 60 Sekunden nötig,

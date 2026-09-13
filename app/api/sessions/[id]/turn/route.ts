@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { hasApiKey } from "@/engine/client";
+import { hasApiKey, provider } from "@/engine/providers";
 import { runTurn } from "@/engine/simulation";
 import { id as newId } from "@/lib/id";
 import type { PersonaState } from "@/db/schema";
@@ -18,9 +18,10 @@ export async function POST(
   const { id: sessionId } = await params;
 
   if (!hasApiKey()) {
-    return new Response("Kein ANTHROPIC_API_KEY gesetzt. Simulation nicht verfügbar.", {
-      status: 503,
-    });
+    return new Response(
+      `Kein API-Key für ${provider().id} gesetzt. Simulation nicht verfügbar.`,
+      { status: 503 },
+    );
   }
 
   const body = (await request.json()) as {

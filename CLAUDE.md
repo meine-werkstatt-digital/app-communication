@@ -13,14 +13,16 @@ Business Transition und Discovery, später Dating und Social.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 31 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 39 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
 ## Regeln, die nicht verhandelbar sind
 
 1. **Jede Feedback-Aussage braucht ein wörtliches Zitat aus dem Nutzertext.**
-   `evaluations.quote` ist Pflichtfeld auf Schemaebene.
+   `evaluations.quote` ist Pflichtfeld auf Schemaebene, und `evaluateSession`
+   prüft den Inhalt gegen das Transkript. Ein Beleg, der dort nicht steht, wird
+   verworfen, nicht gespeichert.
 2. **Keine Zahlen im sichtbaren Feedbacktext.** Werte sind aufklappbar und
    tragen immer ihre Datenbasis. Grundlage: Feedback auf Personenebene
    verschlechtert in über einem Drittel der Fälle die Leistung.
@@ -45,6 +47,7 @@ src/engine/metrics.ts      Kennzahlen aus dem Transkript, ohne Modell
 src/engine/simulation.ts   Ein Zug, gestreamt, mit verdecktem Zustand
 src/engine/evaluation.ts   Bewertung, strukturierte Ausgabe
 src/engine/prompts.ts      Alle Prompttexte, an einer Stelle
+src/engine/providers/      Anbieterschnittstelle, Gemini und Anthropic
 src/lib/recommend.ts       Welches Szenario als Nächstes
 src/lib/eventprep.ts       Vorbereitung auf eine Veranstaltung
 src/lib/calibration.ts     Vorhersage gegen Realität
@@ -70,12 +73,19 @@ Nach jeder Änderung an `knowledge/*.yaml`: `npm run seed`.
 ## Bekannte Grenzen
 
 - **Simulation und Bewertung sind nie gegen die echte API gelaufen.** In der
-  Entwicklungsumgebung gab es keinen Key. `npm run smoke` holt das nach.
+  Entwicklungsumgebung gab es keinen Key, weder für Gemini noch für Anthropic.
+  `npm run smoke` holt das nach und ist das Go/No-Go für das Produkt.
+- **Der AI-Anbieter ist austauschbar.** `AI_PROVIDER` entscheidet, Standard ist
+  Gemini. Simulation und Bewertung rufen nur `provider()` auf, nie ein SDK
+  direkt. Wer einen Anbieter hinzufügt, fasst nur `src/engine/providers/` an.
+- **Modellnamen sind keine Konstanten.** `verifyModels()` schlägt sie beim
+  Anbieter nach. Standardwerte stehen in `src/engine/providers/*.ts` und
+  veralten.
 - Die Bezugserkennung in `metrics.ts` arbeitet mit Wortstämmen und Komposita,
   nicht mit Bedeutung. Wer mit anderen Worten auf dasselbe eingeht, wird nicht
   erkannt. Ein Treffer ist aussagekräftig, ein Nicht-Treffer nicht zwingend ein
   Fehler.
-- 7 von 10 Personas beruhen auf Annahmen über den Handwerksmarkt. Sie tragen
+- 8 von 17 Personas beruhen auf Annahmen über den Handwerksmarkt. Sie tragen
   `assumption: true` und sind vom Nutzer noch nicht bestätigt.
 - Server Actions prüfen keine Eigentümerschaft an Datensätzen. Bei einem Nutzer
   unkritisch, vor jeder Mehrbenutzernutzung nachzuholen.

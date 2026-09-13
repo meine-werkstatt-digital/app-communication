@@ -8,7 +8,7 @@
  */
 import { sql } from "drizzle-orm";
 import { closeDb, db, schema } from "../src/db";
-import { hasApiKey, MODEL } from "../src/engine/client";
+import { hasApiKey, keyName, provider } from "../src/engine/providers";
 import { profileFor, redact } from "../src/lib/connection";
 
 type Result = { ok: boolean; label: string; detail: string };
@@ -58,13 +58,22 @@ async function main() {
     }
   }
 
-  add(
-    hasApiKey(),
-    "ANTHROPIC_API_KEY",
-    hasApiKey()
-      ? `gesetzt, Modell ${MODEL}`
-      : "fehlt. Ohne ihn laufen Missionen und Reflexion, aber keine Simulation und kein Feedback.",
-  );
+  const ai = provider();
+  add(true, "AI_PROVIDER", ai.id);
+
+  if (!hasApiKey()) {
+    add(
+      false,
+      keyName(),
+      "fehlt. Ohne ihn laufen Missionen und Reflexion, aber keine Simulation und kein Feedback.",
+    );
+  } else {
+    add(true, keyName(), "gesetzt");
+    // Wirklich nachschlagen, nicht nur ausgeben. Modelle werden abgeschaltet,
+    // und das faellt sonst erst im Gespraech auf.
+    const models = await ai.verifyModels();
+    add(models.ok, "Modelle", models.detail);
+  }
 
   add(
     Boolean(process.env.APP_ACCESS_CODE),

@@ -480,9 +480,93 @@ nicht drin, die Datenbank-URL ist auf Host und Port gekürzt.
 
 ---
 
+### E36: Anbieterwechsel als Abstraktion, nicht als Austausch. **entschieden**
+Der Wechsel von Anthropic auf Google Gemini ist umgesetzt, aber nicht als
+Ersetzung. `src/engine/providers/` enthält eine Schnittstelle mit zwei Methoden
+(`streamTurn`, `evaluate`) und zwei Umsetzungen. `AI_PROVIDER` entscheidet.
+Simulation und Bewertung kennen keinen Anbieter mehr.
+
+**Warum nicht einfach tauschen, wie vorgeschlagen:** Das größte bekannte Risiko
+dieses Projekts ist, dass die simulierte Figur zu nett bleibt und ihr verdeckter
+Zustand nicht fällt (Risiko R2 in `docs/09-mvp.md`). Welches Modell das besser
+aushält, weiß vorher niemand, und es lässt sich nur am echten Gespräch
+entscheiden. Mit der Abstraktion ist dieser Vergleich ein Variablenwechsel. Ohne
+sie wäre jeder Vergleich ein zweiter Umbau.
+
+**Kosten der Entscheidung:** Beide SDKs bleiben als Abhängigkeit im Projekt,
+etwa 400 Zeilen Code mehr, und eine Schnittstelle, die bei jeder neuen
+Anbieterfunktion nachgezogen werden muss. Die Schnittstelle ist deshalb bewusst
+dünn gehalten: was sich nicht bei beiden sauber abbilden lässt, gehört nicht
+hinein.
+
+**Verworfene Alternative:** `@anthropic-ai/sdk` entfernen und `client.ts`
+umschreiben, wie im Nachtrag des Entwicklers vorgeschlagen. Schneller, aber
+einwegig.
+
+---
+
+### E37: Gemini nur auf der kostenpflichtigen Stufe. **entschieden**
+Das Google-Cloud-Projekt hinter dem Key muss auf Paid Tier stehen.
+
+**Warum:** Auf der kostenlosen Stufe dürfen eingereichte Inhalte zur
+Produktverbesserung verwendet werden, einschließlich menschlicher Prüfung. Diese
+App speichert Dating-Reflexionen und Geschäftskontakte. Das ist eine
+Datenschutzentscheidung, keine Kostenentscheidung.
+
+**Unsicherheit, die bleibt:** Es gibt Hinweise, dass für Kunden im EWR die
+Bedingungen der kostenpflichtigen Stufe ohnehin gelten. Darauf wird hier nichts
+gebaut. Diese Feststellung ist nicht selbst geprüft, sie stammt aus dem Nachtrag
+des Entwicklers.
+
+---
+
+### E38: Modellnamen werden zur Laufzeit nachgeschlagen. **entschieden**
+`verifyModels()` fragt beim Anbieter die Modellliste ab und vergleicht sie mit
+den eingestellten Namen. `npm run check`, `npm run smoke` und `/api/health`
+melden, wenn ein Name nicht existiert.
+
+**Warum:** Der Nachtrag des Entwicklers schlug `gemini-2.5-flash` und
+`gemini-2.5-pro` vor. Beide werden laut Google frühestens am 16. Oktober 2026
+abgeschaltet, also gut vier Wochen nach dieser Übergabe. Ein hartkodierter
+Modellname, der vier Wochen hält, ist kein Einzelfall, sondern der Normalfall.
+Die App muss das selbst merken können.
+
+**Standard:** `gemini-3.8-flash` für Simulation und Bewertung, allgemein
+verfügbar seit dem 2. September 2026.
+
+**Abweichung vom Vorschlag, geteilte Modelle:** Der Nachtrag schlug Flash für
+die Simulation und Pro für die Bewertung vor. Das ist der richtige Gedanke, nur
+gibt es in der 3er-Reihe derzeit kein allgemein verfügbares Pro-Modell,
+`gemini-3.1-pro-preview` ist Vorschau. Deshalb vorerst dasselbe Modell für
+beides, über `MODEL_SIMULATION` und `MODEL_EVALUATION` getrennt einstellbar,
+sobald sich das ändert. Die Angaben zu Modellständen sind im September 2026
+recherchiert und veralten schnell; `npm run check` ist die verlässlichere
+Auskunft als dieser Absatz.
+
+---
+
+### E39: Belege werden serverseitig geprüft, nicht nur gefordert. **entschieden**
+`evaluateSession` prüft jedes `quote` gegen das Transkript. Fehlt ein Beleg,
+geht genau eine Nachfrage raus, die die betroffenen Fälle benennt. Was danach
+immer noch nicht wörtlich im Transkript steht, wird verworfen.
+
+**Warum:** Die Belegpflicht ist Regel 1 in `CLAUDE.md` und auf Schemaebene
+erzwungen. Erzwungen war bisher aber nur, dass das Feld gefüllt ist, nicht dass
+der Inhalt stimmt. Ein Modell, das einen plausiblen Satz erfindet, hätte die
+Prüfung bestanden. Der Hinweis stammt aus dem Nachtrag des Entwicklers und war
+berechtigt.
+
+**Toleranz:** Leerraum, Zeilenumbrüche und typografische Anführungszeichen
+werden vereinheitlicht, bevor verglichen wird. Inhaltliche Abweichungen
+überleben das nicht, und das ist Absicht.
+
+**Kosten:** Im schlechten Fall ein zweiter Bewertungsaufruf pro Sitzung. Das ist
+ein Aufruf am Ende, kein Aufruf pro Zug.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)
 - Datenschutzarchitektur im Detail
-- AVV-Lage beim AI-Anbieter
 - Aufbewahrungsfristen für Rohtranskripte

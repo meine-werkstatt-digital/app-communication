@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { hasApiKey } from "@/engine/client";
+import { hasApiKey, keyName } from "@/engine/providers";
 import { describe, summarise } from "@/lib/calibration";
 import { nextEvent, openMissions } from "@/lib/actions";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
@@ -57,7 +57,7 @@ export default async function Today() {
     <main>
       {!hasApiKey() && (
         <div className="notice">
-          Kein <code>ANTHROPIC_API_KEY</code> gesetzt. Missionen, Kalibrierung und Reflexion
+          Kein <code>{keyName()}</code> gesetzt. Missionen, Kalibrierung und Reflexion
           funktionieren. Simulation und Feedback nicht.
         </div>
       )}

@@ -37,14 +37,21 @@ eine EU-Region empfohlen (Neon oder Supabase, Frankfurt), lokal geht auch jede
 andere Postgres-Instanz.
 
 ```bash
-cp .env.example .env      # DATABASE_URL und ANTHROPIC_API_KEY eintragen
+cp .env.example .env      # DATABASE_URL und GEMINI_API_KEY eintragen
 npm install
 npm run seed              # legt das Schema an und spielt knowledge/ ein
 npm run dev               # http://localhost:3000
 ```
 
-Ohne `ANTHROPIC_API_KEY` laufen Missionen, Kalibrierung und Reflexion. Die
-Simulation und das Feedback melden dann verständlich, dass der Key fehlt.
+Als AI-Anbieter ist Google Gemini voreingestellt. Anthropic bleibt über
+`AI_PROVIDER=anthropic` und `ANTHROPIC_API_KEY` nutzbar, der Code spricht beide
+über dieselbe Schnittstelle (`src/engine/providers/`).
+
+Ohne API-Key laufen Missionen, Kalibrierung und Reflexion. Die Simulation und
+das Feedback melden dann verständlich, dass der Key fehlt.
+
+`npm run check` prüft die Konfiguration und schlägt die eingestellten
+Modellnamen beim Anbieter nach.
 
 ## Befehle
 
