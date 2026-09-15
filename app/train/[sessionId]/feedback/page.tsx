@@ -118,7 +118,21 @@ export default async function FeedbackPage({
       </div>
 
       <h2>Bewertung</h2>
-      {findings.length === 0 ? (
+      {findings.length === 0 && evaluation.status === "done" ? (
+        // Ausgewertet, aber kein Befund hat die Belegpruefung ueberstanden.
+        // Das ist ein gueltiger Ausgang und kein Grund, noch einmal zu zahlen:
+        // deshalb hier bewusst kein Knopf, der einen zweiten Lauf startet.
+        <div className="card">
+          <p>
+            Ausgewertet, aber es ist kein Befund übrig geblieben, der sich mit einem
+            wörtlichen Zitat aus deinen Beiträgen belegen lässt.
+          </p>
+          <p className="muted">
+            Das passiert bei sehr kurzen Gesprächen. Führe eines mit mehr eigenen Beiträgen,
+            dann gibt es etwas zu belegen. Die gemessenen Werte oben stehen unabhängig davon.
+          </p>
+        </div>
+      ) : findings.length === 0 ? (
         <div className="card">
           {evaluation.status === "running" ? null : <p>Noch nicht ausgewertet.</p>}
           <RunEvaluation

@@ -24,6 +24,9 @@ export function RunEvaluation({
   const [error, setError] = useState<string | null>(initialError);
   const [seconds, setSeconds] = useState(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Jeder Start kostet einen Modellaufruf. Ein zweiter Klick, bevor React neu
+  // gezeichnet hat, wuerde einen zweiten Auftrag anlegen.
+  const starting = useRef(false);
 
   const poll = useCallback(async () => {
     const res = await fetch(`/api/sessions/${sessionId}/evaluate`, { cache: "no-store" });
@@ -54,6 +57,8 @@ export function RunEvaluation({
   }, [status, poll]);
 
   async function start() {
+    if (starting.current) return;
+    starting.current = true;
     setError(null);
     setSeconds(0);
     setStatus("running");
@@ -69,6 +74,8 @@ export function RunEvaluation({
     } catch (e) {
       setStatus("failed");
       setError((e as Error).message);
+    } finally {
+      starting.current = false;
     }
   }
 
