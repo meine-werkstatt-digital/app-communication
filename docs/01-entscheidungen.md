@@ -671,6 +671,115 @@ Browserherstellers. Deshalb steht an beiden Schaltern ein anderer Hinweis.
 
 ---
 
+### E45: Ein Gespraech hat eine Hoechstlaenge. **entschieden**
+Zwanzig eigene Beitraege. Danach endet das Gespraech mit `endedBy: "limit"`.
+Ab drei verbleibenden Beitraegen weist die App darauf hin. Ein beendetes
+Gespraech nimmt keinen Beitrag mehr an, Antwort 409.
+
+**Fachlich, und das ist der wichtigere Grund:** Ein Gespraech am Messestand
+oder in der Kaffeeschlange dauert fuenf bis fuenfzehn Wortwechsel. Danach hat
+man sich verabschiedet oder man sitzt zusammen und fuehrt ein anderes
+Gespraech. Ein Training, das vierzig Zuege zulaesst, trainiert etwas, das so
+nicht vorkommt. Wer nach zwanzig Zuegen nicht zum Punkt gekommen ist, hat ein
+Ergebnis, und das Ergebnis heisst: zu lang gebraucht.
+
+**Kosten:** Bei jedem Zug geht der gesamte Verlauf mit. Die Kosten wachsen
+ueberproportional zur Zahl der Zuege. Ohne Grenze ist ein vergessener Tab ein
+Kostenrisiko.
+
+**Warum nicht mehr als zwanzig:** Weil die Zahl sonst keine Grenze waere,
+sondern eine Beruhigung. Sie ist verstellbar in
+`src/lib/conversation-limits.ts`.
+
+---
+
+### E46: Verbrauch wird gemessen, nicht geschaetzt. **entschieden**
+Jeder Modellaufruf schreibt die gemeldeten Tokens mit, in `session_turns` und
+`evaluation_jobs`. `/daten` zeigt die Summe.
+
+**Warum:** Der Entwickler hat das im Nachtrag ausdruecklich verlangt, und er
+hat recht: dieser Nutzer zahlt pro Aufruf, und bei jedem Zug geht der ganze
+Verlauf mit. Was eine Sitzung kostet, laesst sich nur messen.
+
+**Bewusst ohne Eurobetrag.** Preise aendern sich haeufiger als dieser Code.
+Eine veraltete Eurozahl in der App waere schlechter als keine, weil sie
+geglaubt wuerde. Gezeigt werden Tokens, umgerechnet wird beim Anbieter. Ein
+Browsertest prueft, dass kein Eurobetrag hineinrutscht.
+
+**Unterschieden wird:** "der Anbieter hat nichts gemeldet" und "null Tokens".
+Wer beides vermischt, zeigt eine zu niedrige Summe als Tatsache. Beide Faelle
+werden getrennt gezaehlt und getrennt formuliert.
+
+---
+
+### E47: Der Rauchtest faellt selbst ein Urteil. **entschieden**
+`npm run smoke` spielt zwei Gespraeche gegen dieselbe Figur, eines gut und
+eines schlecht, und sagt am Ende BESTANDEN oder NICHT BESTANDEN. Exitcode 1 bei
+Nichtbestehen. Die Pruefungen und Schwellenwerte stehen in
+`src/lib/smoke-verdict.ts`.
+
+**Warum zwei Gespraeche:** Ein Modell, dessen Zustand immer faellt, ist genauso
+unbrauchbar wie eines, dessen Zustand nie faellt. Beide reagieren nicht auf den
+Nutzer. Der Unterschied zwischen gut und schlecht gespielt ist die eigentliche
+Messung, nicht der Absolutwert. Ein Rauchtest mit nur einem Gespraech kann das
+nicht sehen.
+
+**Warum ein Urteil und nicht Zahlen:** Der Test laeuft genau einmal, beim
+Entwickler, unter Zeitdruck. Zahlen auszugeben setzt voraus, dass der Leser
+weiss, welche Zahlen gut sind. Diese Frage ist aber die Produktentscheidung,
+und sie gehoert nicht in eine spontane Deutung.
+
+**Woher die Schwellenwerte kommen:** aus dem Produktziel, nicht aus einer
+Untersuchung. Drei Punkte Abfall bei schlechtem Spiel, zwei Punkte Unterschied
+zwischen gut und schlecht. Das ist eine gesetzte Entscheidung und als solche
+verhandelbar. Nicht verhandelbar ist, dass es Schwellen gibt: ohne sie gibt es
+kein Urteil.
+
+**Nicht blockierend, aber gemeldet:** ob die Figur aussteigt und ob sie Deutsch
+mit echten Umlauten spricht. Beides ist reparierbar, ohne dass das Produkt in
+Frage steht.
+
+**Probelauf ohne Kosten:** `SMOKE_ALLOW_FAKE=1 npm run smoke` zeigt die Ausgabe
+mit dem Fake-Anbieter. Das Urteil muss dann NICHT BESTANDEN lauten, weil der
+Fake-Anbieter nicht auf den Inhalt reagiert. Genau das belegt, dass die Messung
+misst.
+
+---
+
+### E48: Eine Startklar-Pruefung vor dem Livegang. **entschieden**
+`npm run preflight` prueft in einem Lauf: Verbindung und Antwortzeit,
+Verbindungsart, jede einzelne Tabelle, Modellnamen beim Anbieter, Zugangscode
+und seine Laenge, Aufbewahrungsgeheimnis, Betriebsart. Zu jedem Fehler steht,
+was zu tun ist.
+
+**Warum zusaetzlich zu `npm run check`:** `check` beantwortet "ist alles
+gesetzt". `preflight` beantwortet "geht das live". Zwei verschiedene Fragen.
+Der haeufigste Deployment-Fehler ist eine halb gelaufene Migration, und die
+sieht aus wie eine leere Wissensbasis. Deshalb wird jede Tabelle einzeln
+geprueft und beim Namen genannt.
+
+**Was sie ausdruecklich nicht ist:** ein Ersatz fuer den Rauchtest. Sie kostet
+nichts und faengt ab, was vorher feststeht. Die Frage, ob das Produkt
+funktioniert, beantwortet sie nicht und sagt das am Ende auch.
+
+---
+
+### E49: Zeitgesteuerte Laeufe werden in der Middleware geprueft. **entschieden**
+`/api/cron/*` ist vom Zugangscode ausgenommen, weil der Zeitplan des Hosts kein
+Cookie hat. Die Ausnahme prueft aber selbst das `CRON_SECRET`, statt nur
+durchzulassen. Die Route prueft danach noch einmal.
+
+**Warum doppelt:** Eine blosse Ausnahme in der Middleware waere ein Fallstrick
+fuer jede kuenftige Route unter diesem Pfad. Wer eine hinzufuegt und die
+Pruefung vergisst, haette sie offen im Netz. Jetzt ist der Standard geschlossen.
+
+**Vergleich ueber Hash:** Beide Seiten werden vor dem Vergleich gehasht. Ein
+direkter Vergleich in konstanter Zeit steigt bei unterschiedlicher Laenge
+sofort aus und verraet damit die Laenge des Geheimnisses. Bei zwei Hashes ist
+das egal, sie sind immer gleich lang.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

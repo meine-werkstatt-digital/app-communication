@@ -165,7 +165,7 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
     ]);
     if (!scenario) throw new Error("Szenario fehlt.");
 
-    const findings = await evaluateSession(
+    const { findings, usage, calls } = await evaluateSession(
       {
         scenarioGoal: scenario.goal,
         scenarioSituation: scenario.situation,
@@ -218,8 +218,20 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
 
     await database
       .update(schema.evaluationJobs)
-      .set({ status: "done", findingCount: findings.length, finishedAt: new Date() })
+      .set({
+        status: "done",
+        findingCount: findings.length,
+        inputTokens: usage.input,
+        outputTokens: usage.output,
+        finishedAt: new Date(),
+      })
       .where(eq(schema.evaluationJobs.id, jobId));
+
+    if (process.env.LOG_TOKENS) {
+      console.log(
+        `[tokens] bewertung ${jobId}: ${calls} Aufruf(e), ein=${usage.input ?? "?"} aus=${usage.output ?? "?"}`,
+      );
+    }
   } catch (error) {
     await database
       .update(schema.evaluationJobs)
@@ -253,7 +265,28 @@ export function userMessage(error: unknown): string {
   if (/not found|is not available|unbekannte Modelle/i.test(raw)) {
     return "Das eingestellte Modell gibt es beim Anbieter nicht mehr. npm run check sagt, welche es gibt.";
   }
-  return `Die Bewertung ist gescheitert: ${raw}`;
+  return `Die Bewertung ist gescheitert: ${scrub(raw)}`;
+}
+
+/**
+ * Entfernt aus einer unbekannten Fehlermeldung, was nicht in den Browser
+ * gehoert.
+ *
+ * Der Rest wird durchgereicht, nicht verschluckt: eine verschluckte Meldung
+ * kostet bei der Fehlersuche mehr, als sie einbringt. Der vollstaendige Fehler
+ * steht ohnehin im Serverlog.
+ *
+ * Entfernt werden Verbindungszeichenfolgen, Adressen mit Zugangsdaten und
+ * alles, was nach einem Schluessel aussieht. Postgres haengt bei einem
+ * Verbindungsfehler gern den ganzen Host an.
+ */
+export function scrub(text: string): string {
+  return text
+    .replace(/[a-z+]+:\/\/[^\s]*@[^\s]*/gi, "[Verbindung]")
+    .replace(/\b(postgres|postgresql|mysql|redis|mongodb):\/\/\S+/gi, "[Verbindung]")
+    .replace(/\bhttps?:\/\/\S*[?&](key|token|secret|api[_-]?key)=\S+/gi, "[Adresse]")
+    .replace(/\b(AIza[\w-]{10,}|sk-[\w-]{10,}|sk-ant-[\w-]{10,})\b/g, "[Schlüssel]")
+    .slice(0, 500);
 }
 
 /**

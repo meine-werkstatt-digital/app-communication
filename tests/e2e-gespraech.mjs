@@ -185,6 +185,31 @@ await step("Eine fremde Session wird abgewiesen", async () => {
   if (turn.status() !== 404) throw new Error(`Turn: erwartet 404, bekommen ${turn.status()}`);
 });
 
+await step("Ein beendetes Gespräch nimmt keinen Beitrag mehr an", async () => {
+  // Sonst haengt jemand Zuege an ein Gespraech, das die Figur schon verlassen
+  // hat, und das Transkript erzaehlt etwas, das nie passiert ist (E45).
+  const sessionId = sessionUrl.split("/train/")[1].split(/[/?]/)[0];
+  const res = await page.request.post(`${BASE}/api/sessions/${sessionId}/turn`, {
+    data: { message: "Und noch eine Frage hinterher." },
+  });
+  if (res.status() !== 409) throw new Error(`Erwartet 409, bekommen ${res.status()}`);
+  const text = await res.text();
+  if (!/beendet|Höchstlänge/.test(text)) throw new Error(`Unverständliche Meldung: ${text}`);
+});
+
+await step("Der Verbrauch wird ausgewiesen", async () => {
+  await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
+  const text = await page.textContent("main");
+  if (!text.includes("Verbrauch")) throw new Error("Kein Abschnitt zum Verbrauch");
+  if (!/gemessene Modellaufrufe/.test(text)) {
+    throw new Error("Kein gemessener Verbrauch, obwohl Gespräch und Bewertung gelaufen sind");
+  }
+  // Ein Eurobetrag waere eine Zahl, die schneller veraltet als die App.
+  if (/\d+[,.]\d+\s*(Euro|EUR|€)/.test(text)) {
+    throw new Error("Ein Eurobetrag steht in der App, der veraltet zwangsläufig");
+  }
+});
+
 await step("Raeumt die eigenen Testdaten wieder ab", async () => {
   // Sonst sieht der naechste Testlauf einen bewerteten Fortschritt und die
   // Pruefung "noch keine Datenbasis" schlaegt aus dem falschen Grund fehl.

@@ -30,6 +30,17 @@ export async function matchesCode(input: string, expected: string): Promise<bool
   return constantTimeEqual(await accessToken(input), await accessToken(expected));
 }
 
+/**
+ * Vergleicht zwei Geheimnisse beliebiger Laenge, ohne die Laenge zu verraten.
+ *
+ * `constantTimeEqual` steigt bei unterschiedlicher Laenge sofort aus. Bei zwei
+ * Hashes ist das egal, sie sind immer gleich lang. Bei einem frei gewaehlten
+ * Geheimnis wie CRON_SECRET waere es eine Auskunft. Deshalb erst hashen.
+ */
+export async function secretsMatch(a: string, b: string): Promise<boolean> {
+  return constantTimeEqual(await accessToken(a), await accessToken(b));
+}
+
 export function constantTimeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;

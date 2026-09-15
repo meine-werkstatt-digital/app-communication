@@ -1,5 +1,6 @@
 import { db, schema } from "@/db";
-import { DEFAULT_RETENTION_DAYS, describeRetention, expiredTurns } from "@/lib/retention";
+import { describeRetention, expiredTurns, retentionDays } from "@/lib/retention";
+import { describeUsage, perSession, summarize } from "@/lib/usage";
 import { DeleteAllForm, PruneForm } from "./forms";
 
 export const dynamic = "force-dynamic";
@@ -14,17 +15,25 @@ export const dynamic = "force-dynamic";
  */
 export default async function DataPage() {
   const database = db();
-  const [turns, sessions, reflections, missions] = await Promise.all([
+  const [turns, sessions, reflections, missions, jobs] = await Promise.all([
     database.select().from(schema.sessionTurns),
     database.select().from(schema.userSessions),
     database.select().from(schema.reflections),
     database.select().from(schema.missions),
+    database.select().from(schema.evaluationJobs),
   ]);
 
+  const frist = retentionDays();
   const expired = expiredTurns(
     turns.map((t) => ({ id: t.id, createdAt: t.createdAt })),
-    DEFAULT_RETENTION_DAYS,
+    frist,
   );
+
+  // Verbrauch aus beiden Modellwegen: Gespraechszuege und Bewertungen.
+  const usage = summarize([
+    ...turns.filter((t) => t.speaker === "persona"),
+    ...jobs,
+  ]);
 
   return (
     <main>
@@ -53,14 +62,29 @@ export default async function DataPage() {
         </a>
       </div>
 
+      <h2>Verbrauch</h2>
+      <div className="card">
+        <p>{describeUsage(usage)}</p>
+        {perSession(usage, sessions.length) && (
+          <p>{perSession(usage, sessions.length)}</p>
+        )}
+        <p className="muted">
+          Bewusst ohne Eurobetrag. Preise ändern sich häufiger als diese App, und eine
+          veraltete Zahl hier wäre schlechter als keine, weil sie geglaubt würde. Die
+          Abrechnung steht in der Konsole deines AI-Anbieters. Zu beachten: bei jedem Zug
+          geht der ganze bisherige Verlauf mit, ein langes Gespräch kostet deshalb
+          überproportional mehr als ein kurzes.
+        </p>
+      </div>
+
       <h2>Aufbewahrung</h2>
       <div className="card">
-        <p>{describeRetention(expired.length, turns.length, DEFAULT_RETENTION_DAYS)}</p>
+        <p>{describeRetention(expired.length, turns.length, frist)}</p>
         <p className="muted">
           Gesprächsverläufe sind der sensibelste Teil und der am schnellsten wertlose. Was
           zählt, sind Bewertungen und Kalibrierung, nicht der Wortlaut von vor drei Monaten.
         </p>
-        {expired.length > 0 && <PruneForm days={DEFAULT_RETENTION_DAYS} />}
+        {expired.length > 0 && <PruneForm days={frist} />}
       </div>
 
       <h2>Alles löschen</h2>

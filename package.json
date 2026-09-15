@@ -15,7 +15,8 @@
     "e2e": "node tests/e2e.mjs",
     "smoke": "tsx scripts/smoke.ts",
     "check": "tsx scripts/check-env.ts",
-    "e2e:gespraech": "node tests/e2e-gespraech.mjs"
+    "e2e:gespraech": "node tests/e2e-gespraech.mjs",
+    "preflight": "tsx scripts/preflight.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",

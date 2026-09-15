@@ -5,7 +5,7 @@
  * bewusst eine reine Funktion, damit genau das ohne Datenbank pruefbar ist.
  */
 import { describe, expect, it } from "vitest";
-import { interpretJob, STALE_AFTER_MS, userMessage } from "@/lib/evaluation-job";
+import { interpretJob, scrub, STALE_AFTER_MS, userMessage } from "@/lib/evaluation-job";
 
 const job = (over: Partial<Parameters<typeof interpretJob>[0] & object> = {}) => ({
   status: "running",
@@ -89,5 +89,44 @@ describe("userMessage", () => {
 
   it("reicht einen unbekannten Fehler durch, statt ihn zu verschlucken", () => {
     expect(userMessage(new Error("Verbindung abgelehnt"))).toContain("Verbindung abgelehnt");
+  });
+});
+
+describe("scrub", () => {
+  it("entfernt eine Verbindungszeichenfolge mit Zugangsdaten", () => {
+    const raus = scrub("connect failed: postgres://app:geheim@db.example.com:5432/training");
+    expect(raus).not.toContain("geheim");
+    expect(raus).not.toContain("db.example.com");
+  });
+
+  it("entfernt einen Google-Schluessel", () => {
+    expect(scrub("401 for key AIzaSyC7xQfakefakefake123")).not.toContain("AIzaSy");
+  });
+
+  it("entfernt einen Anthropic-Schluessel", () => {
+    expect(scrub("bad key sk-ant-api03-fakefakefake")).not.toContain("sk-ant");
+  });
+
+  it("entfernt einen Schluessel aus einer Adresse", () => {
+    expect(scrub("GET https://api.example.com/v1?key=abcdef123456 failed")).not.toContain(
+      "abcdef123456",
+    );
+  });
+
+  it("laesst eine harmlose Meldung stehen", () => {
+    // Verschlucken kostet bei der Fehlersuche mehr, als es einbringt.
+    expect(scrub("Verbindung abgelehnt")).toBe("Verbindung abgelehnt");
+  });
+
+  it("begrenzt die Laenge", () => {
+    expect(scrub("x".repeat(2000)).length).toBe(500);
+  });
+});
+
+describe("userMessage mit unbekanntem Fehler", () => {
+  it("reicht die Meldung durch, aber ohne Zugangsdaten", () => {
+    const text = userMessage(new Error("write failed on postgres://app:geheim@host/db"));
+    expect(text).toContain("gescheitert");
+    expect(text).not.toContain("geheim");
   });
 });

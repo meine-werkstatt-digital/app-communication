@@ -13,7 +13,7 @@ Business Transition und Discovery, später Dating und Social.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 44 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 49 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
@@ -39,6 +39,12 @@ Business Transition und Discovery, später Dating und Social.
 8. **In der Welt dating_social wird nie bewertet, ob die Figur anbeißt.**
    Bewertet werden Klarheit, Ablehnbarkeit und der Umgang mit einem Nein. Keine
    Figur belohnt Beharrlichkeit nach einem Nein.
+9. **Keine Eurobeträge in der App.** Preise veralten schneller als der Code,
+   und eine veraltete Zahl wird geglaubt. Verbrauch wird in Tokens gezeigt,
+   umgerechnet wird beim Anbieter. Ein Browsertest prüft das.
+10. **Jeder Modellaufruf hat eine Obergrenze.** Ein Gespräch endet nach 20
+    eigenen Beiträgen. Ohne Grenze ist ein vergessener Tab ein Kostenrisiko,
+    und fachlich trainiert ein 40-Züge-Gespräch etwas, das nicht vorkommt.
 
 ## Was wo liegt
 
@@ -50,6 +56,9 @@ src/engine/prompts.ts      Alle Prompttexte, an einer Stelle
 src/engine/providers/      Anbieterschnittstelle, Gemini, Anthropic, Fake
 src/lib/evaluation-job.ts  Bewertung als Auftrag, nicht als Wartezeit
 src/lib/access-control.ts  Wem gehoert ein Datensatz
+src/lib/conversation-limits.ts  Wie lang ein Gespraech sein darf
+src/lib/smoke-verdict.ts   Das Urteil des Rauchtests
+src/lib/usage.ts           Tokenverbrauch zusammenrechnen
 src/lib/recommend.ts       Welches Szenario als Nächstes
 src/lib/eventprep.ts       Vorbereitung auf eine Veranstaltung
 src/lib/calibration.ts     Vorhersage gegen Realität
@@ -71,6 +80,11 @@ npm run e2e
 # Server mit AI_PROVIDER=fake starten, dann:
 npm run e2e:gespraech
 ```
+
+Vor einem Deployment zusaetzlich `npm run preflight`, und als Go/No-Go
+`npm run smoke`. Der Rauchtest kostet Geld und faellt selbst ein Urteil
+(Exitcode 1 bei Nichtbestehen). Seine Ausgabe einmal ohne Kosten sehen:
+`SMOKE_ALLOW_FAKE=1 npm run smoke`.
 
 Die beiden Browsersuiten brauchen verschiedene Server: `e2e` prueft unter
 anderem, dass ein fehlender Key verstaendlich gemeldet wird, `e2e:gespraech`

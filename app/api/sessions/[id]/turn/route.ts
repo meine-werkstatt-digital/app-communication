@@ -2,6 +2,8 @@ import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { hasApiKey, keyName } from "@/engine/providers";
 import { ownsSession } from "@/lib/access-control";
+import { decideTurn, remainingNotice } from "@/lib/conversation-limits";
+import { scrub } from "@/lib/evaluation-job";
 import { runTurn } from "@/engine/simulation";
 import { id as newId } from "@/lib/id";
 import type { PersonaState } from "@/db/schema";
@@ -57,6 +59,13 @@ export async function POST(
   ]);
   if (!scenario || !persona) return new Response("Szenario oder Persona fehlt", { status: 500 });
 
+  // Obergrenze pruefen, bevor irgendetwas geschrieben oder bezahlt wird (E45).
+  const gate = decideTurn(
+    turns.filter((t) => t.speaker === "user").length,
+    Boolean(session.endedAt),
+  );
+  if (!gate.allow) return new Response(gate.reason, { status: 409 });
+
   const lastState: PersonaState =
     [...turns].reverse().find((t) => t.personaState)?.personaState ?? persona.initialState;
 
@@ -106,7 +115,15 @@ export async function POST(
             speaker: "persona",
             content: result.reply,
             personaState: result.state,
+            inputTokens: result.usage.input,
+            outputTokens: result.usage.output,
           });
+        }
+
+        if (process.env.LOG_TOKENS) {
+          console.log(
+            `[tokens] zug ${nextIndex + 1}: ein=${result.usage.input ?? "?"} aus=${result.usage.output ?? "?"}`,
+          );
         }
 
         if (result.endsConversation) {
@@ -115,9 +132,23 @@ export async function POST(
             .set({ endedAt: new Date(), endedBy: "persona_exit" })
             .where(eq(schema.userSessions.id, sessionId));
           controller.enqueue(encoder.encode("\n\n[[ENDE]]"));
+        } else if (gate.lastTurn) {
+          // Die Hoechstlaenge ist erreicht. Das Gespraech endet hier, aber mit
+          // einem anderen Grund als der Ausstieg der Figur: der Nutzer ist in
+          // der zur Verfuegung stehenden Zeit nicht zum Punkt gekommen, und das
+          // ist selbst ein Ergebnis (E45).
+          await database
+            .update(schema.userSessions)
+            .set({ endedAt: new Date(), endedBy: "limit" })
+            .where(eq(schema.userSessions.id, sessionId));
+          controller.enqueue(encoder.encode("\n\n[[ENDE]]"));
+        } else {
+          const hinweis = remainingNotice(gate.remaining);
+          if (hinweis) controller.enqueue(encoder.encode(`\n\n[[HINWEIS]] ${hinweis}`));
         }
       } catch (error) {
-        controller.enqueue(encoder.encode(`\n\n[[FEHLER]] ${(error as Error).message}`));
+        // Die rohe Meldung kann eine Verbindungszeichenfolge enthalten.
+        controller.enqueue(encoder.encode(`\n\n[[FEHLER]] ${scrub((error as Error).message)}`));
       } finally {
         controller.close();
       }

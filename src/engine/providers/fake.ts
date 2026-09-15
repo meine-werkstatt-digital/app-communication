@@ -95,7 +95,7 @@ export function fakeProvider(): Provider {
     evaluationModel: "fake-evaluation",
     hasCredentials: () => true,
 
-    async streamTurn({ history, onText }) {
+    async streamTurn({ history, onText, onUsage }) {
       const turnNumber = history.filter((t: ProviderTurn) => t.role === "user").length - 1;
       const reply = REPLIES[Math.min(Math.max(turnNumber, 0), REPLIES.length - 1)];
 
@@ -108,12 +108,16 @@ export function fakeProvider(): Provider {
 
       const state = `\n${STATE_TAG_OPEN}${JSON.stringify(stateFor(Math.max(turnNumber, 0)))}${STATE_TAG_CLOSE}`;
       onText(state);
+      // Erfundene, aber plausible Zahlen, damit die Verbrauchsanzeige im
+      // Browsertest wirklich etwas anzuzeigen hat.
+      onUsage?.({ input: 400 + history.length * 120, output: 60 });
       return reply + state;
     },
 
-    async evaluate({ system, prompt, schema }) {
+    async evaluate({ system, prompt, schema, onUsage }) {
       // Auch hier durch das Zod-Schema, damit der Test dieselbe Pruefung
       // durchlaeuft wie der Ernstfall.
+      onUsage?.({ input: 2200, output: 350 });
       return schema.parse(findingsFor(system, prompt));
     },
 

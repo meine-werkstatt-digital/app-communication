@@ -6,6 +6,7 @@
  */
 import { z } from "zod";
 import { provider } from "./providers";
+import type { Usage } from "./providers/types";
 import { evaluationSystem, transcriptForEvaluation } from "./prompts";
 import { computeMetrics, type Turn } from "./metrics";
 
@@ -134,16 +135,39 @@ export function quoteIsGenuine(quote: string, turns: Turn[]): boolean {
  * nicht belegt ist, wird verworfen: lieber eine Aussage weniger als eine
  * Aussage, die sich auf einen Satz stuetzt, den der Nutzer nie gesagt hat.
  */
+export type EvaluationResult = { findings: Finding[]; usage: Usage; calls: number };
+
 export async function evaluateSession(
   ctx: EvaluationContext,
   turns: Turn[],
-): Promise<Finding[]> {
+): Promise<EvaluationResult> {
   const system = evaluationSystem({ ...ctx, machineFindings: machineFindings(turns) });
   const transcript = transcriptForEvaluation(turns);
   const allowed = new Set(ctx.targetSkills.map((s) => s.id));
 
-  const ask = (prompt: string) =>
-    provider().evaluate({ system, prompt, schema: EvaluationSchema });
+  // Die Nachfrage ist ein zweiter Aufruf. Beide werden gezaehlt, sonst
+  // erzaehlt die Verbrauchsanzeige die Haelfte (E46).
+  let input = 0;
+  let output = 0;
+  let seen = false;
+  let calls = 0;
+
+  const ask = (prompt: string) => {
+    calls += 1;
+    return provider().evaluate({
+      system,
+      prompt,
+      schema: EvaluationSchema,
+      onUsage: (u) => {
+        if (u.input !== null || u.output !== null) seen = true;
+        input += u.input ?? 0;
+        output += u.output ?? 0;
+      },
+    });
+  };
+
+  const usage = (): Usage =>
+    seen ? { input, output } : { input: null, output: null };
 
   const first = await ask(
     `Hier ist das Transkript. Bewerte es nach den Regeln.\n\n${transcript}`,
@@ -151,7 +175,7 @@ export async function evaluateSession(
   const findings = first.findings.filter((f) => allowed.has(f.skill_id));
 
   const unproven = findings.filter((f) => !quoteIsGenuine(f.quote, turns));
-  if (unproven.length === 0) return findings;
+  if (unproven.length === 0) return { findings, usage: usage(), calls };
 
   const second = await ask(
     `Hier ist das Transkript. Bewerte es nach den Regeln.\n\n${transcript}\n\n` +
@@ -162,7 +186,11 @@ export async function evaluateSession(
       'observation und setze confidence auf "low", statt einen Beleg zu bilden.',
   );
 
-  return second.findings
-    .filter((f) => allowed.has(f.skill_id))
-    .filter((f) => quoteIsGenuine(f.quote, turns));
+  return {
+    findings: second.findings
+      .filter((f) => allowed.has(f.skill_id))
+      .filter((f) => quoteIsGenuine(f.quote, turns)),
+    usage: usage(),
+    calls,
+  };
 }

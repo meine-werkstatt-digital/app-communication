@@ -12,6 +12,17 @@ import {
 
 type Turn = { turnIndex: number; speaker: string; content: string };
 
+/**
+ * Der sichtbare Teil eines Antwortstroms. Der Server haengt Steuerzeichen an,
+ * die der Nutzer nie sehen darf.
+ */
+function sichtbar(raw: string): string {
+  return raw
+    .replace("[[ENDE]]", "")
+    .replace(/\[\[HINWEIS\]\].*/s, "")
+    .replace(/\[\[FEHLER\]\].*/s, "");
+}
+
 /** Ab dieser Sekundenzahl wird die Antwortzeit sichtbar markiert. */
 const LATE_AFTER_SECONDS = 20;
 
@@ -40,6 +51,7 @@ export function Chat({
   const [error, setError] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [voice, setVoice] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
   const [canHear, setCanHear] = useState(false);
@@ -95,6 +107,9 @@ export function Chat({
 
       if (!res.ok || !res.body) {
         setError(await res.text());
+        // 409 heisst: dieses Gespraech nimmt nichts mehr an, weil es beendet
+        // oder am Laengenlimit ist. Dann gehoert der Weg zum Feedback her.
+        if (res.status === 409) setFinished(true);
         return;
       }
 
@@ -106,14 +121,15 @@ export function Chat({
         const { done, value } = await reader.read();
         if (done) break;
         acc += decoder.decode(value, { stream: true });
-        setStreaming(acc.replace("[[ENDE]]", "").replace(/\[\[FEHLER\]\].*/s, ""));
+        setStreaming(sichtbar(acc));
       }
 
       if (acc.includes("[[FEHLER]]")) {
         setError(acc.split("[[FEHLER]]")[1]?.trim() ?? "Unbekannter Fehler");
       }
+      setNotice(acc.includes("[[HINWEIS]]") ? (acc.split("[[HINWEIS]]")[1]?.trim() ?? null) : null);
 
-      const reply = acc.replace("[[ENDE]]", "").replace(/\[\[FEHLER\]\].*/s, "").trim();
+      const reply = sichtbar(acc).trim();
       // Bei einem Abbruch kommt kein Text. Dann keine leere Sprechblase zeigen.
       if (reply) {
         setTurns((prev) => [
@@ -174,6 +190,7 @@ export function Chat({
       </div>
 
       {error && <div className="notice">{error}</div>}
+      {notice && !error && <p className="muted">{notice}</p>}
 
       {finished ? (
         <div className="card">

@@ -5,9 +5,14 @@ import { USER } from "@/lib/access-control";
 /**
  * Vollstaendiger Export der eigenen Daten als JSON.
  *
+ * Ausdruecklich dynamisch: eine zwischengespeicherte Antwort waere ein
+ * eingefrorener Stand persoenlicher Daten.
+ *
  * Die Wissensbasis ist nicht enthalten: sie liegt ohnehin als YAML im
  * Repository und waere im Export nur Ballast.
  */
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const database = db();
 

@@ -147,6 +147,13 @@ export const sessionTurns = pgTable("session_turns", {
   personaState: jsonb("persona_state").$type<PersonaState>(),
   /** Gesetzt, wenn dieser Zug ein Replay eines früheren Zugs ist. */
   isReplayOf: text("is_replay_of"),
+  /**
+   * Gemeldeter Tokenverbrauch des Modellaufrufs, der diesen Zug erzeugt hat.
+   * Nur bei Zügen der Figur gesetzt. Null heißt: der Anbieter hat nichts
+   * gemeldet, nicht null Tokens (E46).
+   */
+  inputTokens: integer("input_tokens"),
+  outputTokens: integer("output_tokens"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -188,6 +195,9 @@ export const evaluationJobs = pgTable("evaluation_jobs", {
   /** Wie viele Befunde geschrieben wurden. Null, solange nicht fertig. */
   findingCount: integer("finding_count"),
   attempt: integer("attempt").notNull().default(1),
+  /** Verbrauch der Bewertung, siehe sessionTurns. */
+  inputTokens: integer("input_tokens"),
+  outputTokens: integer("output_tokens"),
   startedAt: timestamp("started_at").notNull().defaultNow(),
   finishedAt: timestamp("finished_at"),
 });

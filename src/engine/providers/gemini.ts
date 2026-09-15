@@ -21,7 +21,7 @@ import {
   type GenerateContentResponse,
 } from "@google/genai";
 import { geminiSchema } from "./schema";
-import { ModelRefusedError, type Provider } from "./types";
+import { ModelRefusedError, type Provider, type Usage } from "./types";
 
 /**
  * Standardmodelle.
@@ -63,6 +63,19 @@ const SAFETY = [
   HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
 ].map((category) => ({ category, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH }));
 
+/**
+ * Liest den gemeldeten Verbrauch. Denkschritte zaehlen als Ausgabe, sie werden
+ * genauso berechnet, auch wenn sie nicht im Antworttext stehen.
+ */
+function readUsage(meta: GenerateContentResponse["usageMetadata"] | undefined): Usage {
+  if (!meta) return { input: null, output: null };
+  const output = (meta.candidatesTokenCount ?? 0) + (meta.thoughtsTokenCount ?? 0);
+  return {
+    input: meta.promptTokenCount ?? null,
+    output: output > 0 ? output : (meta.candidatesTokenCount ?? null),
+  };
+}
+
 let client: GoogleGenAI | null = null;
 
 function api(): GoogleGenAI {
@@ -99,7 +112,7 @@ export function geminiProvider(): Provider {
 
     hasCredentials: () => Boolean(process.env.GEMINI_API_KEY),
 
-    async streamTurn({ system, history, onText }) {
+    async streamTurn({ system, history, onText, onUsage }) {
       const stream = await api().models.generateContentStream({
         model: simulationModel,
         contents: history.map((t) => ({
@@ -116,8 +129,12 @@ export function geminiProvider(): Provider {
       });
 
       let raw = "";
+      let usage: Usage = { input: null, output: null };
       for await (const chunk of stream as AsyncIterable<GenerateContentResponse>) {
         assertUsable(chunk.candidates?.[0]?.finishReason, "Simulation");
+        // Der Verbrauch steht im letzten Stueck. Jedes Stueck ueberschreibt,
+        // was das vorige gemeldet hat.
+        if (chunk.usageMetadata) usage = readUsage(chunk.usageMetadata);
         const text = chunk.text;
         if (text) {
           raw += text;
@@ -125,11 +142,12 @@ export function geminiProvider(): Provider {
         }
       }
 
+      onUsage?.(usage);
       if (!raw.trim()) throw new ModelRefusedError("Leere Antwort des Modells.");
       return raw;
     },
 
-    async evaluate({ system, prompt, schema }) {
+    async evaluate({ system, prompt, schema, onUsage }) {
       const response = await api().models.generateContent({
         model: evaluationModel,
         contents: [{ role: "user", parts: [{ text: prompt }] }],
@@ -147,11 +165,10 @@ export function geminiProvider(): Provider {
       const text = response.text;
       if (!text) throw new ModelRefusedError("Bewertung leer zurückgekommen.");
 
+      const usage = readUsage(response.usageMetadata);
+      onUsage?.(usage);
       if (process.env.LOG_TOKENS) {
-        const u = response.usageMetadata;
-        console.log(
-          `[tokens] bewertung ein=${u?.promptTokenCount ?? "?"} aus=${u?.candidatesTokenCount ?? "?"}`,
-        );
+        console.log(`[tokens] bewertung ein=${usage.input ?? "?"} aus=${usage.output ?? "?"}`);
       }
 
       // Das Schema zwingt die Form, nicht den Inhalt. Die Zod-Prüfung bleibt.

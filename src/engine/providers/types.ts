@@ -16,6 +16,20 @@ import type { z } from "zod";
 
 export type ProviderTurn = { role: "user" | "assistant"; content: string };
 
+/**
+ * Verbrauch eines Aufrufs.
+ *
+ * Wird mitgeschrieben, weil der Nutzer pro Aufruf zahlt und weil bei jedem Zug
+ * der gesamte Verlauf mitgeht. Was eine Sitzung wirklich kostet, laesst sich
+ * nur messen, nicht schaetzen (E46).
+ *
+ * Null heisst: der Anbieter hat nichts gemeldet. Das ist etwas anderes als
+ * null Tokens und wird auch anders angezeigt.
+ */
+export type Usage = { input: number | null; output: number | null };
+
+export const NO_USAGE: Usage = { input: null, output: null };
+
 /** Das Modell hat die Antwort zurückgehalten oder nichts geliefert. */
 export class ModelRefusedError extends Error {
   constructor(
@@ -45,6 +59,8 @@ export type Provider = {
     system: string;
     history: ProviderTurn[];
     onText: (delta: string) => void;
+    /** Wird einmal am Ende mit dem gemeldeten Verbrauch aufgerufen. */
+    onUsage?: (usage: Usage) => void;
   }): Promise<string>;
 
   /** Strukturierte Bewertung gegen ein Zod-Schema. */
@@ -52,6 +68,7 @@ export type Provider = {
     system: string;
     prompt: string;
     schema: z.ZodType<T>;
+    onUsage?: (usage: Usage) => void;
   }): Promise<T>;
 
   /**

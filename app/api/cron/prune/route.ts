@@ -1,6 +1,6 @@
 import { lt } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { constantTimeEqual } from "@/lib/access";
+import { secretsMatch } from "@/lib/access";
 import { cutoffDate, retentionDays } from "@/lib/retention";
 
 /**
@@ -31,8 +31,10 @@ export async function GET(request: Request) {
     );
   }
 
+  // Zweite Pruefung. Die Middleware hat schon geprueft, aber diese Route
+  // loescht Daten und soll nicht davon abhaengen, dass davor jemand aufpasst.
   const header = request.headers.get("authorization") ?? "";
-  if (!constantTimeEqual(header, `Bearer ${secret}`)) {
+  if (!header.startsWith("Bearer ") || !(await secretsMatch(header.slice(7), secret))) {
     return Response.json({ ok: false }, { status: 401 });
   }
 

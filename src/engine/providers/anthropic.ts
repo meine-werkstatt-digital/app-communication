@@ -26,7 +26,7 @@ export function anthropicProvider(): Provider {
     hasCredentials: () =>
       Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
 
-    async streamTurn({ system, history, onText }) {
+    async streamTurn({ system, history, onText, onUsage }) {
       const stream = api().messages.stream({
         model: simulationModel,
         max_tokens: 2000,
@@ -42,6 +42,10 @@ export function anthropicProvider(): Provider {
       });
 
       const message = await stream.finalMessage();
+      onUsage?.({
+        input: message.usage?.input_tokens ?? null,
+        output: message.usage?.output_tokens ?? null,
+      });
       if (message.stop_reason === "refusal") {
         throw new ModelRefusedError(
           "Das Modell hat die Antwort zurückgehalten.",
@@ -52,13 +56,18 @@ export function anthropicProvider(): Provider {
       return raw;
     },
 
-    async evaluate({ system, prompt, schema }) {
+    async evaluate({ system, prompt, schema, onUsage }) {
       const response = await api().messages.parse({
         model: evaluationModel,
         max_tokens: 8000,
         output_config: { effort: "high", format: zodOutputFormat(schema) },
         system,
         messages: [{ role: "user", content: prompt }],
+      });
+
+      onUsage?.({
+        input: response.usage?.input_tokens ?? null,
+        output: response.usage?.output_tokens ?? null,
       });
 
       const parsed = response.parsed_output;

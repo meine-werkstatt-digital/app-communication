@@ -9,6 +9,7 @@
  */
 import type { PersonaState } from "@/db/schema";
 import { provider } from "./providers";
+import type { Usage } from "./providers/types";
 import { STATE_TAG_CLOSE, STATE_TAG_OPEN, simulationSystem } from "./prompts";
 
 export type SimTurn = { speaker: "user" | "persona"; content: string };
@@ -29,6 +30,8 @@ export type SimulationResult = {
   reply: string;
   state: PersonaState;
   endsConversation: boolean;
+  /** Was der Anbieter fuer diesen Aufruf gemeldet hat (E46). */
+  usage: Usage;
 };
 
 function toMessages(turns: SimTurn[]) {
@@ -115,6 +118,7 @@ export async function runTurn(
   onText: (delta: string) => void,
 ): Promise<SimulationResult> {
   const filter = createStreamFilter();
+  let usage: Usage = { input: null, output: null };
 
   const raw = await provider().streamTurn({
     system: simulationSystem(ctx),
@@ -122,6 +126,9 @@ export async function runTurn(
     onText: (delta) => {
       const visible = filter.push(delta);
       if (visible) onText(visible);
+    },
+    onUsage: (u) => {
+      usage = u;
     },
   });
 
@@ -144,5 +151,6 @@ export async function runTurn(
     reply,
     state: merged,
     endsConversation: state.ends_conversation === true || belowThreshold,
+    usage,
   };
 }
