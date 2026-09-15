@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { hasApiKey, keyName, provider } from "@/engine/providers";
+import { hasApiKey, isFake, keyName, provider } from "@/engine/providers";
 import { profileFor, redact } from "@/lib/connection";
 
 export const dynamic = "force-dynamic";
@@ -88,7 +88,18 @@ export async function GET() {
     simulationsmodell: ai.simulationModel,
     bewertungsmodell: ai.evaluationModel,
   };
-  if (!hasApiKey()) {
+  if (isFake()) {
+    // Nie ok. Die App laeuft, aber sie antwortet mit Textbausteinen. Das darf
+    // im Betrieb niemals unbemerkt bleiben (E42).
+    ok = false;
+    checks.ai = {
+      ...basis,
+      ok: false,
+      problem:
+        "AI_PROVIDER steht auf fake. Die App gibt Testantworten aus, keine echten. " +
+        "Nur fuer Tests gedacht. Fuer den Betrieb auf gemini oder anthropic stellen.",
+    };
+  } else if (!hasApiKey()) {
     ok = false;
     checks.ai = {
       ...basis,

@@ -1,35 +1,97 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-/** Startet die Bewertung. Sie läuft nicht automatisch, weil sie Geld kostet. */
-export function RunEvaluation({ sessionId }: { sessionId: string }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+type State = "none" | "running" | "done" | "failed";
 
-  async function run() {
-    setBusy(true);
+/**
+ * Startet die Bewertung und verfolgt sie.
+ *
+ * Sie laeuft nicht automatisch, weil sie Geld kostet. Sie blockiert die Seite
+ * aber auch nicht mehr: der Server nimmt den Auftrag an und arbeitet ihn
+ * danach ab, hier wird nur der Stand abgefragt (E40).
+ */
+export function RunEvaluation({
+  sessionId,
+  initialStatus,
+  initialError,
+}: {
+  sessionId: string;
+  initialStatus: State;
+  initialError: string | null;
+}) {
+  const [status, setStatus] = useState<State>(initialStatus);
+  const [error, setError] = useState<string | null>(initialError);
+  const [seconds, setSeconds] = useState(0);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const poll = useCallback(async () => {
+    const res = await fetch(`/api/sessions/${sessionId}/evaluate`, { cache: "no-store" });
+    if (!res.ok) return;
+    const data = (await res.json()) as { status: State; error: string | null; count: number | null };
+
+    if (data.status === "done") {
+      // Neu laden, damit die Befunde vom Server gerendert werden.
+      window.location.reload();
+      return;
+    }
+    if (data.status === "failed") {
+      setStatus("failed");
+      setError(data.error ?? "Die Bewertung ist gescheitert.");
+    }
+  }, [sessionId]);
+
+  // Solange der Auftrag laeuft, jede zwei Sekunden nachfragen. Der Zaehler ist
+  // da, damit sichtbar ist, dass etwas passiert.
+  useEffect(() => {
+    if (status !== "running") return;
+    const tick = setInterval(() => setSeconds((s) => s + 1), 1000);
+    timer.current = setInterval(() => void poll(), 2000);
+    return () => {
+      clearInterval(tick);
+      if (timer.current) clearInterval(timer.current);
+    };
+  }, [status, poll]);
+
+  async function start() {
     setError(null);
+    setSeconds(0);
+    setStatus("running");
     try {
       const res = await fetch(`/api/sessions/${sessionId}/evaluate`, { method: "POST" });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; status?: State };
       if (!res.ok) {
+        setStatus("failed");
         setError(data.error ?? "Bewertung fehlgeschlagen.");
         return;
       }
-      window.location.reload();
+      if (data.status === "done") window.location.reload();
     } catch (e) {
+      setStatus("failed");
       setError((e as Error).message);
-    } finally {
-      setBusy(false);
     }
+  }
+
+  if (status === "running") {
+    return (
+      <>
+        <p aria-live="polite">
+          Wird ausgewertet, seit {seconds} Sekunden. Das dauert je nach Länge des Gesprächs
+          bis zu zwei Minuten.
+        </p>
+        <p className="muted">
+          Die Seite darf geschlossen werden. Die Auswertung läuft auf dem Server weiter und
+          steht beim nächsten Aufruf hier.
+        </p>
+      </>
+    );
   }
 
   return (
     <>
       {error && <div className="notice">{error}</div>}
-      <button onClick={() => void run()} disabled={busy}>
-        {busy ? "Wird ausgewertet …" : "Gespräch auswerten"}
+      <button onClick={() => void start()}>
+        {status === "failed" ? "Noch einmal auswerten" : "Gespräch auswerten"}
       </button>
     </>
   );

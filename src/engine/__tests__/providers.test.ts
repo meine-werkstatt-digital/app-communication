@@ -49,6 +49,19 @@ describe("resolveProviderId", () => {
   it("hat auch ohne jeden Key eine Antwort", () => {
     expect(resolveProviderId({})).toBe("gemini");
   });
+
+  it("waehlt den Fake-Anbieter nur auf ausdrueckliche Ansage", () => {
+    expect(resolveProviderId({ AI_PROVIDER: "fake" })).toBe("fake");
+  });
+
+  it("faellt niemals von selbst auf den Fake-Anbieter zurueck", () => {
+    // Der wichtigste Test dieser Datei. Ein Betrieb, der unbemerkt
+    // Textbausteine statt Modellantworten liefert, waere schlimmer als einer,
+    // der mit fehlendem Key ehrlich stehenbleibt.
+    for (const env of [{}, { GEMINI_API_KEY: "" }, { AI_PROVIDER: "" }, { AI_PROVIDER: "faker" }]) {
+      expect(resolveProviderId(env)).not.toBe("fake");
+    }
+  });
 });
 
 describe("assertUsable", () => {

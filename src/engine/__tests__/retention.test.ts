@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { cutoffDate, describeRetention, expiredTurns } from "@/lib/retention";
+import {
+  cutoffDate,
+  DEFAULT_RETENTION_DAYS,
+  describeRetention,
+  expiredTurns,
+  retentionDays,
+} from "@/lib/retention";
 
 const now = new Date("2026-09-07T12:00:00Z");
 const daysAgo = (n: number) => new Date(now.getTime() - n * 86400000);
@@ -36,5 +42,27 @@ describe("describeRetention", () => {
     const text = describeRetention(12, 42, 90);
     expect(text).toContain("12 von 42");
     expect(text).toContain("Bewertungen und Kalibrierung bleiben erhalten");
+  });
+});
+
+describe("retentionDays", () => {
+  it("nimmt den Standard ohne Angabe", () => {
+    expect(retentionDays({})).toBe(DEFAULT_RETENTION_DAYS);
+  });
+
+  it("nimmt einen gesetzten Wert", () => {
+    expect(retentionDays({ RETENTION_DAYS: "30" })).toBe(30);
+  });
+
+  it("faellt bei Unsinn auf den Standard zurueck, statt alles zu loeschen", () => {
+    // Eine Null oder ein Tippfehler in der Umgebungsvariable darf nicht die
+    // gesamte Historie kosten.
+    for (const wert of ["0", "-5", "", "abc", "null"]) {
+      expect(retentionDays({ RETENTION_DAYS: wert })).toBe(DEFAULT_RETENTION_DAYS);
+    }
+  });
+
+  it("schneidet Nachkommastellen ab", () => {
+    expect(retentionDays({ RETENTION_DAYS: "7.9" })).toBe(7);
   });
 });

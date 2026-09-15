@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { listen, speechSupported, type Listener } from "./voice";
+import {
+  listen,
+  speak,
+  speechOutputSupported,
+  speechSupported,
+  stopSpeaking,
+  type Listener,
+} from "./voice";
 
 type Turn = { turnIndex: number; speaker: string; content: string };
 
@@ -35,11 +42,20 @@ export function Chat({
   const [voice, setVoice] = useState(false);
   const [listening, setListening] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
+  const [canHear, setCanHear] = useState(false);
+  const [readAloud, setReadAloud] = useState(false);
   const startedAt = useRef(Date.now());
   const bottom = useRef<HTMLDivElement>(null);
   const listener = useRef<Listener | null>(null);
 
-  useEffect(() => setCanSpeak(speechSupported()), []);
+  useEffect(() => {
+    setCanSpeak(speechSupported());
+    setCanHear(speechOutputSupported());
+  }, []);
+
+  // Beim Verlassen der Seite verstummen. Sonst redet die Figur weiter, waehrend
+  // schon das Feedback offen ist.
+  useEffect(() => stopSpeaking, []);
 
   useEffect(() => {
     if (busy || finished) return;
@@ -104,6 +120,9 @@ export function Chat({
           ...prev,
           { turnIndex: prev.length, speaker: "persona", content: reply },
         ]);
+        // Erst vorlesen, wenn die Antwort vollstaendig ist. Stueckweise
+        // vorgelesen klingt sie zerhackt und der Sinn geht verloren.
+        if (readAloud) speak(reply);
       }
       setStreaming("");
       if (acc.includes("[[ENDE]]")) setFinished(true);
@@ -114,7 +133,7 @@ export function Chat({
       startedAt.current = Date.now();
       setSeconds(0);
     }
-  }, [busy, draft, sessionId, voice]);
+  }, [busy, draft, readAloud, sessionId, voice]);
 
   function toggleListening() {
     if (listening) {
@@ -165,6 +184,25 @@ export function Chat({
         </div>
       ) : (
         <>
+          {canHear && (
+            <p className="muted" style={{ marginBottom: 8 }}>
+              <label style={{ display: "inline", margin: 0 }}>
+                <input
+                  type="checkbox"
+                  checked={readAloud}
+                  onChange={(e) => {
+                    setReadAloud(e.target.checked);
+                    if (!e.target.checked) stopSpeaking();
+                  }}
+                  style={{ width: "auto", marginRight: 8 }}
+                />
+                Die Figur vorlesen lassen
+              </label>
+              {" · "}Läuft auf dem Gerät, nichts wird übertragen. Zuhören trainiert etwas
+              anderes als mitlesen: du hörst die Antwort nur einmal.
+            </p>
+          )}
+
           {canSpeak && (
             <p className="muted" style={{ marginBottom: 8 }}>
               <label style={{ display: "inline", margin: 0 }}>

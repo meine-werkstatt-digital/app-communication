@@ -29,7 +29,7 @@ export class ModelRefusedError extends Error {
 }
 
 export type Provider = {
-  id: "anthropic" | "gemini";
+  id: "anthropic" | "gemini" | "fake";
   /** Modell für die Simulation, ein Aufruf pro Gesprächszug. */
   simulationModel: string;
   /** Modell für die Bewertung, ein Aufruf am Ende. */

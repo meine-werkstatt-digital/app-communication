@@ -565,6 +565,112 @@ ein Aufruf am Ende, kein Aufruf pro Zug.
 
 ---
 
+### E40: Die Bewertung wird angenommen, nicht abgewartet. **entschieden**
+`POST /api/sessions/<id>/evaluate` legt einen Auftrag an und antwortet sofort.
+Die Arbeit laeuft danach in `after()` von Next. Die Feedbackseite fragt den
+Stand ueber `GET` ab. Tabelle `evaluation_jobs`.
+
+**Warum:** Vorher hielt der Browser die Anfrage offen, bis das Modell fertig
+war. Zwei Probleme. Auf dem Handy sieht eine Seite, die zwei Minuten nichts
+tut, kaputt aus. Und `vercel.json` musste 300 Sekunden Funktionslaufzeit
+fordern, die es nur in groesseren Tarifen gibt. Beide Laufzeiten stehen jetzt
+auf 60 Sekunden.
+
+**Was ein Auftrag kann, was eine Anfrage nicht kann:** Die Seite darf
+geschlossen werden, das Ergebnis steht beim naechsten Aufruf da. Ein
+abgebrochener Lauf ist erkennbar und wiederholbar, statt stumm zu verschwinden.
+
+**Bewusst nicht gebaut:** Keine Warteschlange, kein zusaetzlicher Dienst. Ein
+Nutzer, ein Auftrag zur Zeit, eine Tabelle.
+
+**Grenze, offen benannt:** `after()` laeuft weiter in derselben
+Funktionsausfuehrung. Reisst der Host sie nach 60 Sekunden ab, bricht auch die
+Bewertung ab. Das faellt jetzt aber auf: nach zehn Minuten gilt ein Auftrag als
+abgebrochen und die Seite bietet einen neuen Versuch an, statt ewig zu drehen.
+Wenn sich im Betrieb zeigt, dass 60 Sekunden nicht reichen, ist der naechste
+Schritt ein hoeherer Wert in `vercel.json`, nicht ein Umbau.
+
+---
+
+### E41: Eigentuemerschaft wird geprueft, auch bei einem Nutzer. **entschieden**
+`src/lib/access-control.ts` ist die eine Stelle, an der "wem gehoert das"
+beantwortet wird. Jeder Schreibzugriff auf einen Nutzerdatensatz geht dort
+vorbei. Export und Loeschen arbeiten ebenfalls auf den eigenen Zeilen statt auf
+der ganzen Tabelle.
+
+**Warum jetzt und nicht spaeter:** Der Zugangscode ist ein Riegel, keine
+Anmeldung. Eine geratene Session-ID durfte bisher reichen, um fremde Daten zu
+aendern. Bei einem Nutzer ist das folgenlos, aber die Pruefung jetzt einzubauen
+kostet ein paar Zeilen, sie spaeter nachzuruesten heisst, jede Abfrage der App
+noch einmal anzufassen.
+
+**Bewusst nicht gebaut:** Rollen, Rechte, Mandanten. Eine Konstante, drei
+Funktionen.
+
+---
+
+### E42: Ein Anbieter, der kein Modell aufruft. **entschieden**
+`AI_PROVIDER=fake` liefert feste Antworten und einen festen Zustandsverfall.
+Damit laeuft `npm run e2e:gespraech` den ganzen Weg durch: Gespraechszug,
+Stromfilter, verdeckter Zustand, Ausstieg der Figur, Auftrag, Bewertung,
+Belegpruefung.
+
+**Warum:** Genau dieser Weg war der einzige, der nie vollstaendig gelaufen ist,
+weil er einen API-Key brauchte. Dabei sitzt dort die meiste Verdrahtung. Ein
+Fehler im Stromfilter haette bedeutet, dass der Nutzer die Innereien der
+Simulation sieht, und das waere erst im ersten echten Gespraech aufgefallen.
+
+**Was er ausdruecklich nicht ersetzt:** Die Frage, ob ein echtes Modell den
+verdeckten Zustand ehrlich fallen laesst. Das bleibt `npm run smoke` und bleibt
+das Go/No-Go.
+
+**Sicherung gegen den offensichtlichen Missbrauch:** Er wird nie automatisch
+gewaehlt, auch nicht als Rueckfall ohne Key. `/api/health` meldet ihn als
+Fehler, `npm run check` ebenso, und die Startseite zeigt einen Warnhinweis. Ein
+Betrieb, der unbemerkt Textbausteine liefert, waere schlimmer als einer, der
+mit fehlendem Key ehrlich stehenbleibt.
+
+---
+
+### E43: Die Aufbewahrungsfrist laeuft nach Plan, nicht auf Knopfdruck. **entschieden**
+`/api/cron/prune` loescht Rohtranskripte aelter als `RETENTION_DAYS`, taeglich
+um 4 Uhr ueber den Zeitplan in `vercel.json`. Der Knopf unter `/daten` bleibt
+zusaetzlich.
+
+**Warum:** Eine Frist, die jemand von Hand durchsetzen muss, ist keine Frist,
+sondern eine Absicht. Und Rohtranskripte sind der sensibelste Teil der Daten
+bei gleichzeitig kuerzester Halbwertszeit.
+
+**Schutz:** Der Endpunkt prueft `Authorization: Bearer <CRON_SECRET>` in
+konstanter Zeit. Ohne gesetztes Geheimnis antwortet er mit 503, statt offen zu
+stehen. Er ist von der Zugangscode-Sperre ausgenommen, weil der Zeitplan des
+Hosts kein Cookie hat.
+
+**Was bleibt:** Bewertungen, Kalibrierung und Fortschritt. Was das Training
+ausmacht, sind die Befunde, nicht der Wortlaut von vor drei Monaten.
+
+**Unsicherer Punkt:** Ein unsinniger Wert in `RETENTION_DAYS` faellt auf 90
+zurueck, statt alles zu loeschen. Eine Null in einer Umgebungsvariable darf
+nicht die gesamte Historie kosten.
+
+---
+
+### E44: Sprachausgabe lokal, Spracheingabe nicht. **entschieden**
+Die Figur laesst sich vorlesen, ueber `speechSynthesis` des Browsers.
+Abschaltbar, standardmaessig aus.
+
+**Warum es mehr ist als Bequemlichkeit:** Ein Gespraech zu lesen und eines zu
+hoeren sind verschiedene Aufgaben. Wer mitliest, kann eine Antwort dreimal
+durchgehen. Wer zuhoert, muss beim ersten Mal verstehen. Genau das ist die
+Faehigkeit, die trainiert werden soll.
+
+**Datenschutzunterschied zur Eingabe, ausdruecklich:** Beim Vorlesen verlaesst
+nichts das Geraet, es werden die Systemstimmen verwendet. Bei der
+Spracherkennung schickt Chrome die Aufnahme an einen Dienst des
+Browserherstellers. Deshalb steht an beiden Schaltern ein anderer Hinweis.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

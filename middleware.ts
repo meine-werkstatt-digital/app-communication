@@ -16,6 +16,9 @@ export async function middleware(request: NextRequest) {
   if (pathname.startsWith("/login") || pathname.startsWith("/api/login")) {
     return NextResponse.next();
   }
+  // Der Aufbewahrungslauf kommt vom Zeitplan des Hosts, nicht aus dem Browser.
+  // Er hat kein Cookie und prueft sein eigenes Geheimnis (E43).
+  if (pathname.startsWith("/api/cron/")) return NextResponse.next();
 
   const cookie = request.cookies.get("access")?.value ?? "";
   if (constantTimeEqual(cookie, await accessToken(code))) return NextResponse.next();

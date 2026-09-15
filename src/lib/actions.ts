@@ -1,13 +1,17 @@
 "use server";
 
-import { and, asc, desc, eq, gte, isNull, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { id } from "./id";
 import { cutoffDate, DEFAULT_RETENTION_DAYS } from "./retention";
-
-const USER = "me";
+import {
+  assertOwnMission,
+  assertOwnRow,
+  assertOwnSession,
+  USER,
+} from "./access-control";
 
 /* ------------------------------- Missionen ------------------------------- */
 
@@ -52,6 +56,7 @@ export async function createMission(formData: FormData) {
 /** Loest eine Mission auf: was ist tatsächlich passiert (E13). */
 export async function resolveMission(formData: FormData) {
   const missionId = String(formData.get("missionId"));
+  await assertOwnMission(missionId);
   const database = db();
 
   await database
@@ -97,6 +102,8 @@ export async function createReflection(formData: FormData) {
 
 /** Traegt nach, wie das Interesse tatsächlich war (Skill W1, E15). */
 export async function resolveReflectionRead(formData: FormData) {
+  const reflectionId = String(formData.get("reflectionId"));
+  await assertOwnRow(schema.reflections, reflectionId, "Reflexion");
   const database = db();
   await database
     .update(schema.reflections)
@@ -104,7 +111,7 @@ export async function resolveReflectionRead(formData: FormData) {
       readInterestActual: numberOrNull(formData.get("readInterestActual")),
       readResolvedAt: new Date(),
     })
-    .where(eq(schema.reflections.id, String(formData.get("reflectionId"))));
+    .where(eq(schema.reflections.id, reflectionId));
   revalidatePath("/reflect");
 }
 
@@ -132,8 +139,10 @@ export async function createEvent(formData: FormData) {
 
 /** Entfernt eine Veranstaltung, etwa wenn sie vorbei ist. */
 export async function deleteEvent(formData: FormData) {
+  const eventId = String(formData.get("eventId"));
+  await assertOwnRow(schema.events, eventId, "Veranstaltung");
   const database = db();
-  await database.delete(schema.events).where(eq(schema.events.id, String(formData.get("eventId"))));
+  await database.delete(schema.events).where(eq(schema.events.id, eventId));
   revalidatePath("/event");
   revalidatePath("/");
 }
@@ -182,6 +191,7 @@ export async function startSession(formData: FormData) {
 export async function startReplay(formData: FormData) {
   const sessionId = String(formData.get("sessionId"));
   const fromTurn = Number(formData.get("fromTurn"));
+  await assertOwnSession(sessionId);
   const database = db();
 
   const turns = await database.query.sessionTurns.findMany({
@@ -200,23 +210,16 @@ export async function startReplay(formData: FormData) {
     .where(eq(schema.userSessions.id, sessionId));
 
   await database.delete(schema.evaluations).where(eq(schema.evaluations.sessionId, sessionId));
+  // Auch den Auftragsstand wegraeumen, sonst meldet die Feedbackseite nach dem
+  // Replay "schon bewertet", obwohl die Befunde gerade geloescht wurden.
+  await database
+    .delete(schema.evaluationJobs)
+    .where(eq(schema.evaluationJobs.sessionId, sessionId));
 
   redirect(`/train/${sessionId}?replayFrom=${fromTurn}`);
 }
 
 /* ------------------------------- Eigene Daten ------------------------------- */
-
-/** Alle Tabellen mit Nutzerdaten. Die Wissensbasis gehoert ausdruecklich nicht dazu. */
-const USER_DATA_TABLES = [
-  schema.missionCalibrations,
-  schema.missions,
-  schema.evaluations,
-  schema.sessionTurns,
-  schema.userSessions,
-  schema.reflections,
-  schema.skillProgress,
-  schema.events,
-] as const;
 
 /**
  * Loescht alle Nutzerdaten. Die Wissensbasis bleibt, sonst waere die App danach
@@ -230,9 +233,46 @@ export async function deleteAllUserData(formData: FormData) {
     throw new Error('Zum Loeschen bitte LOESCHEN eintippen.');
   }
   const database = db();
-  for (const table of USER_DATA_TABLES) {
-    await database.delete(table);
+  // Reihenfolge zaehlt: abhaengige Zeilen zuerst, sonst bleiben Waisen stehen.
+  // Tabellen mit userId werden auf den Nutzer eingeschraenkt, die uebrigen
+  // haengen ueber ihre Session oder Mission an ihm.
+  const sessions = await database
+    .select({ id: schema.userSessions.id })
+    .from(schema.userSessions)
+    .where(eq(schema.userSessions.userId, USER));
+  const missions = await database
+    .select({ id: schema.missions.id })
+    .from(schema.missions)
+    .where(eq(schema.missions.userId, USER));
+
+  const sessionIds = sessions.map((s) => s.id);
+  const missionIds = missions.map((m) => m.id);
+
+  if (missionIds.length) {
+    await database
+      .delete(schema.missionCalibrations)
+      .where(inArray(schema.missionCalibrations.missionId, missionIds));
   }
+  if (sessionIds.length) {
+    await database
+      .delete(schema.evaluations)
+      .where(inArray(schema.evaluations.sessionId, sessionIds));
+    await database
+      .delete(schema.evaluationJobs)
+      .where(inArray(schema.evaluationJobs.sessionId, sessionIds));
+    await database
+      .delete(schema.sessionTurns)
+      .where(inArray(schema.sessionTurns.sessionId, sessionIds));
+  }
+
+  await database.delete(schema.missions).where(eq(schema.missions.userId, USER));
+  await database.delete(schema.userSessions).where(eq(schema.userSessions.userId, USER));
+  await database.delete(schema.reflections).where(eq(schema.reflections.userId, USER));
+  await database.delete(schema.events).where(eq(schema.events.userId, USER));
+  // Der Fortschritt haengt an der Faehigkeit, nicht am Nutzer. Bei einem Nutzer
+  // ist er vollstaendig seiner.
+  await database.delete(schema.skillProgress);
+
   revalidatePath("/");
   revalidatePath("/daten");
 }

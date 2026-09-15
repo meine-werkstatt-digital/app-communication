@@ -8,8 +8,9 @@
  */
 import { sql } from "drizzle-orm";
 import { closeDb, db, schema } from "../src/db";
-import { hasApiKey, keyName, provider } from "../src/engine/providers";
+import { hasApiKey, isFake, keyName, provider } from "../src/engine/providers";
 import { profileFor, redact } from "../src/lib/connection";
+import { retentionDays } from "../src/lib/retention";
 
 type Result = { ok: boolean; label: string; detail: string };
 
@@ -59,9 +60,13 @@ async function main() {
   }
 
   const ai = provider();
-  add(true, "AI_PROVIDER", ai.id);
+  add(!isFake(), "AI_PROVIDER", isFake()
+    ? "fake. Die App gibt Testantworten aus, keine echten. Fuer den Betrieb auf gemini stellen."
+    : ai.id);
 
-  if (!hasApiKey()) {
+  if (isFake()) {
+    // Absichtlich kein weiterer Check: ohne echten Anbieter sagt keiner etwas aus.
+  } else if (!hasApiKey()) {
     add(
       false,
       keyName(),
@@ -81,6 +86,16 @@ async function main() {
     process.env.APP_ACCESS_CODE
       ? "gesetzt"
       : "leer. Die App wäre öffentlich erreichbar. Vor dem Deployment setzen.",
+  );
+
+  // Kein Pflichtpunkt: ohne ihn laeuft die App, nur die Aufbewahrungsfrist
+  // bleibt ein Knopf statt eines Zeitplans (E43).
+  add(
+    true,
+    "CRON_SECRET",
+    process.env.CRON_SECRET
+      ? `gesetzt, Aufbewahrung nach ${retentionDays()} Tagen läuft automatisch`
+      : "nicht gesetzt. Die App läuft, aber alte Transkripte werden nur auf Knopfdruck gelöscht.",
   );
 
   const width = Math.max(...results.map((r) => r.label.length));

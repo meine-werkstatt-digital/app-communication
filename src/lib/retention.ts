@@ -10,6 +10,19 @@
 
 export const DEFAULT_RETENTION_DAYS = 90;
 
+/**
+ * Die geltende Frist. Ueber `RETENTION_DAYS` verstellbar, damit sie nicht im
+ * Code steht, wenn sich die Datenschutzlage aendert.
+ *
+ * Unsinnige Werte fallen auf den Standard zurueck statt alles zu loeschen:
+ * eine Null in der Umgebungsvariable darf nicht die gesamte Historie kosten.
+ */
+export function retentionDays(env: Record<string, string | undefined> = process.env): number {
+  const raw = Number(env.RETENTION_DAYS);
+  if (!Number.isFinite(raw) || raw < 1) return DEFAULT_RETENTION_DAYS;
+  return Math.floor(raw);
+}
+
 export type TurnLike = { id: string; createdAt: Date };
 
 /** Grenzdatum: alles davor darf weg. */

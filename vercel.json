@@ -1,8 +1,20 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "functions": {
-    "app/api/sessions/[id]/turn/route.ts": { "maxDuration": 120 },
-    "app/api/sessions/[id]/evaluate/route.ts": { "maxDuration": 300 }
-  }
+    "app/api/sessions/[id]/turn/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/sessions/[id]/evaluate/route.ts": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/prune",
+      "schedule": "0 4 * * *"
+    }
+  ]
 }

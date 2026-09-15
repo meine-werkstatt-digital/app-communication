@@ -1,4 +1,6 @@
+import { eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { USER } from "@/lib/access-control";
 
 /**
  * Vollstaendiger Export der eigenen Daten als JSON.
@@ -9,17 +11,40 @@ import { db, schema } from "@/db";
 export async function GET() {
   const database = db();
 
-  const [sessions, turns, evaluations, missions, calibrations, reflections, progress, events] =
-    await Promise.all([
-      database.select().from(schema.userSessions),
-      database.select().from(schema.sessionTurns),
-      database.select().from(schema.evaluations),
-      database.select().from(schema.missions),
-      database.select().from(schema.missionCalibrations),
-      database.select().from(schema.reflections),
-      database.select().from(schema.skillProgress),
-      database.select().from(schema.events),
-    ]);
+  // Nur die eigenen Zeilen. Bei einem Nutzer ist das dasselbe Ergebnis wie
+  // vorher, aber der Export soll nicht die Stelle sein, an der die Trennung
+  // fehlt, wenn es je einen zweiten Nutzer gibt (E41).
+  const [sessions, missions, reflections, progress, events] = await Promise.all([
+    database.select().from(schema.userSessions).where(eq(schema.userSessions.userId, USER)),
+    database.select().from(schema.missions).where(eq(schema.missions.userId, USER)),
+    database.select().from(schema.reflections).where(eq(schema.reflections.userId, USER)),
+    database.select().from(schema.skillProgress),
+    database.select().from(schema.events).where(eq(schema.events.userId, USER)),
+  ]);
+
+  const sessionIds = sessions.map((s) => s.id);
+  const missionIds = missions.map((m) => m.id);
+
+  const [turns, evaluations, calibrations] = await Promise.all([
+    sessionIds.length
+      ? database
+          .select()
+          .from(schema.sessionTurns)
+          .where(inArray(schema.sessionTurns.sessionId, sessionIds))
+      : Promise.resolve([]),
+    sessionIds.length
+      ? database
+          .select()
+          .from(schema.evaluations)
+          .where(inArray(schema.evaluations.sessionId, sessionIds))
+      : Promise.resolve([]),
+    missionIds.length
+      ? database
+          .select()
+          .from(schema.missionCalibrations)
+          .where(inArray(schema.missionCalibrations.missionId, missionIds))
+      : Promise.resolve([]),
+  ]);
 
   const payload = {
     exportedAt: new Date().toISOString(),

@@ -13,7 +13,7 @@ Business Transition und Discovery, später Dating und Social.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 39 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 44 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
@@ -47,7 +47,9 @@ src/engine/metrics.ts      Kennzahlen aus dem Transkript, ohne Modell
 src/engine/simulation.ts   Ein Zug, gestreamt, mit verdecktem Zustand
 src/engine/evaluation.ts   Bewertung, strukturierte Ausgabe
 src/engine/prompts.ts      Alle Prompttexte, an einer Stelle
-src/engine/providers/      Anbieterschnittstelle, Gemini und Anthropic
+src/engine/providers/      Anbieterschnittstelle, Gemini, Anthropic, Fake
+src/lib/evaluation-job.ts  Bewertung als Auftrag, nicht als Wartezeit
+src/lib/access-control.ts  Wem gehoert ein Datensatz
 src/lib/recommend.ts       Welches Szenario als Nächstes
 src/lib/eventprep.ts       Vorbereitung auf eine Veranstaltung
 src/lib/calibration.ts     Vorhersage gegen Realität
@@ -64,17 +66,25 @@ npx tsc --noEmit
 npm test
 python3 knowledge/validate.py
 npm run build
-# Server starten, dann:
+# Server ohne API-Key starten, dann:
 npm run e2e
+# Server mit AI_PROVIDER=fake starten, dann:
+npm run e2e:gespraech
 ```
+
+Die beiden Browsersuiten brauchen verschiedene Server: `e2e` prueft unter
+anderem, dass ein fehlender Key verstaendlich gemeldet wird, `e2e:gespraech`
+braucht einen Anbieter, der antwortet. Beide raeumen ihre Daten am Ende ab.
 
 Nach jeder Änderung an `knowledge/*.yaml`: `npm run seed`.
 
 ## Bekannte Grenzen
 
-- **Simulation und Bewertung sind nie gegen die echte API gelaufen.** In der
-  Entwicklungsumgebung gab es keinen Key, weder für Gemini noch für Anthropic.
-  `npm run smoke` holt das nach und ist das Go/No-Go für das Produkt.
+- **Die Verdrahtung von Simulation und Bewertung ist getestet, die Qualität
+  nicht.** `npm run e2e:gespraech` läuft den ganzen Weg mit `AI_PROVIDER=fake`
+  durch. Was das nicht beantwortet: ob ein echtes Modell den verdeckten Zustand
+  ehrlich fallen lässt. Dafür gibt es `npm run smoke`, und das ist weiterhin
+  das Go/No-Go für das Produkt. In der Entwicklungsumgebung gab es keinen Key.
 - **Der AI-Anbieter ist austauschbar.** `AI_PROVIDER` entscheidet, Standard ist
   Gemini. Simulation und Bewertung rufen nur `provider()` auf, nie ein SDK
   direkt. Wer einen Anbieter hinzufügt, fasst nur `src/engine/providers/` an.
@@ -87,8 +97,9 @@ Nach jeder Änderung an `knowledge/*.yaml`: `npm run seed`.
   Fehler.
 - 8 von 17 Personas beruhen auf Annahmen über den Handwerksmarkt. Sie tragen
   `assumption: true` und sind vom Nutzer noch nicht bestätigt.
-- Server Actions prüfen keine Eigentümerschaft an Datensätzen. Bei einem Nutzer
-  unkritisch, vor jeder Mehrbenutzernutzung nachzuholen.
+- Eigentümerschaft wird geprüft (`src/lib/access-control.ts`), aber gegen eine
+  Konstante, nicht gegen eine Anmeldung. Für einen zweiten Nutzer muss `USER`
+  aus der Sitzung kommen. Das ist die einzige Stelle, die dafür zu ändern ist.
 
 ## Ton
 

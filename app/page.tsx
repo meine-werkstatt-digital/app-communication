@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { hasApiKey, keyName } from "@/engine/providers";
+import { hasApiKey, isFake, keyName } from "@/engine/providers";
 import { describe, summarise } from "@/lib/calibration";
 import { nextEvent, openMissions } from "@/lib/actions";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
@@ -55,7 +55,15 @@ export default async function Today() {
 
   return (
     <main>
-      {!hasApiKey() && (
+      {isFake() && (
+        <div className="notice">
+          <strong>Testbetrieb.</strong> <code>AI_PROVIDER=fake</code> ist gesetzt. Die Figur
+          antwortet mit festen Textbausteinen, das Feedback sagt nichts über dich aus. Für
+          echtes Training auf <code>gemini</code> umstellen.
+        </div>
+      )}
+
+      {!isFake() && !hasApiKey() && (
         <div className="notice">
           Kein <code>{keyName()}</code> gesetzt. Missionen, Kalibrierung und Reflexion
           funktionieren. Simulation und Feedback nicht.

@@ -14,7 +14,8 @@
     "db:reset": "rm -rf .pgdata && npm run seed",
     "e2e": "node tests/e2e.mjs",
     "smoke": "tsx scripts/smoke.ts",
-    "check": "tsx scripts/check-env.ts"
+    "check": "tsx scripts/check-env.ts",
+    "e2e:gespraech": "node tests/e2e-gespraech.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",

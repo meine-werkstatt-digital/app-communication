@@ -99,6 +99,8 @@ Gibt in Klartext aus, was steht und was fehlt.
 | `AI_PROVIDER` | nein | `gemini`, wenn ein Gemini-Key da ist |
 | `MODEL_SIMULATION` | nein | Standard des Anbieters |
 | `MODEL_EVALUATION` | nein | Standard des Anbieters |
+| `CRON_SECRET` | empfohlen | Die Aufbewahrungsfrist läuft nicht automatisch, nur auf Knopfdruck unter `/daten` |
+| `RETENTION_DAYS` | nein | 90 Tage |
 
 Für Anthropic statt Gemini: `AI_PROVIDER=anthropic` und `ANTHROPIC_API_KEY`
 setzen. Sonst ändert sich nichts, beide laufen über dieselbe Schnittstelle in
@@ -116,9 +118,13 @@ sondern ein Riegel für eine Einzelnutzer-App.
 2. Die drei Pflicht-Umgebungsvariablen setzen
 3. Deployen
 
-`vercel.json` liegt bereit und setzt die Region auf `fra1` (Frankfurt) sowie die
-nötigen Laufzeiten: 120 Sekunden für einen Gesprächszug, 300 Sekunden für die
-Bewertung. Ohne diese Werte brechen beide Aufrufe ab.
+`vercel.json` liegt bereit: Region `fra1` (Frankfurt), 60 Sekunden Laufzeit für
+beide Modellrouten, und der tägliche Aufbewahrungslauf um 4 Uhr.
+
+Zu den 60 Sekunden: die Bewertung wartet nicht mehr in der Anfrage, sie läuft
+als Auftrag im Hintergrund und die Seite fragt den Stand ab (E40). Deshalb
+reicht jetzt die Laufzeit, die auch kleine Tarife erlauben. Vorher waren 300
+Sekunden nötig.
 
 Für den Betrieb auf Vercel die **Transaction-Pooler-URL** eintragen.
 
@@ -208,13 +214,23 @@ dann `npm run seed`. Der Migrator führt Buch, was schon angewandt wurde.
 
 ```bash
 npx tsc --noEmit
-npm test                        # 155 Unit-Tests
+npm test                        # 182 Unit-Tests
 python3 knowledge/validate.py
 npm run build
-npm start & npm run e2e         # 28 Browsertests
+
+# Server ohne API-Key starten, dann:
+npm run e2e                     # 29 Browsertests
+
+# Server mit AI_PROVIDER=fake starten, dann:
+npm run e2e:gespraech           # 12 Tests, der ganze Gesprächsweg
 ```
 
-Für `npm run e2e` wird Chromium gebraucht: `npx playwright install chromium`.
+Die beiden Browsersuiten brauchen verschiedene Server. `e2e` prüft unter
+anderem, dass ein fehlender Key verständlich gemeldet wird. `e2e:gespraech`
+braucht einen Anbieter, der antwortet, ruft dabei aber kein Modell auf und
+kostet nichts (E42). Beide räumen ihre Testdaten am Ende ab.
+
+Für beide wird Chromium gebraucht: `npx playwright install chromium`.
 
 ---
 
@@ -227,7 +243,8 @@ src/engine/          Simulation, Bewertung, Kennzahlen, Prompts
 src/lib/             Server Actions, Auswahllogik, Auswertungen
 knowledge/           Kuratierte Wissensbasis als YAML
 docs/                Produktvision, Research, Entscheidungen, Architektur
-tests/e2e.mjs        Browserdurchlauf
+tests/e2e.mjs        Browserdurchlauf ohne Modell
+tests/e2e-gespraech.mjs  Der Gesprächsweg, mit AI_PROVIDER=fake
 scripts/             seed, check, smoke
 ```
 
@@ -236,7 +253,7 @@ Drei Modellaufrufe, klar getrennt:
 | Aufruf | Wann | Besonderheit |
 |---|---|---|
 | Simulation | pro Gesprächszug, gestreamt | Die Figur führt einen verdeckten Zustand mit, der fallen kann und das Gespräch beenden darf |
-| Bewertung | einmal am Ende, auf Knopfdruck | Strukturierte Ausgabe gegen ein Zod-Schema. Das wörtliche Belegzitat ist Pflichtfeld auf Schemaebene |
+| Bewertung | einmal am Ende, auf Knopfdruck | Läuft als Auftrag im Hintergrund, die Seite fragt den Stand ab (E40). Strukturierte Ausgabe gegen ein Zod-Schema. Das wörtliche Belegzitat ist Pflichtfeld auf Schemaebene und wird zusätzlich gegen das Transkript geprüft |
 | Coach | noch nicht gebaut | |
 
 Vier Kennzahlen werden ohne Modell aus dem Transkript gerechnet:

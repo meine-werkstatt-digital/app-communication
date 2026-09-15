@@ -94,3 +94,54 @@ export function listen(options: {
   recognition.start();
   return { stop: () => recognition.stop() };
 }
+
+/* ------------------------------ Sprachausgabe ------------------------------ */
+
+/**
+ * Die Figur vorlesen lassen.
+ *
+ * Auch das ist die Web Speech API des Browsers, also kein zusaetzlicher Dienst
+ * und kein Key. Anders als bei der Eingabe verlaesst dabei nichts das Geraet:
+ * vorgelesen wird lokal mit den Stimmen, die das System mitbringt (E44).
+ *
+ * Warum das mehr ist als Bequemlichkeit: Ein Gespraech zu lesen und ein
+ * Gespraech zu hoeren sind verschiedene Aufgaben. Wer mitliest, kann eine
+ * Antwort dreimal durchgehen. Wer zuhoert, muss beim ersten Mal verstehen,
+ * und genau das ist die Faehigkeit, die trainiert werden soll.
+ */
+export function speechOutputSupported(): boolean {
+  return typeof window !== "undefined" && "speechSynthesis" in window;
+}
+
+/**
+ * Liest einen Text vor und bricht ab, was gerade laeuft.
+ *
+ * Deutsch wird ausdruecklich angefordert. Ohne `lang` nimmt der Browser seine
+ * Standardstimme, was bei einem englischen System deutsche Saetze englisch
+ * ausspricht.
+ */
+export function speak(text: string, onEnd?: () => void): void {
+  if (!speechOutputSupported() || !text.trim()) {
+    onEnd?.();
+    return;
+  }
+  const synth = window.speechSynthesis;
+  synth.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "de-DE";
+  // Etwas langsamer als der Standard. Gespraechstempo, nicht Nachrichtentempo.
+  utterance.rate = 0.95;
+
+  const deutsch = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith("de"));
+  if (deutsch) utterance.voice = deutsch;
+
+  utterance.onend = () => onEnd?.();
+  utterance.onerror = () => onEnd?.();
+  synth.speak(utterance);
+}
+
+/** Bricht das Vorlesen ab, etwa beim Verlassen der Seite. */
+export function stopSpeaking(): void {
+  if (speechOutputSupported()) window.speechSynthesis.cancel();
+}

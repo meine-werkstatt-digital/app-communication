@@ -168,6 +168,30 @@ export const evaluations = pgTable("evaluations", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+/**
+ * Auftrag fuer eine Bewertung.
+ *
+ * Die Bewertung dauert je nach Modell und Gespraechslaenge zehn Sekunden bis
+ * einige Minuten. Frueher hat der Browser darauf gewartet. Das war auf dem
+ * Handy eine schlechte Erfahrung und hat ausserdem eine Funktionslaufzeit
+ * erzwungen, die nur groessere Hosting-Tarife erlauben (E40).
+ *
+ * Jetzt haelt diese Tabelle den Stand, und die Seite fragt ihn ab.
+ */
+export const evaluationJobs = pgTable("evaluation_jobs", {
+  id: text("id").primaryKey(),
+  sessionId: text("session_id").notNull(),
+  /** running | done | failed */
+  status: text("status").notNull().default("running"),
+  /** Klartext fuer den Nutzer, nicht der Stacktrace. */
+  error: text("error"),
+  /** Wie viele Befunde geschrieben wurden. Null, solange nicht fertig. */
+  findingCount: integer("finding_count"),
+  attempt: integer("attempt").notNull().default(1),
+  startedAt: timestamp("started_at").notNull().defaultNow(),
+  finishedAt: timestamp("finished_at"),
+});
+
 export const missions = pgTable("missions", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().default("me"),

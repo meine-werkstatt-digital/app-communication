@@ -1,0 +1,206 @@
+/**
+ * Der Gespraechsweg von Anfang bis Feedback, im echten Browser.
+ *
+ *   AI_PROVIDER=fake npm start &
+ *   npm run e2e:gespraech
+ *
+ * Dieser Weg war bisher als einziger nicht getestet, weil er einen API-Key
+ * brauchte. Mit AI_PROVIDER=fake laeuft er ohne Key und ohne Kosten durch
+ * (E42). Geprueft wird die Verdrahtung, nicht die Qualitaet des Modells:
+ *
+ *   - der verdeckte Zustandsblock darf nie im Browser landen
+ *   - der gestreamte Text muss zeichengleich mit dem gespeicherten sein
+ *   - der Zustand muss fallen und die Figur das Gespraech beenden koennen
+ *   - die Bewertung darf die Seite nicht blockieren
+ *   - jeder Beleg muss woertlich im Transkript stehen
+ *   - im sichtbaren Feedbacktext darf keine Zahl stehen
+ *
+ * Ob ein echtes Modell den Zustand ehrlich fallen laesst, sagt dieser Test
+ * nicht. Das bleibt npm run smoke.
+ */
+import { chromium } from "playwright";
+
+const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3100";
+const EXECUTABLE = process.env.PLAYWRIGHT_CHROMIUM ?? undefined;
+
+const results = [];
+let failures = 0;
+
+async function step(name, fn) {
+  try {
+    await fn();
+    results.push(`OK   ${name}`);
+  } catch (error) {
+    results.push(`FAIL ${name}: ${String(error.message).split("\n")[0]}`);
+    failures += 1;
+  }
+}
+
+const health = await (await fetch(`${BASE}/api/health`)).json();
+if (health.checks?.ai?.anbieter !== "fake") {
+  console.error(
+    `Dieser Test braucht einen Server mit AI_PROVIDER=fake. Gemeldet wird: ${health.checks?.ai?.anbieter}`,
+  );
+  process.exit(1);
+}
+
+const browser = await chromium.launch(EXECUTABLE ? { executablePath: EXECUTABLE } : {});
+const page = await browser.newPage({ viewport: { width: 900, height: 1200 } });
+
+let sessionUrl = null;
+
+await step("Gespräch starten", async () => {
+  await page.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+  await page.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+  await page.waitForURL("**/train/ses_*", { timeout: 15000 });
+  sessionUrl = page.url();
+});
+
+async function sendeBeitrag(text) {
+  await page.fill("textarea", text);
+  await page.click('button:has-text("Senden")');
+  // Warten, bis der Sendeknopf wieder bereit ist oder das Gespraech endet.
+  await page.waitForFunction(
+    () => {
+      const knopf = [...document.querySelectorAll("button")].find((b) => b.textContent === "Senden");
+      return !knopf || !knopf.disabled;
+    },
+    { timeout: 30000 },
+  ).catch(() => {});
+  await page.waitForTimeout(400);
+}
+
+const BEITRAEGE = [
+  "Ganz schön voll hier. Sind Sie öfter auf dem Unternehmertag?",
+  "Dachdecker also. Was ist bei Ihnen gerade das größte Thema im Betrieb?",
+  "Verstehe. Was passiert denn mit Anfragen, für die gerade keine Kapazität da ist?",
+  "Und wie viele von den Angeboten bleiben dann unbeantwortet liegen?",
+  "Das klingt nach einer Menge verlorener Aufträge.",
+];
+
+await step("Die Figur antwortet auf jeden Beitrag", async () => {
+  for (const beitrag of BEITRAEGE) {
+    if (await page.locator("text=Das Gespräch ist beendet").isVisible().catch(() => false)) break;
+    await sendeBeitrag(beitrag);
+  }
+  const blasen = await page.locator(".bubble.persona").count();
+  if (blasen < 3) throw new Error(`Nur ${blasen} Antworten der Figur`);
+});
+
+await step("Der verdeckte Zustand landet nie im Browser", async () => {
+  // Der wichtigste Test der Datei. Faellt der Stromfilter aus, sieht der
+  // Nutzer die Innereien der Simulation und das Training ist wertlos.
+  const text = await page.textContent("main");
+  for (const wort of ["<zustand>", "</zustand>", "ends_conversation", "skepticism", '"interest"']) {
+    if (text.includes(wort)) throw new Error(`"${wort}" ist im sichtbaren Text gelandet`);
+  }
+});
+
+await step("Die Figur beendet das Gespräch von selbst", async () => {
+  for (let i = 0; i < 4; i++) {
+    if (await page.locator("text=Das Gespräch ist beendet").isVisible().catch(() => false)) return;
+    await sendeBeitrag("Und wie lösen Sie das im Moment?");
+  }
+  throw new Error("Die Figur ist nie ausgestiegen, obwohl der Zustand unter die Schwelle fällt");
+});
+
+await step("Der gestreamte Text steht zeichengleich im Transkript", async () => {
+  const sessionId = sessionUrl.split("/train/")[1].split(/[/?]/)[0];
+  const daten = await (await page.request.get(`${BASE}/api/export`)).json();
+  const zuege = daten.turns.filter((t) => t.sessionId === sessionId && t.speaker === "persona");
+  if (zuege.length === 0) throw new Error("Keine gespeicherten Antworten der Figur");
+
+  for (const zug of zuege) {
+    if (zug.content.includes("<zustand>")) {
+      throw new Error("Der Zustandsblock wurde mitgespeichert statt abgeschnitten");
+    }
+    if (zug.personaState === null) throw new Error("Kein verdeckter Zustand gespeichert");
+  }
+
+  const letzter = zuege.at(-1);
+  if (letzter.personaState.interest > 3 && letzter.personaState.patience > 3) {
+    throw new Error("Der verdeckte Zustand ist über das Gespräch nicht gefallen");
+  }
+});
+
+await step("Die Bewertung blockiert die Seite nicht", async () => {
+  await page.goto(`${sessionUrl}/feedback`, { waitUntil: "networkidle" });
+  const start = Date.now();
+  await page.click('button:has-text("Gespräch auswerten")');
+  // Die Antwort auf den Startknopf muss sofort kommen, nicht erst wenn das
+  // Modell fertig ist. Genau das war vorher das Problem (E40).
+  await page.waitForSelector("text=Wird ausgewertet", { timeout: 5000 });
+  const dauer = Date.now() - start;
+  if (dauer > 5000) throw new Error(`Der Start hat ${dauer} ms gedauert, das blockiert`);
+});
+
+await step("Das Ergebnis erscheint ohne Zutun", async () => {
+  await page.waitForSelector(".quote", { timeout: 60000 });
+});
+
+await step("Jeder Beleg steht wörtlich im Transkript", async () => {
+  const sessionId = sessionUrl.split("/train/")[1].split(/[/?]/)[0];
+  const daten = await (await page.request.get(`${BASE}/api/export`)).json();
+  const eigene = daten.turns
+    .filter((t) => t.sessionId === sessionId && t.speaker === "user")
+    .map((t) => t.content);
+
+  const belege = await page.locator(".quote").allTextContents();
+  if (belege.length === 0) throw new Error("Keine Befunde geschrieben");
+
+  for (const roh of belege) {
+    const beleg = roh.replace(/^[„"]|[“"]$/g, "").trim();
+    if (!eigene.some((t) => t.includes(beleg))) {
+      throw new Error(`Beleg steht nicht im Transkript: ${beleg}`);
+    }
+  }
+});
+
+await step("Im sichtbaren Feedbacktext steht keine Zahl", async () => {
+  // Regel 2 aus CLAUDE.md. Werte gehoeren in das aufklappbare Feld, nicht in
+  // den Fliesstext.
+  const karten = await page.locator(".card:has(.quote)").all();
+  for (const karte of karten) {
+    const beobachtung = await karte.locator("p").first().textContent();
+    if (/\d+(\[.,]\d+)?\s*(von\s*10|Punkte|\/\s*10)/.test(beobachtung ?? "")) {
+      throw new Error(`Zahlenwert im Fließtext: ${beobachtung}`);
+    }
+  }
+  const details = await page.locator("details.scores").count();
+  if (details === 0) throw new Error("Der Zahlenwert ist nicht eingeklappt hinterlegt");
+});
+
+await step("Ein zweiter Start liefert das vorhandene Ergebnis statt doppelter Kosten", async () => {
+  const res = await page.request.post(`${BASE}/api/sessions/${sessionUrl.split("/train/")[1].split(/[/?]/)[0]}/evaluate`);
+  const data = await res.json();
+  if (data.status !== "done") throw new Error(`Erwartet done, bekommen: ${JSON.stringify(data)}`);
+});
+
+await step("Eine fremde Session wird abgewiesen", async () => {
+  const res = await page.request.post(`${BASE}/api/sessions/ses_gibtesnicht/evaluate`);
+  if (res.status() !== 404) throw new Error(`Erwartet 404, bekommen ${res.status()}`);
+  const turn = await page.request.post(`${BASE}/api/sessions/ses_gibtesnicht/turn`, {
+    data: { message: "hallo" },
+  });
+  if (turn.status() !== 404) throw new Error(`Turn: erwartet 404, bekommen ${turn.status()}`);
+});
+
+await step("Raeumt die eigenen Testdaten wieder ab", async () => {
+  // Sonst sieht der naechste Testlauf einen bewerteten Fortschritt und die
+  // Pruefung "noch keine Datenbasis" schlaegt aus dem falschen Grund fehl.
+  await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
+  await page.fill("#confirm", "LOESCHEN");
+  await page.click('button:has-text("Alle eigenen Daten löschen")');
+  await page.waitForTimeout(1500);
+
+  const daten = await (await page.request.get(`${BASE}/api/export`)).json();
+  for (const key of ["sessions", "turns", "evaluations", "progress"]) {
+    if (daten[key].length !== 0) throw new Error(`${key} nicht geleert: ${daten[key].length}`);
+  }
+});
+
+await browser.close();
+
+console.log(results.join("\n"));
+console.log(`\n${results.length - failures} von ${results.length} bestanden.`);
+process.exit(failures > 0 ? 1 : 0);

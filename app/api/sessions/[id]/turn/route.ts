@@ -1,11 +1,16 @@
 import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { hasApiKey, provider } from "@/engine/providers";
+import { hasApiKey, keyName } from "@/engine/providers";
+import { ownsSession } from "@/lib/access-control";
 import { runTurn } from "@/engine/simulation";
 import { id as newId } from "@/lib/id";
 import type { PersonaState } from "@/db/schema";
 
-export const maxDuration = 120;
+/**
+ * Ein Zug ist kurz: hoechstens 2000 Tokens. 60 Sekunden reichen und passen in
+ * jeden Hosting-Tarif (E40).
+ */
+export const maxDuration = 60;
 
 /**
  * Ein Gesprächszug. Nimmt den Nutzerbeitrag entgegen, streamt die Antwort der
@@ -17,9 +22,15 @@ export async function POST(
 ) {
   const { id: sessionId } = await params;
 
+  // Erst Eigentuemerschaft, dann Konfiguration. Sonst verraet die Fehlermeldung
+  // einem Fremden mehr ueber die Installation als noetig.
+  if (!(await ownsSession(sessionId))) {
+    return new Response("Session unbekannt", { status: 404 });
+  }
+
   if (!hasApiKey()) {
     return new Response(
-      `Kein API-Key für ${provider().id} gesetzt. Simulation nicht verfügbar.`,
+      `${keyName()} ist nicht gesetzt. Simulation nicht verfügbar.`,
       { status: 503 },
     );
   }

@@ -97,11 +97,23 @@ Next.js braucht einen eigenen Host. Beides zusammen ist der übliche Aufbau.
 Vorschlag Vercel:
 1. Repository verbinden, Branch wählen
 2. Function Region auf `fra1` (Frankfurt) stellen
-3. `DATABASE_URL`, `GEMINI_API_KEY`, `APP_ACCESS_CODE` als Umgebungsvariablen
+3. `DATABASE_URL`, `GEMINI_API_KEY`, `APP_ACCESS_CODE` und `CRON_SECRET` als Umgebungsvariablen
 4. Deployen, danach einmal `npm run seed` gegen dieselbe Datenbank
 
-Für die Simulation ist eine Function-Laufzeit von mindestens 60 Sekunden nötig,
-für die Bewertung mehr. Beide Routen setzen `maxDuration` bereits.
+Beide Modellrouten stehen auf 60 Sekunden Laufzeit. Das reicht, weil die
+Bewertung nicht mehr in der Anfrage wartet, sondern als Auftrag im Hintergrund
+läuft (E40). `vercel.json` setzt das bereits, zusammen mit dem täglichen
+Aufbewahrungslauf um 4 Uhr.
+
+## 5a. Aufbewahrungsfrist
+
+`CRON_SECRET` setzen, einen langen Zufallswert (`openssl rand -hex 32`). Vercel
+schickt ihn täglich an `/api/cron/prune`, und der Endpunkt löscht
+Rohtranskripte, die älter als `RETENTION_DAYS` sind, Standard 90 Tage.
+
+Ohne `CRON_SECRET` läuft die App weiter, aber die Frist ist dann wieder ein
+Knopf unter `/daten` und keine Frist. Bewertungen, Kalibrierung und Fortschritt
+bleiben in jedem Fall erhalten.
 
 ## 6. Spracheingabe
 
@@ -117,6 +129,17 @@ bewusste Entscheidung. Die Funktion ist standardmäßig aus.
 Ausgewertet werden Sprechtempo und Füllwörter aus dem erkannten Text. Audio
 wird nirgends gespeichert.
 
+## 6a. Sprachausgabe
+
+Getrennt davon lässt sich die Figur vorlesen ("Die Figur vorlesen lassen").
+Auch das ist die Web Speech API, aber der Datenschutzfall ist ein anderer:
+vorgelesen wird lokal mit den Stimmen des Systems, es verlässt nichts das
+Gerät. Deshalb steht an den beiden Schaltern ein unterschiedlicher Hinweis.
+
+Fachlich ist es kein Komfortmerkmal. Wer mitliest, kann eine Antwort dreimal
+durchgehen. Wer zuhört, muss beim ersten Mal verstehen, und genau das ist die
+trainierte Fähigkeit (E44).
+
 ## 7. Datenschutz, offene Punkte
 
 - **Supabase ist eine US-Gesellschaft.** Die Region Frankfurt löst die Frage
@@ -125,24 +148,30 @@ wird nirgends gespeichert.
   Für diese App mit Dating-Reflexionen und Geschäftskontakten ist das eine
   bewusste Abwägung. Alternativen wären ein europäischer Postgres-Anbieter oder
   eine eigene Instanz.
-- **Ungeprüft: die AVV-Lage beim AI-Anbieter.** Gesprächsinhalte und
-  Reflexionen gehen dorthin. Das ist vor dem Produktivbetrieb zu klären. Die
-  Entscheidung liegt beim Nutzer als Verantwortlichem.
-- **Gebaut:** Export als JSON, Löschung von Rohtranskripten älter als 90 Tage,
-  vollständiges Löschen aller eigenen Daten. Alles unter `/daten`. Das Löschen
-  verlangt ein getipptes Bestätigungswort und lässt die Wissensbasis stehen.
-- Noch nicht gebaut: automatische Löschung nach Frist ohne Zutun. Aktuell ist
-  es ein Knopf, kein Zeitplan.
-- Server Actions prüfen keine Eigentümerschaft. Bei einem Nutzer unkritisch,
-  vor jeder Mehrbenutzernutzung nachzuholen.
+- **Die AVV-Lage beim AI-Anbieter hängt an der Abrechnungsstufe.** Bei Google
+  Gemini dürfen auf der kostenlosen Stufe Eingaben zur Produktverbesserung
+  verwendet werden, auf der kostenpflichtigen nicht. Gesprächsinhalte und
+  Reflexionen gehen dorthin, deshalb ist Paid Tier Pflicht, nicht Empfehlung
+  (E37). Die Entscheidung liegt beim Nutzer als Verantwortlichem.
+- **Gebaut:** Export als JSON, automatische Löschung von Rohtranskripten nach
+  Frist (E43), zusätzlich ein Knopf dafür, und vollständiges Löschen aller
+  eigenen Daten. Alles unter `/daten`. Das Löschen verlangt ein getipptes
+  Bestätigungswort und lässt die Wissensbasis stehen.
+- **Eigentümerschaft wird geprüft** (E41), aber gegen eine Konstante, nicht
+  gegen eine Anmeldung. Für einen zweiten Nutzer muss `USER` in
+  `src/lib/access-control.ts` aus der Sitzung kommen.
 
 ## 8. Prüfung vor jedem Commit
 
 ```bash
 npx tsc --noEmit
-npm test                      # 119 Unit-Tests
+npm test                      # 182 Unit-Tests
 python3 knowledge/validate.py
 npm run build
-npm start &                   # dann:
-npm run e2e                   # 28 Browsertests
+
+npm start &                   # ohne API-Key, dann:
+npm run e2e                   # 29 Browsertests
+
+AI_PROVIDER=fake npm start &  # dann:
+npm run e2e:gespraech         # 12 Tests, der ganze Gesprächsweg
 ```

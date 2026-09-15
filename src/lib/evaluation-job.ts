@@ -1,0 +1,297 @@
+/**
+ * Die Bewertung als Auftrag statt als Wartezeit.
+ *
+ * Vorher hat der Browser die Anfrage offen gehalten, bis das Modell fertig war.
+ * Zwei Probleme daran: auf dem Handy sieht eine Seite, die zwei Minuten nichts
+ * tut, kaputt aus, und die noetige Funktionslaufzeit von 300 Sekunden gibt es
+ * nur in groesseren Hosting-Tarifen. Beides faellt weg, wenn der Stand in der
+ * Datenbank steht und die Seite ihn abfragt (E40).
+ *
+ * Bewusst keine Warteschlange und kein zusaetzlicher Dienst. Ein Nutzer, ein
+ * Auftrag zur Zeit, eine Tabelle.
+ */
+import { asc, desc, eq, inArray } from "drizzle-orm";
+import { db, schema } from "@/db";
+import { evaluateSession } from "@/engine/evaluation";
+import { id as newId } from "@/lib/id";
+import { updateProgress } from "@/lib/progress";
+
+/**
+ * Ab wann ein laufender Auftrag als abgebrochen gilt.
+ *
+ * Kein Auftrag laeuft so lange. Steht einer trotzdem noch auf "running", ist
+ * der Prozess dazwischen gestorben, typischerweise weil die Funktionslaufzeit
+ * abgelaufen ist. Dann muss die Seite das sagen duerfen, statt ewig zu drehen.
+ */
+export const STALE_AFTER_MS = 10 * 60 * 1000;
+
+export type JobState = {
+  status: "none" | "running" | "done" | "failed";
+  error: string | null;
+  count: number | null;
+};
+
+/** Mindestzahl eigener Beitraege, unter der eine Bewertung nichts aussagt. */
+export const MIN_USER_TURNS = 2;
+
+/** Entscheidet aus Zeilenstand und Uhrzeit, was der Nutzer zu sehen bekommt. */
+export function interpretJob(
+  job: { status: string; error: string | null; findingCount: number | null; startedAt: Date } | null,
+  hasFindings: boolean,
+  now: Date = new Date(),
+): JobState {
+  // Ergebnisse schlagen den Auftragsstand. Liegt eine Bewertung vor, ist die
+  // Frage beantwortet, egal was in der Auftragszeile steht.
+  if (hasFindings) return { status: "done", error: null, count: job?.findingCount ?? null };
+  if (!job) return { status: "none", error: null, count: null };
+
+  if (job.status === "running" && now.getTime() - job.startedAt.getTime() > STALE_AFTER_MS) {
+    return {
+      status: "failed",
+      error:
+        "Die Bewertung wurde unterwegs abgebrochen, vermutlich durch ein Zeitlimit des Hosts. " +
+        "Noch einmal starten.",
+      count: null,
+    };
+  }
+
+  if (job.status === "done") {
+    // Fertig, aber ohne Befunde. Das ist ein gueltiger Ausgang: das Modell hat
+    // keinen belegbaren Befund gefunden, oder alle Belege sind durchgefallen.
+    return { status: "done", error: null, count: job.findingCount ?? 0 };
+  }
+
+  return {
+    status: job.status === "failed" ? "failed" : "running",
+    error: job.error,
+    count: null,
+  };
+}
+
+/** Der aktuelle Stand fuer eine Session. */
+export async function jobState(sessionId: string): Promise<JobState> {
+  const database = db();
+  const [jobs, findings] = await Promise.all([
+    database
+      .select()
+      .from(schema.evaluationJobs)
+      .where(eq(schema.evaluationJobs.sessionId, sessionId))
+      .orderBy(desc(schema.evaluationJobs.startedAt))
+      .limit(1),
+    database.query.evaluations.findMany({ where: eq(schema.evaluations.sessionId, sessionId) }),
+  ]);
+  return interpretJob(jobs[0] ?? null, findings.length > 0, new Date());
+}
+
+export type StartResult =
+  | { ok: true; jobId: string; alreadyRunning: boolean }
+  | { ok: false; status: number; error: string };
+
+/**
+ * Nimmt den Auftrag an. Prueft alles, was sofort pruefbar ist, damit ein
+ * aussichtsloser Auftrag gar nicht erst startet.
+ */
+export async function startEvaluation(sessionId: string): Promise<StartResult> {
+  const database = db();
+
+  const session = await database.query.userSessions.findFirst({
+    where: eq(schema.userSessions.id, sessionId),
+  });
+  if (!session) return { ok: false, status: 404, error: "Session unbekannt." };
+
+  const existing = await database.query.evaluations.findMany({
+    where: eq(schema.evaluations.sessionId, sessionId),
+  });
+  if (existing.length) return { ok: false, status: 409, error: "Bereits ausgewertet." };
+
+  const turns = await database.query.sessionTurns.findMany({
+    where: eq(schema.sessionTurns.sessionId, sessionId),
+  });
+  if (turns.filter((t) => t.speaker === "user").length < MIN_USER_TURNS) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Zu wenige Beiträge für eine Bewertung. Führe das Gespräch weiter.",
+    };
+  }
+
+  const jobs = await database
+    .select()
+    .from(schema.evaluationJobs)
+    .where(eq(schema.evaluationJobs.sessionId, sessionId))
+    .orderBy(desc(schema.evaluationJobs.startedAt))
+    .limit(1);
+  const last = jobs[0] ?? null;
+
+  const state = interpretJob(last, false, new Date());
+  if (state.status === "running" && last) {
+    return { ok: true, jobId: last.id, alreadyRunning: true };
+  }
+
+  const jobId = newId("job");
+  await database.insert(schema.evaluationJobs).values({
+    id: jobId,
+    sessionId,
+    status: "running",
+    attempt: (last?.attempt ?? 0) + 1,
+  });
+
+  return { ok: true, jobId, alreadyRunning: false };
+}
+
+/**
+ * Fuehrt den Auftrag aus. Laeuft nach der Antwort an den Browser, nicht davor.
+ * Wirft nicht: jeder Ausgang landet in der Auftragszeile, sonst dreht die Seite
+ * ewig.
+ */
+export async function runEvaluation(sessionId: string, jobId: string): Promise<void> {
+  const database = db();
+  try {
+    const session = await database.query.userSessions.findFirst({
+      where: eq(schema.userSessions.id, sessionId),
+    });
+    if (!session) throw new Error("Session unbekannt.");
+
+    const [scenario, turns, targetSkills, criteria] = await Promise.all([
+      database.query.scenarios.findFirst({ where: eq(schema.scenarios.id, session.scenarioId) }),
+      database.query.sessionTurns.findMany({
+        where: eq(schema.sessionTurns.sessionId, sessionId),
+        orderBy: asc(schema.sessionTurns.turnIndex),
+      }),
+      database.query.skills.findMany({ where: inArray(schema.skills.id, session.targetSkillIds) }),
+      database.query.evaluationCriteria.findMany({
+        where: inArray(schema.evaluationCriteria.skillId, session.targetSkillIds),
+      }),
+    ]);
+    if (!scenario) throw new Error("Szenario fehlt.");
+
+    const findings = await evaluateSession(
+      {
+        scenarioGoal: scenario.goal,
+        scenarioSituation: scenario.situation,
+        targetSkills: targetSkills.map((s) => ({
+          id: s.id,
+          name: s.name,
+          description: s.description,
+          commonMistakes: s.commonMistakes ?? [],
+          principleIds: s.principleIds ?? [],
+        })),
+        criteria: criteria.map((c) => ({
+          skillId: c.skillId,
+          principleId: c.principleId,
+          question: c.question,
+          positiveExample: c.positiveExample,
+          negativeExample: c.negativeExample,
+          note: c.note,
+        })),
+        personaEnded: session.endedBy === "persona_exit",
+      },
+      turns.map((t) => ({ speaker: t.speaker as "user" | "persona", content: t.content })),
+    );
+
+    if (findings.length) {
+      await database.insert(schema.evaluations).values(
+        findings.map((f) => ({
+          id: newId("evl"),
+          sessionId,
+          skillId: f.skill_id,
+          principleId: f.principle_id,
+          observation: f.observation,
+          quote: f.quote,
+          nextStep: f.next_step,
+          source: "model_judgment",
+          confidence: f.confidence,
+          score: f.score,
+          replayFromTurn: f.replay_from_turn,
+        })),
+      );
+    }
+
+    await writeSkillProgress(findings.map((f) => ({ skillId: f.skill_id, score: f.score })));
+
+    if (!session.endedAt) {
+      await database
+        .update(schema.userSessions)
+        .set({ endedAt: new Date(), endedBy: "user" })
+        .where(eq(schema.userSessions.id, sessionId));
+    }
+
+    await database
+      .update(schema.evaluationJobs)
+      .set({ status: "done", findingCount: findings.length, finishedAt: new Date() })
+      .where(eq(schema.evaluationJobs.id, jobId));
+  } catch (error) {
+    await database
+      .update(schema.evaluationJobs)
+      .set({
+        status: "failed",
+        error: userMessage(error),
+        finishedAt: new Date(),
+      })
+      .where(eq(schema.evaluationJobs.id, jobId))
+      .catch(() => {});
+    // Bewusst nicht weiterwerfen: der Aufrufer ist die Antwort, die schon raus ist.
+    console.error(`[bewertung] Auftrag ${jobId} gescheitert:`, error);
+  }
+}
+
+/**
+ * Uebersetzt einen Fehler in einen Satz, mit dem der Nutzer etwas anfangen kann.
+ * Der Stacktrace bleibt im Log.
+ */
+export function userMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  if (/API[-_ ]?[Kk]ey|GEMINI_API_KEY|ANTHROPIC_API_KEY/.test(raw)) {
+    return "Der API-Key fehlt oder wird abgelehnt. Konfiguration prüfen, dann erneut.";
+  }
+  if (/quota|rate.?limit|429|RESOURCE_EXHAUSTED/i.test(raw)) {
+    return "Das Kontingent beim Anbieter ist erschöpft. Später erneut versuchen.";
+  }
+  if (/zurückgehalten|zurueckgehalten|SAFETY|PROHIBITED/i.test(raw)) {
+    return "Das Modell hat die Bewertung zurückgehalten. Dieses Gespräch lässt sich nicht bewerten.";
+  }
+  if (/not found|is not available|unbekannte Modelle/i.test(raw)) {
+    return "Das eingestellte Modell gibt es beim Anbieter nicht mehr. npm run check sagt, welche es gibt.";
+  }
+  return `Die Bewertung ist gescheitert: ${raw}`;
+}
+
+/**
+ * Schreibt den Fortschritt pro Fähigkeit fort. Laufender Mittelwert, damit
+ * ein einzelnes Gespräch den Stand nicht kippt.
+ */
+async function writeSkillProgress(scores: Array<{ skillId: string; score: number }>) {
+  const database = db();
+  for (const { skillId, score } of scores) {
+    const existing = await database.query.skillProgress.findFirst({
+      where: eq(schema.skillProgress.skillId, skillId),
+    });
+
+    const next = updateProgress(
+      existing
+        ? { dataPoints: existing.dataPoints, estimate: existing.estimate, confidence: "insufficient" }
+        : null,
+      score,
+    );
+
+    if (existing) {
+      await database
+        .update(schema.skillProgress)
+        .set({
+          dataPoints: next.dataPoints,
+          estimate: next.estimate,
+          confidence: next.confidence,
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.skillProgress.id, existing.id));
+    } else {
+      await database.insert(schema.skillProgress).values({
+        id: newId("prg"),
+        skillId,
+        dataPoints: next.dataPoints,
+        estimate: next.estimate,
+        confidence: next.confidence,
+      });
+    }
+  }
+}

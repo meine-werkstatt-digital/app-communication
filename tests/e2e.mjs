@@ -301,7 +301,9 @@ await step("Session startet und zeigt das Gespräch", async () => {
 });
 
 await step("Spracheingabe lässt sich umschalten und warnt vor der Übertragung", async () => {
-  const toggle = page.locator('input[type="checkbox"]');
+  // Es gibt zwei Schalter: Vorlesen und Sprechen statt tippen. Hier geht es um
+  // den zweiten, deshalb ueber die Beschriftung statt ueber den Typ.
+  const toggle = page.getByLabel("Sprechen statt tippen");
   if ((await toggle.count()) === 0) {
     // Browser ohne Spracherkennung: die App muss dann einfach beim Tippen bleiben.
     if ((await page.locator("textarea").count()) !== 1) {
@@ -331,6 +333,21 @@ await step("Spracheingabe lässt sich umschalten und warnt vor der Übertragung"
   if (await readOnly()) {
     throw new Error("Textfeld bleibt nach dem Zurückschalten gesperrt");
   }
+});
+
+await step("Sprachausgabe lässt sich umschalten und bleibt auf dem Gerät", async () => {
+  const vorlesen = page.getByLabel("Die Figur vorlesen lassen");
+  if ((await vorlesen.count()) === 0) {
+    // Browser ohne Sprachausgabe: der Schalter darf dann gar nicht erst da sein.
+    return;
+  }
+  await vorlesen.check();
+  const text = await page.textContent("main");
+  if (!text.includes("Läuft auf dem Gerät")) {
+    throw new Error("Kein Hinweis darauf, dass nichts übertragen wird");
+  }
+  if (!(await vorlesen.isChecked())) throw new Error("Schalter lässt sich nicht setzen");
+  await vorlesen.uncheck();
 });
 
 await step("Fehlender API-Key wird verständlich gemeldet", async () => {

@@ -4,6 +4,7 @@ import { db, schema } from "@/db";
 import { computeMetrics } from "@/engine/metrics";
 import { analyseSpeech, describeSpeech } from "@/lib/speech";
 import { startReplay } from "@/lib/actions";
+import { jobState } from "@/lib/evaluation-job";
 import { RunEvaluation } from "./client";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ export default async function FeedbackPage({
   });
   if (!session) notFound();
 
-  const [scenario, turns, findings, skills] = await Promise.all([
+  const [scenario, turns, findings, skills, evaluation] = await Promise.all([
     database.query.scenarios.findFirst({ where: eq(schema.scenarios.id, session.scenarioId) }),
     database.query.sessionTurns.findMany({
       where: eq(schema.sessionTurns.sessionId, sessionId),
@@ -36,6 +37,7 @@ export default async function FeedbackPage({
     }),
     database.query.evaluations.findMany({ where: eq(schema.evaluations.sessionId, sessionId) }),
     database.query.skills.findMany({ where: inArray(schema.skills.id, session.targetSkillIds) }),
+    jobState(sessionId),
   ]);
   if (!scenario) notFound();
 
@@ -118,8 +120,12 @@ export default async function FeedbackPage({
       <h2>Bewertung</h2>
       {findings.length === 0 ? (
         <div className="card">
-          <p>Noch nicht ausgewertet.</p>
-          <RunEvaluation sessionId={sessionId} />
+          {evaluation.status === "running" ? null : <p>Noch nicht ausgewertet.</p>}
+          <RunEvaluation
+            sessionId={sessionId}
+            initialStatus={evaluation.status}
+            initialError={evaluation.error}
+          />
         </div>
       ) : (
         findings.map((f) => (
