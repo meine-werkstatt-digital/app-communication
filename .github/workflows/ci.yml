@@ -86,24 +86,25 @@ jobs:
       - name: Browser installieren
         run: npx playwright install --with-deps chromium
 
+      # Jede Suite bekommt ihren eigenen Server auf eigenem Port. Der Runner
+      # beendet beide am Ende des Jobs.
       # Diese Suite prüft unter anderem die Meldung bei fehlendem Key, deshalb
       # hier ausnahmsweise gemini OHNE Key. Es wird kein Modell aufgerufen.
       - name: Browsertests
         env:
           AI_PROVIDER: gemini
         run: |
-          setsid npx next start > server.log 2>&1 &
-          SERVER=$!
-          trap 'kill -- -$SERVER' EXIT
+          npx next start > server.log 2>&1 &
           timeout 60 sh -c 'until curl -s -o /dev/null http://localhost:3100; do sleep 1; done'
           npm run e2e
 
       - name: Gesprächsweg mit Fake-KI
+        env:
+          PORT: "3101"
+          E2E_BASE_URL: http://localhost:3101
         run: |
-          setsid npx next start > server-fake.log 2>&1 &
-          SERVER=$!
-          trap 'kill -- -$SERVER' EXIT
-          timeout 60 sh -c 'until curl -s -o /dev/null http://localhost:3100; do sleep 1; done'
+          npx next start > server-fake.log 2>&1 &
+          timeout 60 sh -c 'until curl -s -o /dev/null http://localhost:3101; do sleep 1; done'
           npm run e2e:gespraech
 
       - name: Serverlogs bei Fehler
