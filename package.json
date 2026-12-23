@@ -15,7 +15,7 @@
     "e2e": "node tests/e2e.mjs",
     "smoke": "tsx --env-file-if-exists=.env scripts/smoke.ts",
     "check": "tsx --env-file-if-exists=.env scripts/check-env.ts",
-    "e2e:gespraech": "node tests/e2e-gespraech.mjs",
+    "e2e:gespraech": "node --env-file-if-exists=.env tests/e2e-gespraech.mjs",
     "preflight": "tsx --env-file-if-exists=.env scripts/preflight.ts"
   },
   "dependencies": {

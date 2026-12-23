@@ -62,6 +62,8 @@ export function Chat({
   const [readAloud, setReadAloud] = useState(false);
   const startedAt = useRef(Date.now());
   const bottom = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const refocus = useRef(false);
   const listener = useRef<Listener | null>(null);
 
   useEffect(() => {
@@ -81,6 +83,14 @@ export function Chat({
     return () => clearInterval(timer);
   }, [busy, finished]);
 
+  // Während der Antwort ist das Feld gesperrt und verliert den Fokus. Ohne
+  // Rückgabe steht man mit der Tastatur wieder am Seitenanfang.
+  useEffect(() => {
+    if (busy || !refocus.current) return;
+    refocus.current = false;
+    input.current?.focus({ preventScroll: true });
+  }, [busy]);
+
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth" });
   }, [turns.length, streaming]);
@@ -94,6 +104,7 @@ export function Chat({
     setListening(false);
 
     const responseTimeMs = Date.now() - startedAt.current;
+    refocus.current = true;
     setBusy(true);
     setError(null);
     setDraft("");
@@ -185,15 +196,17 @@ export function Chat({
 
   return (
     <>
-      <div className="chat">
+      <div className="chat" role="log" aria-label="Gesprächsverlauf">
         {turns.map((t) => (
           <div className={`bubble ${t.speaker}`} key={t.turnIndex}>
             <span className="idx">[{t.turnIndex}]</span>
+            <span className="sr-only">{t.speaker === "user" ? "Du: " : "Gegenüber: "}</span>
             {t.content}
           </div>
         ))}
         {streaming && (
-          <div className="bubble persona">
+          // Erst die fertige Antwort wird vorgelesen, nicht jedes Teilstück.
+          <div className="bubble persona" aria-hidden>
             <span className="idx">…</span>
             {streaming}
           </div>
@@ -201,7 +214,11 @@ export function Chat({
         <div ref={bottom} />
       </div>
 
-      {error && <div className="notice">{error}</div>}
+      {error && (
+        <div className="notice" role="alert">
+          {error}
+        </div>
+      )}
       {notice && !error && <p className="muted">{notice}</p>}
 
       {finished ? (
@@ -214,8 +231,8 @@ export function Chat({
       ) : (
         <>
           {canHear && (
-            <p className="muted" style={{ marginBottom: 8 }}>
-              <label style={{ display: "inline", margin: 0 }}>
+            <div className="muted" style={{ marginBottom: 8 }}>
+              <label className="check">
                 <input
                   type="checkbox"
                   checked={readAloud}
@@ -223,18 +240,17 @@ export function Chat({
                     setReadAloud(e.target.checked);
                     if (!e.target.checked) stopSpeaking();
                   }}
-                  style={{ width: "auto", marginRight: 8 }}
                 />
                 Die Figur vorlesen lassen
               </label>
-              {" · "}Läuft auf dem Gerät, nichts wird übertragen. Zuhören trainiert etwas
+              Läuft auf dem Gerät, nichts wird übertragen. Zuhören trainiert etwas
               anderes als mitlesen: du hörst die Antwort nur einmal.
-            </p>
+            </div>
           )}
 
           {canSpeak && (
-            <p className="muted" style={{ marginBottom: 8 }}>
-              <label style={{ display: "inline", margin: 0 }}>
+            <div className="muted" style={{ marginBottom: 8 }}>
+              <label className="check">
                 <input
                   type="checkbox"
                   checked={voice}
@@ -242,21 +258,25 @@ export function Chat({
                     setVoice(e.target.checked);
                     if (!e.target.checked && listening) toggleListening();
                   }}
-                  style={{ width: "auto", marginRight: 8 }}
                 />
                 Sprechen statt tippen
               </label>
               {voice && (
                 <span>
-                  {" · "}Dein Browser schickt die Aufnahme zur Erkennung an einen Dienst des
+                  Dein Browser schickt die Aufnahme zur Erkennung an einen Dienst des
                   Browserherstellers. Für persönliche Gespräche ist das eine bewusste
                   Entscheidung.
                 </span>
               )}
-            </p>
+            </div>
           )}
 
+          <label htmlFor="beitrag" className="sr-only">
+            Deine Antwort
+          </label>
           <textarea
+            id="beitrag"
+            ref={input}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -279,7 +299,7 @@ export function Chat({
             <span className={`timer ${seconds >= LATE_AFTER_SECONDS ? "late" : ""}`}>
               {busy ? "Figur antwortet …" : `${seconds}s seit dem letzten Beitrag`}
             </span>
-            <span style={{ flex: "0 0 auto", display: "flex", gap: 8 }}>
+            <span className="actions" style={{ flex: "0 1 auto" }}>
               {voice && (
                 <button
                   className={listening ? undefined : "secondary"}

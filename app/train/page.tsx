@@ -1,7 +1,7 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { openMissions, startSession } from "@/lib/actions";
-import { recommend } from "@/lib/recommend";
+import { DEFAULT_WORLD, suggestionFor } from "@/lib/radar";
 
 export const dynamic = "force-dynamic";
 
@@ -9,8 +9,6 @@ const WORLDS = [
   { id: "networking_business", label: "Networking und Business" },
   { id: "dating_social", label: "Dating und Social" },
 ] as const;
-
-const DEFAULT_WORLD = WORLDS[0].id;
 
 /**
  * Session-Start.
@@ -47,31 +45,12 @@ export default async function TrainPage({
     openMissions(),
   ]);
 
-  const inWorld = new Set(scenarios.map((s) => s.id));
-  const suggestion = recommend({
-    scenarios: scenarios.map((s) => ({
-      id: s.id,
-      title: s.title,
-      targetSkills: s.targetSkills,
-      difficulty: s.difficulty,
-      hasBusinessGoal: s.hasBusinessGoal,
-    })),
-    progress: progress.map((p) => ({
-      skillId: p.skillId,
-      dataPoints: p.dataPoints,
-      estimate: p.estimate,
-      updatedAt: p.updatedAt,
-    })),
+  const suggestion = suggestionFor({
+    world,
+    scenarios,
+    progress,
     openMissionSkillIds: missions.flatMap((m) => m.skillIds ?? []),
-    // Nur Sessions aus dieser Welt, sonst verschiebt ein Bargespräch die
-    // Reihenfolge der Messeszenarien.
-    recentSessions: recent
-      .filter((s) => inWorld.has(s.scenarioId))
-      .map((s) => ({
-        scenarioId: s.scenarioId,
-        targetSkillIds: s.targetSkillIds,
-        startedAt: s.startedAt,
-      })),
+    sessions: recent,
   });
 
   const skillName = (id: string) => skills.find((s) => s.id === id)?.name ?? id;
@@ -96,7 +75,11 @@ export default async function TrainPage({
       </p>
       <form action={startSession}>
         <input type="hidden" name="scenarioId" value={s.id} />
-        <button className={primary ? undefined : "secondary"} type="submit">
+        <button
+          className={primary ? undefined : "secondary"}
+          type="submit"
+          aria-label={`${primary ? "Dieses Training starten" : "Starten"}: ${s.title}`}
+        >
           {primary ? "Dieses Training starten" : "Starten"}
         </button>
       </form>
@@ -105,13 +88,13 @@ export default async function TrainPage({
 
   return (
     <main>
-      <p>
+      <p className="actions">
         {WORLDS.map((w) => (
           <a
             key={w.id}
             href={`/train?welt=${w.id}`}
             className={w.id === world ? "button" : "button secondary"}
-            style={{ marginRight: 8 }}
+            aria-current={w.id === world ? "page" : undefined}
           >
             {w.label}
           </a>

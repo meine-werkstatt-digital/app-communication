@@ -32,9 +32,23 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Lange Wörter ohne Leerzeichen dürfen die Seite nicht breiter machen. */
+  overflow-wrap: break-word;
 }
 
 a { color: var(--accent); }
+
+/* Tastaturfokus muss überall sichtbar sein, auch in beiden Farbschemata. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#inhalt:focus { outline: none; }
+
+.skip { position: absolute; left: 8px; top: -100px; padding: 10px 14px; background: var(--panel); }
+.skip:focus { top: 8px; z-index: 1; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
 
 .shell {
   max-width: 720px;
@@ -54,7 +68,7 @@ header.top h1 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
 header.top nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 14px;
+  gap: 0 10px;
   margin-left: auto;
   font-size: 14px;
 }
@@ -63,7 +77,11 @@ header.top nav {
 @media (max-width: 560px) {
   header.top nav { margin-left: 0; width: 100%; }
 }
-header.top nav a { text-decoration: none; color: var(--muted); }
+header.top nav a {
+  text-decoration: none; color: var(--muted);
+  display: inline-flex; align-items: center; min-height: 44px; min-width: 24px;
+}
+header.top nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
 header.top nav a:hover { color: var(--text); }
 
 h2 { font-size: 20px; margin: 32px 0 12px; letter-spacing: -0.01em; }
@@ -80,6 +98,9 @@ p { margin: 0 0 12px; }
 .card h3 { margin-top: 0; }
 
 .muted { color: var(--muted); font-size: 14px; }
+.lead { font-size: 18px; margin-bottom: 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+a.tap { display: inline-flex; align-items: center; min-height: 44px; }
 .tag {
   display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 20px;
   background: var(--accent-soft); color: var(--accent); margin-right: 6px;
@@ -90,8 +111,12 @@ button, .button {
   font: inherit; font-size: 15px;
   background: var(--accent); color: #fff; border: 0;
   padding: 10px 16px; border-radius: 8px; cursor: pointer;
-  text-decoration: none; display: inline-block;
+  text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+  /* Fingergroß auf dem Handy. */
+  min-height: 44px;
 }
+label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; margin: 0; }
+label.check input { width: 20px; height: 20px; min-height: 0; flex: none; }
 button:disabled { opacity: 0.5; cursor: default; }
 button.secondary, .button.secondary {
   background: transparent; color: var(--text); border: 1px solid var(--border);
@@ -102,6 +127,7 @@ input, textarea, select {
   font: inherit; width: 100%;
   background: var(--bg); color: var(--text);
   border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+  min-height: 44px;
 }
 textarea { min-height: 74px; resize: vertical; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -109,7 +135,7 @@ textarea { min-height: 74px; resize: vertical; }
 
 /* Gespräch */
 .chat { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
-.bubble { padding: 10px 14px; border-radius: 14px; max-width: 82%; white-space: pre-wrap; }
+.bubble { padding: 10px 14px; border-radius: 14px; max-width: 82%; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bubble.persona { background: var(--panel); border: 1px solid var(--border); align-self: flex-start; }
 .bubble.user { background: var(--accent-soft); align-self: flex-end; }
 .bubble .idx { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
@@ -123,7 +149,12 @@ textarea { min-height: 74px; resize: vertical; }
 }
 details.scores { margin-top: 12px; }
 details.scores summary,
-details.measured summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+details.measured summary,
+details.basis summary {
+  cursor: pointer; font-size: 14px; color: var(--muted);
+  /* display bleibt list-item, sonst verschwindet das Aufklappdreieck. */
+  padding: 11px 0; min-height: 44px;
+}
 details.measured[open] summary { margin-bottom: 12px; }
 
 /* Replay-Fortschritt: drei Schritte, der aktuelle ist hervorgehoben. */

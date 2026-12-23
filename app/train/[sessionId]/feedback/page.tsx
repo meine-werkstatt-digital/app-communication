@@ -215,6 +215,7 @@ export default async function FeedbackPage({
               {t.responseTimeMs ? ` · ${Math.round(t.responseTimeMs / 1000)}s` : ""}
               {t.modality === "voice" ? " · gesprochen" : ""}
             </span>
+            <span className="sr-only">{t.speaker === "user" ? "Du: " : "Gegenüber: "}</span>
             {t.content}
           </div>
         ))}
