@@ -199,6 +199,7 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
           observation: f.observation,
           quote: f.quote,
           nextStep: f.next_step,
+          alternative: f.alternative?.trim() || null,
           source: "model_judgment",
           confidence: f.confidence,
           score: f.score,

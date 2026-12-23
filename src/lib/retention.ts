@@ -38,9 +38,9 @@ export function expiredTurns(turns: TurnLike[], days: number, now = new Date()):
 
 /** Ein Satz zum Stand, oder die Aussage, dass nichts ansteht. */
 export function describeRetention(expired: number, total: number, days: number): string {
-  if (total === 0) return "Noch keine Gespraechsverlaeufe gespeichert.";
+  if (total === 0) return "Noch keine Gesprächsverläufe gespeichert.";
   if (expired === 0) {
-    return `${total} gespeicherte Beitraege, keiner aelter als ${days} Tage.`;
+    return `${total} gespeicherte Beiträge, keiner älter als ${days} Tage.`;
   }
-  return `${expired} von ${total} Beitraegen sind aelter als ${days} Tage und koennen geloescht werden. Bewertungen und Kalibrierung bleiben erhalten.`;
+  return `${expired} von ${total} Beiträgen sind älter als ${days} Tage und können gelöscht werden. Bewertungen und Kalibrierung bleiben erhalten.`;
 }

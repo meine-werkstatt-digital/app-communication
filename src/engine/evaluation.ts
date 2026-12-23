@@ -16,6 +16,7 @@ const FindingSchema = z.object({
   observation: z.string(),
   quote: z.string(),
   next_step: z.string(),
+  alternative: z.string().nullable(),
   confidence: z.enum(["low", "medium", "high"]),
   score: z.number(),
   replay_from_turn: z.number().nullable(),

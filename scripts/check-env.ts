@@ -61,7 +61,7 @@ async function main() {
 
   const ai = provider();
   add(!isFake(), "AI_PROVIDER", isFake()
-    ? "fake. Die App gibt Testantworten aus, keine echten. Fuer den Betrieb auf gemini stellen."
+    ? "fake. Die App gibt Testantworten aus, keine echten. Für den Betrieb auf gemini stellen."
     : ai.id);
 
   if (isFake()) {

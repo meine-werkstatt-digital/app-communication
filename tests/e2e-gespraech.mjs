@@ -170,6 +170,24 @@ await step("Im sichtbaren Feedbacktext steht keine Zahl", async () => {
   if (details === 0) throw new Error("Der Zahlenwert ist nicht eingeklappt hinterlegt");
 });
 
+await step("Vor dem eigenen Versuch: Hinweis zum Replay, kein Beispielsatz", async () => {
+  const hinweis = await page.locator(".replay-hint").first().textContent();
+  if (!/ersetzt die aktuelle Bewertung/.test(hinweis ?? "")) throw new Error(`Hinweis: ${hinweis}`);
+  if (await page.locator(".alternative").count()) {
+    throw new Error("Beispielsatz sichtbar, bevor selbst neu gesagt wurde (E11)");
+  }
+});
+
+await step("Messwerte sind eingeklappt und stehen nach dem Coaching", async () => {
+  if (await page.locator("details.measured").getAttribute("open") !== null) {
+    throw new Error("Messwerte sind aufgeklappt");
+  }
+  const text = await page.textContent("main");
+  if (text.indexOf("Gemessene Werte") < text.indexOf("Nächster Schritt")) {
+    throw new Error("Messwerte stehen vor dem Coaching");
+  }
+});
+
 await step("Ein zweiter Start liefert das vorhandene Ergebnis statt doppelter Kosten", async () => {
   const res = await page.request.post(`${BASE}/api/sessions/${sessionUrl.split("/train/")[1].split(/[/?]/)[0]}/evaluate`);
   const data = await res.json();
@@ -228,13 +246,27 @@ await step("Replay und neue Bewertung zählen das Gespräch nicht doppelt", asyn
   const dazwischen = await stand();
   if (dazwischen !== "") throw new Error(`Verworfene Bewertung zählt noch: ${dazwischen}`);
 
+  const aktuell = async () =>
+    (await page.locator('.replay-steps [aria-current="step"]').textContent())?.trim();
+  if ((await aktuell()) !== "1 Neu sagen") throw new Error(`Status vorher: ${await aktuell()}`);
+
   for (const beitrag of BEITRAEGE.slice(0, 3)) await sendeBeitrag(beitrag);
+  // Ohne Neuladen: der Status muss nach dem ersten neuen Satz weiterspringen.
+  await page.waitForSelector('.replay-steps [aria-current="step"]:has-text("2 Auswerten")', {
+    timeout: 10000,
+  });
   await page.goto(`${BASE}/train/${sessionId}/feedback`, { waitUntil: "networkidle" });
   await page.click('button:has-text("Gespräch auswerten")');
   await page.waitForSelector(".quote", { timeout: 60000 });
 
   const nachher = await stand();
   if (nachher !== vorher) throw new Error(`Vorher ${vorher}, nach Replay ${nachher}`);
+
+  if ((await aktuell()) !== "3 Vergleichen") throw new Error(`Status nachher: ${await aktuell()}`);
+  const vergleich = await page.locator(".compare").textContent();
+  if (!vergleich.includes(BEITRAEGE[0])) throw new Error(`Vergleich unvollständig: ${vergleich}`);
+  const beispiel = await page.locator(".alternative").first().textContent();
+  if (!/So könntest du es sagen/.test(beispiel)) throw new Error(`Beispielsatz fehlt: ${beispiel}`);
 });
 
 await step("Raeumt die eigenen Testdaten wieder ab", async () => {

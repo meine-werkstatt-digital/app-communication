@@ -122,7 +122,14 @@ textarea { min-height: 74px; resize: vertical; }
   margin: 8px 0; color: var(--muted); font-style: italic;
 }
 details.scores { margin-top: 12px; }
-details.scores summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+details.scores summary,
+details.measured summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+details.measured[open] summary { margin-bottom: 12px; }
+
+/* Replay-Fortschritt: drei Schritte, der aktuelle ist hervorgehoben. */
+.replay-steps { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 8px; }
+.replay-steps li { font-size: 13px; color: var(--muted); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; }
+.replay-steps li[aria-current="step"] { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
 
 .notice {
   background: var(--warn-soft); color: var(--warn);

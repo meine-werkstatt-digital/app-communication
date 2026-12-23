@@ -43,6 +43,13 @@
       "when": 1798051593444,
       "tag": "0005_hesitant_ken_ellis",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798057667528,
+      "tag": "0006_outgoing_jackpot",
+      "breakpoints": true
     }
   ]
 }

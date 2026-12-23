@@ -155,6 +155,11 @@ der Fälle die Leistung.
    Nutzerbeitrags, ab dem eine Wiederholung am meisten bringt. Zähle die
    Beiträge so, wie sie im Transkript nummeriert sind.
 
+7. alternative: genau ein Satz, den der Nutzer an der zitierten Stelle
+   stattdessen hätte sagen können. Wörtliche Rede, so wie man sie ausspricht,
+   passend zu Ziel und Situation, ohne erfundene Fakten über den Nutzer. Gibt
+   der Beleg dafür nichts her, setze null.
+
 Bewerte ausschließlich die oben genannten Fähigkeiten, eine Bewertung pro Fähigkeit.`;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   listen,
@@ -38,11 +39,14 @@ export function Chat({
   sessionId,
   initialTurns,
   ended,
+  replaying,
 }: {
   sessionId: string;
   initialTurns: Turn[];
   ended: boolean;
+  replaying: boolean;
 }) {
+  const router = useRouter();
   const [turns, setTurns] = useState(initialTurns);
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState("");
@@ -146,6 +150,8 @@ export function Chat({
       }
       setStreaming("");
       if (acc.includes("[[ENDE]]")) setFinished(true);
+      // Der Replay-Fortschritt darüber wird auf dem Server gerendert.
+      if (replaying) router.refresh();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -153,7 +159,7 @@ export function Chat({
       startedAt.current = Date.now();
       setSeconds(0);
     }
-  }, [busy, draft, readAloud, sessionId, voice]);
+  }, [busy, draft, readAloud, replaying, router, sessionId, voice]);
 
   function toggleListening() {
     if (listening) {

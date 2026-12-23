@@ -15,7 +15,7 @@
   levels:
     beginner: Eine geplante Kontaktaufnahme pro Woche in einer sicheren Situation.
     advanced: Mehrere spontane Kontaktaufnahmen pro Veranstaltung.
-    expert: Kontaktaufnahme unabhaengig von Tagesform und Statusgefälle.
+    expert: Kontaktaufnahme unabhängig von Tagesform und Statusgefälle.
   common_mistakes:
     - Auf den perfekten Moment warten.
     - Nur Personen ansprechen, die allein und offensichtlich gelangweilt sind.
@@ -74,12 +74,12 @@
   levels:
     beginner: Eine Nachfrage zum zuletzt Gesagten stellen.
     advanced: Das emotional aufgeladene Wort aufgreifen, nicht das faktische.
-    expert: So weiterführen, dass Verstehen spuerbar wird, ohne es zu behaupten.
+    expert: So weiterführen, dass Verstehen spürbar wird, ohne es zu behaupten.
   common_mistakes:
     - Eine Antwort erhalten und dann ein unverbundenes neues Thema starten.
     - Boomerasking, also die eigene Frage selbst beantworten.
   positive_indicators:
-    - Anschlussfragen beziehen sich woertlich auf den letzten Beitrag.
+    - Anschlussfragen beziehen sich wörtlich auf den letzten Beitrag.
   negative_indicators:
     - Zwei aufeinanderfolgende Themenwechselfragen.
     - Eigener Beitrag nach fremder Antwort ohne jeden Bezug darauf.
@@ -98,7 +98,7 @@
     advanced: Eine persönliche Frage früher stellen, als es sich anfühlt.
     expert: Fragen gleichmäßig verteilen statt sie als Checkliste abzuarbeiten.
   common_mistakes:
-    - Zu lange oberflaechlich bleiben.
+    - Zu lange oberflächlich bleiben.
     - Mehrere Fragen in einem Zug stellen.
 
 - id: M4
@@ -141,7 +141,7 @@
   mvp_scored: false
   note: >
     Im MVP nicht bewertet. Ein Sprachmodell kann in einer Textsimulation nicht
-    zuverlaessig beurteilen, ob etwas witzig gewirkt hätte. Kommt zurück mit Voice.
+    zuverlässig beurteilen, ob etwas witzig gewirkt hätte. Kommt zurück mit Voice.
 
 - id: M7
   name: Beenden
@@ -167,7 +167,7 @@
     Vorhersagen, wie eine soziale Situation ausgeht, und die Vorhersage mit der
     Realität abgleichen.
   why_it_matters: >
-    Drei unabhaengige Forschungslinien deuten darauf, dass verzerrte Vorhersagen
+    Drei unabhängige Forschungslinien deuten darauf, dass verzerrte Vorhersagen
     das eigentliche Problem sind, nicht fehlende Fähigkeiten.
   depends_on: []
   principle_ids: [P3, P4, P5, P6]
@@ -284,7 +284,7 @@
 - id: B5
   name: Statusgefälle
   layer: goal
-  description: Mit ranghöheren, bekannten oder zeitgedraengten Personen sprechen.
+  description: Mit ranghöheren, bekannten oder zeitgedrängten Personen sprechen.
   depends_on: [M1, M7]
   principle_ids: [P5, P16]
   trained_by: [simulation]

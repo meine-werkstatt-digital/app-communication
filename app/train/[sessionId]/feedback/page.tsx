@@ -6,12 +6,17 @@ import { analyseSpeech, describeSpeech } from "@/lib/speech";
 import { startReplay } from "@/lib/actions";
 import { confidenceLabel } from "@/lib/labels";
 import { jobState } from "@/lib/evaluation-job";
+import { newAttempt, replayStage, showAlternative } from "@/lib/replay";
+import { ReplayStatus } from "../replay-status";
 import { RunEvaluation } from "./client";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Feedback-Ansicht.
+ *
+ * Zuerst das Coaching, dann eingeklappt die Messwerte: wenig Text vor dem
+ * nächsten Versuch. Ein Beispielsatz erscheint erst nach eigenem Replay (E11).
  *
  * Regeln aus Prinzip P8, sichtbar umgesetzt: jede Aussage traegt ein wörtliches
  * Zitat, es gibt genau einen nächsten Schritt pro Fähigkeit, und die
@@ -57,6 +62,10 @@ export default async function FeedbackPage({
   );
   const spokenSummary = spokenTurns.length > 0 ? describeSpeech(spoken) : null;
 
+  const stage = replayStage(session.replayFromTurn, turns, evaluation.status === "done");
+  const attempt = newAttempt(session.replayFromTurn, turns);
+  const withAlternative = showAlternative(session.replayFromTurn, turns, findings);
+
   return (
     <main>
       <h2>Feedback: {scenario.title}</h2>
@@ -68,8 +77,87 @@ export default async function FeedbackPage({
         </div>
       )}
 
-      <h2>Gemessen</h2>
-      <div className="card">
+      <ReplayStatus stage={stage} />
+
+      {attempt && session.replayOldText && (
+        <div className="card compare">
+          <p>
+            <span className="muted">Vorher:</span> {session.replayOldText}
+          </p>
+          <p style={{ margin: 0 }}>
+            <strong>Jetzt:</strong> {attempt}
+          </p>
+        </div>
+      )}
+
+      <h2>Bewertung</h2>
+      {findings.length === 0 && evaluation.status === "done" ? (
+        // Ausgewertet, aber kein Befund hat die Belegpruefung ueberstanden.
+        // Das ist ein gueltiger Ausgang und kein Grund, noch einmal zu zahlen:
+        // deshalb hier bewusst kein Knopf, der einen zweiten Lauf startet.
+        <div className="card">
+          <p>
+            Ausgewertet, aber es ist kein Befund übrig geblieben, der sich mit einem
+            wörtlichen Zitat aus deinen Beiträgen belegen lässt.
+          </p>
+          <p className="muted">
+            Das passiert bei sehr kurzen Gesprächen. Führe eines mit mehr eigenen Beiträgen,
+            dann gibt es etwas zu belegen. Die gemessenen Werte oben stehen unabhängig davon.
+          </p>
+        </div>
+      ) : findings.length === 0 ? (
+        <div className="card">
+          {evaluation.status === "running" ? null : <p>Noch nicht ausgewertet.</p>}
+          <RunEvaluation
+            sessionId={sessionId}
+            initialStatus={evaluation.status}
+            initialError={evaluation.error}
+          />
+        </div>
+      ) : (
+        findings.map((f) => (
+          <div className="card" key={f.id}>
+            <h3>{skillName(f.skillId)}</h3>
+            <p>{f.observation}</p>
+            <div className="quote">„{f.quote}“</div>
+            <p>
+              <strong>Nächster Schritt:</strong> {f.nextStep}
+            </p>
+
+            {withAlternative && f.alternative && (
+              <p className="alternative">
+                <strong>So könntest du es sagen:</strong> „{f.alternative}“
+              </p>
+            )}
+
+            {f.replayFromTurn !== null && (
+              <form action={startReplay}>
+                <p className="muted replay-hint">
+                  Replay ersetzt die aktuelle Bewertung dieses Gesprächs. Alles ab Beitrag{" "}
+                  {f.replayFromTurn} wird verworfen.
+                </p>
+                <input type="hidden" name="sessionId" value={sessionId} />
+                <input type="hidden" name="fromTurn" value={f.replayFromTurn} />
+                <button className="secondary" type="submit">
+                  Ab Beitrag {f.replayFromTurn} neu spielen
+                </button>
+              </form>
+            )}
+
+            <details className="scores">
+              <summary>Zahlenwert anzeigen</summary>
+              <p className="muted">
+                {f.score !== null ? `${f.score.toFixed(1)} von 10` : "kein Wert"} · Sicherheit:{" "}
+                {confidenceLabel(f.confidence)} · Basis: dieses eine Gespräch mit {userTurns} eigenen Beiträgen,
+                {userTurns < 8 ? " wenig belastbar." : " eingeschränkt belastbar."}
+              </p>
+            </details>
+          </div>
+        ))
+      )}
+
+      <details className="card measured">
+        <summary>Gemessene Werte</summary>
         <p className="muted">
           Diese Werte sind gerechnet, nicht geschätzt. Sie stammen aus dem Transkript. Die
           Anschlussfragen sind eine Untergrenze: gezählt wird, wer ein Wort aus der
@@ -116,63 +204,7 @@ export default async function FeedbackPage({
             Nur {userTurns} eigene Beiträge. Für belastbare Aussagen ist das wenig.
           </p>
         )}
-      </div>
-
-      <h2>Bewertung</h2>
-      {findings.length === 0 && evaluation.status === "done" ? (
-        // Ausgewertet, aber kein Befund hat die Belegpruefung ueberstanden.
-        // Das ist ein gueltiger Ausgang und kein Grund, noch einmal zu zahlen:
-        // deshalb hier bewusst kein Knopf, der einen zweiten Lauf startet.
-        <div className="card">
-          <p>
-            Ausgewertet, aber es ist kein Befund übrig geblieben, der sich mit einem
-            wörtlichen Zitat aus deinen Beiträgen belegen lässt.
-          </p>
-          <p className="muted">
-            Das passiert bei sehr kurzen Gesprächen. Führe eines mit mehr eigenen Beiträgen,
-            dann gibt es etwas zu belegen. Die gemessenen Werte oben stehen unabhängig davon.
-          </p>
-        </div>
-      ) : findings.length === 0 ? (
-        <div className="card">
-          {evaluation.status === "running" ? null : <p>Noch nicht ausgewertet.</p>}
-          <RunEvaluation
-            sessionId={sessionId}
-            initialStatus={evaluation.status}
-            initialError={evaluation.error}
-          />
-        </div>
-      ) : (
-        findings.map((f) => (
-          <div className="card" key={f.id}>
-            <h3>{skillName(f.skillId)}</h3>
-            <p>{f.observation}</p>
-            <div className="quote">„{f.quote}“</div>
-            <p>
-              <strong>Nächster Schritt:</strong> {f.nextStep}
-            </p>
-
-            {f.replayFromTurn !== null && (
-              <form action={startReplay}>
-                <input type="hidden" name="sessionId" value={sessionId} />
-                <input type="hidden" name="fromTurn" value={f.replayFromTurn} />
-                <button className="secondary" type="submit">
-                  Ab Beitrag {f.replayFromTurn} neu spielen
-                </button>
-              </form>
-            )}
-
-            <details className="scores">
-              <summary>Zahlenwert anzeigen</summary>
-              <p className="muted">
-                {f.score !== null ? `${f.score.toFixed(1)} von 10` : "kein Wert"} · Sicherheit:{" "}
-                {confidenceLabel(f.confidence)} · Basis: dieses eine Gespräch mit {userTurns} eigenen Beiträgen,
-                {userTurns < 8 ? " wenig belastbar." : " eingeschränkt belastbar."}
-              </p>
-            </details>
-          </div>
-        ))
-      )}
+      </details>
 
       <h2>Transkript</h2>
       <div className="chat">

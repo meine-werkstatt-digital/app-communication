@@ -208,9 +208,16 @@ export async function startReplay(formData: FormData) {
     }
   }
 
+  // Fehlt der Zug schon (Doppelklick), bleibt der gemerkte Satz stehen.
+  const replaced = turns.find((t) => t.turnIndex === fromTurn && t.speaker === "user");
+
   await database
     .update(schema.userSessions)
-    .set({ endedAt: null, endedBy: null })
+    .set({
+      endedAt: null,
+      endedBy: null,
+      ...(replaced && { replayFromTurn: fromTurn, replayOldText: replaced.content }),
+    })
     .where(eq(schema.userSessions.id, sessionId));
 
   await database.delete(schema.evaluations).where(eq(schema.evaluations.sessionId, sessionId));
@@ -236,7 +243,7 @@ export async function startReplay(formData: FormData) {
  */
 export async function deleteAllUserData(formData: FormData) {
   if (String(formData.get("confirm") ?? "").trim().toUpperCase() !== "LOESCHEN") {
-    throw new Error('Zum Loeschen bitte LOESCHEN eintippen.');
+    throw new Error('Zum Löschen bitte LOESCHEN eintippen.');
   }
   const database = db();
   // Reihenfolge zaehlt: abhaengige Zeilen zuerst, sonst bleiben Waisen stehen.
@@ -290,6 +297,11 @@ export async function pruneTranscripts(formData: FormData) {
   await database
     .delete(schema.sessionTurns)
     .where(lt(schema.sessionTurns.createdAt, cutoffDate(days)));
+  // Der gemerkte Satz aus einem Replay ist ebenfalls Wortlaut.
+  await database
+    .update(schema.userSessions)
+    .set({ replayOldText: null })
+    .where(lt(schema.userSessions.startedAt, cutoffDate(days)));
   revalidatePath("/daten");
 }
 

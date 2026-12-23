@@ -61,6 +61,7 @@ src/lib/smoke-verdict.ts   Das Urteil des Rauchtests
 src/lib/usage.ts           Tokenverbrauch zusammenrechnen
 src/lib/recommend.ts       Welches Szenario als Nächstes
 src/lib/eventprep.ts       Vorbereitung auf eine Veranstaltung
+src/lib/replay.ts          Replay-Schritte, wann ein Beispielsatz sichtbar ist
 src/lib/calibration.ts     Vorhersage gegen Realität
 src/lib/speech.ts          Sprechtempo und Füllwörter
 src/lib/daily.ts           Der Tagesablauf in vier Schritten

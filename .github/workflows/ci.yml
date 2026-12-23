@@ -6,7 +6,8 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    # wo-*: Auftrags-PRs, die aufeinander aufbauen, sollen auch geprüft werden.
+    branches: [main, "wo-app-communication-*"]
 
 permissions:
   contents: read

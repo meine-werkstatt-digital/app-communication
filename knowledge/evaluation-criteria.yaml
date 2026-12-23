@@ -93,7 +93,7 @@
     Hat die Eröffnung eine Antwort mit mehr als einem Satz ermöglicht, oder
     hat sie eine Ja-Nein-Antwort erzwungen?
   positive_example: "Ganz schön voll hier. Waren Sie letztes Jahr auch da?"
-  negative_example: "Darf ich Sie mal kurz stoeren?"
+  negative_example: "Darf ich Sie mal kurz stören?"
 
 - id: ec_business_transition
   skill_id: B1
