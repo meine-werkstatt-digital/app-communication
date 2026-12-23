@@ -36,6 +36,47 @@ export function updateProgress(previous: Progress | null, score: number): Progre
   return { dataPoints, estimate, confidence: confidenceFor(dataPoints) };
 }
 
+export type ScoredFinding = {
+  sessionId: string;
+  skillId: string;
+  score: number | null;
+  createdAt: Date;
+};
+
+/**
+ * Der Stand, berechnet aus den vorhandenen Bewertungen.
+ *
+ * Bewusst neu gerechnet statt fortgeschrieben: ein Replay verwirft die
+ * Bewertung, und ein fortgeschriebener Wert behielte ihren Anteil. Ein
+ * Gespräch ist pro Fähigkeit genau ein Datenpunkt.
+ */
+export function progressFromEvaluations(
+  findings: ScoredFinding[],
+): Array<Progress & { skillId: string; updatedAt: Date }> {
+  const perSkill = new Map<string, Map<string, { scores: number[]; at: Date }>>();
+  const sorted = [...findings].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+
+  for (const f of sorted) {
+    if (f.score === null) continue;
+    const sessions = perSkill.get(f.skillId) ?? new Map<string, { scores: number[]; at: Date }>();
+    const entry = sessions.get(f.sessionId) ?? { scores: [], at: f.createdAt };
+    entry.scores.push(f.score);
+    entry.at = f.createdAt;
+    sessions.set(f.sessionId, entry);
+    perSkill.set(f.skillId, sessions);
+  }
+
+  return [...perSkill].map(([skillId, sessions]) => {
+    let progress: Progress | null = null;
+    let updatedAt = new Date(0);
+    for (const { scores, at } of sessions.values()) {
+      progress = updateProgress(progress, scores.reduce((a, b) => a + b, 0) / scores.length);
+      if (at > updatedAt) updatedAt = at;
+    }
+    return { skillId, updatedAt, ...(progress as Progress) };
+  });
+}
+
 /** Ein Satz zum Stand, oder die ausdrückliche Aussage, dass die Daten fehlen. */
 export function describeProgress(skillName: string, p: Progress): string {
   if (p.confidence === "insufficient" || p.estimate === null) {

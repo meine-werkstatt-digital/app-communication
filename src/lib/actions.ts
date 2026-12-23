@@ -4,6 +4,7 @@ import { and, asc, desc, eq, gte, inArray, isNull, lt } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
+import { rebuildSkillProgress } from "./evaluation-job";
 import { id } from "./id";
 import { cutoffDate, DEFAULT_RETENTION_DAYS } from "./retention";
 import {
@@ -218,6 +219,8 @@ export async function startReplay(formData: FormData) {
   await database
     .delete(schema.evaluationJobs)
     .where(eq(schema.evaluationJobs.sessionId, sessionId));
+  // Die verworfene Bewertung darf im Fortschritt nicht weiterzaehlen.
+  await rebuildSkillProgress();
 
   redirect(`/train/${sessionId}?replayFrom=${fromTurn}`);
 }

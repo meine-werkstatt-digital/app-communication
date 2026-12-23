@@ -16,9 +16,9 @@ ungeduldig werden lässt. Das lässt sich ohne bezahlten Key nicht prüfen.
 
 | Prüfung | Vorher | Nachher |
 |---|---|---|
-| Unit-Tests | 242 von 242 | 250 von 250 |
+| Unit-Tests | 242 von 242 | 252 von 252 |
 | Browsertests (`e2e`) | 29 von 29 | 33 von 33 |
-| Gesprächsweg (`e2e:gespraech`) | 14 von 14 | 14 von 14 |
+| Gesprächsweg (`e2e:gespraech`) | 14 von 14 | 15 von 15 |
 | `knowledge/validate.py` | ohne Fehler | ohne Fehler |
 | Typprüfung und Build | ohne Fehler | ohne Fehler |
 
@@ -66,11 +66,18 @@ Roadmap führte sie noch als offen.
 **Wichtig beim nächsten Update einer vorhandenen Datenbank:** einmal
 `npm run seed` ausführen, sonst fehlt die neue Spalte.
 
+## Nachbesserung
+
+- **Replay zählte doppelt.** Der Fortschritt wird jetzt aus den vorhandenen
+  Bewertungen neu berechnet. Ein Test im Gesprächsweg verhindert den Rückfall.
+- **Automatische Prüfung bei GitHub** (`.github/workflows/ci.yml`): läuft bei
+  jedem Push und Pull Request gegen `main`, ohne Keys und ohne Kosten. Die Datei
+  liegt in einem Ordner mit Punkt, weil GitHub das so verlangt.
+
 ## Offen
 
 1. **Replay entfernt die Bewertung.** Danach gilt der Tagesschritt „Feedback und
-   ein Replay“ wieder als offen. Wird neu bewertet, zählt dasselbe Gespräch
-   beim Fortschritt doppelt (im Code gesehen).
+   ein Replay“ wieder als offen. Das Doppelzählen beim Fortschritt ist behoben.
 2. **Löschsperre lässt sich umgehen** (im Code gesehen, nicht getestet): Text
    markieren und überschreiben oder ausschneiden.
 3. **11 Paketwarnungen bleiben** (3 kritisch, 1 hoch, 7 mittel). Sie brauchen

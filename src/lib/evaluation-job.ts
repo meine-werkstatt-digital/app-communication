@@ -14,7 +14,7 @@ import { asc, desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { evaluateSession } from "@/engine/evaluation";
 import { id as newId } from "@/lib/id";
-import { updateProgress } from "@/lib/progress";
+import { progressFromEvaluations } from "@/lib/progress";
 
 /**
  * Ab wann ein laufender Auftrag als abgebrochen gilt.
@@ -207,7 +207,7 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
       );
     }
 
-    await writeSkillProgress(findings.map((f) => ({ skillId: f.skill_id, score: f.score })));
+    await rebuildSkillProgress();
 
     if (!session.endedAt) {
       await database
@@ -290,41 +290,16 @@ export function scrub(text: string): string {
 }
 
 /**
- * Schreibt den Fortschritt pro Fähigkeit fort. Laufender Mittelwert, damit
- * ein einzelnes Gespräch den Stand nicht kippt.
+ * Berechnet den Fortschritt aller Fähigkeiten neu. Aufzurufen, wann immer
+ * Bewertungen dazukommen oder verworfen werden.
  */
-async function writeSkillProgress(scores: Array<{ skillId: string; score: number }>) {
-  const database = db();
-  for (const { skillId, score } of scores) {
-    const existing = await database.query.skillProgress.findFirst({
-      where: eq(schema.skillProgress.skillId, skillId),
-    });
-
-    const next = updateProgress(
-      existing
-        ? { dataPoints: existing.dataPoints, estimate: existing.estimate, confidence: "insufficient" }
-        : null,
-      score,
-    );
-
-    if (existing) {
-      await database
-        .update(schema.skillProgress)
-        .set({
-          dataPoints: next.dataPoints,
-          estimate: next.estimate,
-          confidence: next.confidence,
-          updatedAt: new Date(),
-        })
-        .where(eq(schema.skillProgress.id, existing.id));
-    } else {
-      await database.insert(schema.skillProgress).values({
-        id: newId("prg"),
-        skillId,
-        dataPoints: next.dataPoints,
-        estimate: next.estimate,
-        confidence: next.confidence,
-      });
+export async function rebuildSkillProgress(): Promise<void> {
+  await db().transaction(async (tx) => {
+    const findings = await tx.select().from(schema.evaluations);
+    const rows = progressFromEvaluations(findings);
+    await tx.delete(schema.skillProgress);
+    if (rows.length) {
+      await tx.insert(schema.skillProgress).values(rows.map((r) => ({ id: newId("prg"), ...r })));
     }
-  }
+  });
 }

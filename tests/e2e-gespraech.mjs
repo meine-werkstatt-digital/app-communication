@@ -210,6 +210,33 @@ await step("Der Verbrauch wird ausgewiesen", async () => {
   }
 });
 
+await step("Replay und neue Bewertung zählen das Gespräch nicht doppelt", async () => {
+  const sessionId = sessionUrl.split("/train/")[1].split(/[/?]/)[0];
+  const stand = async () => {
+    const daten = await (await page.request.get(`${BASE}/api/export`)).json();
+    return daten.progress.map((p) => `${p.skillId}:${p.dataPoints}`).sort().join(" ");
+  };
+
+  const vorher = await stand();
+  if (!vorher) throw new Error("Kein Fortschritt nach der ersten Bewertung");
+
+  await page.goto(`${sessionUrl}/feedback`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /neu spielen/ }).first().click();
+  await page.waitForURL(/replayFrom/);
+
+  // Mit dem Verwerfen der Bewertung muss auch ihr Anteil am Fortschritt weg sein.
+  const dazwischen = await stand();
+  if (dazwischen !== "") throw new Error(`Verworfene Bewertung zählt noch: ${dazwischen}`);
+
+  for (const beitrag of BEITRAEGE.slice(0, 3)) await sendeBeitrag(beitrag);
+  await page.goto(`${BASE}/train/${sessionId}/feedback`, { waitUntil: "networkidle" });
+  await page.click('button:has-text("Gespräch auswerten")');
+  await page.waitForSelector(".quote", { timeout: 60000 });
+
+  const nachher = await stand();
+  if (nachher !== vorher) throw new Error(`Vorher ${vorher}, nach Replay ${nachher}`);
+});
+
 await step("Raeumt die eigenen Testdaten wieder ab", async () => {
   // Sonst sieht der naechste Testlauf einen bewerteten Fortschritt und die
   // Pruefung "noch keine Datenbasis" schlaegt aus dem falschen Grund fehl.
