@@ -70,7 +70,7 @@ scenarios:
     situation: >
       Nach der Vorstellungsrunde. Du hast dir jemanden vorgenommen, dessen
       Kundschaft zu deiner passt. Etwa zehn Minuten, alle sind im Netzwerkmodus.
-    goal: Herausfinden, ob und wie ihr euch gegenseitig empfehlen koennt.
+    goal: Herausfinden, ob und wie ihr euch gegenseitig empfehlen könnt.
     target_skills: [B1, B2, B4]
     persona_ids: [per_obermeister_status, per_shk_verbrannt]
 

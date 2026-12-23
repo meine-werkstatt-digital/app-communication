@@ -32,6 +32,8 @@ Datenbank, nicht die Anwendung. Next.js braucht zusätzlich einen eigenen Host.
 
 ## Loslegen
 
+Ohne Vorkenntnisse: [`LOKAL-STARTEN.md`](LOKAL-STARTEN.md).
+
 Voraussetzung ist Node 22 und eine Postgres-Datenbank. Für den Betrieb wird
 eine EU-Region empfohlen (Neon oder Supabase, Frankfurt), lokal geht auch jede
 andere Postgres-Instanz.

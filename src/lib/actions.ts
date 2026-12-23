@@ -133,6 +133,7 @@ export async function createEvent(formData: FormData) {
     type: String(formData.get("type") ?? "unternehmertag"),
     eventDate: new Date(date),
     goal: String(formData.get("goal") ?? "").trim() || null,
+    audience: String(formData.get("audience") ?? "").trim().slice(0, 1000) || null,
   });
 
   revalidatePath("/event");

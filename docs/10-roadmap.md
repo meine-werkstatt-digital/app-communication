@@ -92,7 +92,10 @@ Bewertungsfragen:
 ohne zusätzlichen Dienst und ohne Kosten. Sprechtempo und Füllwörter werden
 ausgewertet, Audio wird nirgends gespeichert. Siehe E30.
 
-Offen: Sprachausgabe der Figur, Pausen innerhalb eines Beitrags (die
+Die Sprachausgabe der Figur ist gebaut, abschaltbar und läuft auf dem Gerät
+(E44).
+
+Offen: Pausen innerhalb eines Beitrags (die
 Spracherkennung liefert Text, keine Zeitstempel pro Wort), und eine serverseitige
 Erkennung als datenschutzfreundlichere Alternative.
 
@@ -101,7 +104,10 @@ Erkennung als datenschutzfreundlichere Alternative.
 Trainings in aufsteigender Schwierigkeit, zwei Missionen für den Tag selbst und
 eine Erinnerungsliste mit Prinzip-Referenzen. Ohne Modellaufruf, siehe E24.
 
-Offen: Zuschnitt anhand der tatsächlichen Veranstaltung oder Teilnehmerliste.
+Zuschnitt anhand eines freiwilligen Freitexts zum Teilnehmerkreis: gebaut, als
+Stichwortregel ohne Modellaufruf. Die Zuordnung ist eine Annahme.
+
+Offen: Einlesen einer Teilnehmerliste.
 
 ### Trainingswelt 2: Dating und Social
 **Gebaut.** 11 Szenarien, 7 Personas, 5 Bewertungskriterien, 7 Missionen.

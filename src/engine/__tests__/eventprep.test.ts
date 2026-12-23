@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysUntil, describeTiming, planEvent, type ScenarioLike } from "@/lib/eventprep";
+import { daysUntil, describeTiming, planEvent, readAudience, type ScenarioLike } from "@/lib/eventprep";
 
 const sc = (id: string, targetSkills: string[], difficulty: number): ScenarioLike => ({
   id,
@@ -85,5 +85,26 @@ describe("daysUntil und describeTiming", () => {
     expect(describeTiming(5)).toContain("verteilt");
     expect(describeTiming(30)).toContain("früh");
     expect(describeTiming(-1)).toContain("zurück");
+  });
+});
+
+describe("Freitext zum Teilnehmerkreis", () => {
+  const plan = (audience?: string) =>
+    planEvent({ type: "unternehmertag", scenarios: SCENARIOS, missionTemplates: MISSIONS, audience });
+
+  it("ändert ohne Text und ohne Treffer nichts", () => {
+    expect(plan("")).toEqual(plan());
+    expect(plan("Sommerfest mit Grill")).toEqual(plan());
+  });
+
+  it("zieht passende Fähigkeiten nach vorn und sagt, was erkannt wurde", () => {
+    const p = plan("Inhaber aus dem Handwerk");
+    expect(p.recognized).toEqual(["Entscheider", "Handwerksbetriebe"]);
+    expect(p.focusSkills.slice(0, 2)).toEqual(["B3", "B5"]);
+    expect(p.trainings.map((t) => t.id)).toContain("positionierung");
+  });
+
+  it("hält Aufbau nicht für ein Bauunternehmen", () => {
+    expect(readAudience("Aufbau und Abbau").labels).toEqual([]);
   });
 });

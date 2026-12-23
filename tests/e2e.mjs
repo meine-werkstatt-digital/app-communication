@@ -241,6 +241,26 @@ await step("Dashboard zeigt die anstehende Veranstaltung", async () => {
   if (!text.includes("Ostdeutscher Unternehmertag")) throw new Error("Titel fehlt");
 });
 
+await step("Teilnehmerkreis steuert die Vorbereitung sichtbar", async () => {
+  await page.goto(`${BASE}/event`, { waitUntil: "networkidle" });
+  const form = page.locator("form").last();
+  await form.locator('input[name="title"]').fill("Innungsabend");
+  await form.locator('input[name="eventDate"]').fill(new Date(Date.now() + 86400000).toISOString().slice(0, 10));
+  await form.locator('textarea[name="audience"]').fill("Inhaber aus dem Handwerk");
+  await form.locator('button[type="submit"]').click();
+  await page.getByText("Daraus berücksichtigt: Entscheider, Handwerksbetriebe.").waitFor();
+});
+
+await step("Persona-Prüfung bleibt im Browser erhalten", async () => {
+  await page.goto(`${BASE}/personas`, { waitUntil: "networkidle" });
+  const radios = page.getByRole("radio", { name: "anders" });
+  if ((await radios.count()) !== 8) throw new Error(`Figuren: ${await radios.count()}`);
+  await radios.first().check();
+  await page.reload({ waitUntil: "networkidle" });
+  const text = await page.getByLabel("Ergebnis als Text").inputValue();
+  if (!text.includes("anders") || !text.includes("offen")) throw new Error("Stand verloren");
+});
+
 await step("Nicht gewinnbare Szenarien sind sichtbar", async () => {
   await page.goto(`${BASE}/train`, { waitUntil: "networkidle" });
   const count = await page.locator("text=nicht gewinnbar").count();
