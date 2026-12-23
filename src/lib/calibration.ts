@@ -30,7 +30,12 @@ const MIN_FOR_LOW = 3;
 const MIN_FOR_MEDIUM = 8;
 
 export function summarise(rows: CalibrationRow[]): CalibrationSummary {
-  const resolved = rows.filter((r) => r.resolvedAt !== null);
+  // Eine uebersprungene Mission hat keine Realitaet: weder Befuerchtung noch
+  // Unannehmlichkeit. Sie zaehlt nicht, sonst sieht "nicht gemacht" aus wie
+  // "Befuerchtung nicht eingetreten".
+  const resolved = rows.filter(
+    (r) => r.resolvedAt !== null && (r.fearMaterialized !== null || r.actualDiscomfort !== null),
+  );
 
   const gaps = resolved
     .filter((r) => r.predictedDiscomfort !== null && r.actualDiscomfort !== null)
@@ -65,7 +70,7 @@ export function summarise(rows: CalibrationRow[]): CalibrationSummary {
  */
 export function describe(s: CalibrationSummary): string {
   if (s.confidence === "insufficient") {
-    return `Für eine Aussage über deine Kalibrierung reichen ${s.resolved} aufgelöste Missionen nicht. Ab ${MIN_FOR_LOW} sage ich etwas dazu.`;
+    return `Für eine Aussage über deine Kalibrierung reichen ${s.resolved === 1 ? "1 aufgelöste Mission" : `${s.resolved} aufgelöste Missionen`} nicht. Ab ${MIN_FOR_LOW} sage ich etwas dazu.`;
   }
 
   const parts: string[] = [];

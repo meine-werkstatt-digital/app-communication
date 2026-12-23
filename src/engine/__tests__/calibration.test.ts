@@ -33,3 +33,19 @@ describe("summarise", () => {
     expect(s.fearRate).toBeCloseTo(0.25);
   });
 });
+
+describe("übersprungene Missionen", () => {
+  it("zählen weder als Fall noch als nicht eingetretene Befürchtung", () => {
+    const summary = summarise([
+      {
+        predictedRejectionPct: 50,
+        predictedDiscomfort: 8,
+        actualDiscomfort: null,
+        fearMaterialized: null,
+        resolvedAt: new Date(),
+      },
+    ]);
+    expect(summary.resolved).toBe(0);
+    expect(summary.fearRate).toBeNull();
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { machineFindings, quoteIsGenuine } from "../evaluation";
+import { machineFindings, quoteIsGenuine, withValidReplay } from "../evaluation";
 import type { Turn } from "../metrics";
 
 const t = (speaker: "user" | "persona", content: string): Turn => ({ speaker, content });
@@ -64,5 +64,29 @@ describe("quoteIsGenuine", () => {
 
   it("verwirft ein leeres Zitat", () => {
     expect(quoteIsGenuine("   ", turns)).toBe(false);
+  });
+});
+
+describe("Replay-Punkt", () => {
+  const turns = [
+    { speaker: "user" as const, content: "Hallo" },
+    { speaker: "persona" as const, content: "Tag" },
+  ];
+  const finding = (replay_from_turn: number | null) => ({
+    skill_id: "M1",
+    principle_id: "P1",
+    observation: "x",
+    quote: "Hallo",
+    next_step: "y",
+    confidence: "low" as const,
+    score: 5,
+    replay_from_turn,
+  });
+
+  it("bleibt nur, wenn er auf einen eigenen Beitrag zeigt", () => {
+    expect(withValidReplay(finding(0), turns).replay_from_turn).toBe(0);
+    expect(withValidReplay(finding(1), turns).replay_from_turn).toBeNull();
+    expect(withValidReplay(finding(9), turns).replay_from_turn).toBeNull();
+    expect(withValidReplay(finding(-1), turns).replay_from_turn).toBeNull();
   });
 });

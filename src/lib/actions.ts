@@ -58,18 +58,20 @@ export async function resolveMission(formData: FormData) {
   const missionId = String(formData.get("missionId"));
   await assertOwnMission(missionId);
   const database = db();
+  const status = String(formData.get("status") ?? "done");
+  const skipped = status === "skipped";
 
   await database
     .update(schema.missions)
-    .set({ status: String(formData.get("status") ?? "done") })
+    .set({ status })
     .where(eq(schema.missions.id, missionId));
 
   await database
     .update(schema.missionCalibrations)
     .set({
       actualOutcome: String(formData.get("actualOutcome") ?? "").trim() || null,
-      actualDiscomfort: numberOrNull(formData.get("actualDiscomfort")),
-      fearMaterialized: formData.get("fearMaterialized") === "ja",
+      actualDiscomfort: skipped ? null : numberOrNull(formData.get("actualDiscomfort")),
+      fearMaterialized: skipped ? null : formData.get("fearMaterialized") === "ja",
       resolvedAt: new Date(),
     })
     .where(eq(schema.missionCalibrations.missionId, missionId));

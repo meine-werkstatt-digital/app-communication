@@ -56,7 +56,7 @@ export default async function MissionsPage() {
               {new Date(m.createdAt).toLocaleDateString("de-DE")}
             </p>
             <p>{m.action}</p>
-            {cal && (
+            {cal && m.status === "done" && (
               <p className="muted">
                 Erwartet: {cal.predictedDiscomfort ?? "?"} / Erlebt:{" "}
                 {cal.actualDiscomfort ?? "?"} ·{" "}

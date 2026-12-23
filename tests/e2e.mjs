@@ -137,6 +137,26 @@ await step("Mission auflösen schreibt die Realität", async () => {
   }
 });
 
+await step("Nicht gemachte Mission zählt nicht als ausgebliebene Befürchtung", async () => {
+  await page.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
+  await page.fill("#trigger", "ich den Raum betrete");
+  await page.fill("#location", "Testhalle");
+  await page.fill("#action", "spreche ich eine Person an");
+  await page.click('button:has-text("Mission speichern")');
+  await page.getByText("Offen (1)").waitFor();
+  await page.fill('input[name="actualOutcome"]', "nicht gemacht");
+  await page.selectOption('select[name="status"]', "skipped");
+  await page.click('button:has-text("Auflösen")');
+  await page.getByText("Abgeschlossen (2)").waitFor();
+  // Nur die Karte unter "Abgeschlossen": genau dieser Absatz, ohne Formular.
+  const card = page.locator("div.card").filter({
+    has: page.getByText("spreche ich eine Person an", { exact: true }),
+  });
+  if ((await card.textContent()).includes("Befürchtung")) {
+    throw new Error("Übersprungene Mission zeigt ein Ergebnis");
+  }
+});
+
 await step("Kalibrierung nennt Unsicherheit statt Trend", async () => {
   await page.goto(BASE, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
@@ -350,6 +370,37 @@ await step("Sprachausgabe lässt sich umschalten und bleibt auf dem Gerät", asy
   await vorlesen.uncheck();
 });
 
+await step("Erneutes Sprechen hängt an statt zu überschreiben", async () => {
+  // Nachgebaute Spracherkennung: jeder Start liefert einen festen Satz.
+  const voicePage = await browser.newPage();
+  await voicePage.addInitScript(() => {
+    let n = 0;
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      start() {
+        const text = `Satz ${++n}.`;
+        setTimeout(() => {
+          this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal: true })] });
+          this.onend?.();
+        }, 50);
+      }
+      stop() {}
+      abort() {}
+    };
+  });
+  try {
+    await voicePage.goto(page.url(), { waitUntil: "networkidle" });
+    await voicePage.getByLabel("Sprechen statt tippen").check();
+    for (let i = 0; i < 2; i++) {
+      await voicePage.getByRole("button", { name: "Sprechen", exact: true }).click();
+      await voicePage.waitForTimeout(300);
+    }
+    const value = await voicePage.locator("textarea").inputValue();
+    if (value !== "Satz 1. Satz 2.") throw new Error(`Feld enthält: ${value}`);
+  } finally {
+    await voicePage.close();
+  }
+});
+
 await step("Fehlender API-Key wird verständlich gemeldet", async () => {
   // Mit Key greift stattdessen smoke.ts. Welcher Anbieter laeuft, entscheidet
   // die Umgebung, deshalb wird hier kein bestimmter Variablenname erwartet.
@@ -359,6 +410,9 @@ await step("Fehlender API-Key wird verständlich gemeldet", async () => {
   await page.waitForTimeout(2500);
   const text = await page.textContent("main");
   if (!/API-Key|API_KEY/.test(text)) throw new Error("Kein verständlicher Hinweis");
+  if (!(await page.locator("textarea").inputValue()).includes("Ganz schön voll")) {
+    throw new Error("Abgelehnter Beitrag ist aus dem Feld verschwunden");
+  }
 });
 
 // Bewusst als letzter Schritt: er raeumt die Daten der vorherigen Schritte ab.

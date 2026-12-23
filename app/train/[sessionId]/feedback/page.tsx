@@ -4,6 +4,7 @@ import { db, schema } from "@/db";
 import { computeMetrics } from "@/engine/metrics";
 import { analyseSpeech, describeSpeech } from "@/lib/speech";
 import { startReplay } from "@/lib/actions";
+import { confidenceLabel } from "@/lib/labels";
 import { jobState } from "@/lib/evaluation-job";
 import { RunEvaluation } from "./client";
 
@@ -165,7 +166,7 @@ export default async function FeedbackPage({
               <summary>Zahlenwert anzeigen</summary>
               <p className="muted">
                 {f.score !== null ? `${f.score.toFixed(1)} von 10` : "kein Wert"} · Sicherheit:{" "}
-                {f.confidence} · Basis: dieses eine Gespräch mit {userTurns} eigenen Beiträgen,
+                {confidenceLabel(f.confidence)} · Basis: dieses eine Gespräch mit {userTurns} eigenen Beiträgen,
                 {userTurns < 8 ? " wenig belastbar." : " eingeschränkt belastbar."}
               </p>
             </details>

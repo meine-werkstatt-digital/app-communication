@@ -107,6 +107,10 @@ export function Chat({
 
       if (!res.ok || !res.body) {
         setError(await res.text());
+        // Abgelehnt heisst: nichts wurde gespeichert. Der Text gehoert zurueck
+        // ins Feld, sonst ist er weg, und loeschen und neu tippen geht nicht.
+        setTurns((prev) => prev.slice(0, -1));
+        setDraft(message);
         // 409 heisst: dieses Gespraech nimmt nichts mehr an, weil es beendet
         // oder am Laengenlimit ist. Dann gehoert der Weg zum Feedback her.
         if (res.status === 409) setFinished(true);
@@ -159,9 +163,11 @@ export function Chat({
       return;
     }
     setError(null);
-    setDraft("");
+    // Die Erkennung endet bei Sprechpausen von selbst. Ein neuer Start haengt
+    // an, sonst waere Gesagtes zuruecknehmbar.
+    const before = draft.trim();
     listener.current = listen({
-      onText: (text) => setDraft(text),
+      onText: (text) => setDraft(before ? `${before} ${text}` : text),
       onError: (message) => {
         setError(message);
         setListening(false);
