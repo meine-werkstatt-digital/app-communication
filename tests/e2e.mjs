@@ -776,6 +776,9 @@ await step("Doppelte Schriftgröße: Text wächst mit, nichts läuft über", asy
         ["", "train", "event", "missions", "reflect", "daten", "personas", "offline.html"].map(async (pfad) => {
           const p = await gross.newPage({ viewport: { width, height: 800 } });
           await p.goto(`${BASE}/${pfad}`, { waitUntil: "networkidle" });
+          // Jedes Gerät hat eine andere Schriftart. Diese hier ist breiter als üblich,
+          // und nicht jeder Browser kann deutsche Silben trennen.
+          await p.addStyleTag({ content: "* { letter-spacing: 0.09em !important; hyphens: none !important }" });
           const { schrift, ueber } = await p.evaluate(() => ({
             schrift: getComputedStyle(document.body).fontSize,
             ueber: document.documentElement.scrollWidth - innerWidth,

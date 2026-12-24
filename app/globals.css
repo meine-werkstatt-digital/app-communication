@@ -39,7 +39,8 @@ body {
   color: var(--text);
   font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Lange Wörter ohne Leerzeichen dürfen die Seite nicht breiter machen. */
-  overflow-wrap: break-word;
+  /* anywhere statt break-word: sonst drücken lange Wörter Flexzeilen auseinander. */
+  overflow-wrap: anywhere;
   /* Nur lange Wörter trennen. */
   hyphens: auto;
   hyphenate-limit-chars: 12 4 4;
@@ -139,6 +140,8 @@ button.secondary, .button.secondary {
 
 label { display: block; font-size: 0.875rem; color: var(--muted); margin: 12px 0 4px; }
 input, textarea, select {
+  min-width: 0;
+  max-width: 100%;
   font: inherit; width: 100%;
   background: var(--bg); color: var(--text);
   border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
@@ -146,7 +149,7 @@ input, textarea, select {
 }
 textarea { min-height: 4.625rem; resize: vertical; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; }
-.row > * { flex: 1 1 10rem; }
+.row > * { flex: 1 1 10rem; min-width: 0; }
 
 /* Gespräch */
 .chat { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }

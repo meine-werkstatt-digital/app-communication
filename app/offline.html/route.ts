@@ -35,7 +35,7 @@ export function GET() {
         :root { --bg: #161513; --panel: #1f1e1b; --text: #eceae6; --leise: #9d968b; --rand: #34322d; --knopf: #7fb8a4; --aufknopf: #161513; }
       }
       * { box-sizing: border-box; }
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text); padding: 24px; font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text); padding: 24px; font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere; hyphens: auto; }
       main { max-width: 32rem; width: 100%; }
       h1 { font-size: 1.25rem; letter-spacing: -0.01em; }
       h2 { font-size: 1.0625rem; margin: 0 0 8px; }
