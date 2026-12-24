@@ -10,7 +10,7 @@
 import type { PersonaState } from "@/db/schema";
 import { provider } from "./providers";
 import type { Usage } from "./providers/types";
-import { STATE_TAG_CLOSE, STATE_TAG_OPEN, simulationSystem } from "./prompts";
+import { STATE_TAG_CLOSE, STATE_TAG_OPEN, exitLimits, simulationSystem } from "./prompts";
 
 export type SimTurn = { speaker: "user" | "persona"; content: string };
 
@@ -23,6 +23,8 @@ export type SimulationContext = {
   scenarioSituation: string;
   isWinnable: boolean;
   exitThreshold: number;
+  /** Womit die Figur ins Gespräch gegangen ist, siehe exitLimits. */
+  initialState: PersonaState;
   state: PersonaState;
 };
 
@@ -144,8 +146,9 @@ export async function runTurn(
     }
   }
 
+  const limits = exitLimits(ctx.exitThreshold, ctx.initialState);
   const belowThreshold =
-    merged.interest <= ctx.exitThreshold || merged.patience <= ctx.exitThreshold;
+    merged.interest <= limits.interest || merged.patience <= limits.patience;
 
   return {
     reply,

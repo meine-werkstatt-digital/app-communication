@@ -15,8 +15,9 @@ function api(): Anthropic {
 }
 
 export function anthropicProvider(): Provider {
-  const simulationModel = process.env.MODEL_SIMULATION ?? DEFAULT_MODEL;
-  const evaluationModel = process.env.MODEL_EVALUATION ?? DEFAULT_MODEL;
+  // || statt ??: in .env.example stehen beide Zeilen leer, und leer heisst Standard.
+  const simulationModel = process.env.MODEL_SIMULATION?.trim() || DEFAULT_MODEL;
+  const evaluationModel = process.env.MODEL_EVALUATION?.trim() || DEFAULT_MODEL;
 
   return {
     id: "anthropic",

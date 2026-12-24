@@ -102,8 +102,9 @@ export function assertUsable(reason: string | undefined, where: string): void {
 }
 
 export function geminiProvider(): Provider {
-  const simulationModel = process.env.MODEL_SIMULATION ?? DEFAULT_SIMULATION;
-  const evaluationModel = process.env.MODEL_EVALUATION ?? DEFAULT_EVALUATION;
+  // || statt ??: in .env.example stehen beide Zeilen leer, und leer heisst Standard.
+  const simulationModel = process.env.MODEL_SIMULATION?.trim() || DEFAULT_SIMULATION;
+  const evaluationModel = process.env.MODEL_EVALUATION?.trim() || DEFAULT_EVALUATION;
 
   return {
     id: "gemini",

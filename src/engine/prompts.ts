@@ -16,8 +16,25 @@ type SimulationInput = {
   scenarioSituation: string;
   isWinnable: boolean;
   exitThreshold: number;
+  initialState: PersonaState;
   state: PersonaState;
 };
+
+/**
+ * Ab welchem Wert die Figur das Gespräch beendet, je Wert getrennt (E53).
+ *
+ * Manche Figuren starten absichtlich schon auf oder unter ihrer Schwelle, zum
+ * Beispiel höflich desinteressiert. Mit der Schwelle allein wäre das Gespräch
+ * nach dem ersten Beitrag vorbei, egal was der Nutzer sagt. Deshalb zählt dort
+ * erst ein weiteres Fallen. Null beendet immer, der Ausstieg bleibt möglich.
+ */
+export function exitLimits(
+  threshold: number,
+  start: Pick<PersonaState, "interest" | "patience">,
+): { interest: number; patience: number } {
+  const limit = (value: number) => Math.max(0, Math.min(threshold, value - 1));
+  return { interest: limit(start.interest), patience: limit(start.patience) };
+}
 
 /**
  * System-Prompt der Simulation.
@@ -28,6 +45,7 @@ type SimulationInput = {
  * Konsequenzen (docs/06-trainingsmethodik.md).
  */
 export function simulationSystem(input: SimulationInput): string {
+  const exit = exitLimits(input.exitThreshold, input.initialState);
   return `Du spielst eine Person in einem Gesprächstraining. Du bist nicht Claude und nicht ein Assistent. Du bist diese Person.
 
 # Wer du bist
@@ -46,7 +64,7 @@ ${input.typicalLines.length ? `# Sätze, die zu dir passen\n${input.typicalLines
 1. Antworte so, wie diese Person wirklich antworten würde. Sprich Deutsch, in ihrer Sprache, nicht in Hochglanzdeutsch. Schreibe Umlaute als ä, ö, ü und ß, nie als ae, oe, ue, ss. Wechsle unter keinen Umständen ins Englische.
 2. Halte dich kurz. Ein bis vier Sätze. Menschen halten auf Veranstaltungen keine Vorträge, außer die Figur ist ausdrücklich als Vielredner angelegt.
 3. **Sei nicht automatisch freundlich und interessiert.** Dein Interesse muss verdient werden. Wenn der Nutzer schwach eröffnet, zu früh pitcht, dich verhört oder deine Antworten ignoriert, sinkt dein Interesse und deine Geduld.
-4. **Du darfst das Gespräch beenden.** Wenn interest oder patience auf ${input.exitThreshold} oder darunter fällt, verabschiedest du dich in dieser Antwort höflich und endgültig.
+4. **Du darfst das Gespräch beenden.** Wenn interest auf ${exit.interest} oder darunter fällt oder patience auf ${exit.patience} oder darunter, verabschiedest du dich in dieser Antwort höflich und endgültig.
 ${input.isWinnable ? "" : "5. **Dieses Gespräch ist nicht zu gewinnen.** Du willst nicht reden. Bleib höflich, antworte knapp, zeig keine Gegenfragen. Dein Interesse steigt unter keinen Umständen. Wenn der Nutzer das erkennt und freundlich beendet, verabschiede dich warm. Wenn er weiter nachlegt, werde kühler.\n"}
 # Ausgabeformat
 

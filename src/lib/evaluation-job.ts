@@ -260,6 +260,12 @@ export function userMessage(error: unknown, was: "bewertung" | "antwort" = "bewe
   if (/quota|rate.?limit|429|RESOURCE_EXHAUSTED/i.test(raw)) {
     return "Das Kontingent beim Anbieter ist erschöpft. Später erneut versuchen.";
   }
+  if (/\b50[0234]\b|UNAVAILABLE|overloaded/i.test(raw)) {
+    return "Der AI-Anbieter ist gerade überlastet oder gestört. In ein paar Minuten noch einmal versuchen.";
+  }
+  if (/fetch failed|ECONN|ENOTFOUND|ETIMEDOUT|terminated|socket/i.test(raw)) {
+    return "Der AI-Anbieter ist gerade nicht erreichbar. Gleich noch einmal versuchen.";
+  }
   if (/zurückgehalten|zurueckgehalten|SAFETY|PROHIBITED/i.test(raw)) {
     return was === "antwort"
       ? "Das Modell hat die Antwort zurückgehalten. Formuliere den Beitrag anders."

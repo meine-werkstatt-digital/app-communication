@@ -5,9 +5,10 @@
  * ein falsch gesetzter Anbieter im Deployment, oder eine Figur, die dem
  * Sicherheitsfilter zu unangenehm wird. Beides ohne Netz prüfbar.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveProviderId } from "../providers";
-import { assertUsable } from "../providers/gemini";
+import { anthropicProvider } from "../providers/anthropic";
+import { assertUsable, geminiProvider } from "../providers/gemini";
 import { ModelRefusedError } from "../providers/types";
 
 describe("resolveProviderId", () => {
@@ -94,5 +95,22 @@ describe("assertUsable", () => {
     for (const reason of ["RECITATION", "BLOCKLIST", "SPII", "IMAGE_SAFETY"]) {
       expect(() => assertUsable(reason, "Simulation")).toThrow(ModelRefusedError);
     }
+  });
+});
+
+describe("Modellnamen aus der Umgebung", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    ["gemini", geminiProvider],
+    ["anthropic", anthropicProvider],
+  ])("nimmt bei %s den Standard, wenn die Variable leer aus .env.example stammt", (_id, bauen) => {
+    vi.stubEnv("GEMINI_API_KEY", "nur-test");
+    vi.stubEnv("ANTHROPIC_API_KEY", "nur-test");
+    vi.stubEnv("MODEL_SIMULATION", "");
+    vi.stubEnv("MODEL_EVALUATION", " ");
+    const anbieter = bauen();
+    expect(anbieter.simulationModel).not.toBe("");
+    expect(anbieter.evaluationModel.trim()).not.toBe("");
   });
 });

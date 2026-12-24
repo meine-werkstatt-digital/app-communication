@@ -132,6 +132,7 @@ async function main() {
           scenarioSituation: scenario!.situation,
           isWinnable: scenario!.isWinnable,
           exitThreshold: persona!.exitThreshold,
+          initialState: persona!.initialState,
           state,
         },
         turns,

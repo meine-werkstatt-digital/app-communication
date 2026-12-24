@@ -188,15 +188,15 @@ danach aussieht.
 
 ```bash
 npx tsc --noEmit
-npm test                        # 242 Unit-Tests
+npm test                        # 329 Unit-Tests
 python3 knowledge/validate.py
 npm run build
 
 npm start &                     # ohne API-Key
-npm run e2e                     # 29 Browsertests
+npm run e2e                     # 43 Browsertests
 
 AI_PROVIDER=fake npm start &
-npm run e2e:gespraech           # 14 Tests, der ganze Gesprächsweg
+npm run e2e:gespraech           # 27 Tests, der ganze Gesprächsweg
 ```
 
 Die beiden Browsersuiten brauchen verschiedene Server: `e2e` prüft unter

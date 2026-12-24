@@ -130,6 +130,7 @@ export async function POST(
             scenarioSituation: scenario.situation,
             isWinnable: scenario.isWinnable,
             exitThreshold: persona.exitThreshold,
+            initialState: persona.initialState,
             state: lastState,
           },
           history,

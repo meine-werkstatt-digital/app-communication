@@ -137,3 +137,10 @@ describe("userMessage für einen Gesprächszug", () => {
     expect(userMessage(new Error("SAFETY"), "antwort")).toMatch(/Formuliere den Beitrag anders/);
   });
 });
+
+describe("userMessage bei gestörtem Anbieter", () => {
+  it("übersetzt Überlastung und fehlende Verbindung", () => {
+    expect(userMessage(new Error('{"error":{"code":503,"status":"UNAVAILABLE"}}'))).toMatch(/überlastet/);
+    expect(userMessage(new Error("fetch failed"))).toMatch(/nicht erreichbar/);
+  });
+});

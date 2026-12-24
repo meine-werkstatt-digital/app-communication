@@ -796,6 +796,47 @@ Im sichtbaren Text steht keine Zahl, die Datenbasis ist aufklappbar (E14).
 
 ---
 
+### E51: Der Tag ist ein deutscher Tag, und ohne Netz gibt es trotzdem eine Übung. **entschieden**
+Der Server läuft in der Cloud meist auf UTC. Der Tagesplan sprang dadurch erst
+nachts um eins oder zwei auf den neuen Tag um, und Uhrzeiten waren verschoben.
+Alle Datumsangaben rechnen jetzt fest mit `Europe/Berlin` (`src/lib/zeit.ts`).
+
+**Installation:** Manifest, Symbole, Service Worker und Offline-Seite sind ohne
+Zugangscode abrufbar. Der Browser holt sie ohne Cookie, und mit der Sperre davor
+ließ sich die App nicht installieren. Sie enthalten nichts Persönliches.
+
+**Offline:** Die Offline-Seite zeigt die Aufwärmübungen aus der Wissensbasis.
+Gespräche brauchen weiterhin Netz (E32 bleibt).
+
+---
+
+### E52: Ein Beitrag hat höchstens 2000 Zeichen. **entschieden**
+E45 begrenzt die Zahl der Beiträge, aber nicht ihre Länge. Ein versehentlich
+eingefügter langer Text wäre bei jedem weiteren Zug erneut mitgeschickt worden.
+Die Zahl ist eine Setzung, nicht belegt. Im echten Gespräch wäre ein Beitrag
+dieser Länge ein Vortrag.
+
+**Fehlgeschlagener Zug:** Kommt keine Antwort, wird auch der eigene Beitrag
+nicht gespeichert. Der Text steht wieder im Feld.
+
+---
+
+### E53: Wer schon an der Schwelle startet, geht erst, wenn der Wert weiter fällt. **entschieden**
+Vier von 17 Figuren starten auf oder unter ihrer Ausstiegsschwelle, etwa die
+höflich Desinteressierte. Das Gespräch endete damit nach dem ersten Beitrag,
+solange der Wert nicht sofort stieg. Ab zwei Beiträgen wird bewertet, also gab
+es dann auch kein Feedback.
+
+**Regel:** Die Grenze gilt je Wert. Sie ist die Schwelle der Figur oder ein
+Punkt unter ihrem Startwert, je nachdem, was niedriger ist. Code und Prompt
+nutzen dieselbe Funktion (`exitLimits`). Der Ausstieg bleibt möglich: bei null
+geht jede Figur, und sie darf sich weiterhin selbst verabschieden.
+
+Die Werte der Figuren sind unverändert. Ob ein echtes Modell die Grenze gut
+trifft, zeigt erst `npm run smoke`.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)
