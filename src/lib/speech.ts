@@ -79,7 +79,9 @@ export function describeSpeech(stats: SpeechStats): string | null {
 
   const parts: string[] = [];
   if (stats.wordsPerMinute !== null) {
-    parts.push(`${Math.round(stats.wordsPerMinute)} Wörter pro Minute`);
+    // Die Dauer laeuft ab dem Ende der Antwort der Figur, nicht ab dem ersten
+    // Wort. Ohne den Zusatz saehe Nachdenken aus wie langsames Sprechen.
+    parts.push(`${Math.round(stats.wordsPerMinute)} Wörter pro Minute, Denkpausen mitgerechnet`);
   }
   if (stats.fillers > 0 && stats.fillerRate !== null) {
     parts.push(

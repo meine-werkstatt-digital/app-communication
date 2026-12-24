@@ -48,7 +48,7 @@ describe("describeSpeech", () => {
     const text = describeSpeech(
       analyseSpeech("Ähm also ich weiß nicht so genau was ich sagen soll ähm", 10000),
     );
-    expect(text).toContain("Wörter pro Minute");
+    expect(text).toContain("Wörter pro Minute, Denkpausen mitgerechnet");
     expect(text).toContain("Füllwörter");
     expect(text).toContain("ähm");
   });

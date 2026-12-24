@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { createReflection, resolveReflectionRead } from "@/lib/actions";
-import { NAME_HINWEIS, nenntNamen } from "@/lib/rolle";
+import { createReflection, deleteReflection, resolveReflectionRead } from "@/lib/actions";
+import { OHNE_NAMEN } from "@/lib/rolle";
+import { DeleteForm, NOT_BLANK, SaveForm } from "../save-form";
 
 /**
  * Reflexionsformular.
@@ -12,26 +12,21 @@ import { NAME_HINWEIS, nenntNamen } from "@/lib/rolle";
  * (docs/07-architektur.md).
  */
 export function CreateReflectionForm() {
-  const [saved, setSaved] = useState(false);
-
-  async function save(formData: FormData) {
-    await createReflection(formData);
-    setSaved(true);
-  }
-
   return (
-    <form action={save} onInput={() => setSaved(false)}>
+    <SaveForm
+      save={createReflection}
+      saved="Gespeichert. Der Eintrag steht unten unter Frühere Notizen."
+      ohneNamen={OHNE_NAMEN.reflexion}
+    >
       <label htmlFor="situation">Situation</label>
-      <input id="situation" name="situation" required placeholder="Messe Leipzig, Kaffeestand" />
+      <input id="situation" name="situation" required pattern={NOT_BLANK} placeholder="Messe Leipzig, Kaffeestand" />
 
       <label htmlFor="personRole">Person (Rolle, kein Name)</label>
       <input
         id="personRole"
         name="personRole"
         required
-        onInput={(e) =>
-          e.currentTarget.setCustomValidity(nenntNamen(e.currentTarget.value) ? NAME_HINWEIS : "")
-        }
+        pattern={NOT_BLANK}
         placeholder="GF Tischlerei, ca. 10 Mitarbeiter"
       />
       <p className="muted">
@@ -60,16 +55,13 @@ export function CreateReflectionForm() {
       <p style={{ marginTop: 16 }}>
         <button type="submit">Speichern</button>
       </p>
-      <p role="status" className="muted">
-        {saved && "Gespeichert. Der Eintrag steht unten unter Frühere Notizen."}
-      </p>
-    </form>
+    </SaveForm>
   );
 }
 
 export function ResolveReadForm({ reflectionId }: { reflectionId: string }) {
   return (
-    <form action={resolveReflectionRead}>
+    <SaveForm save={resolveReflectionRead}>
       <input type="hidden" name="reflectionId" value={reflectionId} />
       <label htmlFor={`act-${reflectionId}`}>
         Wie interessiert war die Person tatsächlich, 1 bis 10?
@@ -88,6 +80,18 @@ export function ResolveReadForm({ reflectionId }: { reflectionId: string }) {
       <p style={{ marginTop: 12 }}>
         <button type="submit">Nachtragen</button>
       </p>
-    </form>
+    </SaveForm>
+  );
+}
+
+export function DeleteReflectionForm({ reflectionId, title }: { reflectionId: string; title: string }) {
+  return (
+    <DeleteForm
+      remove={deleteReflection}
+      name="reflectionId"
+      id={reflectionId}
+      label="Notiz löschen"
+      title={title}
+    />
   );
 }

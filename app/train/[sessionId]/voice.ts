@@ -46,6 +46,14 @@ export function speechSupported(): boolean {
   return constructor() !== null;
 }
 
+const SPEECH_ERRORS: Record<string, string> = {
+  "not-allowed": "Zugriff auf das Mikrofon wurde abgelehnt.",
+  "service-not-allowed": "Dieser Browser erlaubt die Spracherkennung hier nicht. Schalte auf Tippen um.",
+  "no-speech": "Es war nichts zu hören. Tippe noch einmal auf Sprechen.",
+  "audio-capture": "Es wurde kein Mikrofon gefunden.",
+  network: "Die Spracherkennung braucht Netz und ist gerade nicht erreichbar.",
+};
+
 export type Listener = {
   /** Beendet die Aufnahme, das letzte Ergebnis kommt noch an. */
   stop: () => void;
@@ -85,10 +93,11 @@ export function listen(options: {
   };
 
   recognition.onerror = (event) => {
+    // Selbst abgebrochen, zum Beispiel beim Wechsel in eine andere App.
+    if (event.error === "aborted") return;
     options.onError(
-      event.error === "not-allowed"
-        ? "Zugriff auf das Mikrofon wurde abgelehnt."
-        : `Spracherkennung fehlgeschlagen: ${event.error}`,
+      SPEECH_ERRORS[event.error] ??
+        "Die Spracherkennung ist ausgefallen. Schalte auf Tippen um oder versuche es noch einmal.",
     );
   };
 

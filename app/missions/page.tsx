@@ -1,5 +1,6 @@
 import { asc, desc } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { describeComparison } from "@/lib/calibration";
 import { datum } from "@/lib/zeit";
 import { CreateMissionForm, ResolveMissionForm } from "./forms";
 
@@ -49,7 +50,10 @@ export default async function MissionsPage({
             <strong>Wenn</strong> {m.trigger} <strong>bei</strong> {m.location},{" "}
             <strong>dann</strong> {m.action}
           </p>
-          <ResolveMissionForm missionId={m.id} />
+          <ResolveMissionForm
+            missionId={m.id}
+            predictedFear={calibrations.find((c) => c.missionId === m.id)?.predictedFear ?? null}
+          />
         </div>
       ))}
 
@@ -64,16 +68,13 @@ export default async function MissionsPage({
               {datum(m.createdAt)}
             </p>
             <p>{m.action}</p>
-            {cal && m.status === "done" && (
-              <p className="muted">
-                Erwartet: {cal.predictedDiscomfort ?? "?"} / Erlebt:{" "}
-                {cal.actualDiscomfort ?? "?"} ·{" "}
-                {cal.fearMaterialized ? "Befürchtung eingetreten" : "Befürchtung nicht eingetreten"}
-              </p>
+            {cal && m.status === "done" && describeComparison(cal) && (
+              <p className="muted">{describeComparison(cal)}</p>
             )}
             {cal?.actualOutcome && (
               <p className="muted" style={{ margin: 0 }}>
-                <strong>Was passiert ist:</strong> {cal.actualOutcome}
+                <strong>{m.status === "done" ? "Was passiert ist:" : "Was dazwischen kam:"}</strong>{" "}
+                {cal.actualOutcome}
               </p>
             )}
           </div>

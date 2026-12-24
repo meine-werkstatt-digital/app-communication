@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { describe as describeSummary, summarise, type CalibrationRow } from "@/lib/calibration";
+import { describe as describeSummary, describeComparison, summarise, type CalibrationRow } from "@/lib/calibration";
 
 const row = (p: number | null, a: number | null, fear: boolean | null, resolved = true): CalibrationRow => ({
   predictedRejectionPct: 50,
   predictedDiscomfort: p,
   actualDiscomfort: a,
+  predictedFear: fear === null ? null : "Sie geht weg",
   fearMaterialized: fear,
   resolvedAt: resolved ? new Date() : null,
 });
@@ -41,11 +42,36 @@ describe("übersprungene Missionen", () => {
         predictedRejectionPct: 50,
         predictedDiscomfort: 8,
         actualDiscomfort: null,
+        predictedFear: "Sie geht weg",
         fearMaterialized: null,
         resolvedAt: new Date(),
       },
     ]);
     expect(summary.resolved).toBe(0);
     expect(summary.fearRate).toBeNull();
+  });
+});
+
+describe("Missionen ohne Vorhersage", () => {
+  const ohne: CalibrationRow = {
+    predictedRejectionPct: null,
+    predictedDiscomfort: null,
+    actualDiscomfort: 4,
+    predictedFear: null,
+    fearMaterialized: false,
+    resolvedAt: new Date(),
+  };
+
+  it("zählen nicht als ausgebliebene Befürchtung", () => {
+    const s = summarise([ohne, ohne, ohne, row(5, 5, true)]);
+    expect(s.resolved).toBe(1);
+    expect(s.fearRate).toBe(1);
+  });
+
+  it("zeigen keinen Vergleich, wo es keinen gibt", () => {
+    expect(describeComparison(ohne)).toBe("");
+    expect(describeComparison(row(8, 3, false))).toBe(
+      "Erwartet: 8 / Erlebt: 3 · Befürchtung nicht eingetreten",
+    );
   });
 });

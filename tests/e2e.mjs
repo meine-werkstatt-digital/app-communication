@@ -152,11 +152,20 @@ await step("Mission mit Vorhersage anlegen", async () => {
 await step("Mission auflösen schreibt die Realität", async () => {
   await page.fill('input[name="actualOutcome"]', "Sie hat gelacht, wir haben 10 Minuten geredet");
   await page.fill('input[name="actualDiscomfort"]', "3");
+  // Die Befürchtung steht dabei, und ohne Antwort geht es nicht weiter.
+  const frage = page.getByLabel(/Deine Befürchtung war: „Sie antwortet einsilbig/);
+  if (await frage.evaluate((el) => el.checkValidity())) throw new Error("Antwort ist vorausgefüllt");
+  await frage.selectOption("nein");
   await page.click('button:has-text("Auflösen")');
   await page.waitForTimeout(1200);
   await page.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
   if (!(await page.getByText("Erwartet: 8 / Erlebt: 3").first().isVisible())) {
     throw new Error("Kalibrierung nicht sichtbar");
+  }
+  // Angelegt und am selben Tag erledigt: der Schritt bleibt abgehakt.
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  if (!(await page.innerText("main")).includes("1 heute angelegt")) {
+    throw new Error("Der Tagesplan vergisst die erledigte Mission");
   }
 });
 
@@ -167,7 +176,9 @@ await step("Nicht gemachte Mission zählt nicht als ausgebliebene Befürchtung",
   await page.fill("#action", "spreche ich eine Person an");
   await page.click('button:has-text("Mission speichern")');
   await page.getByText("Offen (1)").waitFor();
-  await page.fill('input[name="actualOutcome"]', "nicht gemacht");
+  if (await page.locator('select[name="fearMaterialized"]').count()) {
+    throw new Error("Frage nach einer Befürchtung, die niemand genannt hat");
+  }
   await page.selectOption('select[name="status"]', "skipped");
   await page.click('button:has-text("Auflösen")');
   await page.getByText("Abgeschlossen (2)").waitFor();
@@ -177,6 +188,51 @@ await step("Nicht gemachte Mission zählt nicht als ausgebliebene Befürchtung",
   });
   if ((await card.textContent()).includes("Befürchtung")) {
     throw new Error("Übersprungene Mission zeigt ein Ergebnis");
+  }
+});
+
+await step("Doppelklick speichert eine Mission nur einmal", async () => {
+  await page.fill("#trigger", "ich an der Kasse stehe");
+  await page.fill("#location", "Kantine");
+  await page.fill("#action", "grüße ich zuerst");
+  await page.dblclick('button:has-text("Mission speichern")');
+  await page.getByText("Gespeichert. Die Mission steht unten").waitFor();
+  await page.waitForTimeout(500);
+  await page.reload({ waitUntil: "networkidle" });
+  if (!(await page.getByText("Offen (1)").isVisible())) throw new Error("Mehr als eine Mission");
+  await page.selectOption('select[name="status"]', "skipped");
+  await page.click('button:has-text("Auflösen")');
+  await page.getByText("Abgeschlossen (3)").waitFor();
+});
+
+await step("Ohne Netz bleibt ein ausgefülltes Formular stehen", async () => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 800 } });
+  const handy = await context.newPage();
+  try {
+    await handy.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+    await handy.fill("#situation", "Funkloch in Halle 3");
+    await handy.fill("#personRole", "Inhaber Bau");
+    await handy.fill("#whatWorked", "Zugehört statt gepitcht");
+    await context.setOffline(true);
+    await handy.click('button:has-text("Speichern")');
+    await handy.getByText("Nicht gespeichert. Deine Eingaben stehen noch hier.").waitFor();
+    if ((await handy.inputValue("#whatWorked")) !== "Zugehört statt gepitcht") throw new Error("Text ist weg");
+    await context.setOffline(false);
+    await handy.click('button:has-text("Speichern")');
+    await handy.getByText("Gespeichert. Der Eintrag steht unten").waitFor();
+    if (await handy.inputValue("#whatWorked")) throw new Error("Formular nicht geleert");
+
+    // Eine einzelne Notiz lässt sich mit Rückfrage wieder löschen.
+    const notiz = handy.getByRole("button", { name: "Notiz löschen: Funkloch in Halle 3" });
+    handy.once("dialog", (d) => d.dismiss());
+    await notiz.click();
+    await handy.waitForTimeout(300);
+    if (!(await notiz.count())) throw new Error("Trotz Abbruch gelöscht");
+    handy.once("dialog", (d) => d.accept());
+    await notiz.click();
+    await notiz.waitFor({ state: "detached" });
+  } finally {
+    await context.close();
   }
 });
 
@@ -303,6 +359,10 @@ await step("Ein Name im Rollenfeld wird abgelehnt", async () => {
   if (await gueltig()) throw new Error("Name wurde angenommen");
   await page.fill("#personRole", "Inhaber Dachdeckerei");
   if (!(await gueltig())) throw new Error("Rolle wurde abgelehnt");
+  await page.fill("#situation", "Kaffee mit Herrn Muster");
+  if (await page.$eval("#situation", (el) => el.checkValidity())) throw new Error("Name in der Situation");
+  await page.fill("#situation", "   ");
+  if (await page.$eval("#situation", (el) => el.checkValidity())) throw new Error("Nur Leerzeichen angenommen");
 });
 
 await step("Alle Seiten passen auf 390 und 360 px", async () => {
@@ -372,7 +432,7 @@ await step("Veranstaltungsvorbereitung schlägt keine Dating-Szenarien vor", asy
 await step("Datenseite zeigt Bestand und Aufbewahrung", async () => {
   await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
-  if (!text.includes("Reflexionen über reale Gespräche")) throw new Error("Kein Bestand");
+  if (!/Reflexion(en)? über reale Gespräche/.test(text)) throw new Error("Kein Bestand");
   if (!text.includes("Aufbewahrung")) throw new Error("Kein Aufbewahrungsabschnitt");
 });
 

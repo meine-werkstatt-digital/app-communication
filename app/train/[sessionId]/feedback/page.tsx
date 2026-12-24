@@ -4,7 +4,7 @@ import { db, schema } from "@/db";
 import { computeMetrics } from "@/engine/metrics";
 import { analyseSpeech, describeSpeech } from "@/lib/speech";
 import { startReplay } from "@/lib/actions";
-import { confidenceLabel, dezimal } from "@/lib/labels";
+import { anzahl, confidenceLabel, dezimal } from "@/lib/labels";
 import { jobState, MIN_USER_TURNS } from "@/lib/evaluation-job";
 import { newAttempt, replayStage, showAlternative } from "@/lib/replay";
 import { ReplayStatus } from "../replay-status";
@@ -64,6 +64,10 @@ export default async function FeedbackPage({
 
   const stage = replayStage(session.replayFromTurn, turns, evaluation.status === "done");
   const attempt = newAttempt(session.replayFromTurn, turns);
+  // Nach der Aufbewahrungsfrist ist der Wortlaut weg, die Bewertung bleibt.
+  // Ohne die Stelle gibt es nichts neu zu spielen.
+  const canReplay = (from: number) =>
+    turns[from]?.turnIndex === from && turns[from].speaker === "user";
   const withAlternative = showAlternative(session.replayFromTurn, turns, findings);
 
   return (
@@ -147,7 +151,7 @@ export default async function FeedbackPage({
               </p>
             )}
 
-            {f.replayFromTurn !== null && (
+            {f.replayFromTurn !== null && canReplay(f.replayFromTurn) && (
               <form action={startReplay}>
                 <p className="muted replay-hint">
                   Replay ersetzt die aktuelle Bewertung dieses Gesprächs. Alles ab Beitrag{" "}
@@ -165,7 +169,8 @@ export default async function FeedbackPage({
               <summary>Zahlenwert anzeigen</summary>
               <p className="muted">
                 {f.score !== null ? `${dezimal(f.score)} von 10` : "kein Wert"} · Sicherheit:{" "}
-                {confidenceLabel(f.confidence)} · Basis: dieses eine Gespräch mit {userTurns} eigenen Beiträgen,
+                {confidenceLabel(f.confidence)} · Basis: dieses eine Gespräch
+                {userTurns > 0 && ` mit ${anzahl(userTurns, "eigenen Beitrag", "eigenen Beiträgen")}`},
                 {userTurns < 8 ? " wenig belastbar." : " eingeschränkt belastbar."}
               </p>
             </details>
@@ -173,7 +178,7 @@ export default async function FeedbackPage({
         ))
       )}
 
-      <details className="card measured">
+      {turns.length > 0 && <details className="card measured">
         <summary>Gemessene Werte</summary>
         <p className="muted">
           Diese Werte sind gerechnet, nicht geschätzt. Sie stammen aus dem Transkript. Die
@@ -218,12 +223,19 @@ export default async function FeedbackPage({
         )}
         {userTurns < 4 && (
           <p className="muted">
-            Nur {userTurns} eigene Beiträge. Für belastbare Aussagen ist das wenig.
+            Nur {anzahl(userTurns, "eigener Beitrag", "eigene Beiträge")}. Für belastbare Aussagen ist das wenig.
           </p>
         )}
-      </details>
+      </details>}
 
       <h2>Transkript</h2>
+      {turns.length === 0 && (
+        <p className="empty">
+          {findings.length > 0
+            ? "Der Wortlaut wurde nach der Aufbewahrungsfrist gelöscht. Die Bewertung bleibt."
+            : "Hier wurde noch nichts gesagt."}
+        </p>
+      )}
       <div className="chat">
         {turns.map((t) => (
           <div className={`bubble ${t.speaker}`} key={t.id}>

@@ -14,6 +14,10 @@ export function confidenceLabel(confidence: string): string {
   return "nicht ausreichend";
 }
 
+export function anzahl(n: number, ein: string, viele: string): string {
+  return `${n} ${n === 1 ? ein : viele}`;
+}
+
 /** Eine Nachkommastelle, mit Komma statt Punkt. */
 export function dezimal(value: number): string {
   return value.toFixed(1).replace(".", ",");

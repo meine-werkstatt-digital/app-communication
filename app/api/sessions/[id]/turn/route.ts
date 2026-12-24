@@ -3,7 +3,7 @@ import { db, schema } from "@/db";
 import { hasApiKey, keyName } from "@/engine/providers";
 import { ownsSession } from "@/lib/access-control";
 import { checkMessage, decideTurn, remainingNotice } from "@/lib/conversation-limits";
-import { userMessage } from "@/lib/evaluation-job";
+import { jobState, userMessage } from "@/lib/evaluation-job";
 import { runTurn } from "@/engine/simulation";
 import { id as newId } from "@/lib/id";
 import type { PersonaState } from "@/db/schema";
@@ -78,6 +78,11 @@ export async function POST(
     Boolean(session.endedAt),
   );
   if (!gate.allow) return new Response(gate.reason, { status: 409 });
+
+  // Sonst wuerde die Bewertung ein Gespraech beenden, das schon weiter ist.
+  if ((await jobState(sessionId)).status === "running") {
+    return new Response("Das Gespräch wird gerade ausgewertet.", { status: 409 });
+  }
 
   // Der Browser sagt, an welcher Stelle er weiterschreibt. Stimmt das nicht, ist
   // der Beitrag nach einem Funkloch schon angekommen oder ein zweites Fenster

@@ -19,4 +19,13 @@ describe("nenntNamen", () => {
       expect(nenntNamen(text), text).toBe(false);
     }
   });
+
+  it("erkennt Namen im Freitext, ohne normale Sätze abzulehnen", () => {
+    for (const text of ["Kaffee mit Herrn Muster", "Gut gelaufen. Frau Beispiel hat gelacht"]) {
+      expect(nenntNamen(text, true), text).toBe(true);
+    }
+    for (const text of ["dass die Frau Interesse zeigt", "Ich habe einer Frau Kaffee geholt"]) {
+      expect(nenntNamen(text, true), text).toBe(false);
+    }
+  });
 });

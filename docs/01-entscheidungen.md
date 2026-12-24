@@ -837,6 +837,27 @@ trifft, zeigt erst `npm run smoke`.
 
 ---
 
+### E54: Formulare verlieren nichts, und ohne Vorhersage gibt es keinen Vergleich. **entschieden**
+Reflexionen und Missionen entstehen unterwegs, oft mit schlechtem Netz. Ein
+Fehler beim Speichern hat bisher das ganze Formular durch eine Fehlerseite
+ersetzt. Jetzt bleibt der Text stehen, geleert wird erst nach dem Speichern, und
+ein Doppelklick speichert nur einmal (`app/save-form.tsx`).
+
+**Keine erfundene Angabe:** "Befürchtung eingetreten?" war mit "nein"
+vorbelegt, auch wenn nie eine Befürchtung genannt wurde. Das hat die
+Kalibrierung geschönt. Gefragt wird jetzt nur noch nach einer genannten
+Befürchtung, und eine Antwort ist Pflicht. Alte Einträge ohne Befürchtung zählen
+nicht mehr mit.
+
+**Namen:** Die Prüfung auf Namen mit Anrede gilt jetzt in allen Textfeldern über
+Personen, nicht nur im Rollenfeld. Ein Name ohne Anrede fällt weiterhin nicht
+auf. Deshalb lässt sich eine einzelne Notiz jetzt löschen.
+
+**Nach der Aufbewahrungsfrist:** Ist der Wortlaut gelöscht, bietet das Feedback
+kein Replay mehr an. Es hätte nur die Bewertung gelöscht.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

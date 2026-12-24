@@ -1,4 +1,5 @@
 import { db, schema } from "@/db";
+import { anzahl } from "@/lib/labels";
 import { describeRetention, expiredTurns, retentionDays } from "@/lib/retention";
 import { describeUsage, perSession, summarize } from "@/lib/usage";
 import { DeleteAllForm, PruneForm } from "./forms";
@@ -40,14 +41,14 @@ export default async function DataPage() {
       <h2>Eigene Daten</h2>
       <div className="card">
         <ul>
-          <li>{sessions.length} Trainingsgespräche</li>
-          <li>{turns.length} gespeicherte Beiträge</li>
-          <li>{reflections.length} Reflexionen über reale Gespräche</li>
-          <li>{missions.length} Missionen</li>
+          <li>{anzahl(sessions.length, "Trainingsgespräch", "Trainingsgespräche")}</li>
+          <li>{anzahl(turns.length, "gespeicherter Beitrag", "gespeicherte Beiträge")}</li>
+          <li>{anzahl(reflections.length, "Reflexion", "Reflexionen")} über reale Gespräche</li>
+          <li>{anzahl(missions.length, "Mission", "Missionen")}</li>
         </ul>
         <p className="muted">
-          Über reale Personen ist nur eine Rolle gespeichert, nie ein Name. Das erzwingt das
-          Formular, nicht die Disziplin.
+          Über reale Personen gehört nur eine Rolle hierher, nie ein Name. Die Formulare
+          lehnen Namen mit Anrede ab. Einen Namen ohne Anrede erkennen sie nicht.
         </p>
       </div>
 

@@ -75,6 +75,11 @@ header.top nav {
   font-size: 14px;
 }
 
+/* Alle sechs Punkte in eine Zeile, auch bei 360 px. */
+@media (max-width: 380px) {
+  header.top nav { gap: 0 4px; font-size: 13.5px; justify-content: space-between; }
+}
+
 /* Auf schmalen Geraeten steht die Navigation unter dem Titel, nicht daneben. */
 @media (max-width: 560px) {
   header.top nav { margin-left: 0; width: 100%; }
@@ -98,6 +103,7 @@ p { margin: 0 0 12px; }
   margin-bottom: 12px;
 }
 .card h3 { margin-top: 0; }
+.card form h3 { margin-top: 20px; }
 
 .muted { color: var(--muted); font-size: 14px; }
 .lead { font-size: 18px; margin-bottom: 6px; }

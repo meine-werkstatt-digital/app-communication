@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { createMission, resolveMission } from "@/lib/actions";
 import { isDatingMission } from "@/lib/eventprep";
-
-/** Leerzeichen allein sind keine Angabe. */
-const NOT_BLANK = ".*\\S.*";
+import { OHNE_NAMEN } from "@/lib/rolle";
+import { NOT_BLANK, SaveForm } from "../save-form";
 
 const WORLDS = [
   { label: "Networking und Business", dating: false },
@@ -40,18 +39,16 @@ export function CreateMissionForm({
   const [selected, setSelected] = useState<Template | null>(
     templates.find((t) => t.id === initialTemplateId) ?? null,
   );
-  const [saved, setSaved] = useState(false);
-
-  async function save(formData: FormData) {
-    await createMission(formData);
-    // React leert das Formular danach. Die gemerkte Vorlage muss mit weg, sonst
-    // hängen ihre Fähigkeiten unsichtbar an der nächsten Mission.
-    setSelected(null);
-    setSaved(true);
-  }
 
   return (
-    <form action={save} onInput={() => setSaved(false)}>
+    <SaveForm
+      save={createMission}
+      saved="Gespeichert. Die Mission steht unten unter Offen."
+      ohneNamen={OHNE_NAMEN.mission}
+      // Das Formular ist danach leer. Die gemerkte Vorlage muss mit weg, sonst
+      // hängen ihre Fähigkeiten unsichtbar an der nächsten Mission.
+      onSaved={() => setSelected(null)}
+    >
       <label htmlFor="template">Vorlage</label>
       <select
         id="template"
@@ -146,46 +143,71 @@ export function CreateMissionForm({
       <p style={{ marginTop: 16 }}>
         <button type="submit">Mission speichern</button>
       </p>
-      <p role="status" className="muted">
-        {saved && "Gespeichert. Die Mission steht unten unter Offen."}
-      </p>
-    </form>
+    </SaveForm>
   );
 }
 
 /** Auflösung nach der Mission: was ist tatsächlich passiert. */
-export function ResolveMissionForm({ missionId }: { missionId: string }) {
+export function ResolveMissionForm({
+  missionId,
+  predictedFear,
+}: {
+  missionId: string;
+  /** Ohne vorhergesagte Befürchtung gibt es nichts, was eintreten könnte. */
+  predictedFear: string | null;
+}) {
+  const [skipped, setSkipped] = useState(false);
+
   return (
-    <form action={resolveMission}>
+    <SaveForm save={resolveMission} ohneNamen={OHNE_NAMEN.ergebnis}>
       <input type="hidden" name="missionId" value={missionId} />
 
-      <label htmlFor={`out-${missionId}`}>Was ist tatsächlich passiert?</label>
-      <input id={`out-${missionId}`} name="actualOutcome" required />
+      <label htmlFor={`st-${missionId}`}>Hast du es gemacht?</label>
+      <select
+        id={`st-${missionId}`}
+        name="status"
+        value={skipped ? "skipped" : "done"}
+        onChange={(e) => setSkipped(e.target.value === "skipped")}
+      >
+        <option value="done">ja, erledigt</option>
+        <option value="skipped">nicht gemacht</option>
+      </select>
 
-      <div className="row">
-        <div>
+      <label htmlFor={`out-${missionId}`}>
+        {skipped ? "Was kam dazwischen? (freiwillig)" : "Was ist tatsächlich passiert?"}
+      </label>
+      <input
+        id={`out-${missionId}`}
+        name="actualOutcome"
+        required={!skipped}
+        pattern={NOT_BLANK}
+      />
+
+      {!skipped && (
+        <>
           <label htmlFor={`ad-${missionId}`}>Wie unangenehm war es, 1 bis 10</label>
           <input id={`ad-${missionId}`} name="actualDiscomfort" type="number" min={1} max={10} />
-        </div>
-        <div>
-          <label htmlFor={`fm-${missionId}`}>Befürchtung eingetreten?</label>
-          <select id={`fm-${missionId}`} name="fearMaterialized" defaultValue="nein">
-            <option value="nein">nein</option>
-            <option value="ja">ja</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor={`st-${missionId}`}>Status</label>
-          <select id={`st-${missionId}`} name="status" defaultValue="done">
-            <option value="done">erledigt</option>
-            <option value="skipped">nicht gemacht</option>
-          </select>
-        </div>
-      </div>
+
+          {predictedFear && (
+            <>
+              <label htmlFor={`fm-${missionId}`}>
+                Deine Befürchtung war: „{predictedFear}“. Ist das eingetreten?
+              </label>
+              <select id={`fm-${missionId}`} name="fearMaterialized" defaultValue="" required>
+                <option value="" disabled>
+                  Bitte wählen
+                </option>
+                <option value="nein">nein</option>
+                <option value="ja">ja</option>
+              </select>
+            </>
+          )}
+        </>
+      )}
 
       <p style={{ marginTop: 12 }}>
         <button type="submit">Auflösen</button>
       </p>
-    </form>
+    </SaveForm>
   );
 }

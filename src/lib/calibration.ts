@@ -12,6 +12,7 @@ export type CalibrationRow = {
   predictedRejectionPct: number | null;
   predictedDiscomfort: number | null;
   actualDiscomfort: number | null;
+  predictedFear: string | null;
   fearMaterialized: boolean | null;
   resolvedAt: Date | null;
 };
@@ -31,19 +32,36 @@ export type CalibrationSummary = {
 const MIN_FOR_LOW = 3;
 const MIN_FOR_MEDIUM = 8;
 
+function hasGap(r: Pick<CalibrationRow, "predictedDiscomfort" | "actualDiscomfort">): boolean {
+  return r.predictedDiscomfort !== null && r.actualDiscomfort !== null;
+}
+
+function hasFear(r: Pick<CalibrationRow, "predictedFear" | "fearMaterialized">): boolean {
+  return r.predictedFear !== null && r.fearMaterialized !== null;
+}
+
+/** Vorhersage und Ergebnis einer Mission, nur soweit beides vorliegt. */
+export function describeComparison(r: Omit<CalibrationRow, "resolvedAt">): string {
+  const parts: string[] = [];
+  if (hasGap(r)) parts.push(`Erwartet: ${r.predictedDiscomfort} / Erlebt: ${r.actualDiscomfort}`);
+  if (hasFear(r)) {
+    parts.push(r.fearMaterialized ? "Befürchtung eingetreten" : "Befürchtung nicht eingetreten");
+  }
+  return parts.join(" · ");
+}
+
 export function summarise(rows: CalibrationRow[]): CalibrationSummary {
   // Eine uebersprungene Mission hat keine Realitaet: weder Befuerchtung noch
   // Unannehmlichkeit. Sie zaehlt nicht, sonst sieht "nicht gemacht" aus wie
-  // "Befuerchtung nicht eingetreten".
-  const resolved = rows.filter(
-    (r) => r.resolvedAt !== null && (r.fearMaterialized !== null || r.actualDiscomfort !== null),
-  );
+  // "Befuerchtung nicht eingetreten". Dasselbe gilt ohne Vorhersage: wo nichts
+  // erwartet wurde, gibt es nichts zu vergleichen.
+  const resolved = rows.filter((r) => r.resolvedAt !== null && (hasGap(r) || hasFear(r)));
 
   const gaps = resolved
-    .filter((r) => r.predictedDiscomfort !== null && r.actualDiscomfort !== null)
+    .filter(hasGap)
     .map((r) => (r.predictedDiscomfort as number) - (r.actualDiscomfort as number));
 
-  const fears = resolved.filter((r) => r.fearMaterialized !== null);
+  const fears = resolved.filter(hasFear);
   const rejections = rows
     .map((r) => r.predictedRejectionPct)
     .filter((v): v is number => v !== null);
@@ -72,7 +90,7 @@ export function summarise(rows: CalibrationRow[]): CalibrationSummary {
  */
 export function describe(s: CalibrationSummary): string {
   if (s.confidence === "insufficient") {
-    return `Für eine Aussage über deine Kalibrierung reichen ${s.resolved === 1 ? "1 aufgelöste Mission" : `${s.resolved} aufgelöste Missionen`} nicht. Ab ${MIN_FOR_LOW} sage ich etwas dazu.`;
+    return `Für eine Aussage über deine Kalibrierung reichen ${s.resolved === 1 ? "1 aufgelöste Mission" : `${s.resolved} aufgelöste Missionen`} mit Vorhersage nicht. Ab ${MIN_FOR_LOW} sage ich etwas dazu.`;
   }
 
   const parts: string[] = [];

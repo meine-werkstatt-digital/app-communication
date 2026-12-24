@@ -2,17 +2,44 @@ import { desc } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { dezimal } from "@/lib/labels";
 import { datum } from "@/lib/zeit";
-import { CreateReflectionForm, ResolveReadForm } from "./forms";
+import { CreateReflectionForm, DeleteReflectionForm, ResolveReadForm } from "./forms";
 
 export const dynamic = "force-dynamic";
+
+/** So viele Notizen stehen offen, ältere sind eingeklappt. */
+const SHOWN = 10;
 
 export default async function ReflectPage() {
   const database = db();
   const reflections = await database
     .select()
     .from(schema.reflections)
-    .orderBy(desc(schema.reflections.occurredAt))
-    .limit(20);
+    .orderBy(desc(schema.reflections.occurredAt));
+
+  const note = (r: (typeof reflections)[number]) => (
+    <div className="card" key={r.id}>
+      <p className="muted">
+        {datum(r.occurredAt)} · {r.personRole}
+      </p>
+      <p>{r.situation}</p>
+      {(
+        [
+          ["Lief gut", r.whatWorked],
+          ["Schwierig", r.whatWasHard],
+          ["Ergebnis", r.outcome],
+          ["Gefühl danach", r.ownFeeling],
+        ] as const
+      ).map(
+        ([label, text]) =>
+          text && (
+            <p className="muted" key={label}>
+              <strong>{label}:</strong> {text}
+            </p>
+          ),
+      )}
+      <DeleteReflectionForm reflectionId={r.id} title={r.situation} />
+    </div>
+  );
 
   const open = reflections.filter(
     (r) => r.readInterestEstimate !== null && r.readResolvedAt === null,
@@ -68,29 +95,13 @@ export default async function ReflectPage() {
 
       <h2>Frühere Notizen</h2>
       {reflections.length === 0 && <p className="empty">Noch nichts festgehalten.</p>}
-      {reflections.map((r) => (
-        <div className="card" key={r.id}>
-          <p className="muted">
-            {datum(r.occurredAt)} · {r.personRole}
-          </p>
-          <p>{r.situation}</p>
-          {(
-            [
-              ["Lief gut", r.whatWorked],
-              ["Schwierig", r.whatWasHard],
-              ["Ergebnis", r.outcome],
-              ["Gefühl danach", r.ownFeeling],
-            ] as const
-          ).map(
-            ([label, text]) =>
-              text && (
-                <p className="muted" key={label}>
-                  <strong>{label}:</strong> {text}
-                </p>
-              ),
-          )}
-        </div>
-      ))}
+      {reflections.slice(0, SHOWN).map(note)}
+      {reflections.length > SHOWN && (
+        <details className="basis">
+          <summary>Ältere Notizen ({reflections.length - SHOWN})</summary>
+          {reflections.slice(SHOWN).map(note)}
+        </details>
+      )}
     </main>
   );
 }

@@ -2,13 +2,13 @@ import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { hasApiKey, isFake, keyName } from "@/engine/providers";
 import { describe, summarise } from "@/lib/calibration";
-import { openMissions, upcomingEvents } from "@/lib/actions";
+import { upcomingEvents } from "@/lib/actions";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
 import { endedByLabel, minutesLabel } from "@/lib/labels";
 import { describeBasis, describeProgress, type Confidence } from "@/lib/progress";
 import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
 import { practised, strongestGrowth, todaysLever } from "@/lib/radar";
-import { datumUhrzeit } from "@/lib/zeit";
+import { datum, datumUhrzeit } from "@/lib/zeit";
 import { MIN_USER_TURNS } from "@/lib/evaluation-job";
 import { ResolveMissionForm } from "./missions/forms";
 import { Radar } from "./radar";
@@ -19,7 +19,7 @@ export default async function Today() {
   const database = db();
 
   const [
-    missions,
+    allMissions,
     calibrations,
     sessions,
     progress,
@@ -30,7 +30,7 @@ export default async function Today() {
     turns,
     jobs,
   ] = await Promise.all([
-    openMissions(),
+    database.select().from(schema.missions).orderBy(desc(schema.missions.createdAt)),
     database.select().from(schema.missionCalibrations),
     database
       .select()
@@ -45,6 +45,7 @@ export default async function Today() {
     database.select().from(schema.evaluationJobs),
   ]);
 
+  const missions = allMissions.filter((m) => m.status === "open");
   const [event] = await upcomingEvents();
   const spoken = new Set(turns.filter((t) => t.speaker === "user").map((t) => t.sessionId));
   // Nur geöffnet ist nicht geübt: ohne eigenen Beitrag zählt ein Gespräch nirgends.
@@ -60,7 +61,7 @@ export default async function Today() {
     now,
     sessionStarts: talks.map((s) => new Date(s.startedAt)),
     evaluationTimes: evaluations.map((e) => new Date(e.createdAt)),
-    missionTimes: missions.map((m) => new Date(m.createdAt)),
+    missionTimes: allMissions.map((m) => new Date(m.createdAt)),
     unresolvedCalibrations: calibrations.filter((c) => c.resolvedAt === null).length,
   });
   const open = nextStep(steps);
@@ -216,7 +217,10 @@ export default async function Today() {
             <strong>Wenn</strong> {m.trigger} <strong>bei</strong> {m.location},{" "}
             <strong>dann</strong> {m.action}
           </p>
-          <ResolveMissionForm missionId={m.id} />
+          <ResolveMissionForm
+            missionId={m.id}
+            predictedFear={calibrations.find((c) => c.missionId === m.id)?.predictedFear ?? null}
+          />
         </div>
       ))}
 
@@ -262,6 +266,21 @@ export default async function Today() {
               </a>
             </div>
           ))}
+          {talks.length > 3 && (
+            <details className="card basis">
+              <summary>Ältere Gespräche ({talks.length - 3})</summary>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                {talks.slice(3).map((s) => (
+                  <li key={s.id}>
+                    <a className="tap" href={s.endedAt ? `/train/${s.id}/feedback` : `/train/${s.id}`}>
+                      {scenarios.find((c) => c.id === s.scenarioId)?.title ?? s.scenarioId},{" "}
+                      {datum(s.startedAt)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </>
       )}
 

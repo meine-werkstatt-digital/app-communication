@@ -1,13 +1,15 @@
 "use client";
 
 import { createEvent, deleteEvent } from "@/lib/actions";
+import { OHNE_NAMEN } from "@/lib/rolle";
 import { tag } from "@/lib/zeit";
+import { DeleteForm, NOT_BLANK, SaveForm } from "../save-form";
 
 export function CreateEventForm() {
   return (
-    <form action={createEvent}>
+    <SaveForm save={createEvent} saved="Gespeichert." ohneNamen={OHNE_NAMEN.veranstaltung}>
       <label htmlFor="title">Was steht an?</label>
-      <input id="title" name="title" required pattern=".*\S.*" placeholder="Ostdeutscher Unternehmertag" />
+      <input id="title" name="title" required pattern={NOT_BLANK} placeholder="Ostdeutscher Unternehmertag" />
 
       <div className="row">
         <div>
@@ -40,17 +42,12 @@ export function CreateEventForm() {
       <p style={{ marginTop: 16 }}>
         <button type="submit">Vorbereitung erzeugen</button>
       </p>
-    </form>
+    </SaveForm>
   );
 }
 
 export function DeleteEventForm({ eventId, title }: { eventId: string; title: string }) {
   return (
-    <form action={deleteEvent}>
-      <input type="hidden" name="eventId" value={eventId} />
-      <button className="secondary" type="submit" aria-label={`Entfernen: ${title}`}>
-        Entfernen
-      </button>
-    </form>
+    <DeleteForm remove={deleteEvent} name="eventId" id={eventId} label="Entfernen" title={title} />
   );
 }

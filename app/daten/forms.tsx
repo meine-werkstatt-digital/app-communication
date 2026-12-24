@@ -1,6 +1,7 @@
 "use client";
 
 import { deleteAllUserData, pruneTranscripts } from "@/lib/actions";
+import { SaveForm } from "../save-form";
 
 export function PruneForm({ days }: { days: number }) {
   return (
@@ -15,7 +16,7 @@ export function PruneForm({ days }: { days: number }) {
 
 export function DeleteAllForm() {
   return (
-    <form action={deleteAllUserData}>
+    <SaveForm save={deleteAllUserData} saved="Alle eigenen Daten sind gelöscht.">
       <label htmlFor="confirm">Zum Löschen LOESCHEN eintippen</label>
       <input
         id="confirm"
@@ -29,6 +30,6 @@ export function DeleteAllForm() {
       <p style={{ marginTop: 12 }}>
         <button type="submit">Alle eigenen Daten löschen</button>
       </p>
-    </form>
+    </SaveForm>
   );
 }

@@ -92,6 +92,19 @@ await step("Nur geöffnet zählt nicht als geübt", async () => {
   }
 });
 
+await step("Während der Auswertung nimmt das Gespräch nichts an", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const id = sessionUrl.split("/train/")[1];
+  try {
+    await sql`insert into evaluation_jobs (id, session_id, status) values ('job_e2e', ${id}, 'running')`;
+    const res = await page.request.post(`${BASE}/api/sessions/${id}/turn`, { data: { message: "Hallo" } });
+    if (res.status() !== 409) throw new Error(`Erwartet 409, bekommen ${res.status()}`);
+  } finally {
+    await sql`delete from evaluation_jobs where id = 'job_e2e'`;
+    await sql.end();
+  }
+});
+
 await step("Bricht die Verbindung ab, bleibt die Antwort erhalten", async () => {
   const andere = await browser.newPage();
   try {
@@ -433,6 +446,41 @@ await step("Radar zeigt Wachstum ohne Zahl und startet die Übung", async () => 
 
     await page.locator(".radar-lever button").click();
     await page.waitForURL("**/train/ses_*", { timeout: 15000 });
+  } finally {
+    await sql.end();
+  }
+});
+
+await step("Alte Einträge bleiben erreichbar, gelöschter Wortlaut kostet keine Bewertung", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  try {
+    // Eine offene Einschätzung, die älter ist als 25 neuere Notizen.
+    await sql`insert into reflections (id, situation, person_role, read_interest_estimate, occurred_at)
+      values ('ref_e2e_alt', 'Alte offene Einschätzung', 'Rolle', 5, now() - interval '60 days')`;
+    await sql`insert into reflections (id, situation, person_role)
+      select 'ref_e2e_' || g, 'Notiz ' || g, 'Rolle' from generate_series(1, 25) g`;
+    await page.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+    if (!(await page.getByText("Einschätzung nachtragen (1)").isVisible())) {
+      throw new Error("Offene Einschätzung ist verschwunden");
+    }
+
+    // Mehr als drei Gespräche: die älteren stehen eingeklappt darunter.
+    await page.goto(BASE, { waitUntil: "networkidle" });
+    await page.getByText(/Ältere Gespräche/).click();
+    const id = sessionUrl.split("/train/")[1];
+    if (!(await page.locator(`a[href="/train/ses_radar_0/feedback"]`).isVisible())) {
+      throw new Error("Älteres Gespräch nicht erreichbar");
+    }
+
+    await sql`delete from session_turns where session_id = ${id}`;
+    await page.goto(`${sessionUrl}/feedback`, { waitUntil: "networkidle" });
+    if (!(await page.getByText("Der Wortlaut wurde nach der Aufbewahrungsfrist gelöscht").isVisible())) {
+      throw new Error("Kein Hinweis auf den gelöschten Wortlaut");
+    }
+    if (await page.getByRole("button", { name: /neu spielen/ }).count()) {
+      throw new Error("Replay angeboten, das nur die Bewertung löschen würde");
+    }
+    if (!(await page.locator(".quote").count())) throw new Error("Bewertung ist weg");
   } finally {
     await sql.end();
   }
