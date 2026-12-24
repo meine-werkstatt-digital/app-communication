@@ -58,4 +58,8 @@ describe("describeSpeech", () => {
     const text = describeSpeech(analyseSpeech("eins zwei drei vier fünf sechs sieben", 7000));
     expect(text).not.toMatch(/zu schnell|zu langsam|optimal|ideal/);
   });
+
+  it("nennt ein einzelnes Füllwort in der Einzahl", () => {
+    expect(describeSpeech(analyseSpeech("Ähm, wie lange machen Sie das schon?", 5000))).toContain("1 Füllwort (");
+  });
 });

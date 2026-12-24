@@ -28,10 +28,11 @@ export default async function DataPage() {
   const expired = expiredTurns(turns, frist);
 
   // Verbrauch aus beiden Modellwegen: Gespraechszuege und Bewertungen.
-  const usage = summarize([
-    ...turns.filter((t) => t.speaker === "persona"),
-    ...jobs,
-  ]);
+  const calls = [...turns.filter((t) => t.speaker === "persona"), ...jobs];
+  const usage = summarize(calls);
+  // Nur geöffnete Gespräche und solche mit gelöschtem Wortlaut haben keinen
+  // Verbrauch. Mitgezählt drückten sie den Schnitt.
+  const measured = new Set(calls.filter((c) => c.inputTokens !== null).map((c) => c.sessionId)).size;
 
   return (
     <main>
@@ -72,8 +73,8 @@ export default async function DataPage() {
       <h2>Verbrauch</h2>
       <div className="card">
         <p>{describeUsage(usage)}</p>
-        {perSession(usage, sessions.length) && (
-          <p>{perSession(usage, sessions.length)}</p>
+        {perSession(usage, measured) && (
+          <p>{perSession(usage, measured)}</p>
         )}
         <p className="muted">
           Bewusst ohne Eurobetrag. Preise ändern sich häufiger als diese App, und eine

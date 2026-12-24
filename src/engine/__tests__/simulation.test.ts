@@ -84,4 +84,32 @@ describe("splitReplyAndState", () => {
   it("übersteht einen leeren Zustand", () => {
     expect(splitReplyAndState("Text.<zustand>null</zustand>")).toEqual({ reply: "Text.", state: {} });
   });
+
+  it("zeigt den verdeckten Zustand nie, auch wenn das Modell das Format verfehlt", () => {
+    const abweichungen = [
+      `Ja, stimmt.\n${STATE}`,
+      `Ja, stimmt.\n\`\`\`json\n${STATE}\n\`\`\``,
+      `Ja, stimmt.\n\`\`\`\n<zustand>${STATE}</zustand>\n\`\`\``,
+      `Ja, stimmt.\n<Zustand>${STATE}</Zustand>`,
+      `Ja, stimmt.\n< zustand >${STATE}`,
+      `Ja, stimmt.\n**<zustand>**${STATE}`,
+      `${STATE}\nJa, stimmt.`,
+    ];
+    for (const raw of abweichungen) {
+      for (const size of [1, 3, 1000]) {
+        const filter = createStreamFilter();
+        let shown = "";
+        for (let i = 0; i < raw.length; i += size) shown += filter.push(raw.slice(i, i + size));
+        const { reply, state } = splitReplyAndState(raw);
+        shown += filter.flush(reply);
+        expect(shown, raw).toBe("Ja, stimmt.");
+        expect(reply, raw).toBe("Ja, stimmt.");
+        expect(state.interest, raw).toBe(3);
+      }
+    }
+  });
+
+  it("lässt ein Kleinerzeichen im Text stehen", () => {
+    expect(splitReplyAndState("Weniger als < 5 Leute.").reply).toBe("Weniger als < 5 Leute.");
+  });
 });

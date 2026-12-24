@@ -10,6 +10,8 @@
  * Spracherkennung liefert Text, keine Zeitstempel pro Wort.
  */
 
+import { anzahl } from "./labels";
+
 /**
  * Deutsche Füllwörter und Verzögerungslaute.
  *
@@ -85,7 +87,7 @@ export function describeSpeech(stats: SpeechStats): string | null {
   }
   if (stats.fillers > 0 && stats.fillerRate !== null) {
     parts.push(
-      `${stats.fillers} Füllwörter (${stats.fillersUsed.join(", ")}), das sind ${Math.round(
+      `${anzahl(stats.fillers, "Füllwort", "Füllwörter")} (${stats.fillersUsed.join(", ")}), das sind ${Math.round(
         stats.fillerRate * 100,
       )} Prozent`,
     );

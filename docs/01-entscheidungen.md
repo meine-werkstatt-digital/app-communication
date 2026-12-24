@@ -1073,6 +1073,23 @@ Wissensbasis stehen.
 
 ---
 
+### E68: Der verdeckte Zustand bleibt verdeckt, auch bei falschem Format. **entschieden**
+Die Figur liefert ihren Zustand in einem markierten Block mit. Schrieb das
+Modell die Markierung groß, packte sie in einen Codeblock oder ließ sie weg,
+stand der Block sichtbar im Gespräch. Zugleich blieb der Zustand stehen und
+konnte nicht fallen (Regel 4). Jetzt wird der Block in all diesen Formen erkannt
+und abgeschnitten. Ab dem ersten Zeichen, das einen Block einleiten könnte,
+wartet der Textstrom, bis klar ist, was es war.
+
+**Fragen ohne Fragezeichen.** "Woher", "Mit wem" und "Seit wann" zählen jetzt
+als Frage. "Wie gesagt, ..." und "Was wir machen, ist ..." nicht mehr: folgt auf
+das Fragewort ein Pronomen, ist es ein Nebensatz.
+
+**Der Schnitt je Gespräch** unter Verbrauch zählt nur Gespräche mit gemessenem
+Verbrauch, nicht die nur geöffneten.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

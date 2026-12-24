@@ -66,7 +66,16 @@ export function stem(word: string): string {
 
 const SELF_REFERENCE = /\b(ich|mir|mich|mein|meine|meinem|meinen|meiner|meines|wir|uns|unser|unsere|unserem|unseren)\b/i;
 
-const QUESTION_WORDS = /^(wie|was|wo|wann|warum|wieso|weshalb|wer|welche[rsnm]?|womit|wodurch|wofür|wofür|woran|worauf|worüber|worüber)\b/i;
+const QUESTION_WORDS =
+  /^(?:(?:an|auf|aus|bei|bis|für|in|mit|nach|seit|über|um|von|vor|zu)\s+)?(?:wie|wieviele?|was|wo|woher|wohin|wozu|wann|warum|wieso|weshalb|inwiefern|wer|wen|wem|wessen|welche[rsnm]?|womit|wodurch|wofür|woran|worauf|worüber|worum|wovon)\b/i;
+
+/**
+ * Beginnt mit einem Fragewort und ist trotzdem keine Frage. Im deutschen
+ * Hauptsatz folgt auf das Fragewort das Verb, im Nebensatz das Pronomen: "Was
+ * wir machen, ist" gegen "Was machen wir". Dazu feste Wendungen.
+ */
+const NO_QUESTION =
+  /^\S+\s+(?:ich|du|er|sie|es|wir|ihr|man)\b|^wie\s+(?:gesagt|schön|nett|toll|schade|spannend|interessant|auch\s+immer)\b/i;
 
 function normalise(text: string): string {
   return text.toLowerCase().replace(/[^a-zäöüß0-9\s]/g, " ");
@@ -121,7 +130,9 @@ const LEADING_NOISE = /^(?:(?:und|aber|oder|also|ja|nee|nein|okay|ok|gut|naja|ä
 export function questions(text: string): string[] {
   return sentences(text).filter((s) => {
     if (s.endsWith("?")) return true;
-    return QUESTION_WORDS.test(s.replace(LEADING_NOISE, ""));
+    if (s.endsWith("!")) return false;
+    const start = s.replace(LEADING_NOISE, "");
+    return QUESTION_WORDS.test(start) && !NO_QUESTION.test(start);
   });
 }
 

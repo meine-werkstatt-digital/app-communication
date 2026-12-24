@@ -24,10 +24,17 @@ describe("questions", () => {
   it("erkennt deutsche Fragewörter ohne Fragezeichen", () => {
     expect(questions("Wie lange machen Sie das schon")).toHaveLength(1);
     expect(questions("Ähm, und wie lange dauert das")).toHaveLength(1);
+    for (const q of ["Woher kommen Sie", "Mit wem arbeiten Sie da", "Seit wann machen Sie das", "Wieviele Leute sind Sie"]) {
+      expect(questions(q), q).toHaveLength(1);
+    }
   });
 
   it("hält Aussagesätze heraus", () => {
     expect(questions("Ich mache das seit zehn Jahren.")).toHaveLength(0);
+    // Beginnt mit einem Fragewort, ist aber keine Frage.
+    for (const q of ["Wie gesagt, das rechnet sich.", "Was wir machen, ist Automatisierung.", "Wie schön!"]) {
+      expect(questions(q), q).toHaveLength(0);
+    }
   });
 
   // Die Spracherkennung liefert keine Satzzeichen. Ohne diese Fälle würde bei
