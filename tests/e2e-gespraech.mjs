@@ -107,6 +107,34 @@ await step("Während der Auswertung nimmt das Gespräch nichts an", async () => 
   }
 });
 
+await step("Neu geladen, während die Figur antwortet: warten statt doppelt schreiben", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const id = sessionUrl.split("/train/")[1];
+  const zug = (index, wer, text) => sql`
+    insert into session_turns (id, session_id, turn_index, speaker, content, created_at)
+    values (${`trn_e2e_${index}`}, ${id}, ${index}, ${wer}, ${text}, timezone('utc', now()))`;
+  const andere = await browser.newPage();
+  try {
+    await zug(0, "user", "Sind Sie öfter hier?");
+    await andere.goto(sessionUrl);
+    await andere.getByText("Figur antwortet").waitFor();
+    if (await andere.locator("#beitrag").isEnabled()) throw new Error("Feld ist offen");
+
+    const res = await andere.request.post(`${BASE}/api/sessions/${id}/turn`, {
+      data: { message: "Noch ein Satz", turnIndex: 1 },
+    });
+    if (res.status() !== 423) throw new Error(`Erwartet 423, bekommen ${res.status()}`);
+
+    await zug(1, "persona", "Zum ersten Mal.");
+    await andere.getByText("Zum ersten Mal.").waitFor({ timeout: 8000 });
+    await andere.locator("#beitrag:enabled").waitFor();
+  } finally {
+    await sql`delete from session_turns where id like 'trn_e2e_%'`;
+    await sql.end();
+    await andere.close();
+  }
+});
+
 await step("Neuladen verliert den getippten Satz nicht", async () => {
   await page.goto(sessionUrl, { waitUntil: "networkidle" });
   await page.fill("#beitrag", "Noch nicht gesendet");

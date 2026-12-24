@@ -13,6 +13,19 @@ import {
   timestamp,
 } from "drizzle-orm/pg-core";
 
+/**
+ * Zeitpunkt des Eintrags, gesetzt von der App und nicht von der Datenbank.
+ *
+ * Die Spalten tragen keine Zeitzone und werden als UTC gelesen. Eine Datenbank
+ * auf deutscher Zeit schriebe mit now() aber deutsche Zeit hinein, und alles
+ * läge ein bis zwei Stunden daneben (E57).
+ */
+const jetzt = (name: string) =>
+  timestamp(name)
+    .notNull()
+    .defaultNow()
+    .$defaultFn(() => new Date());
+
 /* ---------------------------------- Wissensbasis ---------------------------------- */
 
 export const sources = pgTable("sources", {
@@ -129,7 +142,7 @@ export const userSessions = pgTable("user_sessions", {
   scenarioId: text("scenario_id").notNull(),
   personaId: text("persona_id").notNull(),
   targetSkillIds: jsonb("target_skill_ids").$type<string[]>().notNull(),
-  startedAt: timestamp("started_at").notNull().defaultNow(),
+  startedAt: jetzt("started_at"),
   endedAt: timestamp("ended_at"),
   /** user | persona_exit | timeout */
   endedBy: text("ended_by"),
@@ -161,7 +174,7 @@ export const sessionTurns = pgTable("session_turns", {
    */
   inputTokens: integer("input_tokens"),
   outputTokens: integer("output_tokens"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
+  createdAt: jetzt("created_at"),
 });
 
 export const evaluations = pgTable("evaluations", {
@@ -181,7 +194,7 @@ export const evaluations = pgTable("evaluations", {
   score: real("score"),
   /** Index des Nutzerzugs, ab dem ein Replay sinnvoll ist. */
   replayFromTurn: integer("replay_from_turn"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
+  createdAt: jetzt("created_at"),
 });
 
 /**
@@ -207,7 +220,7 @@ export const evaluationJobs = pgTable("evaluation_jobs", {
   /** Verbrauch der Bewertung, siehe sessionTurns. */
   inputTokens: integer("input_tokens"),
   outputTokens: integer("output_tokens"),
-  startedAt: timestamp("started_at").notNull().defaultNow(),
+  startedAt: jetzt("started_at"),
   finishedAt: timestamp("finished_at"),
 });
 
@@ -222,7 +235,7 @@ export const missions = pgTable("missions", {
   skillIds: jsonb("skill_ids").$type<string[]>().default([]),
   dueAt: timestamp("due_at"),
   status: text("status").notNull().default("open"), // open | done | skipped
-  createdAt: timestamp("created_at").notNull().defaultNow(),
+  createdAt: jetzt("created_at"),
 });
 
 export const missionCalibrations = pgTable("mission_calibrations", {
@@ -240,7 +253,7 @@ export const missionCalibrations = pgTable("mission_calibrations", {
 export const reflections = pgTable("reflections", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().default("me"),
-  occurredAt: timestamp("occurred_at").notNull().defaultNow(),
+  occurredAt: jetzt("occurred_at"),
   situation: text("situation").notNull(),
   /** Rolle, nie Name. Erzwungen durch das Formular. */
   personRole: text("person_role").notNull(),
@@ -268,7 +281,7 @@ export const events = pgTable("events", {
   goal: text("goal"),
   /** Freitext zur Veranstaltung und zum Teilnehmerkreis. Keine Namen. */
   audience: text("audience"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
+  createdAt: jetzt("created_at"),
 });
 
 export const skillProgress = pgTable("skill_progress", {
@@ -279,7 +292,7 @@ export const skillProgress = pgTable("skill_progress", {
   estimate: real("estimate"),
   /** insufficient ist ein gueltiger und häufiger Zustand. */
   confidence: text("confidence").notNull().default("insufficient"),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  updatedAt: jetzt("updated_at"),
 });
 
 /* ---------------------------------- Typen ---------------------------------- */

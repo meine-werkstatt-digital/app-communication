@@ -8,7 +8,7 @@ import { rebuildSkillProgress } from "./evaluation-job";
 import { daysUntil } from "./eventprep";
 import { id } from "./id";
 import { cutoffDate, DEFAULT_RETENTION_DAYS } from "./retention";
-import { NAME_HINWEIS, nenntNamen, OHNE_NAMEN } from "./rolle";
+import { findeNamen, namensHinweis, OHNE_NAMEN } from "./rolle";
 import {
   assertOwnMission,
   assertOwnRow,
@@ -373,9 +373,8 @@ export async function unresolvedReflections() {
 /** Der Browser prüft dasselbe vorher. Das hier ist die Sicherung dahinter. */
 function rejectNames(formData: FormData, fields: readonly string[]) {
   for (const field of fields) {
-    if (nenntNamen(String(formData.get(field) ?? ""), field !== "personRole")) {
-      throw new Error(NAME_HINWEIS);
-    }
+    const name = findeNamen(String(formData.get(field) ?? ""), field !== "personRole");
+    if (name) throw new Error(namensHinweis(name));
   }
 }
 

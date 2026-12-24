@@ -54,13 +54,19 @@ export default async function Today() {
     ...evaluations.map((e) => e.sessionId),
     ...jobs.filter((j) => j.status === "done").map((j) => j.sessionId),
   ]);
-  const toEvaluate = talks.find((s) => spoken.has(s.id) && !evaluated.has(s.id));
+  // Unter der Mindestzahl an Beiträgen gäbe es dort nichts auszuwerten.
+  const ownTurns = (id: string) =>
+    turns.filter((t) => t.sessionId === id && t.speaker === "user").length;
+  const toEvaluate = talks.find((s) => !evaluated.has(s.id) && ownTurns(s.id) >= MIN_USER_TURNS);
 
   const now = new Date();
   const steps = dailyPlan({
     now,
     sessionStarts: talks.map((s) => new Date(s.startedAt)),
     evaluationTimes: evaluations.map((e) => new Date(e.createdAt)),
+    finishedJobTimes: jobs.flatMap((j) =>
+      j.status === "done" && j.finishedAt ? [new Date(j.finishedAt)] : [],
+    ),
     missionTimes: allMissions.map((m) => new Date(m.createdAt)),
     unresolvedCalibrations: calibrations.filter((c) => c.resolvedAt === null).length,
   });

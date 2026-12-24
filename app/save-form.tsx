@@ -2,7 +2,7 @@
 
 import { startTransition, useEffect, useRef, useState, type ReactNode } from "react";
 import { readDraft, writeDraft } from "@/lib/entwurf";
-import { NAME_HINWEIS, nenntNamen } from "@/lib/rolle";
+import { findeNamen, namensHinweis } from "@/lib/rolle";
 
 /** Leerzeichen allein sind keine Angabe. */
 export const NOT_BLANK = ".*\\S.*";
@@ -13,7 +13,7 @@ export const NOT_BLANK = ".*\\S.*";
  * Reflexionen und Missionen entstehen unterwegs, oft mit schlechtem Netz.
  * React leert ein Formular nach jeder Action, und ein Fehler ersetzt die ganze
  * Seite. Hier wird erst nach dem Speichern geleert, ein zweiter Klick während
- * des Speicherns zählt nicht, und Namen mit Anrede fallen vor dem Senden auf.
+ * des Speicherns zählt nicht, und Namen fallen vor dem Senden auf.
  * Mit `entwurf` übersteht der Text auch Wegtippen und Neuladen (E55).
  */
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -100,9 +100,8 @@ export function SaveForm({
       onInput={(e) => {
         const field = e.target as HTMLInputElement;
         if (ohneNamen.includes(field.name)) {
-          field.setCustomValidity(
-            nenntNamen(field.value, field.name !== "personRole") ? NAME_HINWEIS : "",
-          );
+          const name = findeNamen(field.value, field.name !== "personRole");
+          field.setCustomValidity(name ? namensHinweis(name) : "");
         }
         remember();
         if (state !== "saving") setState("idle");

@@ -1,6 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { USER } from "@/lib/access-control";
+import { tag } from "@/lib/zeit";
 
 /**
  * Vollstaendiger Export der eigenen Daten als JSON.
@@ -65,7 +66,7 @@ export async function GET() {
     events,
   };
 
-  const date = new Date().toISOString().slice(0, 10);
+  const date = tag(new Date());
   return new Response(JSON.stringify(payload, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",

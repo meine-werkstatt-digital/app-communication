@@ -363,6 +363,9 @@ await step("Ein Name im Rollenfeld wird abgelehnt", async () => {
   if (!(await gueltig())) throw new Error("Rolle wurde abgelehnt");
   await page.fill("#situation", "Kaffee mit Herrn Muster");
   if (await page.$eval("#situation", (el) => el.checkValidity())) throw new Error("Name in der Situation");
+  await page.fill("#situation", "Kaffee mit Sabine");
+  const meldung = await page.$eval("#situation", (el) => el.validationMessage);
+  if (!meldung.includes("„Sabine“")) throw new Error("Vorname ohne Anrede angenommen");
   await page.fill("#situation", "   ");
   if (await page.$eval("#situation", (el) => el.checkValidity())) throw new Error("Nur Leerzeichen angenommen");
 });

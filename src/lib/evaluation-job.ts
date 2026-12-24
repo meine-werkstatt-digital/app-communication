@@ -13,6 +13,7 @@
 import { asc, desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { evaluateSession } from "@/engine/evaluation";
+import { replyPending } from "@/lib/conversation-limits";
 import { id as newId } from "@/lib/id";
 import { progressFromEvaluations } from "@/lib/progress";
 
@@ -113,6 +114,11 @@ export async function startEvaluation(sessionId: string): Promise<StartResult> {
       status: 400,
       error: "Zu wenige Beiträge für eine Bewertung. Führe das Gespräch weiter.",
     };
+  }
+
+  // Sonst fehlt in der Bewertung die letzte Antwort der Figur.
+  if (replyPending(turns)) {
+    return { ok: false, status: 423, error: "Die Figur antwortet noch. Gleich noch einmal auswerten." };
   }
 
   const jobs = await database

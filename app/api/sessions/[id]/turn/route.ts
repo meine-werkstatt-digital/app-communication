@@ -2,7 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { hasApiKey, keyName } from "@/engine/providers";
 import { ownsSession } from "@/lib/access-control";
-import { checkMessage, decideTurn, remainingNotice } from "@/lib/conversation-limits";
+import { checkMessage, decideTurn, remainingNotice, replyPending } from "@/lib/conversation-limits";
 import { jobState, userMessage } from "@/lib/evaluation-job";
 import { runTurn } from "@/engine/simulation";
 import { id as newId } from "@/lib/id";
@@ -89,6 +89,10 @@ export async function POST(
   // offen. Ein zweites Mal speichern wuerde doppelt kosten.
   if (typeof body?.turnIndex === "number" && body.turnIndex !== turns.length) {
     return new Response("Das Gespräch ist auf dem Server schon weiter.", { status: 412 });
+  }
+
+  if (replyPending(turns)) {
+    return new Response("Die Figur antwortet noch. Sende gleich noch einmal.", { status: 423 });
   }
 
   const lastState: PersonaState =

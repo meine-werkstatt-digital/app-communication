@@ -47,6 +47,29 @@ export function checkMessage(
   return { ok: true, message };
 }
 
+/**
+ * So lange kann eine Antwort der Figur noch unterwegs sein. Entspricht der
+ * hoechsten Laufzeit eines Zuges (maxDuration der Route).
+ */
+export const REPLY_TIMEOUT_MS = 60 * 1000;
+
+/**
+ * Ist auf den letzten eigenen Beitrag noch eine Antwort unterwegs?
+ *
+ * Wer waehrenddessen neu laedt, sieht seinen Beitrag ohne Antwort. Schriebe er
+ * weiter, landeten zwei Beitraege auf demselben Platz (E57).
+ */
+export function replyPending(
+  turns: Array<{ turnIndex: number; speaker: string; createdAt: Date }>,
+  now: Date = new Date(),
+): boolean {
+  const last = turns.reduce<(typeof turns)[number] | null>(
+    (a, b) => (a === null || b.turnIndex > a.turnIndex ? b : a),
+    null,
+  );
+  return last?.speaker === "user" && now.getTime() - last.createdAt.getTime() < REPLY_TIMEOUT_MS;
+}
+
 export type TurnDecision =
   | { allow: true; remaining: number; lastTurn: boolean }
   | { allow: false; reason: string };

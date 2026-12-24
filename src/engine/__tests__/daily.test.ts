@@ -9,6 +9,7 @@ const base: DailyInput = {
   now,
   sessionStarts: [],
   evaluationTimes: [],
+  finishedJobTimes: [],
   missionTimes: [],
   unresolvedCalibrations: 0,
 };
@@ -47,6 +48,12 @@ describe("nextStep", () => {
     const steps = dailyPlan({ ...base, sessionStarts: [today(9)] });
     // Warmup ist erledigt (keine offene Vorhersage), Gespräch auch.
     expect(nextStep(steps)?.id).toBe("feedback");
+  });
+
+  it("hakt eine Auswertung ohne belegbaren Befund ab", () => {
+    const feedback = dailyPlan({ ...base, finishedJobTimes: [today(9)] }).find((s) => s.id === "feedback");
+    expect(feedback?.done).toBe(true);
+    expect(feedback?.detail).toBe("Ausgewertet, ohne belegbaren Befund.");
   });
 
   it("gibt null zurück, wenn alles erledigt ist", () => {

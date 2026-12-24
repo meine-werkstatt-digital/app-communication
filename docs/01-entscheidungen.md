@@ -887,6 +887,31 @@ in Next 16.
 
 ---
 
+### E57: Erst die Antwort, dann der nächste Satz, und die App stellt die Uhr. **entschieden**
+Wer neu lud, während die Figur noch antwortete, durfte weiterschreiben. Dann
+standen zwei Beiträge auf demselben Platz, und die Antwort landete hinter dem
+falschen Satz. Jetzt wartet die Seite und holt die Antwort selbst nach. Der
+Server nimmt so lange weder Beitrag noch Auswertung an, höchstens 60 Sekunden.
+Danach gilt die Antwort als verloren, sonst hinge das Gespräch fest.
+
+**Uhrzeit:** Zeitpunkte setzt jetzt die App, nicht die Datenbank. Eine Datenbank
+auf deutscher Zeit hat vorher alles um ein bis zwei Stunden verschoben, auch den
+Tageswechsel im Tagesplan.
+
+---
+
+### E58: Verbreitete Vornamen werden erkannt. **entschieden**
+Regel 5 verlangt, dass das Formular Namen verhindert. "Mit Sabine geredet" ging
+bisher durch. Jetzt prüft `src/lib/rolle.ts` eine Liste verbreiteter Vornamen und
+nennt in der Meldung das gefundene Wort.
+
+**Annahme, nicht belegt:** Die Liste ist von Hand zusammengestellt. Namen, die
+auch etwas anderes heißen (Ernst, Mark, Max), fehlen mit Absicht.
+
+**Lücke bleibt:** Nachnamen allein und seltene Vornamen fallen nicht auf.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

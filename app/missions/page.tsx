@@ -6,6 +6,9 @@ import { CreateMissionForm, ResolveMissionForm } from "./forms";
 
 export const dynamic = "force-dynamic";
 
+/** So viele abgeschlossene Missionen stehen offen, ältere sind eingeklappt. */
+const SHOWN = 10;
+
 export default async function MissionsPage({
   searchParams,
 }: {
@@ -21,6 +24,28 @@ export default async function MissionsPage({
 
   const open = missions.filter((m) => m.status === "open");
   const closed = missions.filter((m) => m.status !== "open");
+
+  const done = (m: (typeof missions)[number]) => {
+    const cal = calibrations.find((c) => c.missionId === m.id);
+    return (
+      <div className="card" key={m.id}>
+        <p className="muted">
+          {m.status === "done" ? "erledigt" : "nicht gemacht"} ·{" "}
+          {datum(m.createdAt)}
+        </p>
+        <p>{m.action}</p>
+        {cal && m.status === "done" && describeComparison(cal) && (
+          <p className="muted">{describeComparison(cal)}</p>
+        )}
+        {cal?.actualOutcome && (
+          <p className="muted" style={{ margin: 0 }}>
+            <strong>{m.status === "done" ? "Was passiert ist:" : "Was dazwischen kam:"}</strong>{" "}
+            {cal.actualOutcome}
+          </p>
+        )}
+      </div>
+    );
+  };
 
   return (
     <main>
@@ -59,27 +84,13 @@ export default async function MissionsPage({
 
       <h2>Abgeschlossen ({closed.length})</h2>
       {closed.length === 0 && <p className="empty">Noch keine.</p>}
-      {closed.map((m) => {
-        const cal = calibrations.find((c) => c.missionId === m.id);
-        return (
-          <div className="card" key={m.id}>
-            <p className="muted">
-              {m.status === "done" ? "erledigt" : "nicht gemacht"} ·{" "}
-              {datum(m.createdAt)}
-            </p>
-            <p>{m.action}</p>
-            {cal && m.status === "done" && describeComparison(cal) && (
-              <p className="muted">{describeComparison(cal)}</p>
-            )}
-            {cal?.actualOutcome && (
-              <p className="muted" style={{ margin: 0 }}>
-                <strong>{m.status === "done" ? "Was passiert ist:" : "Was dazwischen kam:"}</strong>{" "}
-                {cal.actualOutcome}
-              </p>
-            )}
-          </div>
-        );
-      })}
+      {closed.slice(0, SHOWN).map(done)}
+      {closed.length > SHOWN && (
+        <details className="basis">
+          <summary>Ältere Missionen ({closed.length - SHOWN})</summary>
+          {closed.slice(SHOWN).map(done)}
+        </details>
+      )}
     </main>
   );
 }

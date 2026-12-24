@@ -65,17 +65,20 @@ export function Chat({
   initialTurns,
   ended,
   replaying,
+  awaitingReply,
 }: {
   sessionId: string;
   initialTurns: Turn[];
   ended: boolean;
   replaying: boolean;
+  /** Beim Laden war noch eine Antwort unterwegs. */
+  awaitingReply: boolean;
 }) {
   const router = useRouter();
   const [turns, setTurns] = useState(initialTurns);
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(awaitingReply);
   const [finished, setFinished] = useState(ended);
   const [error, setError] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(0);
@@ -113,6 +116,13 @@ export function Chat({
     }
     if (!busy) writeDraft(draftKey, draft ? { at: turns.length, text: draft } : null);
   }, [busy, draft, draftKey, turns.length]);
+
+  // Die Antwort laeuft auf dem Server weiter. Nachsehen, bis sie da ist.
+  useEffect(() => {
+    if (!awaitingReply) return;
+    const timer = setTimeout(() => window.location.reload(), 2500);
+    return () => clearTimeout(timer);
+  }, [awaitingReply]);
 
   // Beim Verlassen der Seite verstummen. Sonst redet die Figur weiter, waehrend
   // schon das Feedback offen ist.
