@@ -48,6 +48,7 @@ export default async function EventPage() {
   const days = daysUntil(new Date(event.eventDate));
   const plan = planEvent({
     type: event.type as EventType,
+    audience: event.audience,
     scenarios: scenarios.map((s) => ({
       id: s.id,
       title: s.title,
@@ -88,6 +89,15 @@ export default async function EventPage() {
             </span>
           ))}
         </p>
+        {event.audience && (
+          <p className="muted">
+            <strong>Teilnehmerkreis:</strong> {event.audience}
+            <br />
+            {plan.recognized.length > 0
+              ? `Daraus berücksichtigt: ${plan.recognized.join(", ")}.`
+              : "Kein bekanntes Stichwort erkannt. Die Auswahl richtet sich nach der Art der Veranstaltung."}
+          </p>
+        )}
         <DeleteEventForm eventId={event.id} />
       </div>
 

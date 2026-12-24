@@ -127,6 +127,16 @@ export function quoteIsGenuine(quote: string, turns: Turn[]): boolean {
 }
 
 /**
+ * Ein Replay-Punkt muss auf einen Beitrag des Nutzers zeigen. Alles andere
+ * ergaebe einen Knopf, der nichts verwirft oder mitten in der Antwort schneidet.
+ */
+export function withValidReplay(finding: Finding, turns: Turn[]): Finding {
+  const i = finding.replay_from_turn;
+  if (i === null || turns[i]?.speaker === "user") return finding;
+  return { ...finding, replay_from_turn: null };
+}
+
+/**
  * Bewertet eine Session.
  *
  * Die Belegpflicht ist eine Produktregel, keine Bitte an das Modell. Deshalb
@@ -175,7 +185,7 @@ export async function evaluateSession(
   const findings = first.findings.filter((f) => allowed.has(f.skill_id));
 
   const unproven = findings.filter((f) => !quoteIsGenuine(f.quote, turns));
-  if (unproven.length === 0) return { findings, usage: usage(), calls };
+  if (unproven.length === 0) return { findings: findings.map((f) => withValidReplay(f, turns)), usage: usage(), calls };
 
   const second = await ask(
     `Hier ist das Transkript. Bewerte es nach den Regeln.\n\n${transcript}\n\n` +
@@ -189,7 +199,8 @@ export async function evaluateSession(
   return {
     findings: second.findings
       .filter((f) => allowed.has(f.skill_id))
-      .filter((f) => quoteIsGenuine(f.quote, turns)),
+      .filter((f) => quoteIsGenuine(f.quote, turns))
+      .map((f) => withValidReplay(f, turns)),
     usage: usage(),
     calls,
   };

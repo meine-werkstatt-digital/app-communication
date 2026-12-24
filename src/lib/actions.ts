@@ -4,6 +4,7 @@ import { and, asc, desc, eq, gte, inArray, isNull, lt } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
+import { rebuildSkillProgress } from "./evaluation-job";
 import { id } from "./id";
 import { cutoffDate, DEFAULT_RETENTION_DAYS } from "./retention";
 import {
@@ -58,18 +59,20 @@ export async function resolveMission(formData: FormData) {
   const missionId = String(formData.get("missionId"));
   await assertOwnMission(missionId);
   const database = db();
+  const status = String(formData.get("status") ?? "done");
+  const skipped = status === "skipped";
 
   await database
     .update(schema.missions)
-    .set({ status: String(formData.get("status") ?? "done") })
+    .set({ status })
     .where(eq(schema.missions.id, missionId));
 
   await database
     .update(schema.missionCalibrations)
     .set({
       actualOutcome: String(formData.get("actualOutcome") ?? "").trim() || null,
-      actualDiscomfort: numberOrNull(formData.get("actualDiscomfort")),
-      fearMaterialized: formData.get("fearMaterialized") === "ja",
+      actualDiscomfort: skipped ? null : numberOrNull(formData.get("actualDiscomfort")),
+      fearMaterialized: skipped ? null : formData.get("fearMaterialized") === "ja",
       resolvedAt: new Date(),
     })
     .where(eq(schema.missionCalibrations.missionId, missionId));
@@ -131,6 +134,7 @@ export async function createEvent(formData: FormData) {
     type: String(formData.get("type") ?? "unternehmertag"),
     eventDate: new Date(date),
     goal: String(formData.get("goal") ?? "").trim() || null,
+    audience: String(formData.get("audience") ?? "").trim().slice(0, 1000) || null,
   });
 
   revalidatePath("/event");
@@ -215,6 +219,8 @@ export async function startReplay(formData: FormData) {
   await database
     .delete(schema.evaluationJobs)
     .where(eq(schema.evaluationJobs.sessionId, sessionId));
+  // Die verworfene Bewertung darf im Fortschritt nicht weiterzaehlen.
+  await rebuildSkillProgress();
 
   redirect(`/train/${sessionId}?replayFrom=${fromTurn}`);
 }

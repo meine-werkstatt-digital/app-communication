@@ -24,7 +24,36 @@ export type MissionTemplateLike = {
   skillIds: string[];
 };
 
+/**
+ * Stichwörter aus dem Freitext zur Veranstaltung.
+ *
+ * Annahme, nicht belegt, wie FOCUS. Reiner Wortvergleich: "keine Handwerker"
+ * trifft genauso wie "Handwerker". Deshalb zeigt die Seite, was erkannt wurde.
+ */
+const AUDIENCE_RULES: Array<{ label: string; pattern: RegExp; skills: string[] }> = [
+  { label: "Entscheider", pattern: /geschäftsführ|inhaber|\bchefs?\b|entscheider/i, skills: ["B3", "B5"] },
+  {
+    label: "Handwerksbetriebe",
+    pattern: /handwerk|tischler|schreiner|dachdeck|\bshk\b|sanitär|elektriker|bauunternehm|baubetrieb/i,
+    skills: ["B2", "W2"],
+  },
+  { label: "Verbände und Innungen", pattern: /innung|obermeister|verband|kammer|kreishandwerker/i, skills: ["B3", "B4"] },
+  { label: "Du kennst dort niemanden", pattern: /niemand|zum ersten mal|erstmals|unbekannt/i, skills: ["M1", "Z2"] },
+  { label: "Bekannte Kontakte", pattern: /bestandskund|wiedersehen|kennen mich|bekannte/i, skills: ["B4", "M7"] },
+  { label: "Aussteller und Stände", pattern: /aussteller|messestand|zulieferer/i, skills: ["M2", "B1"] },
+];
+
+export function readAudience(text: string): { labels: string[]; skills: string[] } {
+  const hits = AUDIENCE_RULES.filter((rule) => rule.pattern.test(text));
+  return {
+    labels: hits.map((h) => h.label),
+    skills: [...new Set(hits.flatMap((h) => h.skills))],
+  };
+}
+
 export type EventPlan = {
+  /** Was im Freitext erkannt wurde. Leer, wenn nichts passte oder nichts da war. */
+  recognized: string[];
   /** Die Fähigkeiten, auf die es bei diesem Typ ankommt, in Reihenfolge. */
   focusSkills: string[];
   /** Bis zu drei Trainings, leicht nach schwer. */
@@ -81,14 +110,23 @@ export function planEvent(input: {
   type: EventType;
   scenarios: ScenarioLike[];
   missionTemplates: MissionTemplateLike[];
+  audience?: string | null;
 }): EventPlan {
-  const focusSkills = FOCUS[input.type];
+  const audience = readAudience(input.audience ?? "");
+  const boosted = new Set(audience.skills);
+  const focusSkills = [...new Set([...audience.skills, ...FOCUS[input.type]])];
+  // Was aus dem Freitext kommt, zählt doppelt zusätzlich zum Veranstaltungstyp.
+  const weight = (skills: string[]) =>
+    skills.reduce(
+      (sum, s) => sum + (focusSkills.includes(s) ? 1 : 0) + (boosted.has(s) ? 2 : 0),
+      0,
+    );
 
   // Szenarien nach Trefferzahl der Fokusfähigkeiten, dann nach Schwierigkeit.
   const ranked = input.scenarios
     .map((s) => ({
       scenario: s,
-      hits: s.targetSkills.filter((skill) => focusSkills.includes(skill)).length,
+      hits: weight(s.targetSkills),
     }))
     .filter((r) => r.hits > 0)
     .sort((a, b) => (b.hits !== a.hits ? b.hits - a.hits : a.scenario.difficulty - b.scenario.difficulty));
@@ -110,7 +148,11 @@ export function planEvent(input: {
   // Missionen: die passendsten zwei, aufsteigend nach Level.
   const missions = input.missionTemplates
     .filter((m) => m.skillIds.some((skill) => focusSkills.includes(skill)))
-    .sort((a, b) => a.level - b.level)
+    .sort(
+      (a, b) =>
+        Number(a.skillIds.some((s) => boosted.has(s))) -
+          Number(b.skillIds.some((s) => boosted.has(s))) || a.level - b.level,
+    )
     .slice(-2)
     .sort((a, b) => a.level - b.level);
 
@@ -118,7 +160,7 @@ export function planEvent(input: {
     (r) => !r.forTypes || r.forTypes.includes(input.type),
   ).map(({ text, principleId }) => ({ text, principleId }));
 
-  return { focusSkills, trainings, missions, reminders };
+  return { recognized: audience.labels, focusSkills, trainings, missions, reminders };
 }
 
 /** Wie viele Tage bis zur Veranstaltung. Negativ heisst: liegt zurück. */

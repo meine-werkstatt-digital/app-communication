@@ -257,6 +257,8 @@ export const events = pgTable("events", {
   type: text("type").notNull(),
   eventDate: timestamp("event_date").notNull(),
   goal: text("goal"),
+  /** Freitext zur Veranstaltung und zum Teilnehmerkreis. Keine Namen. */
+  audience: text("audience"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

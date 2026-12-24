@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confidenceFor, describeProgress, updateProgress } from "@/lib/progress";
+import { confidenceFor, describeProgress, updateProgress, progressFromEvaluations } from "@/lib/progress";
 
 describe("updateProgress", () => {
   it("übernimmt den ersten Wert unverändert", () => {
@@ -48,5 +48,27 @@ describe("describeProgress", () => {
     const text = describeProgress("Discovery", p);
     expect(text).toContain("6.0 von 10");
     expect(text).not.toContain("wenig belastbar");
+  });
+});
+
+describe("Fortschritt aus Bewertungen", () => {
+  const finding = (sessionId: string, score: number | null, minute = 0) => ({
+    sessionId,
+    skillId: "M1",
+    score,
+    createdAt: new Date(2026, 0, 1, 0, minute),
+  });
+
+  it("zählt ein Gespräch nur einmal, auch mit zwei Befunden", () => {
+    const [p] = progressFromEvaluations([finding("a", 4), finding("a", 6)]);
+    expect(p.dataPoints).toBe(1);
+    expect(p.estimate).toBe(5);
+  });
+
+  it("behält nichts von verworfenen Bewertungen", () => {
+    expect(progressFromEvaluations([])).toEqual([]);
+    const [p] = progressFromEvaluations([finding("a", 8, 1), finding("b", 4, 2), finding("c", null)]);
+    expect(p.dataPoints).toBe(2);
+    expect(p.estimate).toBe(6);
   });
 });

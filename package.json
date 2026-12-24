@@ -10,18 +10,18 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
-    "seed": "tsx scripts/seed.ts",
+    "seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
     "db:reset": "rm -rf .pgdata && npm run seed",
     "e2e": "node tests/e2e.mjs",
-    "smoke": "tsx scripts/smoke.ts",
-    "check": "tsx scripts/check-env.ts",
+    "smoke": "tsx --env-file-if-exists=.env scripts/smoke.ts",
+    "check": "tsx --env-file-if-exists=.env scripts/check-env.ts",
     "e2e:gespraech": "node tests/e2e-gespraech.mjs",
-    "preflight": "tsx scripts/preflight.ts"
+    "preflight": "tsx --env-file-if-exists=.env scripts/preflight.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
     "@google/genai": "^2.22.0",
-    "drizzle-orm": "^0.44.0",
+    "drizzle-orm": "^0.45.4",
     "next": "^15.5.0",
     "postgres": "^3.4.5",
     "react": "^19.0.0",
@@ -40,6 +40,6 @@
     "vitest": "^2.1.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.9"
   }
 }

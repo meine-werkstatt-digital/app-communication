@@ -1,0 +1,112 @@
+# Kostenfrei: Standard-Runner in einem öffentlichen Repository, keine Keys,
+# keine Secrets, kein Deployment, KI nur als Fake (E42).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-nur-test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:ci-nur-test@localhost:5432/postgres
+      AI_PROVIDER: fake
+      PORT: "3100"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Installieren
+        run: |
+          npm ci
+          pip install pyyaml
+
+      - name: Typprüfung
+        run: npm run typecheck
+
+      - name: Wissensbasis prüfen
+        run: python3 knowledge/validate.py
+
+      - name: Unit-Tests
+        run: npm test
+
+      - name: Datenbank einrichten
+        run: npm run seed
+
+      # check muss mit dem Fake-Anbieter genau einen Punkt melden. Mehr heißt:
+      # Datenbank oder Wissensbasis sind kaputt. Weniger heißt: der Fake wird
+      # nicht mehr als Fehler gemeldet.
+      - name: Konfigurationsprüfung
+        env:
+          APP_ACCESS_CODE: nur-fuer-ci-kein-geheimnis
+        run: |
+          if npm run check > check.log 2>&1; then
+            cat check.log; echo "check hätte den Fake melden müssen"; exit 1
+          fi
+          cat check.log
+          grep -q "FEHLT AI_PROVIDER" check.log
+          grep -q "^1 Punkt offen" check.log
+
+      - name: Build
+        run: npm run build
+
+      - name: Browser installieren
+        run: npx playwright install --with-deps chromium
+
+      # Jede Suite bekommt ihren eigenen Server auf eigenem Port. Der Runner
+      # beendet beide am Ende des Jobs.
+      # Diese Suite prüft unter anderem die Meldung bei fehlendem Key, deshalb
+      # hier ausnahmsweise gemini OHNE Key. Es wird kein Modell aufgerufen.
+      - name: Browsertests
+        env:
+          AI_PROVIDER: gemini
+        run: |
+          npx next start > server.log 2>&1 &
+          timeout 60 sh -c 'until curl -s -o /dev/null http://localhost:3100; do sleep 1; done'
+          npm run e2e
+
+      - name: Gesprächsweg mit Fake-KI
+        env:
+          PORT: "3101"
+          E2E_BASE_URL: http://localhost:3101
+        run: |
+          npx next start > server-fake.log 2>&1 &
+          timeout 60 sh -c 'until curl -s -o /dev/null http://localhost:3101; do sleep 1; done'
+          npm run e2e:gespraech
+
+      - name: Serverlogs bei Fehler
+        if: failure()
+        run: cat server.log server-fake.log || true

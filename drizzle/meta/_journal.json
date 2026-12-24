@@ -36,6 +36,13 @@
       "when": 1789506385028,
       "tag": "0004_light_boomerang",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798051593444,
+      "tag": "0005_hesitant_ken_ellis",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ import { hasApiKey, isFake, keyName } from "@/engine/providers";
 import { describe, summarise } from "@/lib/calibration";
 import { nextEvent, openMissions } from "@/lib/actions";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
+import { endedByLabel, minutesLabel } from "@/lib/labels";
 import { describeProgress } from "@/lib/progress";
 import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
 import { ResolveMissionForm } from "./missions/forms";
@@ -116,7 +117,7 @@ export default async function Today() {
           <h3>Aufwärmen: {warmup.title}</h3>
           <p>{warmup.instruction}</p>
           <p className="muted">
-            {warmup.why} · {Math.round(warmup.durationSeconds / 60) || 1} Minute, laut
+            {warmup.why} · {minutesLabel(warmup.durationSeconds)}, laut
             gesprochen, nicht getippt.
           </p>
         </div>
@@ -182,7 +183,7 @@ export default async function Today() {
             <div className="card" key={s.id}>
               <p className="muted">
                 {new Date(s.startedAt).toLocaleString("de-DE")} ·{" "}
-                {s.endedBy === "persona_exit" ? "von der Figur beendet" : s.endedBy ?? "offen"}
+                {endedByLabel(s.endedBy)}
               </p>
               <a href={s.endedAt ? `/train/${s.id}/feedback` : `/train/${s.id}`}>
                 {s.endedAt ? "Feedback ansehen" : "Fortsetzen"}
