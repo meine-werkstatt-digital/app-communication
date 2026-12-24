@@ -17,6 +17,8 @@
  * Kostenrisiko (E45).
  */
 
+import { klartext } from "./eingabe";
+
 /** Hoechstzahl eigener Beitraege in einem Gespraech. */
 export const MAX_USER_TURNS = 20;
 
@@ -36,7 +38,7 @@ export const MAX_MESSAGE_CHARS = 2000;
 export function checkMessage(
   raw: unknown,
 ): { ok: true; message: string } | { ok: false; reason: string } {
-  const message = typeof raw === "string" ? raw.trim() : "";
+  const message = klartext(raw);
   if (!message) return { ok: false, reason: "Der Beitrag ist leer." };
   if (message.length > MAX_MESSAGE_CHARS) {
     return {

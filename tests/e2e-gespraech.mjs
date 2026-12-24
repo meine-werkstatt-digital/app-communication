@@ -630,6 +630,63 @@ await step("Zwei Geräte gleichzeitig: ein Beitrag, eine Auswertung, kein Satz v
   }
 });
 
+await step("Datenbank lehnt ab: Text bleibt, kein verdeckter Zustand im Browser", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const p = await browser.newPage();
+  const aufraeumen = () =>
+    sql.unsafe(
+      "drop trigger if exists test_ablehnen on session_turns; drop function if exists test_ablehnen()",
+    );
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await p.waitForURL("**/train/ses_*");
+    await p.waitForLoadState("networkidle");
+    const id = p.url().split("/train/")[1];
+    // Nur die Antwort der Figur in genau diesem Gespräch wird abgelehnt.
+    await aufraeumen();
+    await sql.unsafe(`
+      create function test_ablehnen() returns trigger language plpgsql as $$ begin
+        if new.session_id = '${id}' and new.speaker = 'persona' then raise exception 'Test'; end if;
+        return new;
+      end $$;
+      create trigger test_ablehnen before insert on session_turns
+        for each row execute function test_ablehnen()`);
+    await p.fill("#beitrag", "Guten Tag.");
+    await p.getByRole("button", { name: "Senden" }).click();
+    await p.getByText("Die Datenbank hat nicht mitgespielt").waitFor({ timeout: 10000 });
+    if (/Failed query|params|patience/.test(await p.content())) throw new Error("Interna im Browser");
+    if ((await p.inputValue("#beitrag")) !== "Guten Tag.") throw new Error("Text verloren");
+
+    await aufraeumen();
+    await p.getByRole("button", { name: "Senden" }).click();
+    await p.locator(".bubble.persona").waitFor({ timeout: 10000 });
+  } finally {
+    await aufraeumen();
+    await sql.end();
+    await p.close();
+  }
+});
+
+await step("Nach einer Störung lädt „Noch einmal versuchen“ die Seite wirklich neu", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const p = await browser.newPage();
+  try {
+    await sql`alter table missions rename to missions_gestoert`;
+    try {
+      await p.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
+      await p.getByText("Das hat nicht geklappt").waitFor({ timeout: 10000 });
+    } finally {
+      await sql`alter table missions_gestoert rename to missions`;
+    }
+    await p.getByRole("button", { name: "Noch einmal versuchen" }).click();
+    await p.getByRole("heading", { name: "Neue Mission" }).waitFor({ timeout: 10000 });
+  } finally {
+    await sql.end();
+    await p.close();
+  }
+});
+
 await step("Raeumt die eigenen Testdaten wieder ab", async () => {
   // Sonst sieht der naechste Testlauf einen bewerteten Fortschritt und die
   // Pruefung "noch keine Datenbasis" schlaegt aus dem falschen Grund fehl.

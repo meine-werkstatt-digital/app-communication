@@ -4,7 +4,7 @@
  * Letztes Netz für unerwartete Fehler. Ohne diese Seite zeigt Next.js eine
  * englische Meldung ohne Ausweg.
  */
-export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorPage({ error }: { error: Error & { digest?: string } }) {
   return (
     <main>
       <h2>Das hat nicht geklappt</h2>
@@ -13,7 +13,8 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         Verbindung und versuche es noch einmal.
       </p>
       <p className="actions">
-        <button type="button" onClick={reset}>
+        {/* Neu laden statt reset(): das zeichnet nur neu und holt vom Server nichts (E63). */}
+        <button type="button" onClick={() => window.location.reload()}>
           Noch einmal versuchen
         </button>
         <a className="button secondary" href="/">

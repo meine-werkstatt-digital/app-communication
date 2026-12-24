@@ -980,6 +980,27 @@ Fokus auf die Überschrift darüber statt an den Seitenanfang.
 
 ---
 
+### E63: Störungen zeigen nichts Internes und lassen einen Ausweg. **entschieden**
+**Datenbankfehler werden nie im Wortlaut gezeigt.** Die Meldung von Drizzle
+enthält die ganze Abfrage samt Werten. Lehnte die Datenbank die Antwort der
+Figur ab, stand damit der verdeckte Zustand im Chat (Regel 4 lebt davon, dass
+der Nutzer ihn nicht kennt). Jetzt steht dort nur, dass nichts gespeichert wurde.
+
+**„Noch einmal versuchen“ lädt neu.** Vorher zeichnete der Knopf nur dieselbe
+Fehlerseite noch einmal.
+
+**Steuerzeichen werden entfernt** (`src/lib/eingabe.ts`). Aus einer PDF
+eingefügter Text kann ein unsichtbares Nullzeichen enthalten, das Postgres
+ablehnt. Der Eintrag ließ sich dann nie speichern.
+
+**Ohne https sagt die Anmeldung, warum sie nicht klappt.** Das Cookie bleibt
+bewusst auf https beschränkt.
+
+**Kontrast mindestens 4,5 zu 1,** hell und dunkel, auch für Platzhalter. Ein
+Browsertest misst das.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

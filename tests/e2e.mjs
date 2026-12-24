@@ -29,6 +29,27 @@ async function step(name, fn) {
   }
 }
 
+/** Läuft im Browser. Texte unter 4,5 zu 1, der Schwelle aus WCAG 2 für normalen Text. */
+function kontrast() {
+  const farbe = (c) => c.match(/[\d.]+/g).map(Number);
+  const hell = (c) => {
+    const [r, g, b] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const schwach = [];
+  for (const el of document.querySelectorAll("body *")) {
+    const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!el.offsetParent || el.disabled || (!text && !el.placeholder)) continue;
+    let grund = el;
+    while (grund && farbe(getComputedStyle(grund).backgroundColor)[3] === 0) grund = grund.parentElement;
+    const b = hell(farbe(getComputedStyle(grund ?? document.body).backgroundColor).slice(0, 3));
+    const a = hell(farbe(getComputedStyle(el, el.placeholder ? "::placeholder" : null).color).slice(0, 3));
+    const wert = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (wert < 4.5) schwach.push(`${wert.toFixed(2)} ${(el.placeholder || el.textContent).slice(0, 40)}`);
+  }
+  return { schwach, schema: getComputedStyle(document.documentElement).colorScheme };
+}
+
 const browser = await chromium.launch(EXECUTABLE ? { executablePath: EXECUTABLE } : {});
 const page = await browser.newPage({ viewport: { width: 900, height: 1200 } });
 const browserfehler = [];
@@ -762,6 +783,30 @@ await step("Tastatur: nach dem Löschen geht es an der richtigen Stelle weiter",
   } finally {
     await p.close();
   }
+});
+
+await step("Unsichtbare Steuerzeichen aus einer PDF verhindern das Speichern nicht", async () => {
+  await page.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+  await page.fill("#situation", "Aus dem\u0000 PDF");
+  await page.fill("#personRole", "Inhaber Tischlerei");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await page.getByText("Gespeichert. Der Eintrag").waitFor({ timeout: 5000 });
+  await page.getByText("Aus dem PDF").first().waitFor();
+});
+
+await step("Hell und dunkel: Text und Platzhalter sind lesbar", async () => {
+  await Promise.all(
+    ["light", "dark"].flatMap((colorScheme) =>
+      ["", "train", "event", "missions", "reflect", "daten", "personas"].map(async (pfad) => {
+        const p = await browser.newPage({ colorScheme });
+        await p.goto(`${BASE}/${pfad}`, { waitUntil: "networkidle" });
+        const { schwach, schema } = await p.evaluate(kontrast);
+        await p.close();
+        if (!schema.includes("dark")) throw new Error("Bedienelemente des Browsers bleiben hell");
+        if (schwach.length) throw new Error(`/${pfad} ${colorScheme}: ${schwach[0]}`);
+      }),
+    ),
+  );
 });
 
 await step("Doppelte Schriftgröße: Text wächst mit, nichts läuft über", async () => {

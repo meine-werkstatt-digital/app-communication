@@ -10,7 +10,7 @@
  * Bewusst keine Warteschlange und kein zusaetzlicher Dienst. Ein Nutzer, ein
  * Auftrag zur Zeit, eine Tabelle.
  */
-import { asc, desc, eq, inArray } from "drizzle-orm";
+import { DrizzleQueryError, asc, desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { evaluateSession } from "@/engine/evaluation";
 import { replyPending } from "@/lib/conversation-limits";
@@ -276,6 +276,11 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
  */
 export function userMessage(error: unknown, was: "bewertung" | "antwort" = "bewertung"): string {
   const raw = error instanceof Error ? error.message : String(error);
+  // Als Erstes: die Meldung enthält die ganze Abfrage samt Werten, also auch den
+  // verdeckten Zustand der Figur und den Wortlaut des Gesprächs (E63).
+  if (error instanceof DrizzleQueryError || raw.startsWith("Failed query")) {
+    return "Die Datenbank hat nicht mitgespielt, es wurde nichts gespeichert. Gleich noch einmal versuchen.";
+  }
   if (/API[-_ ]?[Kk]ey|GEMINI_API_KEY|ANTHROPIC_API_KEY/.test(raw)) {
     return "Der API-Key fehlt oder wird abgelehnt. Konfiguration prüfen, dann erneut.";
   }

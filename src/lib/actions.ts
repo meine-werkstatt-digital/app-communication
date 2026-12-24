@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { rebuildSkillProgress } from "./evaluation-job";
 import { daysUntil } from "./eventprep";
+import { klartext } from "./eingabe";
 import { entryId, id } from "./id";
 import { pruneExpired } from "./prune";
 import { retentionDays } from "./retention";
@@ -26,9 +27,9 @@ import { withSessionLock } from "./session-lock";
  * Die Vorhersage wird im selben Schritt erfasst (E13).
  */
 export async function createMission(formData: FormData) {
-  const trigger = String(formData.get("trigger") ?? "").trim();
-  const location = String(formData.get("location") ?? "").trim();
-  const action = String(formData.get("action") ?? "").trim();
+  const trigger = klartext(formData.get("trigger"));
+  const location = klartext(formData.get("location"));
+  const action = klartext(formData.get("action"));
   if (!trigger || !location || !action) {
     throw new Error("Auslöser, Ort und Handlung sind Pflicht. Ohne sie wirkt die Mission nicht.");
   }
@@ -59,7 +60,7 @@ export async function createMission(formData: FormData) {
       missionId,
       predictedRejectionPct: numberOrNull(formData.get("predictedRejectionPct")),
       predictedDiscomfort: numberOrNull(formData.get("predictedDiscomfort")),
-      predictedFear: String(formData.get("predictedFear") ?? "").trim() || null,
+      predictedFear: klartext(formData.get("predictedFear")) || null,
     });
   });
 
@@ -91,7 +92,7 @@ export async function resolveMission(formData: FormData) {
     await tx
       .update(schema.missionCalibrations)
       .set({
-        actualOutcome: String(formData.get("actualOutcome") ?? "").trim() || null,
+        actualOutcome: klartext(formData.get("actualOutcome")) || null,
         actualDiscomfort: skipped ? null : numberOrNull(formData.get("actualDiscomfort")),
         fearMaterialized,
         resolvedAt: new Date(),
@@ -111,8 +112,8 @@ export async function resolveMission(formData: FormData) {
  */
 export async function createReflection(formData: FormData) {
   const database = db();
-  const situation = String(formData.get("situation") ?? "").trim();
-  const personRole = String(formData.get("personRole") ?? "").trim();
+  const situation = klartext(formData.get("situation"));
+  const personRole = klartext(formData.get("personRole"));
   if (!situation || !personRole) throw new Error("Situation und Rolle sind Pflicht.");
   rejectNames(formData, OHNE_NAMEN.reflexion);
 
@@ -121,10 +122,10 @@ export async function createReflection(formData: FormData) {
     userId: USER,
     situation,
     personRole,
-    whatWorked: String(formData.get("whatWorked") ?? "").trim() || null,
-    whatWasHard: String(formData.get("whatWasHard") ?? "").trim() || null,
-    outcome: String(formData.get("outcome") ?? "").trim() || null,
-    ownFeeling: String(formData.get("ownFeeling") ?? "").trim() || null,
+    whatWorked: klartext(formData.get("whatWorked")) || null,
+    whatWasHard: klartext(formData.get("whatWasHard")) || null,
+    outcome: klartext(formData.get("outcome")) || null,
+    ownFeeling: klartext(formData.get("ownFeeling")) || null,
     readInterestEstimate: numberOrNull(formData.get("readInterestEstimate")),
   }).onConflictDoNothing();
   revalidatePath("/reflect");
@@ -157,8 +158,8 @@ export async function deleteReflection(formData: FormData) {
 
 /** Traegt eine anstehende Veranstaltung ein. */
 export async function createEvent(formData: FormData) {
-  const title = String(formData.get("title") ?? "").trim();
-  const date = String(formData.get("eventDate") ?? "").trim();
+  const title = klartext(formData.get("title"));
+  const date = klartext(formData.get("eventDate"));
   if (!title || !date) throw new Error("Name und Datum sind Pflicht.");
   const eventDate = new Date(date);
   // Eine vergangene Veranstaltung taucht nirgends auf, sie waere stumm verschwunden.
@@ -174,8 +175,8 @@ export async function createEvent(formData: FormData) {
     title,
     type: String(formData.get("type") ?? "unternehmertag"),
     eventDate,
-    goal: String(formData.get("goal") ?? "").trim() || null,
-    audience: String(formData.get("audience") ?? "").trim().slice(0, 1000) || null,
+    goal: klartext(formData.get("goal")) || null,
+    audience: klartext(formData.get("audience")).slice(0, 1000) || null,
   }).onConflictDoNothing();
 
   revalidatePath("/event");
@@ -288,7 +289,7 @@ export async function startReplay(formData: FormData) {
  * versehentlich getroffen fuer eine Handlung, die nicht rueckgaengig zu machen ist.
  */
 export async function deleteAllUserData(formData: FormData) {
-  const word = String(formData.get("confirm") ?? "").trim().toUpperCase().replace("Ö", "OE");
+  const word = klartext(formData.get("confirm")).toUpperCase().replace("Ö", "OE");
   if (word !== "LOESCHEN") {
     throw new Error('Zum Löschen bitte LOESCHEN eintippen.');
   }
@@ -379,7 +380,7 @@ export async function unresolvedReflections() {
 /** Der Browser prüft dasselbe vorher. Das hier ist die Sicherung dahinter. */
 function rejectNames(formData: FormData, fields: readonly string[]) {
   for (const field of fields) {
-    const name = findeNamen(String(formData.get(field) ?? ""), field !== "personRole");
+    const name = findeNamen(klartext(formData.get(field)), field !== "personRole");
     if (name) throw new Error(namensHinweis(name));
   }
 }

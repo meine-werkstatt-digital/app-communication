@@ -7,7 +7,13 @@ export default async function LoginPage({
   return (
     <main>
       <h2>Zugang</h2>
-      {fehler && <div className="notice">Code stimmt nicht.</div>}
+      {fehler && (
+        <div className="notice" role="alert">
+          {fehler === "https"
+            ? "Der Code stimmt, aber der Browser merkt sich die Anmeldung nur über https. Rufe die App über ihre https-Adresse auf."
+            : "Code stimmt nicht."}
+        </div>
+      )}
       <div className="card">
         <form method="post" action="/api/login">
           <label htmlFor="code">Zugangscode</label>

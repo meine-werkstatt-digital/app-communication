@@ -1,4 +1,6 @@
 :root {
+  /* Sonst bleiben Kalendersymbol, Häkchen und Bildlaufleiste im Dunkeln hell oder unsichtbar. */
+  color-scheme: light dark;
   --bg: #fbfaf8;
   --panel: #ffffff;
   --border: #e4e0d8;
@@ -147,6 +149,8 @@ input, textarea, select {
   border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
   min-height: 44px;
 }
+/* Der Browser nimmt sonst ein Grau, das im Dunkeln zu schwach ist. */
+::placeholder { color: var(--muted); opacity: 1; }
 textarea { min-height: 4.625rem; resize: vertical; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; }
 .row > * { flex: 1 1 10rem; min-width: 0; }

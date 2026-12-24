@@ -5,6 +5,12 @@ import { profileFor, redact } from "@/lib/connection";
 
 export const dynamic = "force-dynamic";
 
+/** Drizzle nennt nur die Abfrage. Warum sie scheiterte, steht in `cause`. */
+function ursache(error: unknown): string {
+  const { message, cause } = error as { message: string; cause?: { message?: string; code?: string } };
+  return cause?.message || cause?.code || message;
+}
+
 /**
  * Selbstauskunft der Installation.
  *
@@ -42,7 +48,7 @@ export async function GET() {
         ok: false,
         ziel: redact(url),
         art: profile.kind,
-        problem: (error as Error).message,
+        problem: ursache(error),
       };
     }
   }

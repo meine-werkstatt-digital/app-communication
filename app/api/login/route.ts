@@ -21,12 +21,21 @@ export async function POST(request: Request) {
     return goTo("/login?fehler=1");
   }
 
+  // Ohne https verwirft der Browser das Cookie, und die Anmeldeseite käme
+  // kommentarlos wieder. `Origin` sendet der Browser selbst, der Wert stimmt
+  // also auch hinter einem Proxy.
+  const secure = process.env.NODE_ENV === "production";
+  const origin = request.headers.get("origin") ?? "";
+  if (secure && /^http:\/\/(?!(?:localhost|127\.0\.0\.1|\[::1\])(?::|$))/.test(origin)) {
+    return goTo("/login?fehler=https");
+  }
+
   const response = goTo("/");
   // Im Cookie steht der Hash, nicht der Code selbst.
   response.cookies.set("access", await accessToken(expected), {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure,
     maxAge: YEAR_IN_SECONDS,
     path: "/",
   });

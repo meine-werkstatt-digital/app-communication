@@ -5,6 +5,7 @@
  * bewusst eine reine Funktion, damit genau das ohne Datenbank pruefbar ist.
  */
 import { describe, expect, it } from "vitest";
+import { DrizzleQueryError } from "drizzle-orm";
 import { interpretJob, scrub, STALE_AFTER_MS, userMessage } from "@/lib/evaluation-job";
 
 const job = (over: Partial<Parameters<typeof interpretJob>[0] & object> = {}) => ({
@@ -120,6 +121,20 @@ describe("scrub", () => {
 
   it("begrenzt die Laenge", () => {
     expect(scrub("x".repeat(2000)).length).toBe(500);
+  });
+});
+
+describe("userMessage bei einem Datenbankfehler", () => {
+  it("zeigt weder Abfrage noch Werte, sonst stünde der verdeckte Zustand im Browser", () => {
+    const werte = ["ses_1", "Mein Kontingent, 429", '{"mood":7}'];
+    for (const error of [
+      new DrizzleQueryError("insert into session_turns", werte, new Error("ECONNREFUSED")),
+      new Error(`Failed query: insert into session_turns\nparams: ${werte}`),
+    ]) {
+      const text = userMessage(error, "antwort");
+      expect(text).toMatch(/Datenbank/);
+      expect(text).not.toMatch(/insert|mood|429/);
+    }
   });
 });
 
