@@ -15,6 +15,7 @@ export function CreateReflectionForm() {
   return (
     <SaveForm
       save={createReflection}
+      entwurf="reflexion"
       saved="Gespeichert. Der Eintrag steht unten unter Frühere Notizen."
       ohneNamen={OHNE_NAMEN.reflexion}
     >

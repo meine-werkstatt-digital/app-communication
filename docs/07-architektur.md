@@ -27,7 +27,7 @@ Abweichungen von der ursprünglichen Hypothese sind als solche gekennzeichnet.
 | Datenbank | Postgres, überall | braucht JSON-Felder (Gesprächsverläufe) und relationale Verknüpfung. Bewusst keine eingebettete Ausweichdatenbank für die Entwicklung, siehe E17 |
 | DB-Zugriff | Drizzle | schlanker als Prisma, ausreichend |
 | AI | Anbieter-SDK direkt, mit Streaming, hinter einer dünnen eigenen Schnittstelle (`src/engine/providers/`) | direkt, ohne Framework-Zwischenschicht. Ausdrücklich kein LangChain: das wäre die unnötige Komplexität, die ausgeschlossen wurde. Die eigene Schnittstelle hat zwei Methoden und existiert, damit der Anbieterwechsel ein Variablenwechsel bleibt, siehe E36 |
-| Auth | ein Zugangscode als httpOnly-Cookie | ein Nutzer. Volle Auth-Infrastruktur ist Overhead ohne Nutzen. Umgesetzt in `middleware.ts`, siehe E20 |
+| Auth | ein Zugangscode als httpOnly-Cookie | ein Nutzer. Volle Auth-Infrastruktur ist Overhead ohne Nutzen. Umgesetzt in `proxy.ts`, siehe E20 |
 | Deployment | ein Anbieter mit EU-Region | Entscheidung E2 |
 | Mobil | responsive plus PWA-Manifest | vom Handy installierbar. Nativer Wrapper bleibt möglich, wird vermutlich nie nötig |
 

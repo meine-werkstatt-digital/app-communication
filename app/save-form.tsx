@@ -1,6 +1,7 @@
 "use client";
 
-import { startTransition, useRef, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useRef, useState, type ReactNode } from "react";
+import { readDraft, writeDraft } from "@/lib/entwurf";
 import { NAME_HINWEIS, nenntNamen } from "@/lib/rolle";
 
 /** Leerzeichen allein sind keine Angabe. */
@@ -13,12 +14,22 @@ export const NOT_BLANK = ".*\\S.*";
  * React leert ein Formular nach jeder Action, und ein Fehler ersetzt die ganze
  * Seite. Hier wird erst nach dem Speichern geleert, ein zweiter Klick während
  * des Speicherns zählt nicht, und Namen mit Anrede fallen vor dem Senden auf.
+ * Mit `entwurf` übersteht der Text auch Wegtippen und Neuladen (E55).
  */
+type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+/** Was der Nutzer selbst einträgt, ohne versteckte Felder und Knöpfe. */
+const ownFields = (form: HTMLFormElement) =>
+  (Array.from(form.elements) as Field[]).filter(
+    (f) => f.name && f.type !== "hidden" && f.type !== "submit",
+  );
+
 export function SaveForm({
   save,
   saved,
   onSaved,
   ohneNamen = [],
+  entwurf,
   children,
 }: {
   save: (formData: FormData) => Promise<void>;
@@ -27,11 +38,37 @@ export function SaveForm({
   onSaved?: () => void;
   /** Feldnamen, in denen keine Personennamen stehen dürfen. */
   ohneNamen?: readonly string[];
+  /** Eindeutiger Name, unter dem der angefangene Text gemerkt wird. */
+  entwurf?: string;
   children: ReactNode;
 }) {
-  const [state, setState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const [state, setState] = useState<"idle" | "restored" | "saving" | "saved" | "failed">("idle");
   const form = useRef<HTMLFormElement>(null);
   const running = useRef(false);
+
+  useEffect(() => {
+    const draft = entwurf ? readDraft<Record<string, string>>(entwurf) : null;
+    if (!draft || !form.current) return;
+    for (const field of ownFields(form.current)) {
+      const value = draft[field.name];
+      // Schon Getipptes geht vor.
+      const touched = !(field instanceof HTMLSelectElement) && field.value !== field.defaultValue;
+      if (value === undefined || value === field.value || touched) continue;
+      field.value = value;
+      // Über das Ereignis erfahren auch gesteuerte Felder und die Namensprüfung davon.
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    setState("restored");
+  }, [entwurf]);
+
+  function remember() {
+    if (!entwurf || !form.current) return;
+    writeDraft(
+      entwurf,
+      Object.fromEntries(ownFields(form.current).map((f) => [f.name, f.value])),
+    );
+  }
 
   async function run(formData: FormData) {
     if (running.current) return;
@@ -39,6 +76,7 @@ export function SaveForm({
     setState("saving");
     try {
       await save(formData);
+      if (entwurf) writeDraft(entwurf, null);
       form.current?.reset();
       onSaved?.();
       setState("saved");
@@ -66,6 +104,7 @@ export function SaveForm({
             nenntNamen(field.value, field.name !== "personRole") ? NAME_HINWEIS : "",
           );
         }
+        remember();
         if (state !== "saving") setState("idle");
       }}
     >
@@ -74,10 +113,13 @@ export function SaveForm({
         <div className="notice" role="alert">
           Nicht gespeichert. Deine Eingaben stehen noch hier. Prüfe die Verbindung und sende
           noch einmal.
+          {entwurf && " Hilft das nicht, lade die Seite neu. Dein Text bleibt erhalten."}
         </div>
       )}
       <p role="status" className="muted">
-        {state === "saving" ? "Wird gespeichert …" : state === "saved" ? saved : ""}
+        {state === "saving" && "Wird gespeichert …"}
+        {state === "saved" && saved}
+        {state === "restored" && "Dein angefangener Text ist noch da."}
       </p>
     </form>
   );

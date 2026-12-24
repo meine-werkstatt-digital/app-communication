@@ -7,7 +7,12 @@ import { DeleteForm, NOT_BLANK, SaveForm } from "../save-form";
 
 export function CreateEventForm() {
   return (
-    <SaveForm save={createEvent} saved="Gespeichert." ohneNamen={OHNE_NAMEN.veranstaltung}>
+    <SaveForm
+      save={createEvent}
+      saved="Gespeichert."
+      ohneNamen={OHNE_NAMEN.veranstaltung}
+      entwurf="veranstaltung"
+    >
       <label htmlFor="title">Was steht an?</label>
       <input id="title" name="title" required pattern={NOT_BLANK} placeholder="Ostdeutscher Unternehmertag" />
 

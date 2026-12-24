@@ -62,8 +62,13 @@ export function GET() {
       const zeige = () => alle.forEach((el, n) => (el.hidden = n !== i));
       zeige();
       document.getElementById("andere").onclick = () => { i = (i + 1) % alle.length; zeige(); };
-      document.getElementById("erneut").onclick = () => location.reload();
-      addEventListener("online", () => location.reload());
+      // Ein Herunterladen ersetzt diese Seite nicht, deshalb zurück zur Datenseite.
+      const weiter = () => location.pathname.startsWith("/api/") ? location.replace("/daten") : location.reload();
+      document.getElementById("erneut").onclick = weiter;
+      // Das Netz ist oft gemeldet, bevor es trägt. Deshalb nachfragen, bis der Server antwortet.
+      const pruefe = () => fetch("/manifest.webmanifest", { cache: "no-store" }).then((r) => r.ok && weiter(), () => {});
+      addEventListener("online", pruefe);
+      setInterval(pruefe, 4000);
     </script>
   </body>
 </html>

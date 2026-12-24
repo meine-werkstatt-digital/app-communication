@@ -31,6 +31,8 @@ async function step(name, fn) {
 
 const browser = await chromium.launch(EXECUTABLE ? { executablePath: EXECUTABLE } : {});
 const page = await browser.newPage({ viewport: { width: 900, height: 1200 } });
+const browserfehler = [];
+page.on("pageerror", (e) => browserfehler.push(`${page.url()} ${e.message.slice(0, 120)}`));
 
 await step("Als App auf dem Handy installierbar", async () => {
   await page.goto(BASE, { waitUntil: "networkidle" });
@@ -465,6 +467,50 @@ await step("Löschen verlangt ein getipptes Bestätigungswort", async () => {
   }
 });
 
+await step("Angefangener Text übersteht Wegtippen und Neuladen", async () => {
+  await page.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+  await page.fill("#whatWorked", "Angefangene Notiz");
+  await page.click('nav a:has-text("Daten")');
+  await page.waitForURL("**/daten");
+  await page.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+  if ((await page.inputValue("#whatWorked")) !== "Angefangene Notiz") throw new Error("Notiz weg");
+  if (!(await page.getByText("Dein angefangener Text ist noch da.").isVisible())) {
+    throw new Error("Kein Hinweis auf den Entwurf");
+  }
+
+  await page.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
+  await page.selectOption("#template", { index: 2 });
+  const vorlage = await page.inputValue("#template");
+  await page.fill("#trigger", "ich den Entwurf prüfe");
+  await page.reload({ waitUntil: "networkidle" });
+  if ((await page.inputValue("#template")) !== vorlage) throw new Error("Vorlage weg");
+  if (!(await page.getByText("Geschafft, wenn:").first().isVisible())) throw new Error("Vorlage nicht aktiv");
+  await page.fill("#location", "Büro");
+  await page.fill("#action", "grüße ich");
+  await page.click('button:has-text("Mission speichern")');
+  await page.getByText("Gespeichert.").waitFor();
+  await page.reload({ waitUntil: "networkidle" });
+  if (await page.inputValue("#trigger")) throw new Error("Entwurf nach dem Speichern noch da");
+});
+
+await step("Offline-Seite kommt von selbst zurück, sobald der Server antwortet", async () => {
+  const context = await browser.newContext();
+  const p = await context.newPage();
+  try {
+    await p.goto(BASE);
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await context.setOffline(true);
+    // Der Datenexport ist der schwierige Fall: ein Herunterladen ersetzt die Seite nicht.
+    await p.goto(`${BASE}/api/export`);
+    await p.getByText("Geht auch ohne Internet").waitFor();
+    await context.setOffline(false);
+    await p.waitForURL("**/daten", { timeout: 10000 });
+    await p.getByText("Daten herunterladen").waitFor();
+  } finally {
+    await context.close();
+  }
+});
+
 await step("Session startet und zeigt das Gespräch", async () => {
   await page.goto(`${BASE}/train`, { waitUntil: "networkidle" });
   await page.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
@@ -598,12 +644,17 @@ await step("Fehlender API-Key wird verständlich gemeldet", async () => {
   // Mit Key greift stattdessen smoke.ts. Welcher Anbieter laeuft, entscheidet
   // die Umgebung, deshalb wird hier kein bestimmter Variablenname erwartet.
   if (process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY) return;
-  await page.fill("textarea", "Ganz schön voll hier. Waren Sie letztes Jahr auch da?");
+  // Ein Satz aus einem früheren Schritt steht noch im Feld und lässt sich
+  // absichtlich nicht überschreiben.
+  if (!(await page.inputValue("textarea"))) {
+    await page.fill("textarea", "Ganz schön voll hier. Waren Sie letztes Jahr auch da?");
+  }
+  const satz = await page.inputValue("textarea");
   await page.click('button:has-text("Senden")');
   await page.waitForTimeout(2500);
   const text = await page.textContent("main");
   if (!/API-Key|API_KEY/.test(text)) throw new Error("Kein verständlicher Hinweis");
-  if (!(await page.locator("textarea").inputValue()).includes("Ganz schön voll")) {
+  if ((await page.inputValue("textarea")) !== satz) {
     throw new Error("Abgelehnter Beitrag ist aus dem Feld verschwunden");
   }
 });
@@ -627,6 +678,11 @@ await step("Löschen entfernt tatsächlich alle eigenen Daten", async () => {
   await page.goto(`${BASE}/train`, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
   if (!text.includes("Kaffeeschlange")) throw new Error("Wissensbasis wurde mitgelöscht");
+});
+
+await step("Keine Fehler im Browser gemeldet", async () => {
+  // Fängt auch Ladefehler von React (418), die man der Seite nicht ansieht.
+  if (browserfehler.length) throw new Error([...new Set(browserfehler)].join("; "));
 });
 
 await browser.close();

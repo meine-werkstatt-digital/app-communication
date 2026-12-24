@@ -4,11 +4,11 @@ import { NextRequest } from "next/server";
 import { existsSync } from "node:fs";
 import { POST as login } from "../../../app/api/login/route";
 import manifest from "../../../app/manifest";
-import { middleware } from "../../../middleware";
+import { proxy } from "../../../proxy";
 
 const CODE = "nur-ein-testcode";
 const get = (path: string, headers: Record<string, string> = {}) =>
-  middleware(new NextRequest(`http://localhost:3000${path}`, { headers }));
+  proxy(new NextRequest(`http://localhost:3000${path}`, { headers }));
 const passes = (res: Response) => res.headers.get("x-middleware-next") === "1";
 
 beforeEach(() => vi.stubEnv("APP_ACCESS_CODE", CODE));

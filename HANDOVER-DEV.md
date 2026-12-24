@@ -193,10 +193,10 @@ python3 knowledge/validate.py
 npm run build
 
 npm start &                     # ohne API-Key
-npm run e2e                     # 45 Browsertests
+npm run e2e                     # 48 Browsertests
 
 AI_PROVIDER=fake npm start &
-npm run e2e:gespraech           # 29 Tests, der ganze Gesprächsweg
+npm run e2e:gespraech           # 31 Tests, der ganze Gesprächsweg
 ```
 
 Die beiden Browsersuiten brauchen verschiedene Server: `e2e` prüft unter

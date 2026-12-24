@@ -18,7 +18,7 @@ import { accessToken, constantTimeEqual, secretsMatch } from "@/lib/access";
 const PUBLIC_FILES =
   /^\/(?:sw\.js|manifest\.webmanifest|offline\.html|icon-[\w-]+\.png|apple-icon-\d+\.png)$/;
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const code = process.env.APP_ACCESS_CODE;
   if (!code) return NextResponse.next();
 

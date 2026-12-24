@@ -51,6 +51,8 @@ if (health.checks?.ai?.anbieter !== "fake") {
 
 const browser = await chromium.launch(EXECUTABLE ? { executablePath: EXECUTABLE } : {});
 const page = await browser.newPage({ viewport: { width: 900, height: 1200 } });
+const browserfehler = [];
+page.on("pageerror", (e) => browserfehler.push(`${page.url()} ${e.message.slice(0, 120)}`));
 
 let sessionUrl = null;
 
@@ -103,6 +105,13 @@ await step("Während der Auswertung nimmt das Gespräch nichts an", async () => 
     await sql`delete from evaluation_jobs where id = 'job_e2e'`;
     await sql.end();
   }
+});
+
+await step("Neuladen verliert den getippten Satz nicht", async () => {
+  await page.goto(sessionUrl, { waitUntil: "networkidle" });
+  await page.fill("#beitrag", "Noch nicht gesendet");
+  await page.reload({ waitUntil: "networkidle" });
+  if ((await page.inputValue("#beitrag")) !== "Noch nicht gesendet") throw new Error("Satz ist weg");
 });
 
 await step("Bricht die Verbindung ab, bleibt die Antwort erhalten", async () => {
@@ -498,6 +507,11 @@ await step("Raeumt die eigenen Testdaten wieder ab", async () => {
   for (const key of ["sessions", "turns", "evaluations", "progress"]) {
     if (daten[key].length !== 0) throw new Error(`${key} nicht geleert: ${daten[key].length}`);
   }
+});
+
+await step("Keine Fehler im Browser gemeldet", async () => {
+  // Fängt auch Ladefehler von React (418), die man der Seite nicht ansieht.
+  if (browserfehler.length) throw new Error([...new Set(browserfehler)].join("; "));
 });
 
 await browser.close();

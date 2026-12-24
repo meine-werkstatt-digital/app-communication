@@ -12,6 +12,7 @@ import {
 } from "./voice";
 
 import { MAX_MESSAGE_CHARS } from "@/lib/conversation-limits";
+import { readDraft, writeDraft } from "@/lib/entwurf";
 
 type Turn = { turnIndex: number; speaker: string; content: string };
 
@@ -94,6 +95,24 @@ export function Chat({
     setCanSpeak(speechSupported());
     setCanHear(speechOutputSupported());
   }, []);
+
+  // Neu laden darf einen Satz weder verlieren noch zurücknehmen (E55). Der
+  // Stand gehört dazu, sonst tauchte ein alter Satz in einem Replay auf.
+  const draftKey = `gespraech:${sessionId}`;
+  const restored = useRef(false);
+  useEffect(() => {
+    const saved = readDraft<{ at: number; text: string }>(draftKey);
+    if (saved && saved.at === initialTurns.length && !ended) setDraft((d) => d || saved.text);
+    // Nur beim Öffnen der Seite.
+  }, []);
+  useEffect(() => {
+    // Der erste Durchlauf kennt den gemerkten Text noch nicht.
+    if (!restored.current) {
+      restored.current = true;
+      return;
+    }
+    if (!busy) writeDraft(draftKey, draft ? { at: turns.length, text: draft } : null);
+  }, [busy, draft, draftKey, turns.length]);
 
   // Beim Verlassen der Seite verstummen. Sonst redet die Figur weiter, waehrend
   // schon das Feedback offen ist.

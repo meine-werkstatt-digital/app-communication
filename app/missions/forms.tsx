@@ -43,6 +43,8 @@ export function CreateMissionForm({
   return (
     <SaveForm
       save={createMission}
+      // Eine vorbelegte Mission aus der Veranstaltung ist ein eigener Entwurf.
+      entwurf={`mission:${initialTemplateId ?? ""}`}
       saved="Gespeichert. Die Mission steht unten unter Offen."
       ohneNamen={OHNE_NAMEN.mission}
       // Das Formular ist danach leer. Die gemerkte Vorlage muss mit weg, sonst
@@ -159,7 +161,7 @@ export function ResolveMissionForm({
   const [skipped, setSkipped] = useState(false);
 
   return (
-    <SaveForm save={resolveMission} ohneNamen={OHNE_NAMEN.ergebnis}>
+    <SaveForm save={resolveMission} entwurf={`ergebnis:${missionId}`} ohneNamen={OHNE_NAMEN.ergebnis}>
       <input type="hidden" name="missionId" value={missionId} />
 
       <label htmlFor={`st-${missionId}`}>Hast du es gemacht?</label>

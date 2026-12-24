@@ -858,6 +858,35 @@ kein Replay mehr an. Es hätte nur die Bewertung gelöscht.
 
 ---
 
+### E55: Angefangene Texte überstehen Wegtippen und Neuladen. **entschieden**
+Wer ohne Netz auf einen anderen Menüpunkt tippte, landete auf der Offline-Seite,
+und das halb ausgefüllte Formular war weg. Angefangene Texte merkt sich jetzt der
+Browser-Tab (`src/lib/entwurf.ts`), im Formular und im Gespräch. Sie gehen nicht
+an den Server und sind mit dem Tab weg.
+
+**Im Gespräch gilt weiter: nichts zurücknehmen.** Bisher ließ sich ein Satz durch
+Neuladen löschen. Das geht jetzt nicht mehr.
+
+**Offline-Seite:** Sie fragt alle vier Sekunden nach, ob der Server antwortet,
+und kehrt dann von selbst zurück. Vorher versuchte sie es nur einmal.
+
+---
+
+### E56: Next.js 16 statt 15. **entschieden**
+React meldete selten den Fehler 418 beim Laden. Ursache ist ein Fehler in React
+19.2: Kommt ein Teil der Seite nach, während React sie übernimmt, fängt React bei
+einem Element neu an und sucht es an der falschen Stelle. React 19.3 behebt das.
+Next bringt sein React selbst mit, und die 15er-Reihe hat die Korrektur in
+15.5.31 nicht. Next 16.5.3 hat sie.
+
+**Gemessen** mit absichtlich verzögerter Auslieferung: vorher 57 Fehler bei 1.844
+Aufrufen, nachher keiner bei 1.900.
+
+**Folge:** Der Zugangsschutz liegt jetzt in `proxy.ts`, so heißt `middleware.ts`
+in Next 16.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)
