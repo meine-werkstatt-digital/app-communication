@@ -7,6 +7,8 @@
  * ist kostenlos und testbar.
  */
 
+import { tagesnummer } from "./zeit";
+
 export type EventType = "messe" | "unternehmertag" | "bni" | "abendveranstaltung" | "konferenz";
 
 export type ScenarioLike = {
@@ -49,6 +51,14 @@ export function readAudience(text: string): { labels: string[]; skills: string[]
     labels: hits.map((h) => h.label),
     skills: [...new Set(hits.flatMap((h) => h.skills))],
   };
+}
+
+/**
+ * Missionen der Welt dating_social. Die Vorlagen tragen keine Welt, wohl aber
+ * eine feste Kennung, und Kennungen ändern sich nie (Regel 6 in CLAUDE.md).
+ */
+export function isDatingMission(templateId: string): boolean {
+  return templateId.startsWith("mi_ds_");
 }
 
 export type EventPlan = {
@@ -146,7 +156,10 @@ export function planEvent(input: {
   trainings.sort((a, b) => a.difficulty - b.difficulty);
 
   // Missionen: die passendsten zwei, aufsteigend nach Level.
+  // Fähigkeiten wie "Grenzen annehmen" gibt es in beiden Welten. Eine
+  // Dating-Aufgabe hat auf dem Innungsabend nichts verloren.
   const missions = input.missionTemplates
+    .filter((m) => !isDatingMission(m.id))
     .filter((m) => m.skillIds.some((skill) => focusSkills.includes(skill)))
     .sort(
       (a, b) =>
@@ -165,10 +178,7 @@ export function planEvent(input: {
 
 /** Wie viele Tage bis zur Veranstaltung. Negativ heisst: liegt zurück. */
 export function daysUntil(date: Date, now = new Date()): number {
-  const day = 86400000;
-  const a = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-  const b = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((a - b) / day);
+  return tagesnummer(date) - tagesnummer(now);
 }
 
 /** Ein Satz zum zeitlichen Abstand, damit die Vorbereitung passend ausfällt. */

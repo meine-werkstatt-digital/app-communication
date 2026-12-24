@@ -17,7 +17,15 @@ export function DeleteAllForm() {
   return (
     <form action={deleteAllUserData}>
       <label htmlFor="confirm">Zum Löschen LOESCHEN eintippen</label>
-      <input id="confirm" name="confirm" required placeholder="LOESCHEN" />
+      <input
+        id="confirm"
+        name="confirm"
+        required
+        pattern="\s*[Ll]([Oo][Ee]|[Öö])[Ss][Cc][Hh][Ee][Nn]\s*"
+        title="Bitte das Wort LOESCHEN eintippen"
+        autoComplete="off"
+        placeholder="LOESCHEN"
+      />
       <p style={{ marginTop: 12 }}>
         <button type="submit">Alle eigenen Daten löschen</button>
       </p>

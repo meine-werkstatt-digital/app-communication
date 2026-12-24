@@ -1,6 +1,7 @@
 /**
  * Liest die YAML-Wissensbasis aus knowledge/.
- * Wird nur vom Seed-Skript benutzt, nicht zur Laufzeit der App.
+ * Wird vom Seed-Skript und beim Build der Offline-Seite benutzt, nicht zur
+ * Laufzeit der App.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

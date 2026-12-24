@@ -4,8 +4,8 @@ import { db, schema } from "@/db";
 import { computeMetrics } from "@/engine/metrics";
 import { analyseSpeech, describeSpeech } from "@/lib/speech";
 import { startReplay } from "@/lib/actions";
-import { confidenceLabel } from "@/lib/labels";
-import { jobState } from "@/lib/evaluation-job";
+import { confidenceLabel, dezimal } from "@/lib/labels";
+import { jobState, MIN_USER_TURNS } from "@/lib/evaluation-job";
 import { newAttempt, replayStage, showAlternative } from "@/lib/replay";
 import { ReplayStatus } from "../replay-status";
 import { RunEvaluation } from "./client";
@@ -102,8 +102,18 @@ export default async function FeedbackPage({
           </p>
           <p className="muted">
             Das passiert bei sehr kurzen Gesprächen. Führe eines mit mehr eigenen Beiträgen,
-            dann gibt es etwas zu belegen. Die gemessenen Werte oben stehen unabhängig davon.
+            dann gibt es etwas zu belegen. Die gemessenen Werte unten stehen unabhängig davon.
           </p>
+        </div>
+      ) : findings.length === 0 && userTurns < MIN_USER_TURNS && evaluation.status !== "running" ? (
+        <div className="card">
+          <p>
+            Zu wenige eigene Beiträge für eine Bewertung. Ab {MIN_USER_TURNS} geht es, besser
+            sind deutlich mehr.
+          </p>
+          <a className="button" href={session.endedAt ? "/train" : `/train/${sessionId}`}>
+            {session.endedAt ? "Neues Gespräch wählen" : "Gespräch fortsetzen"}
+          </a>
         </div>
       ) : findings.length === 0 ? (
         <div className="card">
@@ -113,6 +123,13 @@ export default async function FeedbackPage({
             initialStatus={evaluation.status}
             initialError={evaluation.error}
           />
+          {!session.endedAt && evaluation.status !== "running" && (
+            <p style={{ margin: "8px 0 0" }}>
+              <a className="tap" href={`/train/${sessionId}`}>
+                Zurück zum Gespräch
+              </a>
+            </p>
+          )}
         </div>
       ) : (
         findings.map((f) => (
@@ -147,7 +164,7 @@ export default async function FeedbackPage({
             <details className="scores">
               <summary>Zahlenwert anzeigen</summary>
               <p className="muted">
-                {f.score !== null ? `${f.score.toFixed(1)} von 10` : "kein Wert"} · Sicherheit:{" "}
+                {f.score !== null ? `${dezimal(f.score)} von 10` : "kein Wert"} · Sicherheit:{" "}
                 {confidenceLabel(f.confidence)} · Basis: dieses eine Gespräch mit {userTurns} eigenen Beiträgen,
                 {userTurns < 8 ? " wenig belastbar." : " eingeschränkt belastbar."}
               </p>

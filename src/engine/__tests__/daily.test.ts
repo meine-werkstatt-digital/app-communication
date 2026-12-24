@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { dailyPlan, nextStep, warmupForDay, type DailyInput } from "@/lib/daily";
 
-const now = new Date("2026-09-08T14:00:00");
-const today = (h: number) => new Date(`2026-09-08T${String(h).padStart(2, "0")}:00:00`);
-const yesterday = new Date("2026-09-07T14:00:00");
+const now = new Date("2026-09-08T14:00:00+02:00");
+const today = (h: number) => new Date(`2026-09-08T${String(h).padStart(2, "0")}:00:00+02:00`);
+const yesterday = new Date("2026-09-07T14:00:00+02:00");
 
 const base: DailyInput = {
   now,
@@ -59,6 +59,12 @@ describe("nextStep", () => {
     expect(nextStep(steps)).toBeNull();
   });
 
+  it("bleibt nach dem Gespräch nicht am Aufwärmen hängen", () => {
+    // Eine Mission für nächste Woche hält die Vorhersage bis dahin offen.
+    const steps = dailyPlan({ ...base, unresolvedCalibrations: 1, sessionStarts: [today(9)] });
+    expect(nextStep(steps)?.id).toBe("feedback");
+  });
+
   it("beginnt bei der offenen Vorhersage", () => {
     expect(nextStep(dailyPlan({ ...base, unresolvedCalibrations: 2 }))?.id).toBe("warmup");
   });
@@ -68,14 +74,14 @@ describe("warmupForDay", () => {
   const list = ["a", "b", "c"];
 
   it("liefert an einem Tag immer dasselbe", () => {
-    expect(warmupForDay(list, new Date("2026-09-08T08:00:00"))).toBe(
-      warmupForDay(list, new Date("2026-09-08T22:00:00")),
+    expect(warmupForDay(list, new Date("2026-09-08T08:00:00+02:00"))).toBe(
+      warmupForDay(list, new Date("2026-09-08T22:00:00+02:00")),
     );
   });
 
   it("wechselt von Tag zu Tag", () => {
-    expect(warmupForDay(list, new Date("2026-09-08T12:00:00"))).not.toBe(
-      warmupForDay(list, new Date("2026-09-09T12:00:00")),
+    expect(warmupForDay(list, new Date("2026-09-08T12:00:00+02:00"))).not.toBe(
+      warmupForDay(list, new Date("2026-09-09T12:00:00+02:00")),
     );
   });
 

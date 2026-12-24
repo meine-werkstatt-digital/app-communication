@@ -7,6 +7,8 @@
  * passiert ist, steht ohnehin schon in den Tabellen.
  */
 
+import { tag, tagesnummer } from "./zeit";
+
 export type DailyStepId = "warmup" | "conversation" | "feedback" | "mission";
 
 export type DailyStep = {
@@ -19,7 +21,7 @@ export type DailyStep = {
 
 export type DailyInput = {
   now: Date;
-  /** Startzeitpunkte der Trainingsgespräche. */
+  /** Startzeitpunkte der Gespräche mit mindestens einem eigenen Beitrag. */
   sessionStarts: Date[];
   /** Zeitpunkte der erstellten Bewertungen. */
   evaluationTimes: Date[];
@@ -30,11 +32,7 @@ export type DailyInput = {
 };
 
 export function isSameDay(a: Date, b: Date): boolean {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
+  return tag(a) === tag(b);
 }
 
 function countToday(dates: Date[], now: Date): number {
@@ -76,7 +74,7 @@ export function dailyPlan(input: DailyInput): DailyStep[] {
       detail:
         evaluations === 0
           ? "Noch nichts ausgewertet."
-          : `${evaluations} Befunde heute.`,
+          : `${evaluations} ${evaluations === 1 ? "Befund" : "Befunde"} heute.`,
     },
     {
       id: "mission",
@@ -88,9 +86,16 @@ export function dailyPlan(input: DailyInput): DailyStep[] {
   ];
 }
 
-/** Der erste offene Schritt, oder null wenn alles erledigt ist. */
+/**
+ * Der erste offene Schritt, oder null wenn alles erledigt ist.
+ *
+ * Nach dem Gespräch ist Aufwärmen kein nächster Schritt mehr. Ohne diese
+ * Ausnahme zeigt eine Mission für nächste Woche den Knopf bis dahin jeden Tag
+ * auf das Aufwärmen, und Feedback und Mission kommen nie dran.
+ */
 export function nextStep(steps: DailyStep[]): DailyStep | null {
-  return steps.find((s) => !s.done) ?? null;
+  const talked = steps.some((s) => s.id === "conversation" && s.done);
+  return steps.find((s) => !s.done && !(talked && s.id === "warmup")) ?? null;
 }
 
 /**
@@ -101,8 +106,5 @@ export function nextStep(steps: DailyStep[]): DailyStep | null {
  */
 export function warmupForDay<T>(warmups: T[], date: Date): T | null {
   if (warmups.length === 0) return null;
-  const dayNumber = Math.floor(
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000,
-  );
-  return warmups[dayNumber % warmups.length];
+  return warmups[tagesnummer(date) % warmups.length];
 }

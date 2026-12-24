@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { daysUntil, describeTiming, planEvent, readAudience, type ScenarioLike } from "@/lib/eventprep";
+import { daysUntil, describeTiming, planEvent,
+  isDatingMission, readAudience, type ScenarioLike } from "@/lib/eventprep";
 
 const sc = (id: string, targetSkills: string[], difficulty: number): ScenarioLike => ({
   id,
@@ -74,8 +76,9 @@ describe("daysUntil und describeTiming", () => {
   const now = new Date("2026-09-07T12:00:00Z");
 
   it("zählt Tage unabhängig von der Uhrzeit", () => {
-    expect(daysUntil(new Date("2026-09-07T23:00:00Z"), now)).toBe(0);
-    expect(daysUntil(new Date("2026-09-08T01:00:00Z"), now)).toBe(1);
+    expect(daysUntil(new Date("2026-09-07T21:00:00Z"), now)).toBe(0);
+    // In Berlin ist es dann schon der 8. September, 1 Uhr.
+    expect(daysUntil(new Date("2026-09-07T23:00:00Z"), now)).toBe(1);
     expect(daysUntil(new Date("2026-09-01T12:00:00Z"), now)).toBe(-6);
   });
 
@@ -106,5 +109,29 @@ describe("Freitext zum Teilnehmerkreis", () => {
 
   it("hält Aufbau nicht für ein Bauunternehmen", () => {
     expect(readAudience("Aufbau und Abbau").labels).toEqual([]);
+  });
+});
+
+describe("Missionen in der Vorbereitung", () => {
+  it("nimmt keine Aufgabe aus der Dating-Welt, auch bei gleicher Fähigkeit", () => {
+    const plan = planEvent({
+      type: "messe",
+      audience: "Handwerk",
+      scenarios: [],
+      missionTemplates: [
+        { id: "mi_l8b_nein_annehmen", level: 8, title: "Business", skillIds: ["W2"] },
+        { id: "mi_ds_l7b_nein_annehmen", level: 7, title: "Dating", skillIds: ["W2"] },
+      ],
+    });
+    expect(plan.missions.map((m) => m.title)).toEqual(["Business"]);
+  });
+
+  it("erkennt jede Dating-Mission der Wissensbasis an ihrer Kennung", () => {
+    const yaml = readFileSync("knowledge/missions.yaml", "utf8");
+    const [business, dating] = yaml.split("# Welt dating_social");
+    const ids = (text: string) => [...text.matchAll(/^- id: (\S+)/gm)].map((m) => m[1]);
+    expect(ids(dating).length).toBeGreaterThan(0);
+    expect(ids(dating).every(isDatingMission)).toBe(true);
+    expect(ids(business).some(isDatingMission)).toBe(false);
   });
 });

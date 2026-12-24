@@ -2,12 +2,13 @@ import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { hasApiKey, isFake, keyName } from "@/engine/providers";
 import { describe, summarise } from "@/lib/calibration";
-import { nextEvent, openMissions } from "@/lib/actions";
+import { openMissions, upcomingEvents } from "@/lib/actions";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
 import { endedByLabel, minutesLabel } from "@/lib/labels";
-import { describeProgress } from "@/lib/progress";
+import { describeBasis, describeProgress, type Confidence } from "@/lib/progress";
 import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
-import { strongestGrowth, todaysLever } from "@/lib/radar";
+import { practised, strongestGrowth, todaysLever } from "@/lib/radar";
+import { datumUhrzeit } from "@/lib/zeit";
 import { MIN_USER_TURNS } from "@/lib/evaluation-job";
 import { ResolveMissionForm } from "./missions/forms";
 import { Radar } from "./radar";
@@ -44,12 +45,20 @@ export default async function Today() {
     database.select().from(schema.evaluationJobs),
   ]);
 
-  const event = await nextEvent();
+  const [event] = await upcomingEvents();
+  const spoken = new Set(turns.filter((t) => t.speaker === "user").map((t) => t.sessionId));
+  // Nur geöffnet ist nicht geübt: ohne eigenen Beitrag zählt ein Gespräch nirgends.
+  const talks = practised(sessions, spoken);
+  const evaluated = new Set([
+    ...evaluations.map((e) => e.sessionId),
+    ...jobs.filter((j) => j.status === "done").map((j) => j.sessionId),
+  ]);
+  const toEvaluate = talks.find((s) => spoken.has(s.id) && !evaluated.has(s.id));
 
   const now = new Date();
   const steps = dailyPlan({
     now,
-    sessionStarts: sessions.map((s) => new Date(s.startedAt)),
+    sessionStarts: talks.map((s) => new Date(s.startedAt)),
     evaluationTimes: evaluations.map((e) => new Date(e.createdAt)),
     missionTimes: missions.map((m) => new Date(m.createdAt)),
     unresolvedCalibrations: calibrations.filter((c) => c.resolvedAt === null).length,
@@ -59,7 +68,7 @@ export default async function Today() {
   const stepLink: Record<string, string> = {
     warmup: "#warmup",
     conversation: "/train",
-    feedback: "/",
+    feedback: toEvaluate ? `/train/${toEvaluate.id}/feedback` : "/train",
     mission: "/missions",
   };
 
@@ -67,12 +76,9 @@ export default async function Today() {
     scenarios,
     progress,
     openMissionSkillIds: missions.flatMap((m) => m.skillIds ?? []),
-    sessions,
+    sessions: talks,
     turns,
-    evaluatedSessionIds: new Set([
-      ...evaluations.map((e) => e.sessionId),
-      ...jobs.filter((j) => j.status === "done").map((j) => j.sessionId),
-    ]),
+    evaluatedSessionIds: evaluated,
     minUserTurns: MIN_USER_TURNS,
   });
   const growth = strongestGrowth(evaluations);
@@ -87,6 +93,25 @@ export default async function Today() {
     const cal = calibrations.find((c) => c.missionId === m.id);
     return cal && cal.resolvedAt === null;
   });
+
+  // Schwächste zuerst. Der Wert selbst steht nur eingeklappt (E14).
+  const standings = progress
+    .slice()
+    .sort((a, b) => (a.estimate ?? 99) - (b.estimate ?? 99))
+    .map((p) => {
+      const name = skills.find((s) => s.id === p.skillId)?.name ?? p.skillId;
+      const stand = {
+        dataPoints: p.dataPoints,
+        estimate: p.estimate,
+        confidence: p.confidence as Confidence,
+      };
+      const shown = p.confidence !== "insufficient" && p.estimate !== null;
+      return {
+        id: p.id,
+        basis: describeBasis(name, stand),
+        value: shown ? describeProgress(name, stand) : null,
+      };
+    });
 
   return (
     <main>
@@ -106,7 +131,7 @@ export default async function Today() {
       )}
 
       <Radar
-        firstTime={sessions.length === 0}
+        firstTime={talks.length === 0}
         lever={lever}
         growth={growth}
         scenarioTitle={(id) => scenarios.find((s) => s.id === id)?.title ?? id}
@@ -203,32 +228,36 @@ export default async function Today() {
             um die einzelnen Fähigkeiten steht, und ab wann das belastbar ist.
           </p>
         ) : (
-          <ul>
-            {progress
-              .slice()
-              .sort((a, b) => (a.estimate ?? 99) - (b.estimate ?? 99))
-              .map((p) => (
-                <li key={p.id} className={p.confidence === "insufficient" ? "muted" : undefined}>
-                  {describeProgress(
-                    skills.find((s) => s.id === p.skillId)?.name ?? p.skillId,
-                    { dataPoints: p.dataPoints, estimate: p.estimate, confidence: p.confidence as never },
-                  )}
+          <>
+            <ul>
+              {standings.map((p) => (
+                <li key={p.id} className={p.value === null ? "muted" : undefined}>
+                  {p.basis}
                 </li>
               ))}
-          </ul>
+            </ul>
+            {standings.some((p) => p.value !== null) && (
+              <details className="basis">
+                <summary>Zahlenwerte anzeigen</summary>
+                <ul className="muted">
+                  {standings.map((p) => p.value && <li key={p.id}>{p.value}</li>)}
+                </ul>
+              </details>
+            )}
+          </>
         )}
       </div>
 
-      {sessions.length > 0 && (
+      {talks.length > 0 && (
         <>
           <h2>Letzte Gespräche</h2>
-          {sessions.slice(0, 3).map((s) => (
+          {talks.slice(0, 3).map((s) => (
             <div className="card" key={s.id}>
+              <h3>{scenarios.find((c) => c.id === s.scenarioId)?.title ?? s.scenarioId}</h3>
               <p className="muted">
-                {new Date(s.startedAt).toLocaleString("de-DE")} ·{" "}
-                {endedByLabel(s.endedBy)}
+                {datumUhrzeit(s.startedAt)} · {endedByLabel(s.endedBy)}
               </p>
-              <a href={s.endedAt ? `/train/${s.id}/feedback` : `/train/${s.id}`}>
+              <a className="tap" href={s.endedAt ? `/train/${s.id}/feedback` : `/train/${s.id}`}>
                 {s.endedAt ? "Feedback ansehen" : "Fortsetzen"}
               </a>
             </div>

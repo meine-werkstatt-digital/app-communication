@@ -29,8 +29,14 @@ export async function pruefeAufHandy(browser, url, { bilder, name } = {}) {
 
       // Zuerst die Tab-Reihenfolge, solange die Seite unberührt ist.
       const anzahl = await page.evaluate((auswahl) => {
-        const sichtbar = [...document.querySelectorAll(auswahl)].filter((el) =>
-          el.checkVisibility(),
+        // Eine Gruppe von Auswahlknöpfen ist für die Tab-Taste ein einziger Halt.
+        const halt = (el) => {
+          if (el.type !== "radio") return true;
+          const gruppe = [...document.getElementsByName(el.name)];
+          return el === (gruppe.find((r) => r.checked) ?? gruppe[0]);
+        };
+        const sichtbar = [...document.querySelectorAll(auswahl)].filter(
+          (el) => el.checkVisibility() && halt(el),
         );
         sichtbar.forEach((el, i) => (el.dataset.folge = String(i)));
         document.activeElement?.blur();
@@ -41,8 +47,17 @@ export async function pruefeAufHandy(browser, url, { bilder, name } = {}) {
       // deshalb ausdrücklich am Seitenanfang.
       await page.locator('[data-folge="0"]').focus();
       await page.keyboard.press("Shift+Tab");
+      const imDatumsfeld = (folge) =>
+        page.evaluate(
+          (f) => document.activeElement?.type === "date" && document.activeElement.dataset.folge === f,
+          folge,
+        );
       for (let i = 0; i < anzahl; i++) {
         await page.keyboard.press("Tab");
+        // Tag, Monat, Jahr und Kalender sind eigene Halte in einem Feld.
+        for (let n = 0; n < 4 && (await imDatumsfeld(String(i - 1))); n++) {
+          await page.keyboard.press("Tab");
+        }
         const stand = await page.evaluate(() => {
           const el = document.activeElement;
           return {

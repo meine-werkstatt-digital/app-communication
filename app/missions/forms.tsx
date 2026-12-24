@@ -2,6 +2,15 @@
 
 import { useState } from "react";
 import { createMission, resolveMission } from "@/lib/actions";
+import { isDatingMission } from "@/lib/eventprep";
+
+/** Leerzeichen allein sind keine Angabe. */
+const NOT_BLANK = ".*\\S.*";
+
+const WORLDS = [
+  { label: "Networking und Business", dating: false },
+  { label: "Dating und Social", dating: true },
+];
 
 type Template = {
   id: string;
@@ -18,11 +27,31 @@ type Template = {
  * Anlegen einer Mission. Die drei Wenn-Dann-Felder sind required, damit das
  * Format erzwungen und nicht nur vorgeschlagen wird (Prinzip P7).
  */
-export function CreateMissionForm({ templates }: { templates: Template[] }) {
-  const [selected, setSelected] = useState<Template | null>(null);
+export function CreateMissionForm({
+  templates,
+  initialTemplateId,
+  initialLocation,
+}: {
+  templates: Template[];
+  /** Aus der Veranstaltungsvorbereitung übernommen. */
+  initialTemplateId?: string;
+  initialLocation?: string;
+}) {
+  const [selected, setSelected] = useState<Template | null>(
+    templates.find((t) => t.id === initialTemplateId) ?? null,
+  );
+  const [saved, setSaved] = useState(false);
+
+  async function save(formData: FormData) {
+    await createMission(formData);
+    // React leert das Formular danach. Die gemerkte Vorlage muss mit weg, sonst
+    // hängen ihre Fähigkeiten unsichtbar an der nächsten Mission.
+    setSelected(null);
+    setSaved(true);
+  }
 
   return (
-    <form action={createMission}>
+    <form action={save} onInput={() => setSaved(false)}>
       <label htmlFor="template">Vorlage</label>
       <select
         id="template"
@@ -30,13 +59,19 @@ export function CreateMissionForm({ templates }: { templates: Template[] }) {
         onChange={(e) =>
           setSelected(templates.find((t) => t.id === e.target.value) ?? null)
         }
-        defaultValue=""
+        value={selected?.id ?? ""}
       >
         <option value="">Ohne Vorlage</option>
-        {templates.map((t) => (
-          <option key={t.id} value={t.id}>
-            Level {t.level}: {t.title}
-          </option>
+        {WORLDS.map(({ label, dating }) => (
+          <optgroup key={label} label={label}>
+            {templates
+              .filter((t) => isDatingMission(t.id) === dating)
+              .map((t) => (
+                <option key={t.id} value={t.id}>
+                  Level {t.level}: {t.title}
+                </option>
+              ))}
+          </optgroup>
         ))}
       </select>
 
@@ -54,16 +89,30 @@ export function CreateMissionForm({ templates }: { templates: Template[] }) {
       )}
 
       <label htmlFor="trigger">Wenn ich … (Auslöser)</label>
-      <input id="trigger" name="trigger" required placeholder="morgen die Messehalle betrete" />
+      <input
+        id="trigger"
+        name="trigger"
+        required
+        pattern={NOT_BLANK}
+        placeholder="morgen die Messehalle betrete"
+      />
 
       <label htmlFor="location">… bei (Ort)</label>
-      <input id="location" name="location" required placeholder="Messe Leipzig, Garderobe" />
+      <input
+        id="location"
+        name="location"
+        required
+        pattern={NOT_BLANK}
+        defaultValue={initialLocation}
+        placeholder="Messe Leipzig, Garderobe"
+      />
 
       <label htmlFor="action">… dann (Handlung)</label>
       <input
         id="action"
         name="action"
         required
+        pattern={NOT_BLANK}
         placeholder="frage ich die erste Person, ob sie zum ersten Mal hier ist"
       />
 
@@ -72,6 +121,13 @@ export function CreateMissionForm({ templates }: { templates: Template[] }) {
         Vor der Mission, nicht danach. Gelernt wird durch die Abweichung zwischen Erwartung
         und Wirklichkeit.
       </p>
+      {selected && selected.predictionPrompts.length > 0 && (
+        <ul className="muted">
+          {selected.predictionPrompts.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
 
       <div className="row">
         <div>
@@ -89,6 +145,9 @@ export function CreateMissionForm({ templates }: { templates: Template[] }) {
 
       <p style={{ marginTop: 16 }}>
         <button type="submit">Mission speichern</button>
+      </p>
+      <p role="status" className="muted">
+        {saved && "Gespeichert. Die Mission steht unten unter Offen."}
       </p>
     </form>
   );

@@ -2,8 +2,8 @@ import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { hasApiKey, keyName } from "@/engine/providers";
 import { ownsSession } from "@/lib/access-control";
-import { decideTurn, remainingNotice } from "@/lib/conversation-limits";
-import { scrub } from "@/lib/evaluation-job";
+import { checkMessage, decideTurn, remainingNotice } from "@/lib/conversation-limits";
+import { userMessage } from "@/lib/evaluation-job";
 import { runTurn } from "@/engine/simulation";
 import { id as newId } from "@/lib/id";
 import type { PersonaState } from "@/db/schema";
@@ -13,6 +13,9 @@ import type { PersonaState } from "@/db/schema";
  * jeden Hosting-Tarif (E40).
  */
 export const maxDuration = 60;
+
+/** Laenger offen gelassen ist keine Antwortzeit mehr, sondern eine Pause. */
+const MAX_RESPONSE_MS = 60 * 60 * 1000;
 
 /**
  * Ein Gesprächszug. Nimmt den Nutzerbeitrag entgegen, streamt die Antwort der
@@ -37,11 +40,21 @@ export async function POST(
     );
   }
 
-  const body = (await request.json()) as {
-    message: string;
-    responseTimeMs?: number;
-    modality?: string;
-  };
+  // Erst pruefen, dann speichern: ein leerer oder riesiger Beitrag wuerde sonst
+  // im Transkript stehen und einen Modellaufruf kosten.
+  const body = (await request.json().catch(() => null)) as {
+    message?: unknown;
+    responseTimeMs?: unknown;
+    modality?: unknown;
+    turnIndex?: unknown;
+  } | null;
+  const checked = checkMessage(body?.message);
+  if (!checked.ok) return new Response(checked.reason, { status: 400 });
+  const { message } = checked;
+  const responseTimeMs =
+    typeof body?.responseTimeMs === "number" && Number.isFinite(body.responseTimeMs)
+      ? Math.max(0, Math.min(Math.round(body.responseTimeMs), MAX_RESPONSE_MS))
+      : null;
   const database = db();
 
   const session = await database.query.userSessions.findFirst({
@@ -66,28 +79,46 @@ export async function POST(
   );
   if (!gate.allow) return new Response(gate.reason, { status: 409 });
 
+  // Der Browser sagt, an welcher Stelle er weiterschreibt. Stimmt das nicht, ist
+  // der Beitrag nach einem Funkloch schon angekommen oder ein zweites Fenster
+  // offen. Ein zweites Mal speichern wuerde doppelt kosten.
+  if (typeof body?.turnIndex === "number" && body.turnIndex !== turns.length) {
+    return new Response("Das Gespräch ist auf dem Server schon weiter.", { status: 412 });
+  }
+
   const lastState: PersonaState =
     [...turns].reverse().find((t) => t.personaState)?.personaState ?? persona.initialState;
 
   const nextIndex = turns.length;
+  const userTurnId = newId("trn");
   await database.insert(schema.sessionTurns).values({
-    id: newId("trn"),
+    id: userTurnId,
     sessionId,
     turnIndex: nextIndex,
     speaker: "user",
-    content: body.message,
-    modality: body.modality === "voice" ? "voice" : "text",
-    responseTimeMs: body.responseTimeMs ?? null,
+    content: message,
+    modality: body?.modality === "voice" ? "voice" : "text",
+    responseTimeMs,
   });
 
   const history = [
     ...turns.map((t) => ({ speaker: t.speaker as "user" | "persona", content: t.content })),
-    { speaker: "user" as const, content: body.message },
+    { speaker: "user" as const, content: message },
   ];
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
+      // Bricht die Verbindung ab, wirft enqueue. Die Antwort ist dann trotzdem
+      // bezahlt und soll gespeichert werden, also laeuft der Zug zu Ende.
+      const send = (text: string) => {
+        try {
+          controller.enqueue(encoder.encode(text));
+        } catch {
+          // Der Browser ist weg.
+        }
+      };
+      let replySaved = false;
       try {
         const result = await runTurn(
           {
@@ -102,8 +133,12 @@ export async function POST(
             state: lastState,
           },
           history,
-          (delta) => controller.enqueue(encoder.encode(delta)),
+          send,
         );
+
+        if (!result.reply.trim() && !result.endsConversation) {
+          throw new Error("Es kam keine Antwort an.");
+        }
 
         // Eine leere Antwort waere ein Zug ohne Inhalt: er wuerde das Transkript
         // verfaelschen und die Kennzahlen mitzaehlen. Lieber gar keinen Zug.
@@ -118,6 +153,7 @@ export async function POST(
             inputTokens: result.usage.input,
             outputTokens: result.usage.output,
           });
+          replySaved = true;
         }
 
         if (process.env.LOG_TOKENS) {
@@ -131,7 +167,7 @@ export async function POST(
             .update(schema.userSessions)
             .set({ endedAt: new Date(), endedBy: "persona_exit" })
             .where(eq(schema.userSessions.id, sessionId));
-          controller.enqueue(encoder.encode("\n\n[[ENDE]]"));
+          send("\n\n[[ENDE]]");
         } else if (gate.lastTurn) {
           // Die Hoechstlaenge ist erreicht. Das Gespraech endet hier, aber mit
           // einem anderen Grund als der Ausstieg der Figur: der Nutzer ist in
@@ -141,16 +177,29 @@ export async function POST(
             .update(schema.userSessions)
             .set({ endedAt: new Date(), endedBy: "limit" })
             .where(eq(schema.userSessions.id, sessionId));
-          controller.enqueue(encoder.encode("\n\n[[ENDE]]"));
+          send("\n\n[[ENDE]]");
         } else {
           const hinweis = remainingNotice(gate.remaining);
-          if (hinweis) controller.enqueue(encoder.encode(`\n\n[[HINWEIS]] ${hinweis}`));
+          if (hinweis) send(`\n\n[[HINWEIS]] ${hinweis}`);
         }
       } catch (error) {
-        // Die rohe Meldung kann eine Verbindungszeichenfolge enthalten.
-        controller.enqueue(encoder.encode(`\n\n[[FEHLER]] ${scrub((error as Error).message)}`));
+        console.error(`[zug] Session ${sessionId}, Zug ${nextIndex}:`, error);
+        // Ohne Antwort gehoert auch der eigene Beitrag nicht ins Transkript. Der
+        // Browser stellt ihn zurueck ins Feld, zum erneuten Senden.
+        if (!replySaved) {
+          await database
+            .delete(schema.sessionTurns)
+            .where(eq(schema.sessionTurns.id, userTurnId))
+            .catch(() => {});
+        }
+        // userMessage entfernt, was nicht in den Browser gehoert.
+        send(`\n\n[[FEHLER]] ${userMessage(error, "antwort")}`);
       } finally {
-        controller.close();
+        try {
+          controller.close();
+        } catch {
+          // Schon geschlossen, weil der Browser weg ist.
+        }
       }
     },
   });

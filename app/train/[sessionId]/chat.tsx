@@ -11,6 +11,8 @@ import {
   type Listener,
 } from "./voice";
 
+import { MAX_MESSAGE_CHARS } from "@/lib/conversation-limits";
+
 type Turn = { turnIndex: number; speaker: string; content: string };
 
 /**
@@ -22,6 +24,28 @@ function sichtbar(raw: string): string {
     .replace("[[ENDE]]", "")
     .replace(/\[\[HINWEIS\]\].*/s, "")
     .replace(/\[\[FEHLER\]\].*/s, "");
+}
+
+/**
+ * Nur vorwärts tippen, wie im echten Gespräch.
+ *
+ * Erfasst Rückschritt, Ausschneiden, Rückgängig und das Überschreiben einer
+ * Auswahl. Korrekturen der Handytastatur am laufenden Wort bleiben möglich,
+ * sonst wäre Tippen auf dem Handy kaputt.
+ */
+function onlyForward(event: InputEvent) {
+  const field = event.target as HTMLTextAreaElement;
+  const removes = event.inputType.startsWith("delete") || event.inputType.startsWith("history");
+  const overwrites =
+    event.inputType.startsWith("insert") &&
+    event.inputType !== "insertReplacementText" &&
+    !event.isComposing &&
+    field.selectionStart !== field.selectionEnd;
+  if (removes) event.preventDefault();
+  if (overwrites) {
+    event.preventDefault();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }
 }
 
 /** Ab dieser Sekundenzahl wird die Antwortzeit sichtbar markiert. */
@@ -99,7 +123,9 @@ export function Chat({
     const message = draft.trim();
     if (!message || busy) return;
 
-    listener.current?.stop();
+    // Abbrechen statt stoppen: beim Stoppen liefert der Browser das letzte
+    // Ergebnis nach, und der gesendete Satz stuende wieder im Feld.
+    listener.current?.cancel();
     listener.current = null;
     setListening(false);
 
@@ -112,20 +138,34 @@ export function Chat({
       ...prev,
       { turnIndex: prev.length, speaker: "user", content: message },
     ]);
+    // Nicht angekommen heisst: nichts gespeichert. Der Text gehoert zurueck ins
+    // Feld, sonst ist er weg, und loeschen und neu tippen geht nicht.
+    const giveBack = (reason: string) => {
+      setError(reason);
+      setTurns((prev) => prev.slice(0, -1));
+      setDraft(message);
+      setStreaming("");
+    };
 
     try {
       const res = await fetch(`/api/sessions/${sessionId}/turn`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ message, responseTimeMs, modality: voice ? "voice" : "text" }),
+        body: JSON.stringify({
+          message,
+          responseTimeMs,
+          modality: voice ? "voice" : "text",
+          turnIndex: turns.length,
+        }),
       });
 
       if (!res.ok || !res.body) {
-        setError(await res.text());
-        // Abgelehnt heisst: nichts wurde gespeichert. Der Text gehoert zurueck
-        // ins Feld, sonst ist er weg, und loeschen und neu tippen geht nicht.
-        setTurns((prev) => prev.slice(0, -1));
-        setDraft(message);
+        // Der Server ist weiter als diese Seite, etwa nach einem Funkloch.
+        if (res.status === 412) {
+          window.location.reload();
+          return;
+        }
+        giveBack((await res.text()) || "Der Server hat den Beitrag nicht angenommen.");
         // 409 heisst: dieses Gespraech nimmt nichts mehr an, weil es beendet
         // oder am Laengenlimit ist. Dann gehoert der Weg zum Feedback her.
         if (res.status === 409) setFinished(true);
@@ -144,7 +184,8 @@ export function Chat({
       }
 
       if (acc.includes("[[FEHLER]]")) {
-        setError(acc.split("[[FEHLER]]")[1]?.trim() ?? "Unbekannter Fehler");
+        giveBack(acc.split("[[FEHLER]]")[1]?.trim() || "Unbekannter Fehler");
+        return;
       }
       setNotice(acc.includes("[[HINWEIS]]") ? (acc.split("[[HINWEIS]]")[1]?.trim() ?? null) : null);
 
@@ -163,14 +204,22 @@ export function Chat({
       if (acc.includes("[[ENDE]]")) setFinished(true);
       // Der Replay-Fortschritt darüber wird auf dem Server gerendert.
       if (replaying) router.refresh();
-    } catch (e) {
-      setError((e as Error).message);
+    } catch {
+      giveBack(
+        "Keine Verbindung. Dein Text steht noch im Feld, sende ihn, sobald du wieder Netz hast.",
+      );
     } finally {
       setBusy(false);
       startedAt.current = Date.now();
       setSeconds(0);
     }
-  }, [busy, draft, readAloud, replaying, router, sessionId, voice]);
+  }, [busy, draft, readAloud, replaying, router, sessionId, turns.length, voice]);
+
+  const attachInput = useCallback((el: HTMLTextAreaElement | null) => {
+    input.current = el;
+    // React kennt nur eine Nachbildung von beforeinput, deshalb direkt.
+    el?.addEventListener("beforeinput", onlyForward);
+  }, []);
 
   function toggleListening() {
     if (listening) {
@@ -184,7 +233,8 @@ export function Chat({
     // an, sonst waere Gesagtes zuruecknehmbar.
     const before = draft.trim();
     listener.current = listen({
-      onText: (text) => setDraft(before ? `${before} ${text}` : text),
+      onText: (text) =>
+        setDraft((before ? `${before} ${text}` : text).slice(0, MAX_MESSAGE_CHARS)),
       onError: (message) => {
         setError(message);
         setListening(false);
@@ -218,6 +268,12 @@ export function Chat({
         <div className="notice" role="alert">
           {error}
         </div>
+      )}
+      {!busy && !error && !finished && turns.at(-1)?.speaker === "user" && (
+        <p className="muted">
+          Auf deinen letzten Beitrag kam noch keine Antwort an. Lade die Seite neu oder
+          schreib einfach weiter.
+        </p>
       )}
       {notice && !error && <p className="muted">{notice}</p>}
 
@@ -276,12 +332,11 @@ export function Chat({
           </label>
           <textarea
             id="beitrag"
-            ref={input}
+            ref={attachInput}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            maxLength={MAX_MESSAGE_CHARS}
             onKeyDown={(e) => {
-              // Rückschritt und Auswahl-Löschen unterbinden: nur vorwärts tippen.
-              if (e.key === "Backspace" || e.key === "Delete") e.preventDefault();
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
                 e.preventDefault();
                 void send();

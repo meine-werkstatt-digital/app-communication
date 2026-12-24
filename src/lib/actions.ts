@@ -5,8 +5,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { rebuildSkillProgress } from "./evaluation-job";
+import { daysUntil } from "./eventprep";
 import { id } from "./id";
 import { cutoffDate, DEFAULT_RETENTION_DAYS } from "./retention";
+import { NAME_HINWEIS, nenntNamen } from "./rolle";
 import {
   assertOwnMission,
   assertOwnRow,
@@ -89,11 +91,16 @@ export async function resolveMission(formData: FormData) {
  */
 export async function createReflection(formData: FormData) {
   const database = db();
+  const situation = String(formData.get("situation") ?? "").trim();
+  const personRole = String(formData.get("personRole") ?? "").trim();
+  if (!situation || !personRole) throw new Error("Situation und Rolle sind Pflicht.");
+  if (nenntNamen(personRole)) throw new Error(NAME_HINWEIS);
+
   await database.insert(schema.reflections).values({
     id: id("ref"),
     userId: USER,
-    situation: String(formData.get("situation") ?? "").trim(),
-    personRole: String(formData.get("personRole") ?? "").trim(),
+    situation,
+    personRole,
     whatWorked: String(formData.get("whatWorked") ?? "").trim() || null,
     whatWasHard: String(formData.get("whatWasHard") ?? "").trim() || null,
     outcome: String(formData.get("outcome") ?? "").trim() || null,
@@ -125,6 +132,11 @@ export async function createEvent(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const date = String(formData.get("eventDate") ?? "").trim();
   if (!title || !date) throw new Error("Name und Datum sind Pflicht.");
+  const eventDate = new Date(date);
+  // Eine vergangene Veranstaltung taucht nirgends auf, sie waere stumm verschwunden.
+  if (Number.isNaN(eventDate.getTime()) || daysUntil(eventDate) < 0) {
+    throw new Error("Das Datum muss heute oder später sein.");
+  }
 
   const database = db();
   await database.insert(schema.events).values({
@@ -132,7 +144,7 @@ export async function createEvent(formData: FormData) {
     userId: USER,
     title,
     type: String(formData.get("type") ?? "unternehmertag"),
-    eventDate: new Date(date),
+    eventDate,
     goal: String(formData.get("goal") ?? "").trim() || null,
     audience: String(formData.get("audience") ?? "").trim().slice(0, 1000) || null,
   });
@@ -151,17 +163,16 @@ export async function deleteEvent(formData: FormData) {
   revalidatePath("/");
 }
 
-/** Die nächste Veranstaltung, die noch nicht vorbei ist. */
-export async function nextEvent() {
+/** Alle Veranstaltungen, die noch nicht vorbei sind, die nächste zuerst. */
+export async function upcomingEvents() {
   const database = db();
   const yesterday = new Date(Date.now() - 86400000);
   const rows = await database
     .select()
     .from(schema.events)
     .where(and(eq(schema.events.userId, USER), gte(schema.events.eventDate, yesterday)))
-    .orderBy(asc(schema.events.eventDate))
-    .limit(1);
-  return rows[0] ?? null;
+    .orderBy(asc(schema.events.eventDate));
+  return rows.filter((e) => daysUntil(e.eventDate) >= 0);
 }
 
 /* -------------------------------- Session -------------------------------- */
@@ -242,7 +253,8 @@ export async function startReplay(formData: FormData) {
  * versehentlich getroffen fuer eine Handlung, die nicht rueckgaengig zu machen ist.
  */
 export async function deleteAllUserData(formData: FormData) {
-  if (String(formData.get("confirm") ?? "").trim().toUpperCase() !== "LOESCHEN") {
+  const word = String(formData.get("confirm") ?? "").trim().toUpperCase().replace("Ö", "OE");
+  if (word !== "LOESCHEN") {
     throw new Error('Zum Löschen bitte LOESCHEN eintippen.');
   }
   const database = db();
@@ -314,6 +326,15 @@ export async function openMissions() {
     .from(schema.missions)
     .where(and(eq(schema.missions.userId, USER), eq(schema.missions.status, "open")))
     .orderBy(desc(schema.missions.createdAt));
+}
+
+/** Kennungen der Gespräche mit mindestens einem eigenen Beitrag. */
+export async function sessionIdsWithOwnTurn(): Promise<Set<string>> {
+  const rows = await db()
+    .selectDistinct({ sessionId: schema.sessionTurns.sessionId })
+    .from(schema.sessionTurns)
+    .where(eq(schema.sessionTurns.speaker, "user"));
+  return new Set(rows.map((r) => r.sessionId));
 }
 
 export async function unresolvedReflections() {

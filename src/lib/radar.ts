@@ -78,6 +78,25 @@ export function strongestGrowth(findings: ScoredFinding[]): Growth {
   return { state: conversations >= MIN_FOR_LOW ? "flat" : "insufficient", conversations };
 }
 
+/**
+ * Gespräche, in denen etwas gesagt wurde.
+ *
+ * Wer eine Übung nur öffnet und wieder geht, hat nicht geübt. Beendete
+ * Gespräche zählen auch ohne Beiträge: ihr Wortlaut kann schon nach der
+ * Aufbewahrungsfrist gelöscht sein. Dasselbe gilt für ein Replay ab dem ersten
+ * Beitrag, das noch auf den neuen Satz wartet.
+ */
+export function practised<
+  T extends { id: string; endedAt: Date | null; replayFromTurn: number | null },
+>(
+  sessions: T[],
+  sessionIdsWithOwnTurn: Set<string>,
+): T[] {
+  return sessions.filter(
+    (s) => s.endedAt !== null || s.replayFromTurn !== null || sessionIdsWithOwnTurn.has(s.id),
+  );
+}
+
 export type RadarSession = SessionLike & {
   id: string;
   replayFromTurn: number | null;

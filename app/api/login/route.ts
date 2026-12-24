@@ -3,17 +3,25 @@ import { accessToken, matchesCode } from "@/lib/access";
 
 const YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
+/**
+ * Bewusst ein relatives Ziel. Hinter einem Proxy oder im Container kennt der
+ * Server nur seine innere Adresse, eine absolute Weiterleitung landet dann auf
+ * localhost statt auf der App.
+ */
+function goTo(path: string): NextResponse {
+  return new NextResponse(null, { status: 303, headers: { location: path } });
+}
+
 export async function POST(request: Request) {
   const form = await request.formData();
   const code = String(form.get("code") ?? "");
   const expected = process.env.APP_ACCESS_CODE;
-  const origin = new URL(request.url).origin;
 
   if (!expected || !(await matchesCode(code, expected))) {
-    return NextResponse.redirect(`${origin}/login?fehler=1`, { status: 303 });
+    return goTo("/login?fehler=1");
   }
 
-  const response = NextResponse.redirect(origin, { status: 303 });
+  const response = goTo("/");
   // Im Cookie steht der Hash, nicht der Code selbst.
   response.cookies.set("access", await accessToken(expected), {
     httpOnly: true,

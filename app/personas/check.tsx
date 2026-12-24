@@ -52,20 +52,19 @@ export function PersonaCheck({ personas }: { personas: Persona[] }) {
               <strong>Annahme:</strong> {p.assumption.replace(/^Annahme:\s*/, "")}
             </p>
           )}
-          <p>
+          <div className="actions" role="group" aria-label={`Urteil zu ${p.name}`}>
             {VERDICTS.map((v) => (
-              <label key={v} style={{ display: "inline", marginRight: 16 }}>
+              <label key={v} className="check" style={{ marginRight: 8 }}>
                 <input
                   type="radio"
                   name={p.id}
                   checked={answers[p.id]?.verdict === v}
                   onChange={() => update(p.id, { verdict: v })}
-                  style={{ width: "auto", marginRight: 6 }}
                 />
                 {v}
               </label>
             ))}
-          </p>
+          </div>
           <input
             aria-label={`Anmerkung zu ${p.name}`}
             placeholder="Ein Satz, falls anders"

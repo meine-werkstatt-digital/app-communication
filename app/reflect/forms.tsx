@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { createReflection, resolveReflectionRead } from "@/lib/actions";
+import { NAME_HINWEIS, nenntNamen } from "@/lib/rolle";
 
 /**
  * Reflexionsformular.
@@ -10,8 +12,15 @@ import { createReflection, resolveReflectionRead } from "@/lib/actions";
  * (docs/07-architektur.md).
  */
 export function CreateReflectionForm() {
+  const [saved, setSaved] = useState(false);
+
+  async function save(formData: FormData) {
+    await createReflection(formData);
+    setSaved(true);
+  }
+
   return (
-    <form action={createReflection}>
+    <form action={save} onInput={() => setSaved(false)}>
       <label htmlFor="situation">Situation</label>
       <input id="situation" name="situation" required placeholder="Messe Leipzig, Kaffeestand" />
 
@@ -20,6 +29,9 @@ export function CreateReflectionForm() {
         id="personRole"
         name="personRole"
         required
+        onInput={(e) =>
+          e.currentTarget.setCustomValidity(nenntNamen(e.currentTarget.value) ? NAME_HINWEIS : "")
+        }
         placeholder="GF Tischlerei, ca. 10 Mitarbeiter"
       />
       <p className="muted">
@@ -47,6 +59,9 @@ export function CreateReflectionForm() {
 
       <p style={{ marginTop: 16 }}>
         <button type="submit">Speichern</button>
+      </p>
+      <p role="status" className="muted">
+        {saved && "Gespeichert. Der Eintrag steht unten unter Frühere Notizen."}
       </p>
     </form>
   );

@@ -5,6 +5,7 @@
   --text: #1c1a17;
   --muted: #6b655c;
   --accent: #2f5d50;
+  --on-accent: #ffffff;
   --accent-soft: #eaf1ee;
   --warn: #8a5a2b;
   --warn-soft: #f7efe4;
@@ -19,6 +20,7 @@
     --text: #eceae6;
     --muted: #9d968b;
     --accent: #7fb8a4;
+    --on-accent: #161513;
     --accent-soft: #22302b;
     --warn: #d0a173;
     --warn-soft: #2e2620;
@@ -109,7 +111,7 @@ a.tap { display: inline-flex; align-items: center; min-height: 44px; }
 
 button, .button {
   font: inherit; font-size: 15px;
-  background: var(--accent); color: #fff; border: 0;
+  background: var(--accent); color: var(--on-accent); border: 0;
   padding: 10px 16px; border-radius: 8px; cursor: pointer;
   text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
   /* Fingergroß auf dem Handy. */
@@ -150,7 +152,8 @@ textarea { min-height: 74px; resize: vertical; }
 details.scores { margin-top: 12px; }
 details.scores summary,
 details.measured summary,
-details.basis summary {
+details.basis summary,
+details.note summary {
   cursor: pointer; font-size: 14px; color: var(--muted);
   /* display bleibt list-item, sonst verschwindet das Aufklappdreieck. */
   padding: 11px 0; min-height: 44px;

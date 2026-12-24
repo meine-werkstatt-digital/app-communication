@@ -130,3 +130,10 @@ describe("userMessage mit unbekanntem Fehler", () => {
     expect(text).not.toContain("geheim");
   });
 });
+
+describe("userMessage für einen Gesprächszug", () => {
+  it("spricht von der Antwort der Figur, nicht von der Bewertung", () => {
+    expect(userMessage(new Error("kaputt"), "antwort")).toMatch(/^Die Antwort der Figur/);
+    expect(userMessage(new Error("SAFETY"), "antwort")).toMatch(/Formuliere den Beitrag anders/);
+  });
+});

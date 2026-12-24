@@ -1,17 +1,18 @@
 "use client";
 
 import { createEvent, deleteEvent } from "@/lib/actions";
+import { tag } from "@/lib/zeit";
 
 export function CreateEventForm() {
   return (
     <form action={createEvent}>
       <label htmlFor="title">Was steht an?</label>
-      <input id="title" name="title" required placeholder="Ostdeutscher Unternehmertag" />
+      <input id="title" name="title" required pattern=".*\S.*" placeholder="Ostdeutscher Unternehmertag" />
 
       <div className="row">
         <div>
           <label htmlFor="eventDate">Wann</label>
-          <input id="eventDate" name="eventDate" type="date" required />
+          <input id="eventDate" name="eventDate" type="date" min={tag(new Date())} required />
         </div>
         <div>
           <label htmlFor="type">Art</label>
@@ -43,11 +44,11 @@ export function CreateEventForm() {
   );
 }
 
-export function DeleteEventForm({ eventId }: { eventId: string }) {
+export function DeleteEventForm({ eventId, title }: { eventId: string; title: string }) {
   return (
     <form action={deleteEvent}>
       <input type="hidden" name="eventId" value={eventId} />
-      <button className="secondary" type="submit">
+      <button className="secondary" type="submit" aria-label={`Entfernen: ${title}`}>
         Entfernen
       </button>
     </form>

@@ -220,7 +220,11 @@ await step("Vorschlag folgt einer offenen Mission", async () => {
   await page.fill("#action", "bleibe ich drei Fragen lang beim selben Thema");
   await page.fill("#dis", "4");
   await page.click('button:has-text("Mission speichern")');
-  await page.waitForTimeout(1200);
+  await page.getByText("Gespeichert. Die Mission steht unten").waitFor();
+  // Das Formular ist leer, dann darf auch die Vorlage nicht mehr anhängen.
+  if (await page.locator('input[name="skillIds"]').count()) {
+    throw new Error("Fähigkeiten der alten Vorlage hängen an der nächsten Mission");
+  }
 
   await page.goto(`${BASE}/train`, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
@@ -272,6 +276,47 @@ await step("Teilnehmerkreis steuert die Vorbereitung sichtbar", async () => {
   await form.locator('textarea[name="audience"]').fill("Inhaber aus dem Handwerk");
   await form.locator('button[type="submit"]').click();
   await page.getByText("Daraus berücksichtigt: Entscheider, Handwerksbetriebe.").waitFor();
+});
+
+await step("Weitere Veranstaltungen bleiben sichtbar, vergangene werden abgelehnt", async () => {
+  await page.getByRole("heading", { name: "Danach" }).waitFor();
+  if (!(await page.getByRole("heading", { name: "Ostdeutscher Unternehmertag" }).isVisible())) {
+    throw new Error("Die spätere Veranstaltung ist verschwunden");
+  }
+  await page.fill("#eventDate", "2020-01-01");
+  if (await page.$eval("#eventDate", (el) => el.checkValidity())) {
+    throw new Error("Vergangenes Datum wird angenommen");
+  }
+});
+
+await step("Mission aus der Vorbereitung übernimmt Vorlage und Ort", async () => {
+  await page.getByRole("link", { name: /Diese Mission anlegen/ }).first().click();
+  await page.waitForURL("**/missions?*");
+  if (!(await page.inputValue("#template"))) throw new Error("Vorlage fehlt");
+  if ((await page.inputValue("#location")) !== "Innungsabend") throw new Error("Ort fehlt");
+});
+
+await step("Ein Name im Rollenfeld wird abgelehnt", async () => {
+  await page.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+  const gueltig = () => page.$eval("#personRole", (el) => el.checkValidity());
+  await page.fill("#personRole", "Herr Muster, Dachdecker");
+  if (await gueltig()) throw new Error("Name wurde angenommen");
+  await page.fill("#personRole", "Inhaber Dachdeckerei");
+  if (!(await gueltig())) throw new Error("Rolle wurde abgelehnt");
+});
+
+await step("Alle Seiten passen auf 390 und 360 px", async () => {
+  await Promise.all(
+    ["train", "event", "missions", "reflect", "daten", "personas", "gibtesnicht", "offline.html"].map(
+      (pfad) => pruefeAufHandy(browser, `${BASE}/${pfad}`, { bilder: BILDER, name: pfad }),
+    ),
+  );
+});
+
+await step("Unbekannte Adresse: deutsche Seite mit Weg zurück", async () => {
+  await page.goto(`${BASE}/train/ses_gibtesnicht`, { waitUntil: "networkidle" });
+  if (!(await page.getByText("Das gibt es hier nicht").isVisible())) throw new Error("Meldung fehlt");
+  if (!(await page.getByRole("link", { name: "Zur Startseite" }).isVisible())) throw new Error("Kein Ausweg");
 });
 
 await step("Persona-Prüfung bleibt im Browser erhalten", async () => {
@@ -352,6 +397,12 @@ await step("Löschen verlangt ein getipptes Bestätigungswort", async () => {
   if (await page.$eval("#confirm", (el) => el.checkValidity())) {
     throw new Error("Bestätigung wurde nicht erzwungen");
   }
+  for (const [wort, erwartet] of [["weg", false], ["löschen", true], ["LOESCHEN", true]]) {
+    await page.fill("#confirm", wort);
+    if ((await page.$eval("#confirm", (el) => el.checkValidity())) !== erwartet) {
+      throw new Error(`"${wort}" falsch behandelt`);
+    }
+  }
 });
 
 await step("Session startet und zeigt das Gespräch", async () => {
@@ -360,6 +411,45 @@ await step("Session startet und zeigt das Gespräch", async () => {
   await page.waitForURL("**/train/ses_*", { timeout: 15000 });
   if (!(await page.getByPlaceholder(/Löschen ist bewusst deaktiviert/).isVisible())) {
     throw new Error("Eingabefeld fehlt");
+  }
+});
+
+await step("Getipptes lässt sich nicht zurücknehmen", async () => {
+  const feld = page.locator("textarea");
+  const satz = "Das bleibt so stehen";
+  await feld.pressSequentially(satz);
+  for (const tasten of [["Backspace"], ["Delete"], ["Control+A", "Control+X"], ["Control+A", "x"], ["Control+Z"]]) {
+    for (const taste of tasten) await page.keyboard.press(taste);
+    const jetzt = await feld.inputValue();
+    if (jetzt !== satz) throw new Error(`${tasten.join(", ")}: ${JSON.stringify(jetzt)}`);
+  }
+  await page.keyboard.type(" und geht weiter");
+  if ((await feld.inputValue()) !== `${satz} und geht weiter`) throw new Error("Weitertippen klappt nicht");
+  await page.reload({ waitUntil: "networkidle" });
+});
+
+await step("Ohne Netz: Text bleibt im Feld, Offline-Seite zeigt eine Übung", async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const handy = await context.newPage();
+  try {
+    await handy.goto(page.url(), { waitUntil: "networkidle" });
+    await handy.evaluate(() => navigator.serviceWorker.ready);
+    await handy.fill("textarea", "Sind Sie zum ersten Mal hier?");
+    await context.setOffline(true);
+    await handy.click('button:has-text("Senden")');
+    await handy.getByText("Keine Verbindung. Dein Text steht noch im Feld").waitFor();
+    if ((await handy.inputValue("textarea")) !== "Sind Sie zum ersten Mal hier?") throw new Error("Text ist weg");
+    if (await handy.locator(".bubble").count()) throw new Error("Nicht gesendeter Beitrag steht im Verlauf");
+
+    await handy.goto(`${BASE}/missions`);
+    const uebung = () => handy.locator(".uebung:visible h2").innerText();
+    const erste = await uebung();
+    await handy.click("#andere");
+    if ((await uebung()) === erste) throw new Error("Andere Übung wechselt nicht");
+    await context.setOffline(false);
+    await handy.getByRole("heading", { name: "Neue Mission" }).waitFor();
+  } finally {
+    await context.close();
   }
 });
 

@@ -61,18 +61,106 @@ await step("Gespräch starten", async () => {
   sessionUrl = page.url();
 });
 
+await step("Unbrauchbare Beiträge werden abgewiesen, bevor sie etwas kosten", async () => {
+  const id = sessionUrl.split("/train/")[1];
+  const post = async (data) =>
+    (await page.request.post(`${BASE}/api/sessions/${id}/turn`, { data })).status();
+  const faelle = [
+    [{}, 400],
+    [{ message: "   " }, 400],
+    [{ message: "x".repeat(5000) }, 400],
+    // Derselbe Beitrag noch einmal nach einem Funkloch: der Server ist weiter.
+    [{ message: "Hallo", turnIndex: 4 }, 412],
+  ];
+  for (const [data, erwartet] of faelle) {
+    const status = await post(data);
+    if (status !== erwartet) throw new Error(`${JSON.stringify(data).slice(0, 40)}: ${status}`);
+  }
+  const daten = await (await page.request.get(`${BASE}/api/export`)).json();
+  if (daten.turns.length) throw new Error("Abgewiesener Beitrag wurde gespeichert");
+});
+
+await step("Nur geöffnet zählt nicht als geübt", async () => {
+  const start = await browser.newPage();
+  try {
+    await start.goto(BASE, { waitUntil: "networkidle" });
+    const text = await start.innerText("main");
+    if (!text.includes("Heute noch keins.")) throw new Error("Tagesplan hakt ein leeres Gespräch ab");
+    if (text.includes("Letzte Gespräche")) throw new Error("Leeres Gespräch steht in der Liste");
+  } finally {
+    await start.close();
+  }
+});
+
+await step("Bricht die Verbindung ab, bleibt die Antwort erhalten", async () => {
+  const andere = await browser.newPage();
+  try {
+    await andere.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await andere.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await andere.waitForURL("**/train/ses_*");
+    const abbruch = new AbortController();
+    const res = await fetch(`${BASE}/api/sessions/${andere.url().split("/train/")[1]}/turn`, {
+      method: "POST",
+      body: JSON.stringify({ message: "Guten Tag, ganz schön voll hier." }),
+      signal: abbruch.signal,
+    });
+    await res.body.getReader().read();
+    abbruch.abort();
+    await andere.waitForTimeout(800);
+    await andere.reload({ waitUntil: "networkidle" });
+    if ((await andere.locator(".bubble.persona").count()) !== 1) throw new Error("Antwort ist verloren");
+
+    // Ein eigener Beitrag ist zu wenig. Dann führt der Weg zurück ins Gespräch.
+    await andere.goto(`${andere.url()}/feedback`, { waitUntil: "networkidle" });
+    if (await andere.getByRole("button", { name: "Gespräch auswerten" }).count()) {
+      throw new Error("Auswertung angeboten, die abgelehnt würde");
+    }
+    await andere.getByRole("link", { name: "Gespräch fortsetzen" }).click();
+    await andere.waitForURL(/\/train\/ses_[^/]*$/);
+  } finally {
+    await andere.close();
+  }
+});
+
+await step("Senden während der Aufnahme lässt keinen Satz im Feld zurück", async () => {
+  // Echte Browser liefern nach dem Stoppen das letzte Ergebnis nach.
+  const stimme = await browser.newPage();
+  await stimme.addInitScript(() => {
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      melde(isFinal) {
+        this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: "guten Tag" }], { isFinal })] });
+      }
+      start() { setTimeout(() => this.melde(false), 30); }
+      stop() { setTimeout(() => { this.melde(true); this.onend?.(); }, 100); }
+      abort() { setTimeout(() => this.onend?.(), 10); }
+    };
+  });
+  try {
+    await stimme.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await stimme.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await stimme.waitForURL("**/train/ses_*");
+    await stimme.getByLabel("Sprechen statt tippen").check();
+    await stimme.getByRole("button", { name: "Sprechen", exact: true }).click();
+    await stimme.getByRole("button", { name: "Senden" }).click();
+    await stimme.locator(".bubble.persona:not([aria-hidden])").waitFor();
+    await stimme.waitForTimeout(300);
+    const rest = await stimme.inputValue("textarea");
+    if (rest) throw new Error(`Im Feld steht noch: ${rest}`);
+  } finally {
+    await stimme.close();
+  }
+});
+
 async function sendeBeitrag(text) {
   await page.fill("textarea", text);
   await page.click('button:has-text("Senden")');
-  // Warten, bis der Sendeknopf wieder bereit ist oder das Gespraech endet.
-  await page.waitForFunction(
-    () => {
-      const knopf = [...document.querySelectorAll("button")].find((b) => b.textContent === "Senden");
-      return !knopf || !knopf.disabled;
-    },
-    { timeout: 30000 },
-  ).catch(() => {});
-  await page.waitForTimeout(400);
+  // Warten, bis das Feld wieder frei ist oder das Gespraech endet. Der
+  // Sendeknopf taugt dafuer nicht: bei leerem Feld bleibt er gesperrt.
+  await page.waitForFunction(() => {
+    const feld = document.querySelector("#beitrag");
+    return !feld || !feld.disabled;
+  });
+  await page.waitForTimeout(100);
 }
 
 const BEITRAEGE = [

@@ -6,6 +6,8 @@
  * Wichtiger als der Wert ist die Angabe, wie belastbar er ist.
  */
 
+import { dezimal } from "./labels";
+
 export type Progress = {
   dataPoints: number;
   estimate: number | null;
@@ -77,6 +79,15 @@ export function progressFromEvaluations(
   });
 }
 
+/**
+ * Wie gut eine Fähigkeit belegt ist, ohne den Wert zu nennen. Der Wert steht
+ * eingeklappt daneben (E14).
+ */
+export function describeBasis(skillName: string, p: Progress): string {
+  if (p.confidence === "insufficient" || p.estimate === null) return describeProgress(skillName, p);
+  return `${skillName}: Basis ${p.dataPoints} Gespräche${p.confidence === "low" ? ", wenig belastbar" : ""}.`;
+}
+
 /** Ein Satz zum Stand, oder die ausdrückliche Aussage, dass die Daten fehlen. */
 export function describeProgress(skillName: string, p: Progress): string {
   if (p.confidence === "insufficient" || p.estimate === null) {
@@ -85,5 +96,5 @@ export function describeProgress(skillName: string, p: Progress): string {
     }.`;
   }
   const belastbar = p.confidence === "low" ? ", wenig belastbar" : "";
-  return `${skillName}: ${p.estimate.toFixed(1)} von 10 über ${p.dataPoints} Gespräche${belastbar}.`;
+  return `${skillName}: ${dezimal(p.estimate)} von 10 über ${p.dataPoints} Gespräche${belastbar}.`;
 }

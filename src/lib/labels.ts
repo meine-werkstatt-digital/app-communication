@@ -14,6 +14,11 @@ export function confidenceLabel(confidence: string): string {
   return "nicht ausreichend";
 }
 
+/** Eine Nachkommastelle, mit Komma statt Punkt. */
+export function dezimal(value: number): string {
+  return value.toFixed(1).replace(".", ",");
+}
+
 export function minutesLabel(seconds: number): string {
   const minutes = Math.round(seconds / 60) || 1;
   return minutes === 1 ? "1 Minute" : `${minutes} Minuten`;

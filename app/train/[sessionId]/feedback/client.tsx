@@ -29,8 +29,11 @@ export function RunEvaluation({
   const starting = useRef(false);
 
   const poll = useCallback(async () => {
-    const res = await fetch(`/api/sessions/${sessionId}/evaluate`, { cache: "no-store" });
-    if (!res.ok) return;
+    // Ein Funkloch beim Nachfragen ist kein Fehler der Auswertung.
+    const res = await fetch(`/api/sessions/${sessionId}/evaluate`, { cache: "no-store" }).catch(
+      () => null,
+    );
+    if (!res?.ok) return;
     const data = (await res.json()) as { status: State; error: string | null; count: number | null };
 
     if (data.status === "done") {
@@ -64,16 +67,21 @@ export function RunEvaluation({
     setStatus("running");
     try {
       const res = await fetch(`/api/sessions/${sessionId}/evaluate`, { method: "POST" });
-      const data = (await res.json()) as { error?: string; status?: State };
+      const data = (await res.json().catch(() => ({}))) as { error?: string; status?: State };
       if (!res.ok) {
         setStatus("failed");
-        setError(data.error ?? "Bewertung fehlgeschlagen.");
+        setError(
+          data.error ??
+            (res.status === 401
+              ? "Der Zugang ist abgelaufen. Seite neu laden und Code eingeben."
+              : "Bewertung fehlgeschlagen."),
+        );
         return;
       }
       if (data.status === "done") window.location.reload();
-    } catch (e) {
+    } catch {
       setStatus("failed");
-      setError((e as Error).message);
+      setError("Keine Verbindung. Sobald du wieder Netz hast, noch einmal versuchen.");
     } finally {
       starting.current = false;
     }

@@ -1,10 +1,16 @@
 import { asc, desc } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { datum } from "@/lib/zeit";
 import { CreateMissionForm, ResolveMissionForm } from "./forms";
 
 export const dynamic = "force-dynamic";
 
-export default async function MissionsPage() {
+export default async function MissionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ vorlage?: string; ort?: string }>;
+}) {
+  const { vorlage, ort } = await searchParams;
   const database = db();
   const [templates, missions, calibrations] = await Promise.all([
     database.select().from(schema.missionTemplates).orderBy(asc(schema.missionTemplates.level)),
@@ -20,6 +26,8 @@ export default async function MissionsPage() {
       <h2>Neue Mission</h2>
       <div className="card">
         <CreateMissionForm
+          initialTemplateId={vorlage}
+          initialLocation={ort}
           templates={templates.map((t) => ({
             id: t.id,
             level: t.level,
@@ -53,7 +61,7 @@ export default async function MissionsPage() {
           <div className="card" key={m.id}>
             <p className="muted">
               {m.status === "done" ? "erledigt" : "nicht gemacht"} ·{" "}
-              {new Date(m.createdAt).toLocaleDateString("de-DE")}
+              {datum(m.createdAt)}
             </p>
             <p>{m.action}</p>
             {cal && m.status === "done" && (
@@ -61,6 +69,11 @@ export default async function MissionsPage() {
                 Erwartet: {cal.predictedDiscomfort ?? "?"} / Erlebt:{" "}
                 {cal.actualDiscomfort ?? "?"} ·{" "}
                 {cal.fearMaterialized ? "Befürchtung eingetreten" : "Befürchtung nicht eingetreten"}
+              </p>
+            )}
+            {cal?.actualOutcome && (
+              <p className="muted" style={{ margin: 0 }}>
+                <strong>Was passiert ist:</strong> {cal.actualOutcome}
               </p>
             )}
           </div>

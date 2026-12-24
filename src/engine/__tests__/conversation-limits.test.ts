@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  checkMessage,
   decideTurn,
+  MAX_MESSAGE_CHARS,
   MAX_USER_TURNS,
   remainingNotice,
 } from "@/lib/conversation-limits";
@@ -58,5 +60,16 @@ describe("remainingNotice", () => {
 
   it("nennt den letzten Beitrag ausdruecklich", () => {
     expect(remainingNotice(0)).toMatch(/letzter Beitrag/);
+  });
+});
+
+describe("checkMessage", () => {
+  it("weist Leeres und alles ausser Text ab", () => {
+    for (const raw of ["", "   ", undefined, null, 5, {}]) expect(checkMessage(raw).ok).toBe(false);
+  });
+
+  it("begrenzt die Laenge, weil jeder Beitrag bei jedem Zug wieder mitgeht", () => {
+    expect(checkMessage("x".repeat(MAX_MESSAGE_CHARS)).ok).toBe(true);
+    expect(checkMessage("x".repeat(MAX_MESSAGE_CHARS + 1)).ok).toBe(false);
   });
 });

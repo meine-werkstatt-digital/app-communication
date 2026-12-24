@@ -47,7 +47,10 @@ export function speechSupported(): boolean {
 }
 
 export type Listener = {
+  /** Beendet die Aufnahme, das letzte Ergebnis kommt noch an. */
   stop: () => void;
+  /** Bricht ab, danach kommt nichts mehr an. */
+  cancel: () => void;
 };
 
 /**
@@ -92,7 +95,15 @@ export function listen(options: {
   recognition.onend = () => options.onEnd();
 
   recognition.start();
-  return { stop: () => recognition.stop() };
+  return {
+    stop: () => recognition.stop(),
+    cancel: () => {
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      recognition.abort();
+    },
+  };
 }
 
 /* ------------------------------ Sprachausgabe ------------------------------ */

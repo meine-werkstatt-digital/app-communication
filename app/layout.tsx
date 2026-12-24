@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   title: "Kommunikationstraining",
   description: "Persönliches Training für Gesprächsführung, Networking und Business",
   appleWebApp: { capable: true, title: "Training", statusBarStyle: "default" },
+  // Eine private App gehört in keine Suchmaschine.
+  robots: { index: false, follow: false },
   icons: { apple: "/apple-icon-180.png" },
   other: {
     // Next rendert das moderne mobile-web-app-capable. Ab iOS 26 oeffnen

@@ -6,6 +6,8 @@
  * gegen Selbsttäuschung robuster als jeder Score
  * (docs/06-trainingsmethodik.md).
  */
+import { dezimal } from "./labels";
+
 export type CalibrationRow = {
   predictedRejectionPct: number | null;
   predictedDiscomfort: number | null;
@@ -75,7 +77,7 @@ export function describe(s: CalibrationSummary): string {
 
   const parts: string[] = [];
   if (s.discomfortGap !== null) {
-    const gap = Math.abs(s.discomfortGap).toFixed(1);
+    const gap = dezimal(Math.abs(s.discomfortGap));
     parts.push(
       s.discomfortGap > 0.5
         ? `Du erwartest es im Schnitt um ${gap} Punkte unangenehmer, als es dann ist.`

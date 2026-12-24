@@ -252,7 +252,7 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
  * Uebersetzt einen Fehler in einen Satz, mit dem der Nutzer etwas anfangen kann.
  * Der Stacktrace bleibt im Log.
  */
-export function userMessage(error: unknown): string {
+export function userMessage(error: unknown, was: "bewertung" | "antwort" = "bewertung"): string {
   const raw = error instanceof Error ? error.message : String(error);
   if (/API[-_ ]?[Kk]ey|GEMINI_API_KEY|ANTHROPIC_API_KEY/.test(raw)) {
     return "Der API-Key fehlt oder wird abgelehnt. Konfiguration prüfen, dann erneut.";
@@ -261,12 +261,14 @@ export function userMessage(error: unknown): string {
     return "Das Kontingent beim Anbieter ist erschöpft. Später erneut versuchen.";
   }
   if (/zurückgehalten|zurueckgehalten|SAFETY|PROHIBITED/i.test(raw)) {
-    return "Das Modell hat die Bewertung zurückgehalten. Dieses Gespräch lässt sich nicht bewerten.";
+    return was === "antwort"
+      ? "Das Modell hat die Antwort zurückgehalten. Formuliere den Beitrag anders."
+      : "Das Modell hat die Bewertung zurückgehalten. Dieses Gespräch lässt sich nicht bewerten.";
   }
   if (/not found|is not available|unbekannte Modelle/i.test(raw)) {
     return "Das eingestellte Modell gibt es beim Anbieter nicht mehr. npm run check sagt, welche es gibt.";
   }
-  return `Die Bewertung ist gescheitert: ${scrub(raw)}`;
+  return `${was === "antwort" ? "Die Antwort der Figur" : "Die Bewertung"} ist gescheitert: ${scrub(raw)}`;
 }
 
 /**

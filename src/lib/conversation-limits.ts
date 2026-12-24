@@ -23,6 +23,30 @@ export const MAX_USER_TURNS = 20;
 /** Ab hier wird darauf hingewiesen, dass es zu Ende geht. */
 export const WARN_FROM_REMAINING = 3;
 
+/**
+ * Hoechstlaenge eines einzelnen Beitrags in Zeichen.
+ *
+ * Eine Setzung, nicht belegt: rund zwei Minuten Reden am Stueck. Der Beitrag
+ * geht bei jedem weiteren Zug wieder mit an das Modell, ohne Grenze reicht ein
+ * versehentlich eingefuegter langer Text fuer hohe Kosten (E45, E52).
+ */
+export const MAX_MESSAGE_CHARS = 2000;
+
+/** Prueft den Beitrag, bevor etwas gespeichert oder bezahlt wird. */
+export function checkMessage(
+  raw: unknown,
+): { ok: true; message: string } | { ok: false; reason: string } {
+  const message = typeof raw === "string" ? raw.trim() : "";
+  if (!message) return { ok: false, reason: "Der Beitrag ist leer." };
+  if (message.length > MAX_MESSAGE_CHARS) {
+    return {
+      ok: false,
+      reason: `Der Beitrag ist zu lang. Höchstens ${MAX_MESSAGE_CHARS} Zeichen, im echten Gespräch wärst du längst unterbrochen worden.`,
+    };
+  }
+  return { ok: true, message };
+}
+
 export type TurnDecision =
   | { allow: true; remaining: number; lastTurn: boolean }
   | { allow: false; reason: string };

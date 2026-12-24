@@ -1,5 +1,7 @@
 import { desc } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { dezimal } from "@/lib/labels";
+import { datum } from "@/lib/zeit";
 import { CreateReflectionForm, ResolveReadForm } from "./forms";
 
 export const dynamic = "force-dynamic";
@@ -54,11 +56,11 @@ export default async function ReflectPage() {
           </p>
         ) : gaps.length < 3 ? (
           <p className="muted">
-            Basis: {gaps.length} Fälle. Zu wenig für eine Aussage über dein Muster.
+            Basis: {gaps.length === 1 ? "1 Fall" : `${gaps.length} Fälle`}. Zu wenig für eine Aussage über dein Muster.
           </p>
         ) : (
           <p>
-            Deine Einschätzung des Interesses liegt im Schnitt {avgGap.toFixed(1)} Punkte
+            Deine Einschätzung des Interesses liegt im Schnitt {dezimal(avgGap)} Punkte
             daneben. Basis: {gaps.length} Fälle{gaps.length < 8 ? ", wenig belastbar" : ""}.
           </p>
         )}
@@ -69,13 +71,23 @@ export default async function ReflectPage() {
       {reflections.map((r) => (
         <div className="card" key={r.id}>
           <p className="muted">
-            {new Date(r.occurredAt).toLocaleDateString("de-DE")} · {r.personRole}
+            {datum(r.occurredAt)} · {r.personRole}
           </p>
           <p>{r.situation}</p>
-          {r.whatWasHard && (
-            <p className="muted">
-              <strong>Schwierig:</strong> {r.whatWasHard}
-            </p>
+          {(
+            [
+              ["Lief gut", r.whatWorked],
+              ["Schwierig", r.whatWasHard],
+              ["Ergebnis", r.outcome],
+              ["Gefühl danach", r.ownFeeling],
+            ] as const
+          ).map(
+            ([label, text]) =>
+              text && (
+                <p className="muted" key={label}>
+                  <strong>{label}:</strong> {text}
+                </p>
+              ),
           )}
         </div>
       ))}
