@@ -34,7 +34,7 @@ export default async function TrainPage({
       .select()
       .from(schema.scenarios)
       .where(eq(schema.scenarios.world, world))
-      .orderBy(asc(schema.scenarios.difficulty)),
+      .orderBy(asc(schema.scenarios.difficulty), asc(schema.scenarios.id)),
     database.select().from(schema.skills),
     database.select().from(schema.skillProgress),
     database

@@ -630,6 +630,46 @@ await step("Zwei Geräte gleichzeitig: ein Beitrag, eine Auswertung, kein Satz v
   }
 });
 
+await step("Zurück und Vor zeigen den heutigen Stand, nicht den gemerkten", async () => {
+  const p = await browser.newPage();
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await p.waitForURL("**/train/ses_*");
+    const url = p.url();
+    for (const [i, text] of ["Voll hier heute.", "Was machen Sie beruflich?"].entries()) {
+      await p.locator("#beitrag:enabled").waitFor();
+      await p.fill("#beitrag", text);
+      await p.getByRole("button", { name: "Senden" }).click();
+      await p.locator(".bubble.persona").nth(i).waitFor();
+    }
+    await p.locator("#beitrag:enabled").waitFor();
+    // Die App lädt danach selbst neu. Ein Klick mitten hinein bricht das ab.
+    const blaettern = async (richtung) => {
+      const geladen = p.waitForEvent("load");
+      await p[richtung]();
+      await geladen;
+    };
+    await blaettern("goBack");
+    if (!p.url().endsWith("/train")) throw new Error(p.url());
+    await blaettern("goForward");
+    await p.locator(".bubble.persona").nth(1).waitFor({ timeout: 5000 });
+
+    await p.goto(`${url}/feedback`, { waitUntil: "networkidle" });
+    await p.getByRole("button", { name: "Gespräch auswerten" }).click();
+    await p.locator(".quote").first().waitFor();
+    await p.waitForLoadState("networkidle");
+    await p.getByRole("button", { name: "neu spielen" }).first().click();
+    await p.waitForURL("**/train/ses_*?replayFrom=*");
+    await p.getByText("1 Neu sagen").waitFor();
+    await blaettern("goBack");
+    if (!p.url().endsWith("/feedback")) throw new Error(p.url());
+    if (await p.locator(".quote").count()) throw new Error("Alte Bewertung steht noch da");
+  } finally {
+    await p.close();
+  }
+});
+
 await step("Mehrere Auswertungen gleichzeitig: jedes Gespräch zählt genau einmal", async () => {
   const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
   try {

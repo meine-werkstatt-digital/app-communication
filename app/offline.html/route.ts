@@ -14,7 +14,9 @@ const escape = (text: string) =>
 
 export function GET() {
   const uebungen = loadKnowledge()
-    .warmups.map(
+    // Wie auf der Startseite, damit am selben Tag dieselbe Übung steht.
+    .warmups.sort((a, b) => (a.id < b.id ? -1 : 1))
+    .map(
       (w) => `<section class="uebung" hidden>
         <h2>${escape(w.title)}</h2>
         <p>${escape(w.instruction)}</p>
@@ -58,7 +60,7 @@ export function GET() {
     </main>
     <script>
       const alle = [...document.querySelectorAll(".uebung")];
-      let i = Math.floor(Date.now() / 86400000) % alle.length;
+      let i = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000) % alle.length;
       const zeige = () => alle.forEach((el, n) => (el.hidden = n !== i));
       zeige();
       document.getElementById("andere").onclick = () => { i = (i + 1) % alle.length; zeige(); };

@@ -22,7 +22,6 @@ import {
 } from "@google/genai";
 import { geminiSchema } from "./schema";
 import {
-  EVALUATION_TIMEOUT_MS,
   ModelRefusedError,
   TURN_TIMEOUT_MS,
   type Provider,
@@ -155,7 +154,7 @@ export function geminiProvider(): Provider {
       return raw;
     },
 
-    async evaluate({ system, prompt, schema, onUsage }) {
+    async evaluate({ system, prompt, schema, signal, onUsage }) {
       const response = await api().models.generateContent({
         model: evaluationModel,
         contents: [{ role: "user", parts: [{ text: prompt }] }],
@@ -165,7 +164,7 @@ export function geminiProvider(): Provider {
           temperature: 0.2,
           // Denkschritte zählen mit, deshalb deutlich mehr, als die Befunde brauchen.
           maxOutputTokens: 16000,
-          abortSignal: AbortSignal.timeout(EVALUATION_TIMEOUT_MS),
+          abortSignal: signal,
           responseMimeType: "application/json",
           responseSchema: geminiSchema(schema),
         },

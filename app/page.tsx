@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { hasApiKey, isFake, keyName } from "@/engine/providers";
 import { describe, summarise } from "@/lib/calibration";
@@ -39,8 +39,11 @@ export default async function Today() {
     database.select().from(schema.skillProgress),
     database.select().from(schema.skills),
     database.select().from(schema.evaluations),
-    database.select().from(schema.warmups),
-    database.select().from(schema.scenarios),
+    database.select().from(schema.warmups).orderBy(asc(schema.warmups.id)),
+    database
+      .select()
+      .from(schema.scenarios)
+      .orderBy(asc(schema.scenarios.difficulty), asc(schema.scenarios.id)),
     database.select().from(schema.sessionTurns),
     database.select().from(schema.evaluationJobs),
   ]);

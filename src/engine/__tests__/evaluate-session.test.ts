@@ -1,9 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { evaluateSession, type Finding } from "../evaluation";
 import type { Turn } from "../metrics";
+import { evaluationTimeoutMs } from "../providers/types";
+import { STALE_AFTER_MS } from "@/lib/evaluation-job";
+import { maxDuration } from "../../../app/api/sessions/[id]/evaluate/route";
 
 const evaluate = vi.fn();
-vi.mock("../providers", () => ({ provider: () => ({ evaluate }) }));
+vi.mock("../providers", () => ({
+  provider: () => ({ evaluate }),
+  hasApiKey: () => false,
+  keyName: () => "",
+}));
 
 const turns: Turn[] = [
   { speaker: "user", content: "Was machen Sie beruflich?" },
@@ -88,5 +95,18 @@ describe("evaluateSession", () => {
     antworten([finding({ quote: "erfunden" })]);
     evaluate.mockRejectedValueOnce(new Error("429"));
     await expect(evaluateSession(ctx, turns)).rejects.toThrow("429");
+  });
+
+  it("gibt beiden Aufrufen dieselbe Frist, damit die Nachfrage sie nicht verdoppelt", async () => {
+    antworten([finding({ quote: "erfunden" })], [finding()]);
+    await evaluateSession(ctx, turns);
+    const [[erster], [zweiter]] = evaluate.mock.calls;
+    expect(erster.signal).toBeInstanceOf(AbortSignal);
+    expect(zweiter.signal).toBe(erster.signal);
+  });
+
+  it("bleibt auf Vercel unter der Laufzeit der Route", () => {
+    expect(evaluationTimeoutMs({ VERCEL: "1" })).toBeLessThan(maxDuration * 1000);
+    expect(evaluationTimeoutMs({})).toBeLessThan(STALE_AFTER_MS);
   });
 });

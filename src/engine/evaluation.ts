@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 import { provider } from "./providers";
-import type { Usage } from "./providers/types";
+import { evaluationTimeoutMs, type Usage } from "./providers/types";
 import { evaluationSystem, transcriptForEvaluation } from "./prompts";
 import { computeMetrics, type Turn } from "./metrics";
 
@@ -195,6 +195,9 @@ export async function evaluateSession(
   let output = 0;
   let seen = false;
   let calls = 0;
+  // Eine Frist für beide Aufrufe. Läuft sie in der Nachfrage ab, gilt, was der
+  // erste Aufruf belegt hat.
+  const signal = AbortSignal.timeout(evaluationTimeoutMs());
 
   const ask = (prompt: string) => {
     calls += 1;
@@ -202,6 +205,7 @@ export async function evaluateSession(
       system,
       prompt,
       schema: EvaluationSchema,
+      signal,
       onUsage: (u) => {
         if (u.input !== null || u.output !== null) seen = true;
         input += u.input ?? 0;

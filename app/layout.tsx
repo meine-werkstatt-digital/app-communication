@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Nav } from "./nav";
 import { RegisterServiceWorker } from "./register-sw";
+import { FrischNachZurueck } from "./zurueck";
 
 export const metadata: Metadata = {
   title: "Kommunikationstraining",
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </div>
         <RegisterServiceWorker />
+        <FrischNachZurueck />
       </body>
     </html>
   );

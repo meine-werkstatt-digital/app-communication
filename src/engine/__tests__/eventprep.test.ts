@@ -1,3 +1,4 @@
+import { loadKnowledge } from "@/knowledge/load";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { daysUntil, describeTiming, planEvent,
@@ -38,6 +39,27 @@ describe("planEvent", () => {
     expect(plan.trainings.length).toBeLessThanOrEqual(3);
     const diffs = plan.trainings.map((t) => t.difficulty);
     expect(diffs).toEqual([...diffs].sort((a, b) => a - b));
+  });
+
+  it("füllt auf drei auf, auch wenn schon weniger alle Schwerpunkte abdecken", () => {
+    const s = (id: string, targetSkills: string[]) => ({ id, title: id, targetSkills, difficulty: 2, isWinnable: true });
+    const plan = planEvent({
+      type: "messe",
+      scenarios: [s("alles", ["M1", "B1", "B2", "B4"]), s("stand", ["B1", "B2"]), s("doppelt", ["B2", "B1"]), s("fremd", ["X"])],
+      missionTemplates: [],
+    });
+    expect(plan.trainings.map((t) => t.id)).toEqual(["alles", "stand"]);
+  });
+
+  it("nimmt vor einer Messe das Gespräch am Messestand mit", () => {
+    const scenarios = loadKnowledge()
+      .scenarios.filter((s) => s.world === "networking_business")
+      .map((s) => ({ ...s, targetSkills: s.target_skills, isWinnable: s.is_winnable }));
+    for (const [type, id] of [["messe", "sc_messestand_besucher"], ["bni", "sc_bni_einzelgespraech"]] as const) {
+      const ids = planEvent({ type, scenarios, missionTemplates: [] }).trainings.map((t) => t.id);
+      expect(ids).toContain(id);
+      expect(ids).toHaveLength(3);
+    }
   });
 
   it("liefert höchstens zwei Missionen und nimmt die anspruchsvolleren", () => {

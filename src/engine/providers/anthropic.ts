@@ -4,7 +4,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import {
-  EVALUATION_TIMEOUT_MS,
   ModelRefusedError,
   TURN_TIMEOUT_MS,
   type Provider,
@@ -66,7 +65,7 @@ export function anthropicProvider(): Provider {
       return raw;
     },
 
-    async evaluate({ system, prompt, schema, onUsage }) {
+    async evaluate({ system, prompt, schema, signal, onUsage }) {
       const response = await api().messages.parse(
         {
           model: evaluationModel,
@@ -75,7 +74,7 @@ export function anthropicProvider(): Provider {
           system,
           messages: [{ role: "user", content: prompt }],
         },
-        { signal: AbortSignal.timeout(EVALUATION_TIMEOUT_MS) },
+        { signal },
       );
 
       onUsage?.({

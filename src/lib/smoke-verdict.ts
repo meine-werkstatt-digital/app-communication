@@ -69,8 +69,9 @@ export function looksGerman(replies: string[]): { ok: boolean; detail: string } 
   }
 
   // "ae" statt "ä" ist die haeufigere Abweichung als echtes Englisch.
-  const ersatz = (text.match(/\b\w*(ae|oe|ue)\w*\b/g) ?? []).filter(
-    (w) => !/^(quer|steuer|feuer|neuer|euer|dauer|bauer|sauer|trauer|mauer|abenteuer|aktuell)/i.test(w),
+  // Nach a, e und q ist "ue" ein normales Wort: bauen, neue, quer.
+  const ersatz = (text.match(/[\wäöüß]*(ae|oe|(?<![aeäq])ue)[\wäöüß]*/gi) ?? []).filter(
+    (w) => !/^(zuerst|soeben|israel|michael)|uell|poe[st]|statue|koe[xd]/i.test(w),
   );
   if (ersatz.length >= 3) {
     return {

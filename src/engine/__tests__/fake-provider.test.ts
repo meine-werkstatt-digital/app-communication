@@ -30,6 +30,8 @@ const Schema = z.object({
 const turns = (n: number) =>
   Array.from({ length: n }, (_, i) => ({ role: "user" as const, content: `Beitrag ${i}` }));
 
+const signal = new AbortController().signal;
+
 describe("fakeProvider.streamTurn", () => {
   it("liefert Text und einen anhaengten Zustandsblock", async () => {
     const chunks: string[] = [];
@@ -69,19 +71,19 @@ describe("fakeProvider.evaluate", () => {
   const prompt = "[0] NUTZER: Ganz schön voll hier.\n[1] FIGUR: Ja.\n[2] NUTZER: Was machen Sie?";
 
   it("zitiert woertlich aus dem Transkript", async () => {
-    const out = await fakeProvider().evaluate({ system, prompt, schema: Schema });
+    const out = await fakeProvider().evaluate({ signal, system, prompt, schema: Schema });
     for (const f of out.findings) expect(prompt).toContain(f.quote);
   });
 
   it("verwendet die Faehigkeits-IDs aus dem Systemprompt", async () => {
     // Sonst filtert evaluateSession alles weg und der Browsertest sieht
     // faelschlich "keine Befunde".
-    const out = await fakeProvider().evaluate({ system, prompt, schema: Schema });
+    const out = await fakeProvider().evaluate({ signal, system, prompt, schema: Schema });
     for (const f of out.findings) expect(["S1", "S2"]).toContain(f.skill_id);
   });
 
   it("sagt in der Beobachtung, dass es eine Testantwort ist", async () => {
-    const out = await fakeProvider().evaluate({ system, prompt, schema: Schema });
+    const out = await fakeProvider().evaluate({ signal, system, prompt, schema: Schema });
     expect(out.findings[0].observation).toMatch(/Fake|Test/);
   });
 });

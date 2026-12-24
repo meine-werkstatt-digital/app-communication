@@ -88,6 +88,12 @@ const FOCUS: Record<EventType, string[]> = {
   konferenz: ["M1", "M2", "B1", "B4"],
 };
 
+/** Das Szenario, das genau dort spielt, gehört immer dazu. */
+const VENUE: Partial<Record<EventType, string>> = {
+  messe: "sc_messestand_besucher",
+  bni: "sc_bni_einzelgespraech",
+};
+
 const REMINDERS: Array<{ text: string; principleId: string; forTypes?: EventType[] }> = [
   {
     text: "Die Ablehnungswahrscheinlichkeit ist niedriger, als sie sich anfühlt. In einer Interventionsstudie kamen 87 Prozent der Gespräche bei der ersten angesprochenen Person zustande.",
@@ -139,7 +145,14 @@ export function planEvent(input: {
       hits: weight(s.targetSkills),
     }))
     .filter((r) => r.hits > 0)
-    .sort((a, b) => (b.hits !== a.hits ? b.hits - a.hits : a.scenario.difficulty - b.scenario.difficulty));
+    .sort((a, b) => {
+      const here = (id: string) => Number(id === VENUE[input.type]);
+      return (
+        here(b.scenario.id) - here(a.scenario.id) ||
+        b.hits - a.hits ||
+        a.scenario.difficulty - b.scenario.difficulty
+      );
+    });
 
   // Keine zwei Trainings für dieselbe Fähigkeitskombination.
   const trainings: ScenarioLike[] = [];
@@ -152,6 +165,15 @@ export function planEvent(input: {
     trainings.push(scenario);
     for (const skill of scenario.targetSkills) covered.add(skill);
     if (trainings.length === 3) break;
+  }
+  // Decken schon ein oder zwei alles ab, füllen die nächstbesten auf.
+  const combination = (s: ScenarioLike) => [...s.targetSkills].sort().join();
+  const used = new Set(trainings.map(combination));
+  for (const { scenario } of ranked) {
+    if (trainings.length === 3) break;
+    if (used.has(combination(scenario))) continue;
+    used.add(combination(scenario));
+    trainings.push(scenario);
   }
   trainings.sort((a, b) => a.difficulty - b.difficulty);
 
@@ -186,6 +208,6 @@ export function describeTiming(days: number): string {
   if (days < 0) return "Die Veranstaltung liegt zurück.";
   if (days === 0) return "Heute. Für ein Training reicht die Zeit noch, für zwei knapp.";
   if (days === 1) return "Morgen. Ein Training heute, eines morgen früh.";
-  if (days <= 7) return `In ${days} Tagen. Genug Zeit für alle drei Trainings, verteilt statt am Stück.`;
+  if (days <= 7) return `In ${days} Tagen. Genug Zeit für alle Trainings, verteilt statt am Stück.`;
   return `In ${days} Tagen. Noch früh, ein Training pro Woche reicht.`;
 }

@@ -11,6 +11,10 @@
 import { chromium } from "playwright";
 import { pruefeAufHandy } from "./mobil.mjs";
 
+/** Kalendertag in deutscher Zeit wie in der App (E51). In UTC wäre es nachts der Vortag. */
+const inTagen = (n) =>
+  new Date(Date.now() + n * 86400000).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+
 const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3100";
 const EXECUTABLE = process.env.PLAYWRIGHT_CHROMIUM ?? undefined;
 /** Ordner für Handy-Bildschirmfotos, nur zum Ansehen. */
@@ -323,7 +327,7 @@ await step("Fähigkeiten melden fehlende Datenbasis", async () => {
 await step("Veranstaltung anlegen erzeugt eine Vorbereitung", async () => {
   await page.goto(`${BASE}/event`, { waitUntil: "networkidle" });
   await page.fill("#title", "Ostdeutscher Unternehmertag");
-  await page.fill("#eventDate", new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10));
+  await page.fill("#eventDate", inTagen(5));
   await page.selectOption("#type", "unternehmertag");
   await page.fill("#goal", "Drei Betriebe kennenlernen, ein Folgetermin");
   await page.click('button:has-text("Vorbereitung erzeugen")');
@@ -351,7 +355,7 @@ await step("Teilnehmerkreis steuert die Vorbereitung sichtbar", async () => {
   await page.goto(`${BASE}/event`, { waitUntil: "networkidle" });
   const form = page.locator("form").last();
   await form.locator('input[name="title"]').fill("Innungsabend");
-  await form.locator('input[name="eventDate"]').fill(new Date(Date.now() + 86400000).toISOString().slice(0, 10));
+  await form.locator('input[name="eventDate"]').fill(inTagen(1));
   await form.locator('textarea[name="audience"]').fill("Inhaber aus dem Handwerk");
   await form.locator('button[type="submit"]').click();
   await page.getByText("Daraus berücksichtigt: Entscheider, Handwerksbetriebe.").waitFor();

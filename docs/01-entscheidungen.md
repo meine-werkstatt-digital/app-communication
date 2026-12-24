@@ -1025,8 +1025,8 @@ antwortet, ist nicht bekannt.
 
 ### E65: Jeder Modellaufruf hat auch eine Zeitgrenze. **entschieden**
 Nimmt der Anbieter die Verbindung an und schweigt, hing das Gespräch ohne
-Meldung. Ein Zug endet jetzt nach 50 Sekunden, eine Bewertung nach 4 Minuten je
-Aufruf. Der Text steht danach wieder im Feld. Die Bewertung hat bei Gemini
+Meldung. Ein Zug endet jetzt nach 50 Sekunden, eine Bewertung nach 4 Minuten
+(auf Vercel früher, siehe E66). Der Text steht danach wieder im Feld. Die Bewertung hat bei Gemini
 zusätzlich eine Obergrenze von 16000 Tokens (Regel 10). Beide Zahlen sind
 Setzungen, nicht an der echten API gemessen.
 
@@ -1038,6 +1038,38 @@ Vorher standen Fähigkeiten doppelt da und Gespräche fehlten.
 
 **Formularfelder haben 2000 Zeichen,** wie ein Beitrag im Gespräch (E52). Zu
 langer Text wird gemeldet, nicht still gekürzt.
+
+---
+
+### E66: Die Bewertung kennt die Laufzeit des Hosts. **entschieden**
+Auf Vercel endet die Funktion nach 60 Sekunden (E40), die Zeitgrenze aus E65 lag
+aber bei Minuten. Eine zu lange Bewertung wäre stumm gestorben, die Seite hätte
+es erst nach zehn Minuten gemeldet. Jetzt gilt eine Frist für die ganze
+Bewertung samt Nachfrage: 50 Sekunden auf Vercel, sonst 4 Minuten. Läuft sie
+erst in der Nachfrage ab, gelten die belegten Befunde des ersten Aufrufs.
+
+**Grenze:** Vercel wird an der Umgebungsvariable `VERCEL` erkannt. Das ist nicht
+auf Vercel selbst geprüft. Fehlt sie dort, bleibt es beim Verhalten aus E40.
+Reichen 50 Sekunden im Betrieb nicht, steigen `maxDuration` und diese Frist
+zusammen.
+
+---
+
+### E67: Zurück und Vor laden den heutigen Stand. **entschieden**
+Next zeigt beim Zurückgehen die gemerkte Seite. Ein laufendes Gespräch stand
+dann ohne seine Beiträge da, und nach einem Replay erschien die schon ersetzte
+Bewertung mit Knopf. `app/zurueck.tsx` lädt nach Zurück und Vor neu, außer ohne
+Verbindung.
+
+**Die Vorbereitung nennt drei Trainings und das passende zum Ort.** Deckten zwei
+schon alle Schwerpunkte ab, blieb es dabei, und vor einer Messe fehlte das
+Gespräch am Messestand.
+
+**Feste Reihenfolge.** Bei gleicher Stufe entschied die Datenbank, was oben
+steht. Nach jedem `npm run seed` konnten Vorschlag und Aufwärmübung wechseln.
+
+**`npm run seed` läuft ganz oder gar nicht.** Bricht er ab, bleibt die alte
+Wissensbasis stehen.
 
 ---
 

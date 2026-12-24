@@ -24,8 +24,8 @@ export default async function EventPage() {
       .select()
       .from(schema.scenarios)
       .where(eq(schema.scenarios.world, "networking_business"))
-      .orderBy(asc(schema.scenarios.difficulty)),
-    database.select().from(schema.missionTemplates),
+      .orderBy(asc(schema.scenarios.difficulty), asc(schema.scenarios.id)),
+    database.select().from(schema.missionTemplates).orderBy(asc(schema.missionTemplates.id)),
     database.select().from(schema.skills),
   ]);
 

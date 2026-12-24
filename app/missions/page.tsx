@@ -17,7 +17,7 @@ export default async function MissionsPage({
   const { vorlage, ort } = await searchParams;
   const database = db();
   const [templates, missions, calibrations] = await Promise.all([
-    database.select().from(schema.missionTemplates).orderBy(asc(schema.missionTemplates.level)),
+    database.select().from(schema.missionTemplates).orderBy(asc(schema.missionTemplates.level), asc(schema.missionTemplates.id)),
     database.select().from(schema.missions).orderBy(desc(schema.missions.createdAt)),
     database.select().from(schema.missionCalibrations),
   ]);
