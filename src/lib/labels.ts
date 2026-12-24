@@ -4,6 +4,7 @@ export function endedByLabel(endedBy: string | null): string {
   if (endedBy === "persona_exit") return "von der Figur beendet";
   if (endedBy === "user") return "von dir beendet";
   if (endedBy === "limit") return "Höchstlänge erreicht";
+  if (endedBy === "timeout") return "Wortlaut abgelaufen";
   return "offen";
 }
 

@@ -11,13 +11,22 @@ const now = new Date("2026-09-07T12:00:00Z");
 const daysAgo = (n: number) => new Date(now.getTime() - n * 86400000);
 
 describe("expiredTurns", () => {
-  it("wählt nur Beiträge älter als die Frist", () => {
+  it("wählt nur Gespräche älter als die Frist", () => {
     const turns = [
-      { id: "alt", createdAt: daysAgo(120) },
-      { id: "grenzfall", createdAt: daysAgo(89) },
-      { id: "neu", createdAt: daysAgo(1) },
+      { sessionId: "alt", createdAt: daysAgo(120) },
+      { sessionId: "grenzfall", createdAt: daysAgo(89) },
+      { sessionId: "neu", createdAt: daysAgo(1) },
     ];
-    expect(expiredTurns(turns, 90, now).map((t) => t.id)).toEqual(["alt"]);
+    expect(expiredTurns(turns, 90, now).map((t) => t.sessionId)).toEqual(["alt"]);
+  });
+
+  it("nimmt ein spät fortgesetztes Gespräch ganz, nie halb", () => {
+    const turns = [
+      { sessionId: "a", createdAt: daysAgo(95) },
+      { sessionId: "a", createdAt: daysAgo(1) },
+      { sessionId: "b", createdAt: daysAgo(1) },
+    ];
+    expect(expiredTurns(turns, 90, now)).toHaveLength(2);
   });
 
   it("gibt bei leerer Liste nichts zurück", () => {

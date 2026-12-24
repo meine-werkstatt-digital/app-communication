@@ -47,6 +47,9 @@ export default async function FeedbackPage({
   ]);
   if (!scenario) notFound();
 
+  // Ohne Wortlaut endet ein Gespräch nur durch die Aufbewahrungsfrist.
+  const expired = turns.length === 0 && session.endedAt !== null;
+
   const metrics = computeMetrics(
     turns.map((t) => ({ speaker: t.speaker as "user" | "persona", content: t.content })),
   );
@@ -112,8 +115,9 @@ export default async function FeedbackPage({
       ) : findings.length === 0 && userTurns < MIN_USER_TURNS && evaluation.status !== "running" ? (
         <div className="card">
           <p>
-            Zu wenige eigene Beiträge für eine Bewertung. Ab {MIN_USER_TURNS} geht es, besser
-            sind deutlich mehr.
+            {expired
+              ? "Nicht ausgewertet. Ohne Wortlaut geht das nicht mehr."
+              : `Zu wenige eigene Beiträge für eine Bewertung. Ab ${MIN_USER_TURNS} geht es, besser sind deutlich mehr.`}
           </p>
           <a className="button" href={session.endedAt ? "/train" : `/train/${sessionId}`}>
             {session.endedAt ? "Neues Gespräch wählen" : "Gespräch fortsetzen"}
@@ -231,8 +235,8 @@ export default async function FeedbackPage({
       <h2>Transkript</h2>
       {turns.length === 0 && (
         <p className="empty">
-          {findings.length > 0
-            ? "Der Wortlaut wurde nach der Aufbewahrungsfrist gelöscht. Die Bewertung bleibt."
+          {expired
+            ? `Der Wortlaut wurde nach der Aufbewahrungsfrist gelöscht.${findings.length > 0 ? " Die Bewertung bleibt." : ""}`
             : "Hier wurde noch nichts gesagt."}
         </p>
       )}

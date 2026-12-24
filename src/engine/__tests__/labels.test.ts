@@ -5,6 +5,7 @@ describe("Beschriftungen", () => {
   it("zeigt nie den englischen Rohwert", () => {
     expect(endedByLabel("user")).toBe("von dir beendet");
     expect(endedByLabel("limit")).toBe("Höchstlänge erreicht");
+    expect(endedByLabel("timeout")).toBe("Wortlaut abgelaufen");
     expect(endedByLabel(null)).toBe("offen");
     expect(confidenceLabel("low")).toBe("niedrig");
   });

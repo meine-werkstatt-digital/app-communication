@@ -2,16 +2,17 @@
 
 import { deleteAllUserData, pruneTranscripts } from "@/lib/actions";
 import { clearDrafts } from "@/lib/entwurf";
-import { SaveForm } from "../save-form";
+import { DeleteForm, SaveForm } from "../save-form";
 
 export function PruneForm({ days }: { days: number }) {
   return (
-    <form action={pruneTranscripts}>
-      <input type="hidden" name="days" value={days} />
-      <button className="secondary" type="submit">
-        Alte Gesprächsverläufe löschen
-      </button>
-    </form>
+    <DeleteForm
+      remove={pruneTranscripts}
+      name="days"
+      id={String(days)}
+      label="Alte Gesprächsverläufe löschen"
+      title={`Gesprächsverläufe, die vor mehr als ${days} Tagen begonnen haben`}
+    />
   );
 }
 

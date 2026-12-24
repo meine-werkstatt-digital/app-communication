@@ -144,7 +144,7 @@ export const userSessions = pgTable("user_sessions", {
   targetSkillIds: jsonb("target_skill_ids").$type<string[]>().notNull(),
   startedAt: jetzt("started_at"),
   endedAt: timestamp("ended_at"),
-  /** user | persona_exit | timeout */
+  /** user | persona_exit | limit | timeout (Wortlaut nach der Frist gelöscht) */
   endedBy: text("ended_by"),
   /** Beitragsindex des letzten Replays. Null: noch nie neu gespielt. */
   replayFromTurn: integer("replay_from_turn"),

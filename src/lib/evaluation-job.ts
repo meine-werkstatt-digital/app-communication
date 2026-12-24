@@ -16,6 +16,7 @@ import { evaluateSession } from "@/engine/evaluation";
 import { replyPending } from "@/lib/conversation-limits";
 import { id as newId } from "@/lib/id";
 import { progressFromEvaluations } from "@/lib/progress";
+import { withSessionLock, type Session, type Tx } from "@/lib/session-lock";
 
 /**
  * Ab wann ein laufender Auftrag als abgebrochen gilt.
@@ -70,8 +71,10 @@ export function interpretJob(
 }
 
 /** Der aktuelle Stand fuer eine Session. */
-export async function jobState(sessionId: string): Promise<JobState> {
-  const database = db();
+export async function jobState(
+  sessionId: string,
+  database: Tx | ReturnType<typeof db> = db(),
+): Promise<JobState> {
   const [jobs, findings] = await Promise.all([
     database
       .select()
@@ -92,12 +95,15 @@ export type StartResult =
  * Nimmt den Auftrag an. Prueft alles, was sofort pruefbar ist, damit ein
  * aussichtsloser Auftrag gar nicht erst startet.
  */
-export async function startEvaluation(sessionId: string): Promise<StartResult> {
-  const database = db();
+export function startEvaluation(sessionId: string): Promise<StartResult> {
+  return withSessionLock(sessionId, (tx, session) => checkAndStart(tx, session, sessionId));
+}
 
-  const session = await database.query.userSessions.findFirst({
-    where: eq(schema.userSessions.id, sessionId),
-  });
+async function checkAndStart(
+  database: Tx,
+  session: Session | null,
+  sessionId: string,
+): Promise<StartResult> {
   if (!session) return { ok: false, status: 404, error: "Session unbekannt." };
 
   const existing = await database.query.evaluations.findMany({
@@ -195,44 +201,54 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
       turns.map((t) => ({ speaker: t.speaker as "user" | "persona", content: t.content })),
     );
 
-    if (findings.length) {
-      await database.insert(schema.evaluations).values(
-        findings.map((f) => ({
-          id: newId("evl"),
-          sessionId,
-          skillId: f.skill_id,
-          principleId: f.principle_id,
-          observation: f.observation,
-          quote: f.quote,
-          nextStep: f.next_step,
-          alternative: f.alternative?.trim() || null,
-          source: "model_judgment",
-          confidence: f.confidence,
-          score: f.score,
-          replayFromTurn: f.replay_from_turn,
-        })),
-      );
-    }
+    const kept = await withSessionLock(sessionId, async (tx, current) => {
+      // Inzwischen gelöscht: dann darf nichts davon zurückkommen (E59).
+      const job = await tx.query.evaluationJobs.findFirst({
+        where: eq(schema.evaluationJobs.id, jobId),
+      });
+      if (!current || !job) return false;
 
-    await rebuildSkillProgress();
+      if (findings.length) {
+        await tx.insert(schema.evaluations).values(
+          findings.map((f) => ({
+            id: newId("evl"),
+            sessionId,
+            skillId: f.skill_id,
+            principleId: f.principle_id,
+            observation: f.observation,
+            quote: f.quote,
+            nextStep: f.next_step,
+            alternative: f.alternative?.trim() || null,
+            source: "model_judgment",
+            confidence: f.confidence,
+            score: f.score,
+            replayFromTurn: f.replay_from_turn,
+          })),
+        );
+      }
 
-    if (!session.endedAt) {
-      await database
-        .update(schema.userSessions)
-        .set({ endedAt: new Date(), endedBy: "user" })
-        .where(eq(schema.userSessions.id, sessionId));
-    }
+      await rebuildSkillProgress(tx);
 
-    await database
-      .update(schema.evaluationJobs)
-      .set({
-        status: "done",
-        findingCount: findings.length,
-        inputTokens: usage.input,
-        outputTokens: usage.output,
-        finishedAt: new Date(),
-      })
-      .where(eq(schema.evaluationJobs.id, jobId));
+      if (!current.endedAt) {
+        await tx
+          .update(schema.userSessions)
+          .set({ endedAt: new Date(), endedBy: "user" })
+          .where(eq(schema.userSessions.id, sessionId));
+      }
+
+      await tx
+        .update(schema.evaluationJobs)
+        .set({
+          status: "done",
+          findingCount: findings.length,
+          inputTokens: usage.input,
+          outputTokens: usage.output,
+          finishedAt: new Date(),
+        })
+        .where(eq(schema.evaluationJobs.id, jobId));
+      return true;
+    });
+    if (!kept) return;
 
     if (process.env.LOG_TOKENS) {
       console.log(
@@ -306,15 +322,13 @@ export function scrub(text: string): string {
 
 /**
  * Berechnet den Fortschritt aller Fähigkeiten neu. Aufzurufen, wann immer
- * Bewertungen dazukommen oder verworfen werden.
+ * Bewertungen dazukommen oder verworfen werden, in derselben Transaktion.
  */
-export async function rebuildSkillProgress(): Promise<void> {
-  await db().transaction(async (tx) => {
-    const findings = await tx.select().from(schema.evaluations);
-    const rows = progressFromEvaluations(findings);
-    await tx.delete(schema.skillProgress);
-    if (rows.length) {
-      await tx.insert(schema.skillProgress).values(rows.map((r) => ({ id: newId("prg"), ...r })));
-    }
-  });
+export async function rebuildSkillProgress(tx: Tx): Promise<void> {
+  const findings = await tx.select().from(schema.evaluations);
+  const rows = progressFromEvaluations(findings);
+  await tx.delete(schema.skillProgress);
+  if (rows.length) {
+    await tx.insert(schema.skillProgress).values(rows.map((r) => ({ id: newId("prg"), ...r })));
+  }
 }

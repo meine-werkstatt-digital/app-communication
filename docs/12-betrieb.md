@@ -109,7 +109,8 @@ Aufbewahrungslauf um 4 Uhr.
 
 `CRON_SECRET` setzen, einen langen Zufallswert (`openssl rand -hex 32`). Vercel
 schickt ihn täglich an `/api/cron/prune`, und der Endpunkt löscht
-Rohtranskripte, die älter als `RETENTION_DAYS` sind, Standard 90 Tage.
+den Wortlaut aller Gespräche, die vor mehr als `RETENTION_DAYS` Tagen begonnen
+haben, Standard 90.
 
 Ohne `CRON_SECRET` läuft die App weiter, aber die Frist ist dann wieder ein
 Knopf unter `/daten` und keine Frist. Bewertungen, Kalibrierung und Fortschritt

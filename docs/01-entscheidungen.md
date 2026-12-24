@@ -912,6 +912,36 @@ auch etwas anderes heißen (Ernst, Mark, Max), fehlen mit Absicht.
 
 ---
 
+### E59: Änderungen an einem Gespräch laufen nacheinander. **entschieden**
+Schickten Handy und Rechner im selben Augenblick, wurde beides gespeichert und
+beides bezahlt. Genauso ließ sich eine Auswertung doppelt starten. Und wer alle
+Daten löschte, während noch eine Antwort lief, fand deren Text danach wieder in
+der Datenbank.
+
+Jetzt sperrt jede Änderung zuerst die Zeile des Gesprächs
+(`src/lib/session-lock.ts`). Wer zu spät kommt, bekommt nichts gespeichert, und
+sein Satz steht nach dem Neuladen wieder im Feld. Ist das Gespräch inzwischen
+gelöscht, werden Antwort und Bewertung verworfen.
+
+**Warum kein eindeutiger Index:** Er bräuchte eine Migration, die an schon
+vorhandenen doppelten Einträgen scheitern würde, und löst das Löschen nicht.
+
+**Regel dabei:** Innerhalb der Sperre nur `tx` verwenden und nie ein Modell
+aufrufen. Am Transaktions-Pooler gibt es nur eine Verbindung.
+
+---
+
+### E60: Nach der Frist geht ein Gespräch ganz, nie halb. **entschieden**
+Die Frist aus E43 galt je Beitrag. Ein nach Wochen fortgesetztes Gespräch verlor
+so nur seine erste Hälfte, und neue Beiträge landeten vor den alten. Jetzt zählt
+der älteste Beitrag, und der ganze Wortlaut geht. Das offene Gespräch wird dabei
+geschlossen. Bewertungen bleiben.
+
+**Preis:** Auch neuere Beiträge in einem alten Gespräch gehen mit. Das löscht im
+Zweifel mehr Persönliches, nicht weniger.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

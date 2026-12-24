@@ -1,6 +1,5 @@
-import { lt } from "drizzle-orm";
-import { db, schema } from "@/db";
 import { secretsMatch } from "@/lib/access";
+import { pruneExpired } from "@/lib/prune";
 import { cutoffDate, retentionDays } from "@/lib/retention";
 
 /**
@@ -31,7 +30,7 @@ export async function GET(request: Request) {
     );
   }
 
-  // Zweite Pruefung. Die Middleware hat schon geprueft, aber diese Route
+  // Zweite Pruefung. Der Proxy hat schon geprueft, aber diese Route
   // loescht Daten und soll nicht davon abhaengen, dass davor jemand aufpasst.
   const header = request.headers.get("authorization") ?? "";
   if (!header.startsWith("Bearer ") || !(await secretsMatch(header.slice(7), secret))) {
@@ -39,25 +38,15 @@ export async function GET(request: Request) {
   }
 
   const days = retentionDays();
-  const cutoff = cutoffDate(days);
-
-  const removed = await db()
-    .delete(schema.sessionTurns)
-    .where(lt(schema.sessionTurns.createdAt, cutoff))
-    .returning({ id: schema.sessionTurns.id });
-  // Der gemerkte Satz aus einem Replay ist ebenfalls Wortlaut.
-  await db()
-    .update(schema.userSessions)
-    .set({ replayOldText: null })
-    .where(lt(schema.userSessions.startedAt, cutoff));
+  const removed = await pruneExpired(days);
 
   const summary = {
     ok: true,
-    geloescht: removed.length,
+    geloescht: removed,
     frist: days,
-    aelterAls: cutoff.toISOString(),
+    aelterAls: cutoffDate(days).toISOString(),
   };
   // Im Log, damit nachvollziehbar ist, dass die Frist wirklich laeuft.
-  console.log(`[aufbewahrung] ${removed.length} Beitraege aelter als ${days} Tage geloescht`);
+  console.log(`[aufbewahrung] ${removed} Beitraege aelter als ${days} Tage geloescht`);
   return Response.json(summary, { headers: { "cache-control": "no-store" } });
 }

@@ -135,6 +135,71 @@ await step("Neu geladen, während die Figur antwortet: warten statt doppelt schr
   }
 });
 
+await step("Gelöscht bleibt gelöscht, auch wenn noch eine Antwort läuft", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const andere = await browser.newPage();
+  try {
+    await andere.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await andere.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await andere.waitForURL("**/train/ses_*");
+    const id = andere.url().split("/train/")[1];
+    const res = await fetch(`${BASE}/api/sessions/${id}/turn`, {
+      method: "POST",
+      body: JSON.stringify({ message: "Guten Tag." }),
+    });
+    const strom = res.body.getReader();
+    await strom.read();
+    await sql.begin(async (tx) => {
+      await tx`select 1 from user_sessions where id = ${id} for update`;
+      await tx`delete from session_turns where session_id = ${id}`;
+      await tx`delete from user_sessions where id = ${id}`;
+    });
+    while (!(await strom.read()).done);
+    const [{ n }] = await sql`select count(*)::int n from session_turns where session_id = ${id}`;
+    if (n !== 0) throw new Error("Antwort wurde nach dem Löschen gespeichert");
+  } finally {
+    await sql.end();
+    await andere.close();
+  }
+});
+
+await step("Nach der Frist geht ein Gespräch ganz, nie halb", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const andere = await browser.newPage();
+  try {
+    await sql`insert into user_sessions (id, scenario_id, persona_id, target_skill_ids, started_at)
+      select 'ses_e2e_alt', id, persona_ids->>0, target_skills, now() - interval '95 days'
+      from scenarios where id = 'sc_kaffeeschlange'`;
+    for (const [index, wer, tage] of [[0, "user", 95], [1, "persona", 95], [2, "user", 1], [3, "persona", 1]]) {
+      await sql`insert into session_turns (id, session_id, turn_index, speaker, content, created_at)
+        values (${`trn_e2e_alt_${index}`}, 'ses_e2e_alt', ${index}, ${wer}, 'Ein Satz.',
+          now() - make_interval(days => ${tage}))`;
+    }
+    await andere.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
+    const knopf = andere.getByRole("button", { name: /Alte Gesprächsverläufe löschen/ });
+    andere.on("dialog", (d) => d.accept());
+
+    // Ohne Netz: Meldung an Ort und Stelle statt einer Fehlerseite.
+    await andere.context().setOffline(true);
+    await knopf.click();
+    await andere.getByText("Nicht gelöscht.").waitFor();
+    await andere.context().setOffline(false);
+
+    await knopf.click();
+    await knopf.waitFor({ state: "detached" });
+    await andere.goto(`${BASE}/train/ses_e2e_alt/feedback`, { waitUntil: "networkidle" });
+    await andere.getByText("Der Wortlaut wurde nach der Aufbewahrungsfrist gelöscht.").waitFor();
+    if (await andere.getByRole("link", { name: "Gespräch fortsetzen" }).count()) {
+      throw new Error("Fortsetzen angeboten");
+    }
+  } finally {
+    await sql`delete from session_turns where session_id = 'ses_e2e_alt'`;
+    await sql`delete from user_sessions where id = 'ses_e2e_alt'`;
+    await sql.end();
+    await andere.close();
+  }
+});
+
 await step("Neuladen verliert den getippten Satz nicht", async () => {
   await page.goto(sessionUrl, { waitUntil: "networkidle" });
   await page.fill("#beitrag", "Noch nicht gesendet");
@@ -520,6 +585,48 @@ await step("Alte Einträge bleiben erreichbar, gelöschter Wortlaut kostet keine
     if (!(await page.locator(".quote").count())) throw new Error("Bewertung ist weg");
   } finally {
     await sql.end();
+  }
+});
+
+await step("Zwei Geräte gleichzeitig: ein Beitrag, eine Auswertung, kein Satz verloren", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const handy = await browser.newPage();
+  const rechner = await browser.newPage();
+  try {
+    await handy.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await handy.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await handy.waitForURL("**/train/ses_*");
+    const id = handy.url().split("/train/")[1];
+    const api = `${BASE}/api/sessions/${id}`;
+    await rechner.goto(handy.url(), { waitUntil: "networkidle" });
+
+    const antworten = await Promise.all(
+      ["Vom Handy.", "Vom Rechner.", "Vom Tablet."].map((message) =>
+        fetch(`${api}/turn`, { method: "POST", body: JSON.stringify({ message, turnIndex: 0 }) }).then(
+          async (r) => (await r.text(), r.status),
+        ),
+      ),
+    );
+    if (antworten.filter((s) => s === 200).length !== 1) throw new Error(antworten.join(", "));
+
+    // Die zweite Seite weiß davon nichts und schreibt weiter.
+    await rechner.fill("#beitrag", "Mein eigener Satz.");
+    await rechner.getByRole("button", { name: "Senden" }).click();
+    await rechner.locator(".bubble.persona").first().waitFor();
+    await rechner.locator("#beitrag:enabled").waitFor();
+    const feld = await rechner.inputValue("#beitrag");
+    if (feld !== "Mein eigener Satz.") throw new Error(`Satz verloren, im Feld: "${feld}"`);
+    await rechner.getByRole("button", { name: "Senden" }).click();
+    await rechner.locator(".bubble.persona").nth(1).waitFor();
+    await rechner.locator("#beitrag:enabled").waitFor();
+
+    await Promise.all([1, 2, 3].map(() => fetch(`${api}/evaluate`, { method: "POST" })));
+    const [{ n }] = await sql`select count(*)::int n from evaluation_jobs where session_id = ${id}`;
+    if (n !== 1) throw new Error(`${n} Auswertungen gestartet`);
+  } finally {
+    await sql.end();
+    await handy.close();
+    await rechner.close();
   }
 });
 

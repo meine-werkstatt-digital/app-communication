@@ -105,7 +105,12 @@ export function Chat({
   const restored = useRef(false);
   useEffect(() => {
     const saved = readDraft<{ at: number; text: string }>(draftKey);
-    if (saved && saved.at === initialTurns.length && !ended) setDraft((d) => d || saved.text);
+    if (!saved || ended) return;
+    // Ein anderes Gerät war schneller: der Platz ist belegt, aber nicht von
+    // diesem Satz. Dann ist er nie angekommen und gehört zurück ins Feld.
+    const taken = initialTurns[saved.at];
+    const overtaken = taken?.speaker === "user" && taken.content !== saved.text.trim();
+    if (saved.at === initialTurns.length || overtaken) setDraft((d) => d || saved.text);
     // Nur beim Öffnen der Seite.
   }, []);
   useEffect(() => {
@@ -189,8 +194,11 @@ export function Chat({
       });
 
       if (!res.ok || !res.body) {
-        // Der Server ist weiter als diese Seite, etwa nach einem Funkloch.
+        // Der Server ist weiter als diese Seite, etwa nach einem Funkloch. Ob
+        // der Satz angekommen ist, zeigt sich nach dem Neuladen.
         if (res.status === 412) {
+          giveBack("Das Gespräch ist schon weiter. Die Seite lädt neu.");
+          writeDraft(draftKey, { at: turns.length, text: message });
           window.location.reload();
           return;
         }
@@ -242,7 +250,7 @@ export function Chat({
       startedAt.current = Date.now();
       setSeconds(0);
     }
-  }, [busy, draft, readAloud, replaying, router, sessionId, turns.length, voice]);
+  }, [busy, draft, draftKey, readAloud, replaying, router, sessionId, turns.length, voice]);
 
   const attachInput = useCallback((el: HTMLTextAreaElement | null) => {
     input.current = el;

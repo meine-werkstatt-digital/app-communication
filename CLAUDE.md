@@ -13,7 +13,7 @@ Business Transition und Discovery, später Dating und Social.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 58 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 60 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
@@ -56,6 +56,7 @@ src/engine/prompts.ts      Alle Prompttexte, an einer Stelle
 src/engine/providers/      Anbieterschnittstelle, Gemini, Anthropic, Fake
 src/lib/evaluation-job.ts  Bewertung als Auftrag, nicht als Wartezeit
 src/lib/access-control.ts  Wem gehoert ein Datensatz
+src/lib/session-lock.ts    Änderungen an einem Gespräch nacheinander (E59)
 src/lib/conversation-limits.ts  Wie lang ein Gespraech sein darf
 src/lib/smoke-verdict.ts   Das Urteil des Rauchtests
 src/lib/usage.ts           Tokenverbrauch zusammenrechnen

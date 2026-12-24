@@ -7,7 +7,8 @@ import { db, schema } from "@/db";
 import { rebuildSkillProgress } from "./evaluation-job";
 import { daysUntil } from "./eventprep";
 import { id } from "./id";
-import { cutoffDate, DEFAULT_RETENTION_DAYS } from "./retention";
+import { pruneExpired } from "./prune";
+import { retentionDays } from "./retention";
 import { findeNamen, namensHinweis, OHNE_NAMEN } from "./rolle";
 import {
   assertOwnMission,
@@ -15,6 +16,7 @@ import {
   assertOwnSession,
   USER,
 } from "./access-control";
+import { withSessionLock } from "./session-lock";
 
 /* ------------------------------- Missionen ------------------------------- */
 
@@ -228,41 +230,44 @@ export async function startReplay(formData: FormData) {
   const sessionId = String(formData.get("sessionId"));
   const fromTurn = Number(formData.get("fromTurn"));
   await assertOwnSession(sessionId);
-  const database = db();
 
-  const turns = await database.query.sessionTurns.findMany({
-    where: eq(schema.sessionTurns.sessionId, sessionId),
+  const replaced = await withSessionLock(sessionId, async (tx) => {
+    const turns = await tx.query.sessionTurns.findMany({
+      where: eq(schema.sessionTurns.sessionId, sessionId),
+    });
+
+    // Fehlt die Stelle, ist der Wortlaut nach der Frist gelöscht oder der Knopf
+    // zweimal getroffen. Dann nichts verwerfen, sonst wäre die Bewertung weg.
+    const old = turns.find((t) => t.turnIndex === fromTurn && t.speaker === "user");
+    if (!old) return false;
+
+    await tx
+      .delete(schema.sessionTurns)
+      .where(
+        and(
+          eq(schema.sessionTurns.sessionId, sessionId),
+          gte(schema.sessionTurns.turnIndex, fromTurn),
+        ),
+      );
+    await tx
+      .update(schema.userSessions)
+      .set({
+        endedAt: null,
+        endedBy: null,
+        replayFromTurn: fromTurn,
+        replayOldText: old.content,
+      })
+      .where(eq(schema.userSessions.id, sessionId));
+
+    await tx.delete(schema.evaluations).where(eq(schema.evaluations.sessionId, sessionId));
+    // Auch den Auftragsstand wegraeumen, sonst meldet die Feedbackseite nach dem
+    // Replay "schon bewertet", obwohl die Befunde gerade geloescht wurden.
+    await tx.delete(schema.evaluationJobs).where(eq(schema.evaluationJobs.sessionId, sessionId));
+    // Die verworfene Bewertung darf im Fortschritt nicht weiterzaehlen.
+    await rebuildSkillProgress(tx);
+    return true;
   });
-
-  // Fehlt die Stelle, ist der Wortlaut nach der Frist gelöscht oder der Knopf
-  // zweimal getroffen. Dann nichts verwerfen, sonst wäre die Bewertung weg.
-  const replaced = turns.find((t) => t.turnIndex === fromTurn && t.speaker === "user");
   if (!replaced) redirect(`/train/${sessionId}`);
-
-  for (const turn of turns) {
-    if (turn.turnIndex >= fromTurn) {
-      await database.delete(schema.sessionTurns).where(eq(schema.sessionTurns.id, turn.id));
-    }
-  }
-
-  await database
-    .update(schema.userSessions)
-    .set({
-      endedAt: null,
-      endedBy: null,
-      replayFromTurn: fromTurn,
-      replayOldText: replaced.content,
-    })
-    .where(eq(schema.userSessions.id, sessionId));
-
-  await database.delete(schema.evaluations).where(eq(schema.evaluations.sessionId, sessionId));
-  // Auch den Auftragsstand wegraeumen, sonst meldet die Feedbackseite nach dem
-  // Replay "schon bewertet", obwohl die Befunde gerade geloescht wurden.
-  await database
-    .delete(schema.evaluationJobs)
-    .where(eq(schema.evaluationJobs.sessionId, sessionId));
-  // Die verworfene Bewertung darf im Fortschritt nicht weiterzaehlen.
-  await rebuildSkillProgress();
 
   redirect(`/train/${sessionId}?replayFrom=${fromTurn}`);
 }
@@ -281,63 +286,58 @@ export async function deleteAllUserData(formData: FormData) {
   if (word !== "LOESCHEN") {
     throw new Error('Zum Löschen bitte LOESCHEN eintippen.');
   }
-  const database = db();
-  // Reihenfolge zaehlt: abhaengige Zeilen zuerst, sonst bleiben Waisen stehen.
-  // Tabellen mit userId werden auf den Nutzer eingeschraenkt, die uebrigen
-  // haengen ueber ihre Session oder Mission an ihm.
-  const sessions = await database
-    .select({ id: schema.userSessions.id })
-    .from(schema.userSessions)
-    .where(eq(schema.userSessions.userId, USER));
-  const missions = await database
-    .select({ id: schema.missions.id })
-    .from(schema.missions)
-    .where(eq(schema.missions.userId, USER));
+  await db().transaction(async (tx) => {
+    // Reihenfolge zaehlt: abhaengige Zeilen zuerst, sonst bleiben Waisen stehen.
+    // Tabellen mit userId werden auf den Nutzer eingeschraenkt, die uebrigen
+    // haengen ueber ihre Session oder Mission an ihm.
+    const sessions = await tx
+      .select({ id: schema.userSessions.id })
+      .from(schema.userSessions)
+      .where(eq(schema.userSessions.userId, USER))
+      // Eine laufende Antwort oder Auswertung wartet und findet dann nichts mehr
+      // vor. Sonst stünde ihr Text nach dem Löschen wieder da (E59).
+      .for("update");
+    const missions = await tx
+      .select({ id: schema.missions.id })
+      .from(schema.missions)
+      .where(eq(schema.missions.userId, USER));
 
-  const sessionIds = sessions.map((s) => s.id);
-  const missionIds = missions.map((m) => m.id);
+    const sessionIds = sessions.map((s) => s.id);
+    const missionIds = missions.map((m) => m.id);
 
-  if (missionIds.length) {
-    await database
-      .delete(schema.missionCalibrations)
-      .where(inArray(schema.missionCalibrations.missionId, missionIds));
-  }
-  if (sessionIds.length) {
-    await database
-      .delete(schema.evaluations)
-      .where(inArray(schema.evaluations.sessionId, sessionIds));
-    await database
-      .delete(schema.evaluationJobs)
-      .where(inArray(schema.evaluationJobs.sessionId, sessionIds));
-    await database
-      .delete(schema.sessionTurns)
-      .where(inArray(schema.sessionTurns.sessionId, sessionIds));
-  }
+    if (missionIds.length) {
+      await tx
+        .delete(schema.missionCalibrations)
+        .where(inArray(schema.missionCalibrations.missionId, missionIds));
+    }
+    if (sessionIds.length) {
+      await tx
+        .delete(schema.evaluations)
+        .where(inArray(schema.evaluations.sessionId, sessionIds));
+      await tx
+        .delete(schema.evaluationJobs)
+        .where(inArray(schema.evaluationJobs.sessionId, sessionIds));
+      await tx
+        .delete(schema.sessionTurns)
+        .where(inArray(schema.sessionTurns.sessionId, sessionIds));
+    }
 
-  await database.delete(schema.missions).where(eq(schema.missions.userId, USER));
-  await database.delete(schema.userSessions).where(eq(schema.userSessions.userId, USER));
-  await database.delete(schema.reflections).where(eq(schema.reflections.userId, USER));
-  await database.delete(schema.events).where(eq(schema.events.userId, USER));
-  // Der Fortschritt haengt an der Faehigkeit, nicht am Nutzer. Bei einem Nutzer
-  // ist er vollstaendig seiner.
-  await database.delete(schema.skillProgress);
+    await tx.delete(schema.missions).where(eq(schema.missions.userId, USER));
+    await tx.delete(schema.userSessions).where(eq(schema.userSessions.userId, USER));
+    await tx.delete(schema.reflections).where(eq(schema.reflections.userId, USER));
+    await tx.delete(schema.events).where(eq(schema.events.userId, USER));
+    // Der Fortschritt haengt an der Faehigkeit, nicht am Nutzer. Bei einem Nutzer
+    // ist er vollstaendig seiner.
+    await tx.delete(schema.skillProgress);
+  });
 
   revalidatePath("/");
   revalidatePath("/daten");
 }
 
-/** Loescht Rohtranskripte aelter als die Frist. Bewertungen bleiben erhalten. */
-export async function pruneTranscripts(formData: FormData) {
-  const days = Number(formData.get("days") ?? DEFAULT_RETENTION_DAYS);
-  const database = db();
-  await database
-    .delete(schema.sessionTurns)
-    .where(lt(schema.sessionTurns.createdAt, cutoffDate(days)));
-  // Der gemerkte Satz aus einem Replay ist ebenfalls Wortlaut.
-  await database
-    .update(schema.userSessions)
-    .set({ replayOldText: null })
-    .where(lt(schema.userSessions.startedAt, cutoffDate(days)));
+/** Löscht die Wortlaute alter Gespräche. Bewertungen bleiben erhalten. */
+export async function pruneTranscripts() {
+  await pruneExpired(retentionDays());
   revalidatePath("/daten");
 }
 

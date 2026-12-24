@@ -25,10 +25,7 @@ export default async function DataPage() {
   ]);
 
   const frist = retentionDays();
-  const expired = expiredTurns(
-    turns.map((t) => ({ id: t.id, createdAt: t.createdAt })),
-    frist,
-  );
+  const expired = expiredTurns(turns, frist);
 
   // Verbrauch aus beiden Modellwegen: Gespraechszuege und Bewertungen.
   const usage = summarize([

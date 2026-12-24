@@ -6,6 +6,7 @@ import { checkMessage, decideTurn, remainingNotice, replyPending } from "@/lib/c
 import { jobState, userMessage } from "@/lib/evaluation-job";
 import { runTurn } from "@/engine/simulation";
 import { id as newId } from "@/lib/id";
+import { withSessionLock } from "@/lib/session-lock";
 import type { PersonaState } from "@/db/schema";
 
 /**
@@ -62,53 +63,61 @@ export async function POST(
   });
   if (!session) return new Response("Session unbekannt", { status: 404 });
 
-  const [scenario, persona, turns] = await Promise.all([
+  const [scenario, persona] = await Promise.all([
     database.query.scenarios.findFirst({ where: eq(schema.scenarios.id, session.scenarioId) }),
     database.query.personas.findFirst({ where: eq(schema.personas.id, session.personaId) }),
-    database.query.sessionTurns.findMany({
-      where: eq(schema.sessionTurns.sessionId, sessionId),
-      orderBy: asc(schema.sessionTurns.turnIndex),
-    }),
   ]);
   if (!scenario || !persona) return new Response("Szenario oder Persona fehlt", { status: 500 });
 
-  // Obergrenze pruefen, bevor irgendetwas geschrieben oder bezahlt wird (E45).
-  const gate = decideTurn(
-    turns.filter((t) => t.speaker === "user").length,
-    Boolean(session.endedAt),
-  );
-  if (!gate.allow) return new Response(gate.reason, { status: 409 });
+  // Prüfen und Speichern am Stück, sonst kommen zwei Geräte gleichzeitig durch.
+  const accepted = await withSessionLock(sessionId, async (tx, current) => {
+    if (!current) return new Response("Session unbekannt", { status: 404 });
+    const turns = await tx.query.sessionTurns.findMany({
+      where: eq(schema.sessionTurns.sessionId, sessionId),
+      orderBy: asc(schema.sessionTurns.turnIndex),
+    });
 
-  // Sonst wuerde die Bewertung ein Gespraech beenden, das schon weiter ist.
-  if ((await jobState(sessionId)).status === "running") {
-    return new Response("Das Gespräch wird gerade ausgewertet.", { status: 409 });
-  }
+    // Obergrenze pruefen, bevor irgendetwas geschrieben oder bezahlt wird (E45).
+    const gate = decideTurn(
+      turns.filter((t) => t.speaker === "user").length,
+      Boolean(current.endedAt),
+    );
+    if (!gate.allow) return new Response(gate.reason, { status: 409 });
 
-  // Der Browser sagt, an welcher Stelle er weiterschreibt. Stimmt das nicht, ist
-  // der Beitrag nach einem Funkloch schon angekommen oder ein zweites Fenster
-  // offen. Ein zweites Mal speichern wuerde doppelt kosten.
-  if (typeof body?.turnIndex === "number" && body.turnIndex !== turns.length) {
-    return new Response("Das Gespräch ist auf dem Server schon weiter.", { status: 412 });
-  }
+    // Sonst wuerde die Bewertung ein Gespraech beenden, das schon weiter ist.
+    if ((await jobState(sessionId, tx)).status === "running") {
+      return new Response("Das Gespräch wird gerade ausgewertet.", { status: 409 });
+    }
 
-  if (replyPending(turns)) {
-    return new Response("Die Figur antwortet noch. Sende gleich noch einmal.", { status: 423 });
-  }
+    // Der Browser sagt, an welcher Stelle er weiterschreibt. Stimmt das nicht, ist
+    // der Beitrag nach einem Funkloch schon angekommen oder ein zweites Fenster
+    // offen. Ein zweites Mal speichern wuerde doppelt kosten.
+    if (typeof body?.turnIndex === "number" && body.turnIndex !== turns.length) {
+      return new Response("Das Gespräch ist auf dem Server schon weiter.", { status: 412 });
+    }
+
+    if (replyPending(turns)) {
+      return new Response("Die Figur antwortet noch. Sende gleich noch einmal.", { status: 423 });
+    }
+
+    const userTurnId = newId("trn");
+    await tx.insert(schema.sessionTurns).values({
+      id: userTurnId,
+      sessionId,
+      turnIndex: turns.length,
+      speaker: "user",
+      content: message,
+      modality: body?.modality === "voice" ? "voice" : "text",
+      responseTimeMs,
+    });
+    return { turns, gate, userTurnId };
+  });
+  if (accepted instanceof Response) return accepted;
+  const { turns, gate, userTurnId } = accepted;
+  const nextIndex = turns.length;
 
   const lastState: PersonaState =
     [...turns].reverse().find((t) => t.personaState)?.personaState ?? persona.initialState;
-
-  const nextIndex = turns.length;
-  const userTurnId = newId("trn");
-  await database.insert(schema.sessionTurns).values({
-    id: userTurnId,
-    sessionId,
-    turnIndex: nextIndex,
-    speaker: "user",
-    content: message,
-    modality: body?.modality === "voice" ? "voice" : "text",
-    responseTimeMs,
-  });
 
   const history = [
     ...turns.map((t) => ({ speaker: t.speaker as "user" | "persona", content: t.content })),
@@ -127,7 +136,7 @@ export async function POST(
           // Der Browser ist weg.
         }
       };
-      let replySaved = false;
+      let saved = false;
       try {
         const result = await runTurn(
           {
@@ -150,21 +159,42 @@ export async function POST(
           throw new Error("Es kam keine Antwort an.");
         }
 
-        // Eine leere Antwort waere ein Zug ohne Inhalt: er wuerde das Transkript
-        // verfaelschen und die Kennzahlen mitzaehlen. Lieber gar keinen Zug.
-        if (result.reply.trim().length > 0) {
-          await database.insert(schema.sessionTurns).values({
-            id: newId("trn"),
-            sessionId,
-            turnIndex: nextIndex + 1,
-            speaker: "persona",
-            content: result.reply,
-            personaState: result.state,
-            inputTokens: result.usage.input,
-            outputTokens: result.usage.output,
-          });
-          replySaved = true;
-        }
+        // Der Grund steht mit im Datensatz: die Figur ist gegangen, oder die
+        // Hoechstlaenge ist erreicht. Letzteres heisst, der Nutzer ist in der zur
+        // Verfuegung stehenden Zeit nicht zum Punkt gekommen (E45).
+        const endedBy = result.endsConversation ? "persona_exit" : gate.lastTurn ? "limit" : null;
+
+        await withSessionLock(sessionId, async (tx) => {
+          // Inzwischen gelöscht oder neu gespielt: dann gehört die Antwort zu
+          // nichts mehr und darf nicht wieder auftauchen (E59).
+          const [own] = await tx
+            .select({ id: schema.sessionTurns.id })
+            .from(schema.sessionTurns)
+            .where(eq(schema.sessionTurns.id, userTurnId));
+          if (!own) return;
+
+          // Eine leere Antwort waere ein Zug ohne Inhalt: er wuerde das Transkript
+          // verfaelschen und die Kennzahlen mitzaehlen. Lieber gar keinen Zug.
+          if (result.reply.trim().length > 0) {
+            await tx.insert(schema.sessionTurns).values({
+              id: newId("trn"),
+              sessionId,
+              turnIndex: nextIndex + 1,
+              speaker: "persona",
+              content: result.reply,
+              personaState: result.state,
+              inputTokens: result.usage.input,
+              outputTokens: result.usage.output,
+            });
+          }
+          if (endedBy) {
+            await tx
+              .update(schema.userSessions)
+              .set({ endedAt: new Date(), endedBy })
+              .where(eq(schema.userSessions.id, sessionId));
+          }
+        });
+        saved = true;
 
         if (process.env.LOG_TOKENS) {
           console.log(
@@ -172,21 +202,7 @@ export async function POST(
           );
         }
 
-        if (result.endsConversation) {
-          await database
-            .update(schema.userSessions)
-            .set({ endedAt: new Date(), endedBy: "persona_exit" })
-            .where(eq(schema.userSessions.id, sessionId));
-          send("\n\n[[ENDE]]");
-        } else if (gate.lastTurn) {
-          // Die Hoechstlaenge ist erreicht. Das Gespraech endet hier, aber mit
-          // einem anderen Grund als der Ausstieg der Figur: der Nutzer ist in
-          // der zur Verfuegung stehenden Zeit nicht zum Punkt gekommen, und das
-          // ist selbst ein Ergebnis (E45).
-          await database
-            .update(schema.userSessions)
-            .set({ endedAt: new Date(), endedBy: "limit" })
-            .where(eq(schema.userSessions.id, sessionId));
+        if (endedBy) {
           send("\n\n[[ENDE]]");
         } else {
           const hinweis = remainingNotice(gate.remaining);
@@ -196,7 +212,7 @@ export async function POST(
         console.error(`[zug] Session ${sessionId}, Zug ${nextIndex}:`, error);
         // Ohne Antwort gehoert auch der eigene Beitrag nicht ins Transkript. Der
         // Browser stellt ihn zurueck ins Feld, zum erneuten Senden.
-        if (!replySaved) {
+        if (!saved) {
           await database
             .delete(schema.sessionTurns)
             .where(eq(schema.sessionTurns.id, userTurnId))
