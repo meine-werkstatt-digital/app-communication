@@ -29,13 +29,20 @@
 
 * { box-sizing: border-box; }
 
+/*
+ * Schriftgrößen stehen in rem. Wer im Browser eine größere Schrift einstellt,
+ * bekommt sie damit auch hier (E62).
+ */
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Lange Wörter ohne Leerzeichen dürfen die Seite nicht breiter machen. */
   overflow-wrap: break-word;
+  /* Nur lange Wörter trennen. */
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 4;
 }
 
 a { color: var(--accent); }
@@ -53,7 +60,7 @@ a { color: var(--accent); }
 }
 
 .shell {
-  max-width: 720px;
+  max-width: 45rem;
   margin: 0 auto;
   /* Aussparungen und Home-Indikator auf dem Handy beruecksichtigen */
   padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
@@ -66,22 +73,22 @@ header.top {
   border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
 }
-header.top h1 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+header.top h1 { font-size: 1.0625rem; margin: 0; letter-spacing: -0.01em; }
 header.top nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0 10px;
   margin-left: auto;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 /* Alle sechs Punkte in eine Zeile, auch bei 360 px. */
-@media (max-width: 380px) {
-  header.top nav { gap: 0 4px; font-size: 13.5px; justify-content: space-between; }
+@media (max-width: 23.75em) {
+  header.top nav { gap: 0 4px; font-size: 0.8438rem; justify-content: space-between; }
 }
 
 /* Auf schmalen Geraeten steht die Navigation unter dem Titel, nicht daneben. */
-@media (max-width: 560px) {
+@media (max-width: 35em) {
   header.top nav { margin-left: 0; width: 100%; }
 }
 header.top nav a {
@@ -91,8 +98,8 @@ header.top nav a {
 header.top nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
 header.top nav a:hover { color: var(--text); }
 
-h2 { font-size: 20px; margin: 32px 0 12px; letter-spacing: -0.01em; }
-h3 { font-size: 15px; margin: 20px 0 8px; }
+h2 { font-size: 1.25rem; margin: 32px 0 12px; letter-spacing: -0.01em; }
+h3 { font-size: 0.9375rem; margin: 20px 0 8px; }
 p { margin: 0 0 12px; }
 
 .card {
@@ -105,18 +112,18 @@ p { margin: 0 0 12px; }
 .card h3 { margin-top: 0; }
 .card form h3 { margin-top: 20px; }
 
-.muted { color: var(--muted); font-size: 14px; }
-.lead { font-size: 18px; margin-bottom: 6px; }
+.muted { color: var(--muted); font-size: 0.875rem; }
+.lead { font-size: 1.125rem; margin-bottom: 6px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 a.tap { display: inline-flex; align-items: center; min-height: 44px; }
 .tag {
-  display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 20px;
+  display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 20px;
   background: var(--accent-soft); color: var(--accent); margin-right: 6px;
 }
 .tag.warn { background: var(--warn-soft); color: var(--warn); }
 
 button, .button {
-  font: inherit; font-size: 15px;
+  font: inherit; font-size: 0.9375rem;
   background: var(--accent); color: var(--on-accent); border: 0;
   padding: 10px 16px; border-radius: 8px; cursor: pointer;
   text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
@@ -124,31 +131,31 @@ button, .button {
   min-height: 44px;
 }
 label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; margin: 0; }
-label.check input { width: 20px; height: 20px; min-height: 0; flex: none; }
+label.check input { width: 1.25rem; height: 1.25rem; min-height: 0; flex: none; }
 button:disabled { opacity: 0.5; cursor: default; }
 button.secondary, .button.secondary {
   background: transparent; color: var(--text); border: 1px solid var(--border);
 }
 
-label { display: block; font-size: 14px; color: var(--muted); margin: 12px 0 4px; }
+label { display: block; font-size: 0.875rem; color: var(--muted); margin: 12px 0 4px; }
 input, textarea, select {
   font: inherit; width: 100%;
   background: var(--bg); color: var(--text);
   border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
   min-height: 44px;
 }
-textarea { min-height: 74px; resize: vertical; }
+textarea { min-height: 4.625rem; resize: vertical; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; }
-.row > * { flex: 1 1 160px; }
+.row > * { flex: 1 1 10rem; }
 
 /* Gespräch */
 .chat { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
 .bubble { padding: 10px 14px; border-radius: 14px; max-width: 82%; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bubble.persona { background: var(--panel); border: 1px solid var(--border); align-self: flex-start; }
 .bubble.user { background: var(--accent-soft); align-self: flex-end; }
-.bubble .idx { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.bubble .idx { display: block; font-size: 0.6875rem; color: var(--muted); margin-bottom: 2px; }
 
-.timer { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+.timer { font-variant-numeric: tabular-nums; font-size: 0.8125rem; color: var(--muted); }
 .timer.late { color: var(--warn); }
 
 .quote {
@@ -160,7 +167,7 @@ details.scores summary,
 details.measured summary,
 details.basis summary,
 details.note summary {
-  cursor: pointer; font-size: 14px; color: var(--muted);
+  cursor: pointer; font-size: 0.875rem; color: var(--muted);
   /* display bleibt list-item, sonst verschwindet das Aufklappdreieck. */
   padding: 11px 0; min-height: 44px;
 }
@@ -168,12 +175,12 @@ details.measured[open] summary { margin-bottom: 12px; }
 
 /* Replay-Fortschritt: drei Schritte, der aktuelle ist hervorgehoben. */
 .replay-steps { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 8px; }
-.replay-steps li { font-size: 13px; color: var(--muted); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; }
+.replay-steps li { font-size: 0.8125rem; color: var(--muted); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; }
 .replay-steps li[aria-current="step"] { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
 
 .notice {
   background: var(--warn-soft); color: var(--warn);
   border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 12px 14px; font-size: 14px; margin-bottom: 16px;
+  padding: 12px 14px; font-size: 0.875rem; margin-bottom: 16px;
 }
-.empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+.empty { color: var(--muted); font-size: 0.875rem; padding: 8px 0; }

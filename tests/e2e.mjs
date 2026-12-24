@@ -366,6 +366,8 @@ await step("Ein Name im Rollenfeld wird abgelehnt", async () => {
   await page.fill("#situation", "Kaffee mit Sabine");
   const meldung = await page.$eval("#situation", (el) => el.validationMessage);
   if (!meldung.includes("„Sabine“")) throw new Error("Vorname ohne Anrede angenommen");
+  await page.fill("#situation", "Müller hat zugesagt");
+  if (await page.$eval("#situation", (el) => el.checkValidity())) throw new Error("Nachname angenommen");
   await page.fill("#situation", "   ");
   if (await page.$eval("#situation", (el) => el.checkValidity())) throw new Error("Nur Leerzeichen angenommen");
 });
@@ -659,6 +661,132 @@ await step("Fehlender API-Key wird verständlich gemeldet", async () => {
   if (!/API-Key|API_KEY/.test(text)) throw new Error("Kein verständlicher Hinweis");
   if ((await page.inputValue("textarea")) !== satz) {
     throw new Error("Abgelehnter Beitrag ist aus dem Feld verschwunden");
+  }
+});
+
+await step("Antwort verloren, noch einmal gespeichert: ein Eintrag, nicht zwei", async () => {
+  const p = await browser.newPage();
+  const anzahl = async (art, feld, wert) =>
+    (await (await p.request.get(`${BASE}/api/export`)).json())[art].filter((e) => e[feld] === wert).length;
+  // Der Server bekommt die Anfrage, der Browser die Antwort nicht.
+  const antwortWeg = () =>
+    p.route("**/*", async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      await route.fetch();
+      await route.abort();
+    });
+  try {
+    // Mitten im Speichern neu geladen: der Entwurf ist noch da und wird erneut gesendet.
+    await p.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+    await p.fill("#situation", "Einmal, bitte");
+    await p.fill("#personRole", "Inhaber Tischlerei");
+    await antwortWeg();
+    await p.getByRole("button", { name: "Speichern" }).click();
+    await p.getByText("Nicht gespeichert.").waitFor();
+    await p.unroute("**/*");
+    await p.reload({ waitUntil: "networkidle" });
+    await p.getByRole("button", { name: "Speichern" }).click();
+    await p.getByText("Gespeichert. Der Eintrag").waitFor();
+    if ((await anzahl("reflections", "situation", "Einmal, bitte")) !== 1) throw new Error("Notiz doppelt");
+
+    await p.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
+    for (const [feld, wert] of [["trigger", "Einmal, bitte"], ["location", "Halle"], ["action", "grüße ich"]]) {
+      await p.fill(`#${feld}`, wert);
+    }
+    await antwortWeg();
+    await p.getByRole("button", { name: "Mission speichern" }).click();
+    await p.getByText("Nicht gespeichert.").waitFor();
+    await p.unroute("**/*");
+    await p.getByRole("button", { name: "Mission speichern" }).click();
+    await p.getByText("Gespeichert. Die Mission").waitFor();
+    if ((await anzahl("missions", "trigger", "Einmal, bitte")) !== 1) throw new Error("Mission doppelt");
+  } finally {
+    await p.close();
+  }
+});
+
+await step("Langsames Gerät: früh Getipptes und früh Gesendetes zählt", async () => {
+  // Ohne Service Worker, sonst laufen die Skripte an der Verzögerung vorbei.
+  const kontext = await browser.newContext({ serviceWorkers: "block" });
+  const p = await kontext.newPage();
+  p.on("pageerror", (e) => browserfehler.push(`langsam ${e.message.slice(0, 120)}`));
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await p.waitForURL("**/train/ses_*");
+    const gespraech = p.url();
+    await p.route("**/*.js", async (route) => {
+      await new Promise((r) => setTimeout(r, 1200));
+      await route.continue().catch(() => {});
+    });
+
+    await p.goto(gespraech, { waitUntil: "commit" });
+    await p.fill("#beitrag", "Früh getippt");
+    if (await p.locator('button:enabled:has-text("Senden")').count()) throw new Error("Test zu langsam");
+    await p.locator('button:enabled:has-text("Senden")').waitFor({ timeout: 10000 });
+
+    await p.goto(`${BASE}/missions`, { waitUntil: "commit" });
+    const vorlage = await p.locator("#template option").nth(1).getAttribute("value");
+    await p.selectOption("#template", vorlage);
+    for (const [feld, wert] of [["trigger", "Früh gesendet"], ["location", "Halle"], ["action", "grüße ich"]]) {
+      await p.fill(`#${feld}`, wert);
+    }
+    await p.getByRole("button", { name: "Mission speichern" }).click();
+    await p.getByText("Gespeichert. Die Mission").waitFor({ timeout: 10000 });
+    const { missions } = await (await p.request.get(`${BASE}/api/export`)).json();
+    const [mission] = missions.filter((m) => m.trigger === "Früh gesendet");
+    if (mission?.templateId !== vorlage || !mission.skillIds.length) throw new Error("Vorlage ging verloren");
+  } finally {
+    await kontext.close();
+  }
+});
+
+await step("Tastatur: nach dem Löschen geht es an der richtigen Stelle weiter", async () => {
+  const p = await browser.newPage();
+  p.on("dialog", (d) => d.accept());
+  const fokus = () => p.evaluate(() => document.activeElement?.textContent ?? "");
+  try {
+    await p.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+    const knopf = p.getByRole("button", { name: "Notiz löschen: Einmal, bitte" });
+    await knopf.focus();
+    await p.keyboard.press("Enter");
+    await knopf.waitFor({ state: "detached" });
+    if ((await fokus()) !== "Frühere Notizen") throw new Error(`Fokus: ${(await fokus()).slice(0, 40)}`);
+
+    await p.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
+    const karte = p.locator(".card", { hasText: "Früh gesendet" });
+    await karte.locator('[name="actualOutcome"]').fill("Gutes Gespräch");
+    await p.keyboard.press("Enter");
+    await karte.waitFor({ state: "detached" });
+    if (!/^Offen \(\d+\)$/.test(await fokus())) throw new Error(`Fokus: ${(await fokus()).slice(0, 40)}`);
+  } finally {
+    await p.close();
+  }
+});
+
+await step("Doppelte Schriftgröße: Text wächst mit, nichts läuft über", async () => {
+  // Die Einstellung des Browsers, nicht der Zoom.
+  const gross = await chromium.launch({
+    ...(EXECUTABLE ? { executablePath: EXECUTABLE } : {}),
+    args: ["--blink-settings=defaultFontSize=32"],
+  });
+  try {
+    await Promise.all(
+      [1280, 360].flatMap((width) =>
+        ["", "train", "event", "missions", "reflect", "daten", "personas", "offline.html"].map(async (pfad) => {
+          const p = await gross.newPage({ viewport: { width, height: 800 } });
+          await p.goto(`${BASE}/${pfad}`, { waitUntil: "networkidle" });
+          const { schrift, ueber } = await p.evaluate(() => ({
+            schrift: getComputedStyle(document.body).fontSize,
+            ueber: document.documentElement.scrollWidth - innerWidth,
+          }));
+          if (schrift !== "32px") throw new Error(`/${pfad}: Schrift bleibt bei ${schrift}`);
+          if (ueber > 0) throw new Error(`/${pfad} bei ${width}: ${ueber} px zu breit`);
+        }),
+      ),
+    );
+  } finally {
+    await gross.close();
   }
 });
 

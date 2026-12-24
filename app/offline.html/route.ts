@@ -35,13 +35,13 @@ export function GET() {
         :root { --bg: #161513; --panel: #1f1e1b; --text: #eceae6; --leise: #9d968b; --rand: #34322d; --knopf: #7fb8a4; --aufknopf: #161513; }
       }
       * { box-sizing: border-box; }
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text); padding: 24px; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text); padding: 24px; font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
       main { max-width: 32rem; width: 100%; }
-      h1 { font-size: 20px; letter-spacing: -0.01em; }
-      h2 { font-size: 17px; margin: 0 0 8px; }
-      .leise { color: var(--leise); font-size: 14px; }
+      h1 { font-size: 1.25rem; letter-spacing: -0.01em; }
+      h2 { font-size: 1.0625rem; margin: 0 0 8px; }
+      .leise { color: var(--leise); font-size: 0.875rem; }
       .uebung { background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 16px; margin: 12px 0; }
-      button { font: inherit; font-size: 15px; min-height: 44px; padding: 10px 16px; margin: 0 8px 8px 0; border-radius: 8px; border: 1px solid var(--rand); background: transparent; color: var(--text); cursor: pointer; }
+      button { font: inherit; font-size: 0.9375rem; min-height: 44px; padding: 10px 16px; margin: 0 8px 8px 0; border-radius: 8px; border: 1px solid var(--rand); background: transparent; color: var(--text); cursor: pointer; }
       button.haupt { background: var(--knopf); border-color: var(--knopf); color: var(--aufknopf); }
       :focus-visible { outline: 2px solid var(--knopf); outline-offset: 2px; }
     </style>

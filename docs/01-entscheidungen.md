@@ -942,6 +942,44 @@ Zweifel mehr Persönliches, nicht weniger.
 
 ---
 
+### E61: Auch Nachnamen, Schreibweisen und Kontaktdaten. **entschieden**
+Ergänzt E58. Bisher gingen "Müller hat zugesagt", "mit sabine geredet" und
+"Dr Muster" durch. Jetzt erkennt `src/lib/rolle.ts` zusätzlich verbreitete
+Nachnamen, mehr Vornamen, Kleinschreibung und "Joerg" statt "Jörg", Namen nach
+"namens" oder "er heißt", im Rollenfeld auch "J. Muster", dazu E-Mail-Adressen
+und Telefonnummern.
+
+**Bewusst nicht gesperrt:** Nachnamen, die auch ein Beruf oder ein Wort sind,
+etwa Schneider, Zimmermann, Koch, Klein, Keller. In einer App über
+Handwerksbetriebe wäre das Formular sonst unbrauchbar.
+
+**Geprüft:** Kein falscher Treffer in den Texten aus `knowledge/` und `docs/`.
+Das sagt nichts darüber, wie viele echte Namen durchgehen.
+
+**Lücke bleibt:** Seltene Namen ohne Anrede und die bewussten Ausnahmen oben.
+Die Firma eines Inhabers ("Tischlerei Schmidt") gilt als Name, denn sie
+bezeichnet eine Person.
+
+---
+
+### E62: Bedienbar auf langsamen Geräten, mit Tastatur und großer Schrift. **entschieden**
+**Ein Eintrag entsteht genau einmal.** Ging die Antwort beim Speichern verloren,
+stand der Text noch im Formular, und das zweite Senden legte ihn doppelt an.
+Jeder Eintrag trägt jetzt eine Kennung aus Vorgang und Inhalt (`entryId`). Wer
+den Text vorher ändert, bekommt bewusst einen zweiten Eintrag: lieber einer zu
+viel als ein verlorener Satz.
+
+**Früh Getipptes zählt.** Auf einem langsamen Gerät ist die Seite sichtbar,
+bevor sie bedienbar ist. Text und Klick aus dieser Zeit werden nachgeholt.
+
+**Schrift in rem, nicht in px.** Sonst wirkt die Schriftgröße nicht, die jemand
+im Browser einstellt.
+
+**Fokus.** Verschwindet ein Formular nach dem Speichern oder Löschen, geht der
+Fokus auf die Überschrift darüber statt an den Seitenanfang.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

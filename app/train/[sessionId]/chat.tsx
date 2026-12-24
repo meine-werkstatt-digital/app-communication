@@ -104,6 +104,10 @@ export function Chat({
   const draftKey = `gespraech:${sessionId}`;
   const restored = useRef(false);
   useEffect(() => {
+    // Auf einem langsamen Gerät ist das Feld vor React da. Was dort schon steht,
+    // kennt React nicht, und Senden bliebe gesperrt (E62).
+    const early = input.current?.value;
+    if (early) return setDraft(early);
     const saved = readDraft<{ at: number; text: string }>(draftKey);
     if (!saved || ended) return;
     // Ein anderes Gerät war schneller: der Platz ist belegt, aber nicht von

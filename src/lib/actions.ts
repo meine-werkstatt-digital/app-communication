@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { rebuildSkillProgress } from "./evaluation-job";
 import { daysUntil } from "./eventprep";
-import { id } from "./id";
+import { entryId, id } from "./id";
 import { pruneExpired } from "./prune";
 import { retentionDays } from "./retention";
 import { findeNamen, namensHinweis, OHNE_NAMEN } from "./rolle";
@@ -35,19 +35,25 @@ export async function createMission(formData: FormData) {
   rejectNames(formData, OHNE_NAMEN.mission);
 
   const database = db();
-  const missionId = id("mis");
+  const missionId = entryId("mis", formData);
 
   // Zusammen oder gar nicht: eine Mission ohne Vorhersage liesse sich nie auflösen.
   await database.transaction(async (tx) => {
-    await tx.insert(schema.missions).values({
-      id: missionId,
-      userId: USER,
-      templateId: (formData.get("templateId") as string) || null,
-      trigger,
-      location,
-      action,
-      skillIds: JSON.parse((formData.get("skillIds") as string) || "[]"),
-    });
+    const created = await tx
+      .insert(schema.missions)
+      .values({
+        id: missionId,
+        userId: USER,
+        templateId: (formData.get("templateId") as string) || null,
+        trigger,
+        location,
+        action,
+        skillIds: JSON.parse((formData.get("skillIds") as string) || "[]"),
+      })
+      .onConflictDoNothing()
+      .returning({ id: schema.missions.id });
+    // Schon beim ersten Versuch angekommen.
+    if (!created.length) return;
     await tx.insert(schema.missionCalibrations).values({
       id: id("cal"),
       missionId,
@@ -111,7 +117,7 @@ export async function createReflection(formData: FormData) {
   rejectNames(formData, OHNE_NAMEN.reflexion);
 
   await database.insert(schema.reflections).values({
-    id: id("ref"),
+    id: entryId("ref", formData),
     userId: USER,
     situation,
     personRole,
@@ -120,7 +126,7 @@ export async function createReflection(formData: FormData) {
     outcome: String(formData.get("outcome") ?? "").trim() || null,
     ownFeeling: String(formData.get("ownFeeling") ?? "").trim() || null,
     readInterestEstimate: numberOrNull(formData.get("readInterestEstimate")),
-  });
+  }).onConflictDoNothing();
   revalidatePath("/reflect");
 }
 
@@ -163,14 +169,14 @@ export async function createEvent(formData: FormData) {
 
   const database = db();
   await database.insert(schema.events).values({
-    id: id("evt"),
+    id: entryId("evt", formData),
     userId: USER,
     title,
     type: String(formData.get("type") ?? "unternehmertag"),
     eventDate,
     goal: String(formData.get("goal") ?? "").trim() || null,
     audience: String(formData.get("audience") ?? "").trim().slice(0, 1000) || null,
-  });
+  }).onConflictDoNothing();
 
   revalidatePath("/event");
   revalidatePath("/");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findeNamen } from "@/lib/rolle";
+import { findeNamen, namensHinweis } from "@/lib/rolle";
 
 const nenntNamen = (text: string, freitext = false) => findeNamen(text, freitext) !== null;
 
@@ -48,6 +48,61 @@ describe("findeNamen", () => {
       "Paulaner und Frankfurt",
     ]) {
       expect(findeNamen(text, true), text).toBe(null);
+    }
+  });
+
+  it("erkennt verbreitete Nachnamen ohne Anrede", () => {
+    expect(findeNamen("Müller hat zugesagt", true)).toBe("Müller");
+    expect(findeNamen("GF Tischlerei Schmidt")).toBe("Schmidt");
+    expect(findeNamen("am Stand von Webers", true)).toBe("Webers");
+  });
+
+  it("erkennt Namen in jeder Schreibweise", () => {
+    for (const text of [
+      "mit sabine geredet",
+      "SABINE war da",
+      "Joerg und ich",
+      "Mu\u0308ller war da",
+      "herr Beispielmann",
+      "HERR MUSTER",
+      "Dr Beispielmann",
+      "Hr Beispielmann",
+    ]) {
+      expect(findeNamen(text, true), text).not.toBe(null);
+    }
+  });
+
+  it("erkennt seltene Namen, wenn der Satz sie als Namen ausweist", () => {
+    expect(findeNamen("ein Dachdecker namens Beispielmann", true)).toBe("Beispielmann");
+    expect(findeNamen("Er heißt Beispielmann", true)).toBe("Beispielmann");
+    expect(findeNamen("J. Beispielmann, Dachdecker")).toBe("Beispielmann");
+  });
+
+  it("erkennt Kontaktdaten und sagt das auch so", () => {
+    for (const text of ["inhaber@beispiel.de", "Tel. 0171 0000000", "+49 171 0000000", "0341/000000"]) {
+      const fund = findeNamen(text, true);
+      expect(fund, text).not.toBe(null);
+      expect(namensHinweis(fund as string)).toContain("Kontaktdaten");
+    }
+    expect(namensHinweis("Sabine")).toContain("einem Namen");
+  });
+
+  it("lässt Berufe, Titel und normale Sätze durch", () => {
+    for (const text of [
+      "Schneider, Zimmermann, Koch, Maurer und Schreiner am Tisch",
+      "Der Keller war klein, der Bauer kam aus Braunschweig",
+      "Frau Bürgermeisterin hat eröffnet, Herr Geschäftsführer auch",
+      "frank und frei gesagt",
+      "Das heißt Arbeit, und die Messe heißt Bautage",
+      "Halle B. Danach Kaffee",
+      "z. B. Kunden mit 10 bis 20 Leuten",
+      "Als Frau Karriere machen",
+      "Am 24.12.2026 um 08:30 Uhr, Halle 04, 200 000 Besucher",
+    ]) {
+      expect(findeNamen(text, true), text).toBe(null);
+    }
+    for (const text of ["Inhaber Tischlerei, etwa 10 Mitarbeiter", "GF SHK, ca. 25 Leute", "z. B. Bauleiter"]) {
+      expect(findeNamen(text), text).toBe(null);
     }
   });
 });

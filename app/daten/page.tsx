@@ -45,8 +45,8 @@ export default async function DataPage() {
         </ul>
         <p className="muted">
           Über reale Personen gehört nur eine Rolle hierher, nie ein Name. Die Formulare
-          lehnen Namen mit Anrede und verbreitete Vornamen ab. Einen Nachnamen allein
-          erkennen sie nicht.
+          lehnen verbreitete Namen, Telefonnummern und E-Mail-Adressen ab. Seltene Namen
+          ohne Anrede erkennen sie nicht.
         </p>
       </div>
 

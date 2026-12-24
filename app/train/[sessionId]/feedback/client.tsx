@@ -59,8 +59,16 @@ export function RunEvaluation({
     };
   }, [status, poll]);
 
+  // Der Knopf verschwindet beim Start. Der Tastaturfokus geht auf die Meldung,
+  // sonst landet er am Seitenanfang.
+  const started = useRef(false);
+  const focusOnStart = useCallback((el: HTMLParagraphElement | null) => {
+    if (started.current) el?.focus({ preventScroll: true });
+  }, []);
+
   async function start() {
     if (starting.current) return;
+    started.current = true;
     starting.current = true;
     setError(null);
     setSeconds(0);
@@ -90,8 +98,10 @@ export function RunEvaluation({
   if (status === "running") {
     return (
       <>
-        <p aria-live="polite">
-          Wird ausgewertet, seit {seconds} Sekunden. Das dauert je nach Länge des Gesprächs
+        <p role="status" tabIndex={-1} ref={focusOnStart}>
+          Wird ausgewertet
+          {/* Ohne aria-hidden läse ein Vorleseprogramm jede Sekunde vor. */}
+          <span aria-hidden>, seit {seconds} Sekunden</span>. Das dauert je nach Länge des Gesprächs
           bis zu zwei Minuten.
         </p>
         <p className="muted">
