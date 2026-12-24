@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { Nav } from "./nav";
 import { RegisterServiceWorker } from "./register-sw";
 
 export const metadata: Metadata = {
@@ -31,19 +32,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="de">
       <body>
+        <a className="skip" href="#inhalt">
+          Zum Inhalt springen
+        </a>
         <div className="shell">
           <header className="top">
             <h1>Kommunikationstraining</h1>
-            <nav>
-              <a href="/">Heute</a>
-              <a href="/train">Training</a>
-              <a href="/event">Event</a>
-              <a href="/missions">Missionen</a>
-              <a href="/reflect">Reflexion</a>
-              <a href="/daten">Daten</a>
-            </nav>
+            <Nav />
           </header>
-          {children}
+          <div id="inhalt" tabIndex={-1}>
+            {children}
+          </div>
         </div>
         <RegisterServiceWorker />
       </body>

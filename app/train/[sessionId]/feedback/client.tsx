@@ -96,7 +96,11 @@ export function RunEvaluation({
 
   return (
     <>
-      {error && <div className="notice">{error}</div>}
+      {error && (
+        <div className="notice" role="alert">
+          {error}
+        </div>
+      )}
       <button onClick={() => void start()}>
         {status === "failed" ? "Noch einmal auswerten" : "Gespräch auswerten"}
       </button>

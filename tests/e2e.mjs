@@ -9,9 +9,12 @@
  * einen Key und wird von scripts/smoke.ts geprüft.
  */
 import { chromium } from "playwright";
+import { pruefeAufHandy } from "./mobil.mjs";
 
 const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3100";
 const EXECUTABLE = process.env.PLAYWRIGHT_CHROMIUM ?? undefined;
+/** Ordner für Handy-Bildschirmfotos, nur zum Ansehen. */
+const BILDER = process.env.E2E_SCREENSHOTS;
 
 const results = [];
 let failures = 0;
@@ -77,6 +80,26 @@ await step("Layout passt auf ein Handy", async () => {
   } finally {
     await mobile.close();
   }
+});
+
+// Diese drei Schritte brauchen eine leere Datenbank und stehen deshalb vorn.
+await step("Leere Datenbank: Einstieg statt leerer Tabellen", async () => {
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  const radar = await page.locator('section[aria-labelledby="radar-titel"]').innerText();
+  for (const erwartet of ["Dein Einstieg", "Deine erste Übung", "Heute üben"]) {
+    if (!radar.includes(erwartet)) throw new Error(`Fehlt: ${erwartet}`);
+  }
+  if (radar.includes("Zuletzt gewachsen")) throw new Error("Wachstum ohne ein einziges Gespräch");
+});
+
+await step("Leere Startseite passt auf 390 und 360 px", async () => {
+  await pruefeAufHandy(browser, `${BASE}/`, { bilder: BILDER, name: "start-leer" });
+});
+
+await step("Heute üben startet mit einem Klick ein Gespräch", async () => {
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Heute üben" }).click();
+  await page.waitForURL("**/train/ses_*", { timeout: 15000 });
 });
 
 await step("Dashboard lädt", async () => {

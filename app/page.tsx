@@ -7,15 +7,28 @@ import { daysUntil, describeTiming } from "@/lib/eventprep";
 import { endedByLabel, minutesLabel } from "@/lib/labels";
 import { describeProgress } from "@/lib/progress";
 import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
+import { strongestGrowth, todaysLever } from "@/lib/radar";
+import { MIN_USER_TURNS } from "@/lib/evaluation-job";
 import { ResolveMissionForm } from "./missions/forms";
+import { Radar } from "./radar";
 
 export const dynamic = "force-dynamic";
 
 export default async function Today() {
   const database = db();
 
-  const [missions, calibrations, sessions, progress, skills, evaluations, warmups] =
-    await Promise.all([
+  const [
+    missions,
+    calibrations,
+    sessions,
+    progress,
+    skills,
+    evaluations,
+    warmups,
+    scenarios,
+    turns,
+    jobs,
+  ] = await Promise.all([
     openMissions(),
     database.select().from(schema.missionCalibrations),
     database
@@ -26,6 +39,9 @@ export default async function Today() {
     database.select().from(schema.skills),
     database.select().from(schema.evaluations),
     database.select().from(schema.warmups),
+    database.select().from(schema.scenarios),
+    database.select().from(schema.sessionTurns),
+    database.select().from(schema.evaluationJobs),
   ]);
 
   const event = await nextEvent();
@@ -46,6 +62,24 @@ export default async function Today() {
     feedback: "/",
     mission: "/missions",
   };
+
+  const lever = todaysLever({
+    scenarios,
+    progress,
+    openMissionSkillIds: missions.flatMap((m) => m.skillIds ?? []),
+    sessions,
+    turns,
+    evaluatedSessionIds: new Set([
+      ...evaluations.map((e) => e.sessionId),
+      ...jobs.filter((j) => j.status === "done").map((j) => j.sessionId),
+    ]),
+    minUserTurns: MIN_USER_TURNS,
+  });
+  const growth = strongestGrowth(evaluations);
+  const grownIn =
+    growth.state === "grown"
+      ? (sessions.find((s) => s.id === growth.sessionId)?.scenarioId ?? null)
+      : null;
 
   const summary = summarise(calibrations);
   const openIds = new Set(missions.map((m) => m.id));
@@ -70,6 +104,15 @@ export default async function Today() {
           funktionieren. Simulation und Feedback nicht.
         </div>
       )}
+
+      <Radar
+        firstTime={sessions.length === 0}
+        lever={lever}
+        growth={growth}
+        scenarioTitle={(id) => scenarios.find((s) => s.id === id)?.title ?? id}
+        skillName={(id) => skills.find((s) => s.id === id)?.name ?? id}
+        sessionScenarioId={grownIn}
+      />
 
       {event && (
         <>

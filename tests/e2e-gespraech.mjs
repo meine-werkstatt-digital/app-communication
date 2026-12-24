@@ -19,9 +19,14 @@
  * nicht. Das bleibt npm run smoke.
  */
 import { chromium } from "playwright";
+import postgres from "postgres";
+import { pruefeAufHandy } from "./mobil.mjs";
 
 const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3100";
 const EXECUTABLE = process.env.PLAYWRIGHT_CHROMIUM ?? undefined;
+/** Ordner für Handy-Bildschirmfotos, nur zum Ansehen. */
+const BILDER = process.env.E2E_SCREENSHOTS;
+const handy = (url, name) => pruefeAufHandy(browser, url, { bilder: BILDER, name });
 
 const results = [];
 let failures = 0;
@@ -71,15 +76,27 @@ async function sendeBeitrag(text) {
 }
 
 const BEITRAEGE = [
-  "Ganz schön voll hier. Sind Sie öfter auf dem Unternehmertag?",
+  // Das lange Wort prüft nebenbei, dass Zitat und Vergleich am Handy umbrechen.
+  "Ganz schön voll hier. Sind Sie öfter auf dem Handwerksunternehmertagveranstaltungsgelände?",
   "Dachdecker also. Was ist bei Ihnen gerade das größte Thema im Betrieb?",
   "Verstehe. Was passiert denn mit Anfragen, für die gerade keine Kapazität da ist?",
   "Und wie viele von den Angeboten bleiben dann unbeantwortet liegen?",
   "Das klingt nach einer Menge verlorener Aufträge.",
 ];
 
+await step("Gesprächsübung passt auf 390 und 360 px", async () => {
+  await sendeBeitrag(BEITRAEGE[0]);
+  await handy(sessionUrl, "gespraech");
+});
+
+await step("Nach dem Senden bleibt der Fokus im Eingabefeld", async () => {
+  await sendeBeitrag(BEITRAEGE[1]);
+  const id = await page.evaluate(() => document.activeElement?.id);
+  if (id !== "beitrag") throw new Error(`Fokus liegt auf: ${id || "body"}`);
+});
+
 await step("Die Figur antwortet auf jeden Beitrag", async () => {
-  for (const beitrag of BEITRAEGE) {
+  for (const beitrag of BEITRAEGE.slice(2)) {
     if (await page.locator("text=Das Gespräch ist beendet").isVisible().catch(() => false)) break;
     await sendeBeitrag(beitrag);
   }
@@ -188,6 +205,10 @@ await step("Messwerte sind eingeklappt und stehen nach dem Coaching", async () =
   }
 });
 
+await step("Coaching-Feedback passt auf 390 und 360 px", async () => {
+  await handy(`${sessionUrl}/feedback`, "feedback");
+});
+
 await step("Ein zweiter Start liefert das vorhandene Ergebnis statt doppelter Kosten", async () => {
   const res = await page.request.post(`${BASE}/api/sessions/${sessionUrl.split("/train/")[1].split(/[/?]/)[0]}/evaluate`);
   const data = await res.json();
@@ -246,6 +267,19 @@ await step("Replay und neue Bewertung zählen das Gespräch nicht doppelt", asyn
   const dazwischen = await stand();
   if (dazwischen !== "") throw new Error(`Verworfene Bewertung zählt noch: ${dazwischen}`);
 
+  // Das Radar stellt das angefangene Replay voran.
+  const radarLink = async () => {
+    const start = await browser.newPage();
+    try {
+      await start.goto(BASE, { waitUntil: "networkidle" });
+      return await start.locator(".radar-lever a.button").getAttribute("href");
+    } finally {
+      await start.close();
+    }
+  };
+  if ((await radarLink()) !== `/train/${sessionId}`) throw new Error(`Radar: ${await radarLink()}`);
+  await handy(sessionUrl, "replay-neu-sagen");
+
   const aktuell = async () =>
     (await page.locator('.replay-steps [aria-current="step"]').textContent())?.trim();
   if ((await aktuell()) !== "1 Neu sagen") throw new Error(`Status vorher: ${await aktuell()}`);
@@ -255,6 +289,9 @@ await step("Replay und neue Bewertung zählen das Gespräch nicht doppelt", asyn
   await page.waitForSelector('.replay-steps [aria-current="step"]:has-text("2 Auswerten")', {
     timeout: 10000,
   });
+  if ((await radarLink()) !== `/train/${sessionId}/feedback`) {
+    throw new Error(`Radar nach neuem Satz: ${await radarLink()}`);
+  }
   await page.goto(`${BASE}/train/${sessionId}/feedback`, { waitUntil: "networkidle" });
   await page.click('button:has-text("Gespräch auswerten")');
   await page.waitForSelector(".quote", { timeout: 60000 });
@@ -267,6 +304,50 @@ await step("Replay und neue Bewertung zählen das Gespräch nicht doppelt", asyn
   if (!vergleich.includes(BEITRAEGE[0])) throw new Error(`Vergleich unvollständig: ${vergleich}`);
   const beispiel = await page.locator(".alternative").first().textContent();
   if (!/So könntest du es sagen/.test(beispiel)) throw new Error(`Beispielsatz fehlt: ${beispiel}`);
+});
+
+await step("Vergleich Vorher und Jetzt passt auf 390 und 360 px", async () => {
+  await handy(`${sessionUrl}/feedback`, "replay-vergleich");
+});
+
+await step("Zu wenig Daten: das Radar behauptet kein Wachstum", async () => {
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  const text = await page.locator(".radar-growth").innerText();
+  if (!text.includes("Noch keine belastbare Aussage")) throw new Error(text);
+});
+
+await step("Radar zeigt Wachstum ohne Zahl und startet die Übung", async () => {
+  // Der Fake bewertet immer gleich. Wachstum lässt sich deshalb nur mit direkt
+  // eingetragenen Bewertungen prüfen. Das Löschen unten räumt sie mit ab.
+  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL fehlt für diesen Schritt");
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  try {
+    const [skill] = await sql`select id, name from skills order by id limit 1`;
+    for (const [i, score] of [3, 3, 8].entries()) {
+      const id = `ses_radar_${i}`;
+      const at = new Date(Date.now() - (3 - i) * 86400000);
+      await sql`insert into user_sessions (id, scenario_id, persona_id, target_skill_ids, started_at, ended_at, ended_by)
+        select ${id}, scenario_id, persona_id, target_skill_ids, ${at}, ${at}, 'user'
+        from user_sessions where id = ${sessionUrl.split("/train/")[1]}`;
+      await sql`insert into evaluations (id, session_id, skill_id, observation, quote, next_step, source, confidence, score, created_at)
+        values (${`evl_radar_${i}`}, ${id}, ${skill.id}, 'Test', 'Test', 'Test', 'model_judgment', 'low', ${score}, ${new Date(Date.now() + i)})`;
+    }
+
+    await handy(`${BASE}/`, "start-radar");
+    await page.goto(BASE, { waitUntil: "networkidle" });
+    // innerText ohne die zugeklappte Datenbasis: nur was wirklich zu sehen ist.
+    const karte = await page.locator(".radar-growth").innerText();
+    if (!karte.includes(skill.name)) throw new Error(`Gewachsene Fähigkeit fehlt: ${karte}`);
+    if (/\d/.test(karte)) throw new Error(`Zahl im sichtbaren Text: ${karte}`);
+    await page.locator(".radar-growth summary").click();
+    const basis = await page.locator(".radar-growth details").innerText();
+    if (!/Basis: 3 bewertete Gespräche/.test(basis)) throw new Error(`Datenbasis: ${basis}`);
+
+    await page.locator(".radar-lever button").click();
+    await page.waitForURL("**/train/ses_*", { timeout: 15000 });
+  } finally {
+    await sql.end();
+  }
 });
 
 await step("Raeumt die eigenen Testdaten wieder ab", async () => {

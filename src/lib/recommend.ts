@@ -37,6 +37,8 @@ export type SessionLike = {
 
 export type Recommendation = {
   scenario: ScenarioLike;
+  /** Die Fähigkeit, wegen der dieses Szenario gewählt wurde. */
+  skillId: string | null;
   /** Warum genau dieses Szenario. Wird dem Nutzer gezeigt. */
   reason: string;
 };
@@ -67,6 +69,7 @@ export function recommend(input: {
     if (match) {
       return {
         scenario: match,
+        skillId: match.targetSkills.find((s) => openMissionSkillIds.includes(s)) ?? null,
         reason:
           "Du hast eine offene Mission zu dieser Fähigkeit. Es lohnt sich, sie vorher hier zu üben.",
       };
@@ -94,6 +97,7 @@ export function recommend(input: {
     if (match) {
       return {
         scenario: match,
+        skillId: candidate.skillId,
         reason:
           "Diese Fähigkeit ist in mehreren Gesprächen aufgefallen. Hier kommt sie in einer anderen Situation vor, nicht in derselben wie zuletzt.",
       };
@@ -127,6 +131,10 @@ export function recommend(input: {
   const chosen = scored[0];
   return {
     scenario: chosen.scenario,
+    skillId:
+      chosen.scenario.targetSkills.find(
+        (skill) => (lastPractised.get(skill) ?? -Infinity) === chosen.staleness,
+      ) ?? null,
     reason:
       chosen.staleness === -Infinity
         ? "Diese Fähigkeiten hast du hier noch nicht geübt."

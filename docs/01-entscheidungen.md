@@ -780,6 +780,22 @@ das egal, sie sind immer gleich lang.
 
 ---
 
+### E50: Das Radar sagt, was heute zu üben ist und was gewachsen ist. **entschieden**
+Auf der Startseite stehen zwei Antworten: die eine Übung für heute mit dem Knopf
+"Heute üben" und die Fähigkeit, die zuletzt am stärksten gewachsen ist. Alles
+wird aus der lokalen Datenbank gerechnet, ohne Modellaufruf.
+
+**Die Übung:** Ein angefangenes Replay aus den letzten drei Gesprächen geht vor.
+Sonst gilt dieselbe Regel wie auf der Trainingsseite, in der Welt des letzten
+Gesprächs.
+
+**Wachstum:** Erst ab drei bewerteten Gesprächen zur selben Fähigkeit, und nur
+wenn das letzte mindestens einen Punkt über dem Schnitt davor liegt. Sonst steht
+dort, dass es keine Aussage gibt. Beide Schwellen sind Setzungen, nicht belegt.
+Im sichtbaren Text steht keine Zahl, die Datenbasis ist aufklappbar (E14).
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)
