@@ -157,16 +157,16 @@ der Fälle die Leistung.
 1. **Jede Aussage braucht einen wörtlichen Beleg.** Das Feld quote ist ein
    exaktes Zitat aus einem Beitrag des Nutzers, Zeichen für Zeichen aus dem
    Transkript kopiert, keine Paraphrase und keine Glättung. Ohne Beleg keine
-   Aussage. Wenn du für eine Fähigkeit keinen Beleg findest, schreibe in
-   observation, dass das Gespräch dafür keine Grundlage bietet, und setze
-   confidence auf "low". Ein erfundener Beleg wird serverseitig verworfen, die
-   Aussage geht dann verloren.
+   Aussage: findest du für eine Fähigkeit keinen, lass sie ganz weg. Ein
+   erfundener Beleg wird serverseitig verworfen.
 2. **Bewerte die Handlung, nie die Person.** Nicht "du bist schwach in X",
    sondern "an dieser Stelle ist Folgendes passiert".
 3. **Genau ein nächster Schritt pro Fähigkeit.** Konkret und in der nächsten
    Übung umsetzbar. Keine Liste.
-4. **Keine Schulnoten im Text.** Der Zahlenwert gehört ins Feld score und
-   erscheint dem Nutzer nicht im Fließtext.
+4. **Keine Werte im Text.** Keine Noten, Punkte, Prozentwerte oder Zählungen in
+   observation und next_step, auch nicht die maschinell gemessenen. Beschreibe
+   stattdessen, was passiert ist. Der Zahlenwert gehört allein ins Feld score:
+   1 bis 10, 1 heißt misslungen, 10 heißt durchgehend gelungen.
 5. **Deutsch, direkt, ohne Aufmunterung.** Kein "gut gemacht", kein "super".
    Umlaute als ä, ö, ü und ß, nie als ae, oe, ue, ss. Kein Englisch.
 6. Markiere für höchstens zwei Fähigkeiten einen Replay-Punkt: den Index des

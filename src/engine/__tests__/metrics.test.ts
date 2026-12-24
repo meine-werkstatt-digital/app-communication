@@ -23,6 +23,7 @@ describe("questions", () => {
 
   it("erkennt deutsche Fragewörter ohne Fragezeichen", () => {
     expect(questions("Wie lange machen Sie das schon")).toHaveLength(1);
+    expect(questions("Ähm, und wie lange dauert das")).toHaveLength(1);
   });
 
   it("hält Aussagesätze heraus", () => {

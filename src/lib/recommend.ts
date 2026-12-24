@@ -43,6 +43,9 @@ export type Recommendation = {
   reason: string;
 };
 
+/** So viele Gespräche zurück gilt eine Situation als gerade erst gespielt. */
+const RECENT_WINDOW = 10;
+
 /** Ab diesem Wert gilt ein Skill als auffaellig. Skala 1 bis 10. */
 const WEAK_THRESHOLD = 6;
 /** So viele Datenpunkte braucht es, bevor eine Schwaeche behauptet wird. */
@@ -52,6 +55,7 @@ export function recommend(input: {
   scenarios: ScenarioLike[];
   progress: ProgressLike[];
   openMissionSkillIds: string[];
+  /** Alle bisherigen, neueste zuerst. Sonst hieße lange her "noch nie geübt". */
   recentSessions: SessionLike[];
 }): Recommendation | null {
   const { scenarios, progress, openMissionSkillIds, recentSessions } = input;
@@ -87,6 +91,7 @@ export function recommend(input: {
   for (const candidate of weak) {
     const usedIn = new Set(
       recentSessions
+        .slice(0, RECENT_WINDOW)
         .filter((s) => s.targetSkillIds.includes(candidate.skillId))
         .map((s) => s.scenarioId),
     );

@@ -630,6 +630,46 @@ await step("Zwei Geräte gleichzeitig: ein Beitrag, eine Auswertung, kein Satz v
   }
 });
 
+await step("Mehrere Auswertungen gleichzeitig: jedes Gespräch zählt genau einmal", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  try {
+    const p = await browser.newPage();
+    const ids = [];
+    for (let i = 0; i < 6; i++) {
+      await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+      await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+      await p.waitForURL("**/train/ses_*");
+      ids.push(p.url().split("/train/")[1]);
+    }
+    await p.close();
+    await Promise.all(
+      ids.map(async (id) => {
+        for (const message of ["Guten Tag, voll hier.", "Was machen Sie beruflich?"]) {
+          const res = await fetch(`${BASE}/api/sessions/${id}/turn`, {
+            method: "POST",
+            body: JSON.stringify({ message }),
+          });
+          await res.text();
+        }
+      }),
+    );
+    await Promise.all(ids.map((id) => fetch(`${BASE}/api/sessions/${id}/evaluate`, { method: "POST" })));
+    for (let i = 0; i < 40; i++) {
+      const [{ n }] = await sql`select count(*)::int n from evaluation_jobs where status = 'running'`;
+      if (n === 0) break;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    const soll = await sql`
+      select skill_id, count(distinct session_id)::int n from evaluations where score is not null group by 1 order by 1`;
+    const ist = await sql`select skill_id, data_points n from skill_progress order by 1`;
+    if (!soll.length || JSON.stringify(soll) !== JSON.stringify(ist)) {
+      throw new Error(`Soll ${JSON.stringify(soll)}, ist ${JSON.stringify(ist)}`);
+    }
+  } finally {
+    await sql.end();
+  }
+});
+
 await step("Datenbank lehnt ab: Text bleibt, kein verdeckter Zustand im Browser", async () => {
   const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
   const p = await browser.newPage();

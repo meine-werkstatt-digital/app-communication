@@ -106,7 +106,7 @@ export function sentences(text: string): string[] {
  * Satzzeichen, und gesprochene Fragen beginnen selten mit dem Fragewort.
  * "Und was heißt denn zu gut" ist eine Frage, "was" steht nur nicht vorn.
  */
-const LEADING_NOISE = /^(?:(?:und|aber|oder|also|ja|nee|nein|okay|ok|gut|naja|ähm|äh|hm|hmm|sag mal|mal)\s+)+/i;
+const LEADING_NOISE = /^(?:(?:und|aber|oder|also|ja|nee|nein|okay|ok|gut|naja|ähm|äh|hm|hmm|sag mal|mal)[\s,]+)+/i;
 
 /**
  * Sätze, die eine Frage sind: Fragezeichen, oder ein deutsches Fragewort am

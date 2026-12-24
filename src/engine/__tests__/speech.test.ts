@@ -36,6 +36,7 @@ describe("analyseSpeech", () => {
     // "eigentlich" steht bewusst nicht auf der Liste: es kann inhaltlich
     // gemeint sein, und falsches Anstreichen ist schlimmer als kein Feedback.
     expect(analyseSpeech("Was ist eigentlich dein Plan gewesen?", 5000).fillers).toBe(0);
+    expect(analyseSpeech("Das ist quasi ein Neubau.", 5000).fillers).toBe(0);
   });
 });
 

@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { DrizzleQueryError } from "drizzle-orm";
+import { z } from "zod";
 import { interpretJob, scrub, STALE_AFTER_MS, userMessage } from "@/lib/evaluation-job";
 
 const job = (over: Partial<Parameters<typeof interpretJob>[0] & object> = {}) => ({
@@ -157,5 +158,19 @@ describe("userMessage bei gestörtem Anbieter", () => {
   it("übersetzt Überlastung und fehlende Verbindung", () => {
     expect(userMessage(new Error('{"error":{"code":503,"status":"UNAVAILABLE"}}'))).toMatch(/überlastet/);
     expect(userMessage(new Error("fetch failed"))).toMatch(/nicht erreichbar/);
+  });
+
+  it("übersetzt halbe Antworten und Schweigen, statt den Programmfehler zu zeigen", () => {
+    let halb: unknown;
+    try {
+      JSON.parse('{"findings":[{"obs');
+    } catch (error) {
+      halb = error;
+    }
+    expect(userMessage(halb)).toMatch(/unvollständig/);
+    expect(userMessage(z.object({ a: z.string() }).safeParse({}).error)).toMatch(/unvollständig/);
+    expect(userMessage(new DOMException("The operation was aborted due to timeout", "TimeoutError"))).toMatch(
+      /antwortet nicht/,
+    );
   });
 });

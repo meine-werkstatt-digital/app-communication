@@ -30,6 +30,16 @@ export type Usage = { input: number | null; output: number | null };
 
 export const NO_USAGE: Usage = { input: null, output: null };
 
+/**
+ * Längste Wartezeit auf ein Modell. Ohne Grenze hinge das Gespräch, wenn der
+ * Anbieter die Verbindung annimmt und dann schweigt (E64).
+ *
+ * Ein Zug bleibt unter der Laufzeit seiner Route (60 Sekunden), zwei
+ * Bewertungsaufrufe bleiben unter STALE_AFTER_MS (10 Minuten).
+ */
+export const TURN_TIMEOUT_MS = 50 * 1000;
+export const EVALUATION_TIMEOUT_MS = 4 * 60 * 1000;
+
 /** Das Modell hat die Antwort zurückgehalten oder nichts geliefert. */
 export class ModelRefusedError extends Error {
   constructor(

@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { rebuildSkillProgress } from "./evaluation-job";
 import { daysUntil } from "./eventprep";
-import { klartext } from "./eingabe";
+import { klartext, zuLang } from "./eingabe";
 import { entryId, id } from "./id";
 import { pruneExpired } from "./prune";
 import { retentionDays } from "./retention";
@@ -33,7 +33,7 @@ export async function createMission(formData: FormData) {
   if (!trigger || !location || !action) {
     throw new Error("Auslöser, Ort und Handlung sind Pflicht. Ohne sie wirkt die Mission nicht.");
   }
-  rejectNames(formData, OHNE_NAMEN.mission);
+  checkFields(formData, OHNE_NAMEN.mission);
 
   const database = db();
   const missionId = entryId("mis", formData);
@@ -72,7 +72,7 @@ export async function createMission(formData: FormData) {
 export async function resolveMission(formData: FormData) {
   const missionId = String(formData.get("missionId"));
   await assertOwnMission(missionId);
-  rejectNames(formData, OHNE_NAMEN.ergebnis);
+  checkFields(formData, OHNE_NAMEN.ergebnis);
   const database = db();
   const status = String(formData.get("status") ?? "done");
   const skipped = status === "skipped";
@@ -115,7 +115,7 @@ export async function createReflection(formData: FormData) {
   const situation = klartext(formData.get("situation"));
   const personRole = klartext(formData.get("personRole"));
   if (!situation || !personRole) throw new Error("Situation und Rolle sind Pflicht.");
-  rejectNames(formData, OHNE_NAMEN.reflexion);
+  checkFields(formData, OHNE_NAMEN.reflexion);
 
   await database.insert(schema.reflections).values({
     id: entryId("ref", formData),
@@ -166,7 +166,7 @@ export async function createEvent(formData: FormData) {
   if (Number.isNaN(eventDate.getTime()) || daysUntil(eventDate) < 0) {
     throw new Error("Das Datum muss heute oder später sein.");
   }
-  rejectNames(formData, OHNE_NAMEN.veranstaltung);
+  checkFields(formData, OHNE_NAMEN.veranstaltung);
 
   const database = db();
   await database.insert(schema.events).values({
@@ -176,7 +176,7 @@ export async function createEvent(formData: FormData) {
     type: String(formData.get("type") ?? "unternehmertag"),
     eventDate,
     goal: klartext(formData.get("goal")) || null,
-    audience: klartext(formData.get("audience")).slice(0, 1000) || null,
+    audience: klartext(formData.get("audience")) || null,
   }).onConflictDoNothing();
 
   revalidatePath("/event");
@@ -378,7 +378,11 @@ export async function unresolvedReflections() {
 }
 
 /** Der Browser prüft dasselbe vorher. Das hier ist die Sicherung dahinter. */
-function rejectNames(formData: FormData, fields: readonly string[]) {
+function checkFields(formData: FormData, fields: readonly string[]) {
+  for (const value of formData.values()) {
+    const hinweis = zuLang(klartext(value));
+    if (hinweis) throw new Error(hinweis);
+  }
   for (const field of fields) {
     const name = findeNamen(klartext(formData.get(field)), field !== "personRole");
     if (name) throw new Error(namensHinweis(name));

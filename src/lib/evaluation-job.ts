@@ -10,7 +10,8 @@
  * Bewusst keine Warteschlange und kein zusaetzlicher Dienst. Ein Nutzer, ein
  * Auftrag zur Zeit, eine Tabelle.
  */
-import { DrizzleQueryError, asc, desc, eq, inArray } from "drizzle-orm";
+import { DrizzleQueryError, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { ZodError } from "zod";
 import { db, schema } from "@/db";
 import { evaluateSession } from "@/engine/evaluation";
 import { replyPending } from "@/lib/conversation-limits";
@@ -203,10 +204,13 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
 
     const kept = await withSessionLock(sessionId, async (tx, current) => {
       // Inzwischen gelöscht: dann darf nichts davon zurückkommen (E59).
+      // Galt er als abgebrochen und wurde neu gestartet, zählt nur der neueste
+      // Auftrag, sonst stünden alle Befunde doppelt da.
       const job = await tx.query.evaluationJobs.findFirst({
-        where: eq(schema.evaluationJobs.id, jobId),
+        where: eq(schema.evaluationJobs.sessionId, sessionId),
+        orderBy: desc(schema.evaluationJobs.startedAt),
       });
-      if (!current || !job) return false;
+      if (!current || job?.id !== jobId) return false;
 
       if (findings.length) {
         await tx.insert(schema.evaluations).values(
@@ -281,6 +285,12 @@ export function userMessage(error: unknown, was: "bewertung" | "antwort" = "bewe
   if (error instanceof DrizzleQueryError || raw.startsWith("Failed query")) {
     return "Die Datenbank hat nicht mitgespielt, es wurde nichts gespeichert. Gleich noch einmal versuchen.";
   }
+  if (error instanceof SyntaxError || error instanceof ZodError) {
+    return "Das Modell hat die Bewertung unvollständig geliefert. Noch einmal auswerten.";
+  }
+  if (/abort|timeout|timed out/i.test(raw)) {
+    return "Der AI-Anbieter antwortet nicht. Gleich noch einmal versuchen.";
+  }
   if (/API[-_ ]?[Kk]ey|GEMINI_API_KEY|ANTHROPIC_API_KEY/.test(raw)) {
     return "Der API-Key fehlt oder wird abgelehnt. Konfiguration prüfen, dann erneut.";
   }
@@ -330,6 +340,9 @@ export function scrub(text: string): string {
  * Bewertungen dazukommen oder verworfen werden, in derselben Transaktion.
  */
 export async function rebuildSkillProgress(tx: Tx): Promise<void> {
+  // Werden zwei Gespräche gleichzeitig fertig, sähe jede Transaktion nur die
+  // eigene Bewertung und beide schrieben ihren Stand. Deshalb nacheinander.
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext('skill_progress'))`);
   const findings = await tx.select().from(schema.evaluations);
   const rows = progressFromEvaluations(findings);
   await tx.delete(schema.skillProgress);

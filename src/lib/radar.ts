@@ -24,9 +24,6 @@ export const MIN_GROWTH = 1;
 /** So viele Gespräche zurück wird nach einem offenen Replay gesucht. */
 const REPLAY_WINDOW = 3;
 
-/** So viele Gespräche fließen in den Vorschlag ein. */
-const RECENT_WINDOW = 10;
-
 export type Growth =
   | { state: "grown"; skillId: string; sessionId: string; conversations: number }
   /** Genug Daten, aber nichts liegt deutlich über dem früheren Stand. */
@@ -125,7 +122,7 @@ export function suggestionFor(input: {
     openMissionSkillIds: input.openMissionSkillIds,
     // Nur Gespräche aus dieser Welt, sonst verschiebt ein Bargespräch die
     // Reihenfolge der Messeszenarien.
-    recentSessions: input.sessions.slice(0, RECENT_WINDOW).filter((s) => inWorld.has(s.scenarioId)),
+    recentSessions: input.sessions.filter((s) => inWorld.has(s.scenarioId)),
   });
 }
 

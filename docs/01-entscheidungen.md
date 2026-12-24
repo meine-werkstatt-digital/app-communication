@@ -1001,6 +1001,46 @@ Browsertest misst das.
 
 ---
 
+### E64: Der Server prüft, was das Modell liefert, nicht nur den Beleg. **entschieden**
+Regeln im Prompt sind Bitten. Bisher wurde nur das Zitat geprüft. Jetzt auch:
+
+- **Skala.** Dem Modell wurde nie gesagt, worauf sich `score` bezieht, die App
+  zeigt aber "von 10". Der Prompt nennt jetzt 1 bis 10. Ein Wert außerhalb wird
+  verworfen, nicht umgerechnet: 85 kann 8,5 heißen oder ein Irrtum sein.
+- **Keine Zahlenwerte im Text** (Regel 2). Prozent, Punkte und Zählungen lösen
+  die eine Nachfrage aus, danach wird der Befund verworfen. Zahlen, die im
+  Gespräch gefallen sind, bleiben erlaubt.
+- **Ein Befund pro Fähigkeit.** Der erste zählt.
+- **Ohne Beleg keine Nachfrage.** Der Prompt verlangte einen Befund auch ohne
+  Beleg, der Server fragte dann nach und verwarf ihn doch. Das kostete einen
+  zweiten Aufruf ohne Ergebnis.
+- **Scheitert die Nachfrage,** gelten die belegten Befunde des ersten Aufrufs.
+- **Zustandsblock.** Steckt er in einem Codeblock oder vor der Antwort, wird er
+  trotzdem gelesen. Sonst bliebe der Zustand stehen (Regel 4).
+
+**Grenze:** Geprüft mit nachgestellten Antworten. Wie oft ein echtes Modell so
+antwortet, ist nicht bekannt.
+
+---
+
+### E65: Jeder Modellaufruf hat auch eine Zeitgrenze. **entschieden**
+Nimmt der Anbieter die Verbindung an und schweigt, hing das Gespräch ohne
+Meldung. Ein Zug endet jetzt nach 50 Sekunden, eine Bewertung nach 4 Minuten je
+Aufruf. Der Text steht danach wieder im Feld. Die Bewertung hat bei Gemini
+zusätzlich eine Obergrenze von 16000 Tokens (Regel 10). Beide Zahlen sind
+Setzungen, nicht an der echten API gemessen.
+
+**Gleichzeitig fertige Bewertungen** schreiben den Fortschritt nacheinander.
+Vorher standen Fähigkeiten doppelt da und Gespräche fehlten.
+
+**Der Vorschlag kennt alle Gespräche.** Er sah nur die letzten zehn und nannte
+ältere Übungen "noch nicht geübt".
+
+**Formularfelder haben 2000 Zeichen,** wie ein Beitrag im Gespräch (E52). Zu
+langer Text wird gemeldet, nicht still gekürzt.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

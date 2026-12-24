@@ -19,7 +19,7 @@
  */
 const FILLERS = [
   "ähm", "ähem", "äh", "öh", "hm", "hmm", "mhm",
-  "halt", "sozusagen", "irgendwie", "quasi", "also",
+  "halt", "sozusagen", "irgendwie", "also",
 ];
 
 export type SpeechStats = {

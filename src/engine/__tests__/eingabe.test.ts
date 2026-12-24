@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkMessage } from "@/lib/conversation-limits";
-import { klartext } from "@/lib/eingabe";
+import { klartext, MAX_FELD, zuLang } from "@/lib/eingabe";
 
 describe("klartext", () => {
   it("entfernt unsichtbare Steuerzeichen, die Postgres ablehnt", () => {
@@ -19,5 +19,10 @@ describe("klartext", () => {
   it("gilt auch im Gespräch, ein Beitrag nur aus Steuerzeichen ist leer", () => {
     expect(checkMessage("Guten\u0000 Tag")).toEqual({ ok: true, message: "Guten Tag" });
     expect(checkMessage("\u0000").ok).toBe(false);
+  });
+
+  it("nennt bei zu langem Text die Grenze, statt still zu kürzen", () => {
+    expect(zuLang("x".repeat(MAX_FELD))).toBeNull();
+    expect(zuLang("x".repeat(MAX_FELD + 1))).toContain("2001");
   });
 });

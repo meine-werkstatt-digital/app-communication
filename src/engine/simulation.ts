@@ -99,9 +99,14 @@ export function splitReplyAndState(raw: string): {
   const start = raw.indexOf(STATE_TAG_OPEN);
   if (start === -1) return { reply: raw.trim(), state: {} };
 
-  const reply = raw.slice(0, start).trim();
   const end = raw.indexOf(STATE_TAG_CLOSE, start);
-  const json = raw.slice(start + STATE_TAG_OPEN.length, end === -1 ? undefined : end);
+  const block = raw.slice(start + STATE_TAG_OPEN.length, end === -1 ? undefined : end);
+  // Manche Antworten beginnen mit dem Block. Der Text dahinter ist dann die Antwort.
+  const after = end === -1 ? "" : raw.slice(end + STATE_TAG_CLOSE.length).split(STATE_TAG_OPEN)[0];
+  const reply = raw.slice(0, start).trim() || after.trim();
+  // Modelle packen JSON gern in ```json. Ginge der Block dadurch verloren, bliebe
+  // der Zustand stehen und könnte nie fallen (Regel 4).
+  const json = block.slice(block.indexOf("{"), block.lastIndexOf("}") + 1);
 
   try {
     return { reply, state: JSON.parse(json) };

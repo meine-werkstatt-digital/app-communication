@@ -3,7 +3,13 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { ModelRefusedError, type Provider, type ProviderTurn } from "./types";
+import {
+  EVALUATION_TIMEOUT_MS,
+  ModelRefusedError,
+  TURN_TIMEOUT_MS,
+  type Provider,
+  type ProviderTurn,
+} from "./types";
 
 const DEFAULT_MODEL = "claude-opus-5";
 
@@ -28,13 +34,16 @@ export function anthropicProvider(): Provider {
       Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
 
     async streamTurn({ system, history, onText, onUsage }) {
-      const stream = api().messages.stream({
-        model: simulationModel,
-        max_tokens: 2000,
-        output_config: { effort: "medium" },
-        system,
-        messages: history.map((t) => ({ role: t.role, content: t.content })),
-      });
+      const stream = api().messages.stream(
+        {
+          model: simulationModel,
+          max_tokens: 2000,
+          output_config: { effort: "medium" },
+          system,
+          messages: history.map((t) => ({ role: t.role, content: t.content })),
+        },
+        { signal: AbortSignal.timeout(TURN_TIMEOUT_MS) },
+      );
 
       let raw = "";
       stream.on("text", (delta) => {
@@ -58,13 +67,16 @@ export function anthropicProvider(): Provider {
     },
 
     async evaluate({ system, prompt, schema, onUsage }) {
-      const response = await api().messages.parse({
-        model: evaluationModel,
-        max_tokens: 8000,
-        output_config: { effort: "high", format: zodOutputFormat(schema) },
-        system,
-        messages: [{ role: "user", content: prompt }],
-      });
+      const response = await api().messages.parse(
+        {
+          model: evaluationModel,
+          max_tokens: 8000,
+          output_config: { effort: "high", format: zodOutputFormat(schema) },
+          system,
+          messages: [{ role: "user", content: prompt }],
+        },
+        { signal: AbortSignal.timeout(EVALUATION_TIMEOUT_MS) },
+      );
 
       onUsage?.({
         input: response.usage?.input_tokens ?? null,

@@ -794,6 +794,20 @@ await step("Unsichtbare Steuerzeichen aus einer PDF verhindern das Speichern nic
   await page.getByText("Aus dem PDF").first().waitFor();
 });
 
+await step("Zu langer Text: Hinweis mit Grenze, nichts wird abgeschnitten", async () => {
+  const lang = "Wort ".repeat(500);
+  for (const [seite, feld] of [["reflect", "#whatWorked"], ["event", "#audience"], ["missions", "#action"]]) {
+    await page.goto(`${BASE}/${seite}`, { waitUntil: "networkidle" });
+    await page.fill(feld, lang);
+    const { hinweis, text } = await page.$eval(feld, (el) => ({ hinweis: el.validationMessage, text: el.value }));
+    if (!hinweis.includes("Höchstens 2000")) throw new Error(`/${seite}: "${hinweis}"`);
+    if (text !== lang) throw new Error(`/${seite}: Text wurde gekürzt`);
+    await page.fill(feld, "Kurz.");
+    if (!(await page.$eval(feld, (el) => el.checkValidity()))) throw new Error(`/${seite}: Sperre bleibt`);
+    await page.fill(feld, "");
+  }
+});
+
 await step("Hell und dunkel: Text und Platzhalter sind lesbar", async () => {
   await Promise.all(
     ["light", "dark"].flatMap((colorScheme) =>

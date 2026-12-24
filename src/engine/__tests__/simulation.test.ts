@@ -69,4 +69,19 @@ describe("splitReplyAndState", () => {
     expect(reply).toBe("Text.");
     expect(state.interest).toBe(3);
   });
+
+  it("liest den Zustand auch aus einem Codeblock, sonst könnte er nie fallen", () => {
+    const { state } = splitReplyAndState('Text.<zustand>```json\n{"interest":3}\n```</zustand>');
+    expect(state.interest).toBe(3);
+  });
+
+  it("nimmt den Text hinter dem Block, wenn die Antwort mit ihm beginnt", () => {
+    const { reply, state } = splitReplyAndState('<zustand>{"interest":3}</zustand>\nGuten Tag.');
+    expect(reply).toBe("Guten Tag.");
+    expect(state.interest).toBe(3);
+  });
+
+  it("übersteht einen leeren Zustand", () => {
+    expect(splitReplyAndState("Text.<zustand>null</zustand>")).toEqual({ reply: "Text.", state: {} });
+  });
 });

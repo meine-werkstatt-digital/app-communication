@@ -40,7 +40,6 @@ export function CreateEventForm() {
       <textarea
         id="audience"
         name="audience"
-        maxLength={1000}
         placeholder="Inhaber aus dem Handwerk, viele Dachdecker, ich kenne dort niemanden"
       />
 

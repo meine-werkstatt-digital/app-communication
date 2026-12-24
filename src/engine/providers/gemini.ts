@@ -21,7 +21,13 @@ import {
   type GenerateContentResponse,
 } from "@google/genai";
 import { geminiSchema } from "./schema";
-import { ModelRefusedError, type Provider, type Usage } from "./types";
+import {
+  EVALUATION_TIMEOUT_MS,
+  ModelRefusedError,
+  TURN_TIMEOUT_MS,
+  type Provider,
+  type Usage,
+} from "./types";
 
 /**
  * Standardmodelle.
@@ -126,6 +132,7 @@ export function geminiProvider(): Provider {
           safetySettings: SAFETY,
           temperature: 0.9,
           maxOutputTokens: 2000,
+          abortSignal: AbortSignal.timeout(TURN_TIMEOUT_MS),
         },
       });
 
@@ -156,6 +163,9 @@ export function geminiProvider(): Provider {
           systemInstruction: system,
           safetySettings: SAFETY,
           temperature: 0.2,
+          // Denkschritte zählen mit, deshalb deutlich mehr, als die Befunde brauchen.
+          maxOutputTokens: 16000,
+          abortSignal: AbortSignal.timeout(EVALUATION_TIMEOUT_MS),
           responseMimeType: "application/json",
           responseSchema: geminiSchema(schema),
         },
