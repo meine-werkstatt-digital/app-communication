@@ -68,7 +68,7 @@
 
 - id: P8
   statement: >
-    Feedback auf Personenebene ist die schwaechste und riskanteste Form. In über
+    Feedback auf Personenebene ist die schwächste und riskanteste Form. In über
     einem Drittel der Fälle verschlechtert Feedback die Leistung. Wirksam ist
     Feedback auf Aufgaben- und Prozessebene.
   domain: learning
@@ -115,7 +115,7 @@
 
 - id: P13
   statement: >
-    Flirten wird schlecht erkannt. Nicht-Flirten wird zuverlaessiger erkannt als
+    Flirten wird schlecht erkannt. Nicht-Flirten wird zuverlässiger erkannt als
     Flirten.
   domain: dating
   evidence: E2
@@ -184,7 +184,7 @@
 - id: P20
   statement: >
     Mittelschwache Bindungen sind für berufliche Gelegenheiten wertvoller als
-    sehr enge oder voellig fremde. Der Zusammenhang ist umgekehrt U-förmig.
+    sehr enge oder völlig fremde. Der Zusammenhang ist umgekehrt U-förmig.
   domain: business
   evidence: E1
   source_ids: [rajkumar_2022]
@@ -198,7 +198,7 @@
   evidence: E5
   is_myth: true
   counter_statement: >
-    Mehrabians Studien betrafen widerspruechliche Signale bei einzelnen
+    Mehrabians Studien betrafen widersprüchliche Signale bei einzelnen
     gesprochenen Wörtern zu Gefühlen, in kleinen Laborstichproben, ohne echte
     Gespräche. Mehrabian selbst widerspricht der 93-Prozent-Behauptung.
 
@@ -208,8 +208,8 @@
   evidence: E5
   is_myth: true
   counter_statement: >
-    Replikation mit groesserer Stichprobe fand keine Effekte. Die Erstautorin
-    der Originalstudie erklärte 2016 oeffentlich, sie glaube nicht an die
+    Replikation mit größerer Stichprobe fand keine Effekte. Die Erstautorin
+    der Originalstudie erklärte 2016 öffentlich, sie glaube nicht an die
     Existenz des Effekts. Ein kleiner subjektiver Effekt auf das Gefühl von
     Macht überlebt möglicherweise.
 
@@ -220,17 +220,17 @@
   is_myth: true
   counter_statement: >
     Der Effekt existiert, ist aber in späteren Arbeiten deutlich kleiner und
-    heterogener als urspruenglich berichtet. Als bewusst eingesetzte Technik
+    heterogener als ursprünglich berichtet. Als bewusst eingesetzte Technik
     nicht belastbar und oft als unangenehm bemerkt.
 
 - id: M4
-  statement: "Es gibt zuverlaessige Anzeichen, an denen man Interesse erkennt"
+  statement: "Es gibt zuverlässige Anzeichen, an denen man Interesse erkennt"
   domain: dating
   evidence: E5
   is_myth: true
   counter_statement: >
     Tatsächliches Flirten wird regelmäßig übersehen, die Signale sind stark
-    stilabhaengig. Unsicherheit sprachlich auflösen statt sie zu deuten.
+    stilabhängig. Unsicherheit sprachlich auflösen statt sie zu deuten.
 
 - id: M5
   statement: "Mit dem richtigen Typ-Match findet man die passende Person"
@@ -266,4 +266,4 @@
   is_myth: true
   counter_statement: >
     Menschen unterschätzen systematisch, wie gut tiefere Gespräche ankommen,
-    und bevorzugen sie im Nachhinein gegenüber oberflaechlichen.
+    und bevorzugen sie im Nachhinein gegenüber oberflächlichen.

@@ -53,8 +53,8 @@
     dominante Lage im Handwerk. Das macht Wachstumsangebote unattraktiv.
     Dies ist die zentrale Einwandlage, die der Nutzer beherrschen muss.
   short_description: >
-    Anfang 40, Betrieb waechst schnell, Auftragsbücher bis weit ins nächste
-    Jahr voll. Findet Anfragen eher laestig als wertvoll. Wach, freundlich,
+    Anfang 40, Betrieb wächst schnell, Auftragsbücher bis weit ins nächste
+    Jahr voll. Findet Anfragen eher lästig als wertvoll. Wach, freundlich,
     aber sofort abweisend bei allem, was nach mehr Kunden klingt.
   initial_state:
     openness: 5
@@ -119,7 +119,7 @@
   assumption: true
   assumption_note: "Annahme: bei dieser Betriebsgröße ist der GF selten operativ, aber stark getaktet."
   short_description: >
-    Um die 50, souveraen, gewohnt zu entscheiden. Hat auf einer Veranstaltung
+    Um die 50, souverän, gewohnt zu entscheiden. Hat auf einer Veranstaltung
     drei Minuten und merkt schnell, ob etwas relevant ist. Nicht unfreundlich,
     aber ohne Geduld für Aufwärmphasen.
   initial_state:

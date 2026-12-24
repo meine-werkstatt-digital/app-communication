@@ -45,6 +45,11 @@ export async function GET(request: Request) {
     .delete(schema.sessionTurns)
     .where(lt(schema.sessionTurns.createdAt, cutoff))
     .returning({ id: schema.sessionTurns.id });
+  // Der gemerkte Satz aus einem Replay ist ebenfalls Wortlaut.
+  await db()
+    .update(schema.userSessions)
+    .set({ replayOldText: null })
+    .where(lt(schema.userSessions.startedAt, cutoff));
 
   const summary = {
     ok: true,

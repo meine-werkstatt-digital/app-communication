@@ -78,6 +78,7 @@ describe("Replay-Punkt", () => {
     observation: "x",
     quote: "Hallo",
     next_step: "y",
+    alternative: null,
     confidence: "low" as const,
     score: 5,
     replay_from_turn,

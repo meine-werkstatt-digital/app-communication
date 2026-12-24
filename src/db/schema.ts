@@ -133,6 +133,13 @@ export const userSessions = pgTable("user_sessions", {
   endedAt: timestamp("ended_at"),
   /** user | persona_exit | timeout */
   endedBy: text("ended_by"),
+  /** Beitragsindex des letzten Replays. Null: noch nie neu gespielt. */
+  replayFromTurn: integer("replay_from_turn"),
+  /**
+   * Der beim Replay verworfene eigene Satz, für den Vorher/Jetzt-Vergleich.
+   * Das ist Wortlaut und unterliegt derselben Frist wie die Züge.
+   */
+  replayOldText: text("replay_old_text"),
 });
 
 export const sessionTurns = pgTable("session_turns", {
@@ -166,6 +173,8 @@ export const evaluations = pgTable("evaluations", {
   /** Pflichtfeld: ohne wörtlichen Beleg keine Feedback-Aussage (P8). */
   quote: text("quote").notNull(),
   nextStep: text("next_step").notNull(),
+  /** Ein konkreter Beispielsatz. Sichtbar erst nach eigenem Versuch (E11). */
+  alternative: text("alternative"),
   source: text("source").notNull(), // machine | model_judgment
   confidence: text("confidence").notNull(), // low | medium | high
   /** Wird berechnet, erscheint aber nicht im sichtbaren Feedbacktext (E14). */

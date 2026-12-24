@@ -97,7 +97,7 @@ export async function GET() {
       ok: false,
       problem:
         "AI_PROVIDER steht auf fake. Die App gibt Testantworten aus, keine echten. " +
-        "Nur fuer Tests gedacht. Fuer den Betrieb auf gemini oder anthropic stellen.",
+        "Nur für Tests gedacht. Für den Betrieb auf gemini oder anthropic stellen.",
     };
   } else if (!hasApiKey()) {
     ok = false;

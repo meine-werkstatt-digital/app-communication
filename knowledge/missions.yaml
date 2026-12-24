@@ -14,7 +14,7 @@
   template: >
     Wenn ich [Auslöser: z.B. morgen das Büro betrete], dann grüße ich
     [Handlung: drei Menschen, die ich nicht kenne, mit Blickkontakt].
-  success_criterion: Dreimal gegrüßt, unabhaengig von der Reaktion.
+  success_criterion: Dreimal gegrüßt, unabhängig von der Reaktion.
   prediction_prompts:
     - Wie viele der drei erwidern den Gruß?
     - Wie unangenehm wird das, 1 bis 10?
@@ -26,7 +26,7 @@
   template: >
     Wenn ich [Auslöser] bei [Ort] bin, dann frage ich eine fremde Person
     [Handlung: nach einer Kleinigkeit, z.B. Uhrzeit, Empfehlung, Wegbeschreibung].
-  success_criterion: Frage gestellt, unabhaengig von der Antwort.
+  success_criterion: Frage gestellt, unabhängig von der Antwort.
   prediction_prompts:
     - Wie wahrscheinlich reagiert die Person unfreundlich, in Prozent?
     - Wie unangenehm wird das, 1 bis 10?
@@ -112,7 +112,7 @@
   skill_ids: [B1, B2]
   template: >
     Wenn ich [Auslöser] in einem persönlichen Gespräch eine Bemerkung über
-    den Betriebsalltag hoere, dann frage ich nach, wie sich das auswirkt,
+    den Betriebsalltag höre, dann frage ich nach, wie sich das auswirkt,
     statt das Thema zu wechseln.
   success_criterion: >
     Mindestens eine Frage nach den Folgen gestellt, ohne das eigene Angebot zu
@@ -156,7 +156,7 @@
   title: Ein Nein annehmen
   skill_ids: [W2]
   template: >
-    Wenn ich [Auslöser] eine Absage oder ein Ausweichen hoere, dann nehme ich
+    Wenn ich [Auslöser] eine Absage oder ein Ausweichen höre, dann nehme ich
     es an und beende freundlich, ohne einen zweiten Versuch.
   success_criterion: >
     Höchstens ein Klärungsversuch, dann Annahme. Kein umformuliertes

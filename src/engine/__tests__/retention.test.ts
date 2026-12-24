@@ -35,7 +35,7 @@ describe("describeRetention", () => {
   });
 
   it("sagt, wenn nichts ansteht", () => {
-    expect(describeRetention(0, 42, 90)).toContain("keiner aelter");
+    expect(describeRetention(0, 42, 90)).toContain("keiner älter");
   });
 
   it("nennt Zahl und was erhalten bleibt", () => {

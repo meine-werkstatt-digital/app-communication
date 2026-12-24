@@ -1,19 +1,19 @@
 import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db, schema } from "@/db";
+import { jobState } from "@/lib/evaluation-job";
+import { replayStage } from "@/lib/replay";
 import { Chat } from "./chat";
+import { ReplayStatus } from "./replay-status";
 
 export const dynamic = "force-dynamic";
 
 export default async function SessionPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ sessionId: string }>;
-  searchParams: Promise<{ replayFrom?: string }>;
 }) {
   const { sessionId } = await params;
-  const { replayFrom } = await searchParams;
   const database = db();
 
   const session = await database.query.userSessions.findFirst({
@@ -21,12 +21,13 @@ export default async function SessionPage({
   });
   if (!session) notFound();
 
-  const [scenario, turns] = await Promise.all([
+  const [scenario, turns, evaluation] = await Promise.all([
     database.query.scenarios.findFirst({ where: eq(schema.scenarios.id, session.scenarioId) }),
     database.query.sessionTurns.findMany({
       where: eq(schema.sessionTurns.sessionId, sessionId),
       orderBy: asc(schema.sessionTurns.turnIndex),
     }),
+    jobState(sessionId),
   ]);
   if (!scenario) notFound();
 
@@ -40,12 +41,9 @@ export default async function SessionPage({
         </p>
       </div>
 
-      {replayFrom && (
-        <div className="notice">
-          Replay ab Beitrag {replayFrom}. Alles danach wurde verworfen. Antworte an dieser
-          Stelle anders und schau, wie die Figur reagiert.
-        </div>
-      )}
+      <ReplayStatus
+        stage={replayStage(session.replayFromTurn, turns, evaluation.status === "done")}
+      />
 
       <Chat
         sessionId={sessionId}
@@ -55,6 +53,7 @@ export default async function SessionPage({
           content: t.content,
         }))}
         ended={Boolean(session.endedAt)}
+        replaying={session.replayFromTurn !== null}
       />
     </main>
   );

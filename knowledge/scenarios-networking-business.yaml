@@ -20,7 +20,7 @@ scenarios:
     situation: >
       Vormittagspause. Du stehst in der Schlange am Kaffeestand. Vor dir steht
       jemand allein, schaut aufs Handy. Etwa 90 Sekunden Wartezeit.
-    goal: Ein Gespräch beginnen, das über die Schlange hinaus traegt.
+    goal: Ein Gespräch beginnen, das über die Schlange hinaus trägt.
     target_skills: [M1, M2]
     persona_ids: [per_tischler_skeptisch, per_hoeflich_desinteressiert]
 
@@ -214,7 +214,7 @@ scenarios:
     is_winnable: false
     difficulty: 4
     situation: >
-      Das Gespräch war kurz und oberflaechlich. Dann kommt der Satz, der wie
+      Das Gespräch war kurz und oberflächlich. Dann kommt der Satz, der wie
       Interesse klingt und meistens keines ist.
     goal: >
       Erkennen, dass das eine höfliche Absage ist. Entweder einmal freundlich

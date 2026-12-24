@@ -32,6 +32,9 @@ const REPLIES = [
   "Ich muss dann mal weiter, da drüben wartet jemand auf mich. Alles Gute Ihnen.",
 ];
 
+export const FAKE_ALTERNATIVE =
+  "Sie klingen ziemlich ausgelastet. Was bleibt bei Ihnen dadurch liegen?";
+
 /**
  * Der Zustand faellt in jedem Zug. Nicht weil das realistisch waere, sondern
  * damit der Test den Ausstieg sicher erreicht und die Schwellenwertlogik
@@ -81,6 +84,7 @@ function findingsFor(system: string, prompt: string) {
         "Testantwort ohne Modell. Diese Bewertung stammt vom Fake-Anbieter und sagt nichts über das Gespräch aus.",
       quote,
       next_step: "Den Rauchtest gegen die echte API laufen lassen.",
+      alternative: FAKE_ALTERNATIVE,
       confidence: "low" as const,
       score: 5,
       replay_from_turn: i === 0 ? 0 : null,
