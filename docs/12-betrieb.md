@@ -54,7 +54,9 @@ mitten im Gespräch auf.
 ## 3. Rauchtest
 
 `npm run smoke` führt zwei Gespräche mit echter KI und fällt selbst ein Urteil.
-Es braucht keine Datenbank, nur den Key in `.dev.vars`. Worauf es achtet:
+Es braucht keine Datenbank, nur den Key in `.dev.vars`. Bremst der Anbieter einen
+kostenlosen Key, wartet es jeweils eine Minute, nach drei Versuchen meldet es KEIN
+URTEIL. Worauf es achtet:
 
 1. Fällt der verdeckte Zustand über die Züge? Wenn nicht, ist die Simulation zu
    nett und das Training wertlos.

@@ -24,12 +24,13 @@ weil in der Entwicklungsumgebung kein API-Key vorhanden war. Beide Pfade sind
 
 ## Online bringen
 
-Läuft kostenlos auf Cloudflare, Hosting und Datenbank zusammen. Drei Befehle,
-Schritt für Schritt in **[`HANDOVER.md`](HANDOVER.md)**.
+Läuft kostenlos auf Cloudflare, Hosting und Datenbank zusammen. Drei Befehle.
+Das Benutzerhandbuch mit Google-Key, Rauchtest und iPhone-Test:
+**[`HANDOVER.md`](HANDOVER.md)**.
 
 ## Lokal starten
 
-Braucht nur Node 22, kein Konto. Ohne Vorkenntnisse:
+Braucht nur Node 22 (ab 22.19), kein Konto. Ohne Vorkenntnisse:
 [`LOKAL-STARTEN.md`](LOKAL-STARTEN.md).
 
 ```bash

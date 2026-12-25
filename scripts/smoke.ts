@@ -3,7 +3,8 @@
  *
  *   npm run smoke
  *
- * Braucht einen echten API-Key und kostet einen kleinen Betrag. Er beantwortet
+ * Braucht einen echten API-Key. Mit einem kostenlosen Key kostet er nichts und
+ * wartet, wenn der Anbieter bremst, sonst einen kleinen Betrag. Er beantwortet
  * die eine Frage, die sich am Code nicht klaeren laesst: **laesst ein echtes
  * Modell den verdeckten Zustand der Figur ehrlich fallen?**
  *
@@ -22,6 +23,7 @@ import { evaluateSession, evaluationContext, machineFindings, quoteIsGenuine } f
 import { hasApiKey, isFake, keyName, provider } from "../src/engine/providers";
 import { runTurn } from "../src/engine/simulation";
 import { loadKnowledge } from "../src/knowledge/load";
+import { istRatenlimit, mitGeduld } from "../src/lib/ratenlimit";
 import { explain, judge, type RunSummary } from "../src/lib/smoke-verdict";
 import { describeUsage, summarize, type UsageRow } from "../src/lib/usage";
 
@@ -133,7 +135,7 @@ async function main() {
       console.log(`\nNUTZER: ${message}`);
       process.stdout.write("FIGUR:  ");
 
-      const result = await runTurn(
+      const result = await mitGeduld(() => runTurn(
         {
           personaName: persona.name,
           personaRole: persona.role,
@@ -142,6 +144,7 @@ async function main() {
           typicalLines: persona.typicalLines,
           scenarioTitle: scenario.title,
           scenarioSituation: scenario.situation,
+          world: scenario.world,
           isWinnable: scenario.isWinnable,
           exitThreshold: persona.exitThreshold,
           initialState: persona.initialState,
@@ -149,7 +152,7 @@ async function main() {
         },
         turns,
         (delta) => process.stdout.write(delta),
-      );
+      ));
 
       turns.push({ speaker: "persona", content: result.reply });
       replies.push(result.reply);
@@ -213,7 +216,7 @@ async function main() {
     note: c.note ?? null,
   }));
 
-  const bewertung = await evaluateSession(
+  const bewertung = await mitGeduld(() => evaluateSession(
     evaluationContext(
       scenario,
       persona.trainingNote,
@@ -222,7 +225,7 @@ async function main() {
       schlecht.summary.personaExited,
     ),
     schlecht.turns,
-  );
+  ));
 
   for (const f of bewertung.findings) {
     console.log(`\n[${f.skill_id}] ${f.observation}`);
@@ -269,6 +272,12 @@ async function main() {
 }
 
 main().catch((error) => {
+  if (istRatenlimit(error)) {
+    console.error(
+      "\nKEIN URTEIL. Das Kontingent beim Anbieter ist erschöpft, beim kostenlosen Tarif " +
+        "vermutlich das für heute. Das sagt nichts über die App. Morgen noch einmal starten.\n",
+    );
+  }
   console.error(error);
   process.exitCode = 1;
 });

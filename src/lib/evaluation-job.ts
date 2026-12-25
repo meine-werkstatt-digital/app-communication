@@ -16,6 +16,7 @@ import { evaluateSession, evaluationContext } from "@/engine/evaluation";
 import { replyPending } from "@/lib/conversation-limits";
 import { id as newId } from "@/lib/id";
 import { kontingentHinweis, zaehleAnfrage } from "@/lib/kontingent";
+import { istRatenlimit } from "@/lib/ratenlimit";
 
 /**
  * Ab wann ein laufender Auftrag als abgebrochen gilt.
@@ -328,7 +329,7 @@ export function userMessage(error: unknown, was: "bewertung" | "antwort" = "bewe
   if (/API[-_ ]?[Kk]ey|GEMINI_API_KEY|ANTHROPIC_API_KEY/.test(raw)) {
     return "Der API-Key fehlt oder wird abgelehnt. Konfiguration prüfen, dann erneut.";
   }
-  if (/quota|rate.?limit|429|RESOURCE_EXHAUSTED/i.test(raw)) {
+  if (istRatenlimit(raw)) {
     return "Das Kontingent beim Anbieter ist erschöpft. Später erneut versuchen.";
   }
   if (/\b50[0234]\b|UNAVAILABLE|overloaded/i.test(raw)) {

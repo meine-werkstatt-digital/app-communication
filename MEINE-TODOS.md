@@ -7,9 +7,9 @@ gebraucht wird.
 
 ## Zuerst
 
-### 1. App online bringen, 3 Minuten
+### 1. App online bringen, rund 20 Minuten
 
-- [ ] Die drei Befehle aus `HANDOVER.md` ausführen. Kostet nichts.
+- [ ] `HANDOVER.md`, Teil A, Schritt für Schritt. Kostet nichts.
 - [ ] Zugangscode ausdenken, mindestens 16 Zeichen.
 - [ ] Kurz durchklicken. Auf einem echten Cloudflare-Konto ist die App noch nie
       gelaufen, das ist der erste Test.
@@ -26,7 +26,8 @@ gebraucht wird.
       n8n-Automatisierung.
 - [ ] Bei Paid Tier ein **Budget mit Benachrichtigung** einstellen.
 - [ ] Key hinterlegen und **`npm run smoke`** laufen lassen, beides steht in
-      `HANDOVER.md`. Der Test ist das Go/No-Go.
+      `HANDOVER.md`, Teil B. Der Test ist das Go/No-Go.
+- [ ] Danach der iPhone-Test, `HANDOVER.md`, Teil C.
 
 ---
 

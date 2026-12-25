@@ -64,7 +64,7 @@ Durchlauf erfolgt mit `npm run smoke`.
 
 ## Jetzt: Phase 6, erster echter Durchlauf
 
-1. Zu Cloudflare bringen: drei Befehle in `HANDOVER.md`
+1. Zu Cloudflare bringen: drei Befehle in `HANDOVER.md`, Teil A
 2. `GEMINI_API_KEY` setzen
 3. `npm run smoke`: prüft, ob die Figur sinnvoll reagiert, ob der verdeckte
    Zustand tatsächlich fällt, und ob jeder Feedback-Beleg wörtlich im

@@ -78,7 +78,7 @@ function main() {
   schritt("5 von 5: Zugangscode und API-Key");
   geheimnisse();
   console.log("\nFertig. Die Adresse steht oben bei Schritt 4 und endet auf workers.dev.");
-  console.log("Was du jetzt einmal prüfen solltest, steht in HANDOVER.md unter \"Nach dem ersten Mal\".");
+  console.log("Wie es weitergeht, steht in HANDOVER.md unter \"Nach dem ersten Mal\".");
 }
 
 try {
