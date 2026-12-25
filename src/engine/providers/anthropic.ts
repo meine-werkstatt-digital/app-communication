@@ -20,7 +20,7 @@ function api(): Anthropic {
 }
 
 export function anthropicProvider(): Provider {
-  // || statt ??: in .env.example stehen beide Zeilen leer, und leer heisst Standard.
+  // || statt ??: in .dev.vars.example stehen beide Zeilen leer, und leer heisst Standard.
   const simulationModel = process.env.MODEL_SIMULATION?.trim() || DEFAULT_MODEL;
   const evaluationModel = process.env.MODEL_EVALUATION?.trim() || DEFAULT_MODEL;
 

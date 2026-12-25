@@ -3,7 +3,7 @@ import { checkMessage } from "@/lib/conversation-limits";
 import { klartext, MAX_FELD, zuLang } from "@/lib/eingabe";
 
 describe("klartext", () => {
-  it("entfernt unsichtbare Steuerzeichen, die Postgres ablehnt", () => {
+  it("entfernt unsichtbare Steuerzeichen", () => {
     expect(klartext("aus\u0000 dem\u000B PDF\u007F")).toBe("aus dem PDF");
   });
 

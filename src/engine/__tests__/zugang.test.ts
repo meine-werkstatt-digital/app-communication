@@ -1,42 +1,40 @@
 /** Der Zugangsschutz im Betrieb, mit gesetztem Code. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NextRequest } from "next/server";
 import { existsSync } from "node:fs";
 import { POST as login } from "../../../app/api/login/route";
 import manifest from "../../../app/manifest";
 import { returnPath } from "../../lib/access";
-import { proxy } from "../../../proxy";
+import { zugang } from "../../lib/zugang";
 
 const CODE = "nur-ein-testcode";
 const get = (path: string, headers: Record<string, string> = {}) =>
-  proxy(new NextRequest(`http://localhost:3000${path}`, { headers }));
-const passes = (res: Response) => res.headers.get("x-middleware-next") === "1";
+  zugang(new Request(`http://localhost:3000${path}`, { headers }));
 
 beforeEach(() => vi.stubEnv("APP_ACCESS_CODE", CODE));
 afterEach(() => vi.unstubAllEnvs());
 
-describe("Middleware mit Zugangscode", () => {
+describe("Zugang mit Zugangscode", () => {
   it("gibt frei, was der Browser zum Installieren ohne Cookie holt", async () => {
     const icons = (manifest().icons ?? []).map((i) => i.src);
     expect(icons.length).toBeGreaterThan(0);
     for (const icon of icons) expect(existsSync(`public${icon}`)).toBe(true);
     for (const path of ["/sw.js", "/manifest.webmanifest", "/offline.html", "/apple-icon-180.png", ...icons]) {
-      expect(passes(await get(path)), path).toBe(true);
+      expect(await get(path), path).toBeNull();
     }
   });
 
   it("schützt alles Persönliche weiter", async () => {
     for (const path of ["/", "/daten", "/api/export", "/api/health", "/daten/sw.js", "/icon-192.png/../daten"]) {
       const res = await get(path);
-      expect(passes(res), path).toBe(false);
-      expect(res.headers.get("location"), path).toContain("/login");
+      expect(res?.status, path).toBe(307);
+      expect(res?.headers.get("location"), path).toContain("/login");
     }
   });
 
   it("merkt sich die Seite für die Zeit nach der Anmeldung", async () => {
     const ziel = async (path: string) => {
       const res = await get(path);
-      return new URL(res.headers.get("location") ?? "").searchParams.get("weiter");
+      return new URL(res?.headers.get("location") ?? "", "http://x").searchParams.get("weiter");
     };
     expect(await ziel("/train/ses_x/feedback")).toBe("/train/ses_x/feedback");
     expect(await ziel("/missions?vorlage=mi_1&ort=Halle%202")).toBe("/missions?vorlage=mi_1&ort=Halle+2");
@@ -45,7 +43,28 @@ describe("Middleware mit Zugangscode", () => {
   });
 
   it("antwortet dem Chat mit einem Status statt mit der Anmeldeseite", async () => {
-    expect((await get("/api/sessions/ses_x/turn")).status).toBe(401);
+    expect((await get("/api/sessions/ses_x/turn"))?.status).toBe(401);
+  });
+});
+
+describe("Zugang ohne Code", () => {
+  const ohne = (env: Record<string, string | undefined>, path = "/") =>
+    zugang(new Request(`https://app.example${path}`), env);
+
+  it("bleibt geschlossen und sagt, was zu tun ist", async () => {
+    for (const env of [{}, { APP_ACCESS_CODE: "" }, { APP_ACCESS_CODE: " " }]) {
+      for (const path of ["/", "/login", "/api/export", "/api/sessions/ses_x/turn"]) {
+        const res = await ohne(env, path);
+        expect(res?.status, path).toBe(503);
+        expect(await res?.text()).toContain("wrangler secret put APP_ACCESS_CODE");
+      }
+    }
+  });
+
+  it("öffnet nur auf ausdrückliche Ansage, und ein Code geht immer vor", async () => {
+    expect(await ohne({ OHNE_ZUGANGSCODE: "1" })).toBeNull();
+    expect((await ohne({ OHNE_ZUGANGSCODE: "ja" }))?.status).toBe(503);
+    expect((await ohne({ OHNE_ZUGANGSCODE: "1", APP_ACCESS_CODE: CODE }))?.status).toBe(307);
   });
 });
 
@@ -64,7 +83,7 @@ describe("Anmeldung", () => {
     expect(ok.headers.get("location")).toBe("/");
     const cookie = (ok.headers.get("set-cookie") ?? "").split(";")[0];
     expect(cookie).toMatch(/^access=[0-9a-f]{64}$/);
-    expect(passes(await get("/daten", { cookie }))).toBe(true);
+    expect(await get("/daten", { cookie })).toBeNull();
   });
 
   it("weist einen falschen Code ab und setzt kein Cookie", async () => {

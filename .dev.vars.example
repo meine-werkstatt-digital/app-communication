@@ -1,0 +1,44 @@
+# Einstellungen für den eigenen Rechner. Kopieren nach .dev.vars:
+#
+#   cp .dev.vars.example .dev.vars
+#
+# .dev.vars bleibt auf dem Rechner. Bei Cloudflare setzt du dieselben Namen mit
+#   npx wrangler secret put NAME
+#
+# Nicht in eine .env-Datei schreiben: deren Inhalt landet beim Build im Worker.
+
+# Zugangscode. Im Browser landet nur sein Hash. Ohne Code bleibt die App
+# geschlossen, außer die nächste Zeile steht auf 1.
+APP_ACCESS_CODE=
+
+# Öffnet die App ohne Code. Nur auf dem eigenen Rechner, nie bei Cloudflare.
+OHNE_ZUGANGSCODE=1
+
+# AI-Anbieter: gemini oder anthropic. Leer entscheidet, welcher Key da ist.
+#
+# Der dritte Wert, fake, ist der Testbetrieb: feste Textbausteine, kein Modell,
+# keine Kosten. Zum Ansehen und für npm run e2e:gespraech. Die Startseite,
+# /api/health und npm run check melden ihn ausdrücklich.
+AI_PROVIDER=fake
+
+# Google Gemini, aus Google AI Studio. Ob Google Eingaben zum Training benutzen
+# darf, hängt vom Tarif des Keys ab. Siehe HANDOVER.md.
+GEMINI_API_KEY=
+
+# Anthropic. Nur nötig bei AI_PROVIDER=anthropic.
+ANTHROPIC_API_KEY=
+
+# Modellnamen. Leer lassen ist der Normalfall, dann gilt der Standard aus
+# src/engine/providers/. npm run check schlägt die Namen beim Anbieter nach.
+MODEL_SIMULATION=
+MODEL_EVALUATION=
+
+# Aufbewahrungsfrist für Rohtranskripte in Tagen. Ohne Angabe 90.
+RETENTION_DAYS=90
+
+# Schreibt den Tokenverbrauch jedes Aufrufs ins Log.
+# LOG_TOKENS=1
+
+# Nur für npm run smoke: anderes Szenario, oder ein Probelauf ohne Kosten.
+# SMOKE_SCENARIO=
+# SMOKE_ALLOW_FAKE=1

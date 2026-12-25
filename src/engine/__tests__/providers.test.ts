@@ -104,7 +104,7 @@ describe("Modellnamen aus der Umgebung", () => {
   it.each([
     ["gemini", geminiProvider],
     ["anthropic", anthropicProvider],
-  ])("nimmt bei %s den Standard, wenn die Variable leer aus .env.example stammt", (_id, bauen) => {
+  ])("nimmt bei %s den Standard, wenn die Variable leer aus .dev.vars.example stammt", (_id, bauen) => {
     vi.stubEnv("GEMINI_API_KEY", "nur-test");
     vi.stubEnv("ANTHROPIC_API_KEY", "nur-test");
     vi.stubEnv("MODEL_SIMULATION", "");

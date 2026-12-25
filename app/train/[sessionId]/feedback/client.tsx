@@ -7,9 +7,9 @@ type State = "none" | "running" | "done" | "failed";
 /**
  * Startet die Bewertung und verfolgt sie.
  *
- * Sie laeuft nicht automatisch, weil sie Geld kostet. Sie blockiert die Seite
- * aber auch nicht mehr: der Server nimmt den Auftrag an und arbeitet ihn
- * danach ab, hier wird nur der Stand abgefragt (E40).
+ * Sie laeuft nicht automatisch, weil sie Geld kosten kann. Sie blockiert die
+ * Seite nicht: der Server nimmt den Auftrag an, hier wird der Stand abgefragt
+ * (E40).
  */
 export function RunEvaluation({
   sessionId,
@@ -78,6 +78,12 @@ export function RunEvaluation({
     setStatus("running");
     try {
       const res = await fetch(`/api/sessions/${sessionId}/evaluate`, { method: "POST" });
+      if (res.status === 202) {
+        // Angenommen. Der Server hält die Verbindung offen, bis die Bewertung
+        // steht. Lesen hält sie am Leben, das Ergebnis holt die Abfrage (E80).
+        void res.text().catch(() => {});
+        return;
+      }
       const data = (await res.json().catch(() => ({}))) as { error?: string; status?: State };
       if (!res.ok) {
         setStatus("failed");
@@ -108,8 +114,8 @@ export function RunEvaluation({
           bis zu zwei Minuten.
         </p>
         <p className="muted">
-          Die Seite darf geschlossen werden. Die Auswertung läuft auf dem Server weiter und
-          steht beim nächsten Aufruf hier.
+          Lass die Seite am besten offen. Gehst du zwischendurch weg, steht die Auswertung
+          meist trotzdem beim nächsten Aufruf hier. Falls nicht, startest du sie neu.
         </p>
       </>
     );

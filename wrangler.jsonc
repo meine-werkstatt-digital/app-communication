@@ -1,0 +1,29 @@
+{
+  // Die ganze Installation: ein Worker mit Durable Object, eine D1-Datenbank, ein Zeitplan (E78).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kommunikationstraining",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kommunikationstraining",
+      // Trägt npm run deploy beim ersten Mal selbst ein. Kein Geheimnis.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Lokale Datenbank. Bleibt dieselbe, wenn oben die echte Kennung steht.
+      "preview_database_id": "lokal",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  // Hier rechnet die App, gespeichert wird darin nichts (E80).
+  "durable_objects": { "bindings": [{ "name": "APP", "class_name": "App" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["App"] }],
+  // Aufbewahrungsfrist, täglich um 03:17 Uhr UTC (E43).
+  "triggers": { "crons": ["17 3 * * *"] },
+  // Im Dashboard gesetzte Werte überleben das nächste Deployment.
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  "send_metrics": false
+}

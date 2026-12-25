@@ -107,7 +107,7 @@ export function assertUsable(reason: string | undefined, where: string): void {
 }
 
 export function geminiProvider(): Provider {
-  // || statt ??: in .env.example stehen beide Zeilen leer, und leer heisst Standard.
+  // || statt ??: in .dev.vars.example stehen beide Zeilen leer, und leer heisst Standard.
   const simulationModel = process.env.MODEL_SIMULATION?.trim() || DEFAULT_SIMULATION;
   const evaluationModel = process.env.MODEL_EVALUATION?.trim() || DEFAULT_EVALUATION;
 

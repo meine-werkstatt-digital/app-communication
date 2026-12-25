@@ -1,6 +1,7 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { openMissions, sessionIdsWithOwnTurn, startSession } from "@/lib/actions";
+import { progressFromEvaluations } from "@/lib/progress";
 import { DEFAULT_WORLD, practised, suggestionFor } from "@/lib/radar";
 
 export const dynamic = "force-dynamic";
@@ -29,14 +30,14 @@ export default async function TrainPage({
   const world = WORLDS.some((w) => w.id === welt) ? (welt as string) : DEFAULT_WORLD;
 
   const database = db();
-  const [scenarios, skills, progress, recent, missions, spoken] = await Promise.all([
+  const [scenarios, skills, evaluations, recent, missions, spoken] = await Promise.all([
     database
       .select()
       .from(schema.scenarios)
       .where(eq(schema.scenarios.world, world))
       .orderBy(asc(schema.scenarios.difficulty), asc(schema.scenarios.id)),
     database.select().from(schema.skills),
-    database.select().from(schema.skillProgress),
+    database.select().from(schema.evaluations),
     database
       .select()
       .from(schema.userSessions)
@@ -48,7 +49,7 @@ export default async function TrainPage({
   const suggestion = suggestionFor({
     world,
     scenarios,
-    progress,
+    progress: progressFromEvaluations(evaluations),
     openMissionSkillIds: missions.flatMap((m) => m.skillIds ?? []),
     sessions: practised(recent, spoken),
   });

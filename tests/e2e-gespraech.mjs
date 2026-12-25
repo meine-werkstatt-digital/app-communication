@@ -1,7 +1,7 @@
 /**
  * Der Gespraechsweg von Anfang bis Feedback, im echten Browser.
  *
- *   AI_PROVIDER=fake npm start &
+ *   npm start            (in .dev.vars: AI_PROVIDER=fake)
  *   npm run e2e:gespraech
  *
  * Dieser Weg war bisher als einziger nicht getestet, weil er einen API-Key
@@ -19,10 +19,10 @@
  * nicht. Das bleibt npm run smoke.
  */
 import { chromium } from "playwright";
-import postgres from "postgres";
+import { datenbank } from "./datenbank.mjs";
 import { pruefeAufHandy } from "./mobil.mjs";
 
-const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3100";
+const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const EXECUTABLE = process.env.PLAYWRIGHT_CHROMIUM ?? undefined;
 /** Ordner für Handy-Bildschirmfotos, nur zum Ansehen. */
 const BILDER = process.env.E2E_SCREENSHOTS;
@@ -95,27 +95,29 @@ await step("Nur geöffnet zählt nicht als geübt", async () => {
 });
 
 await step("Während der Auswertung nimmt das Gespräch nichts an", async () => {
-  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const sql = datenbank();
   const id = sessionUrl.split("/train/")[1];
   try {
-    await sql`insert into evaluation_jobs (id, session_id, status) values ('job_e2e', ${id}, 'running')`;
+    sql.run("insert into evaluation_jobs (id, session_id, status, started_at) values ('job_e2e', ?, 'running', ?)", id, Date.now());
     const res = await page.request.post(`${BASE}/api/sessions/${id}/turn`, { data: { message: "Hallo" } });
     if (res.status() !== 409) throw new Error(`Erwartet 409, bekommen ${res.status()}`);
   } finally {
-    await sql`delete from evaluation_jobs where id = 'job_e2e'`;
-    await sql.end();
+    sql.run("delete from evaluation_jobs where id = 'job_e2e'");
+    sql.close();
   }
 });
 
 await step("Neu geladen, während die Figur antwortet: warten statt doppelt schreiben", async () => {
-  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const sql = datenbank();
   const id = sessionUrl.split("/train/")[1];
-  const zug = (index, wer, text) => sql`
-    insert into session_turns (id, session_id, turn_index, speaker, content, created_at)
-    values (${`trn_e2e_${index}`}, ${id}, ${index}, ${wer}, ${text}, timezone('utc', now()))`;
+  const zug = (index, wer, text) =>
+    sql.run(
+      "insert into session_turns (id, session_id, turn_index, speaker, content, created_at) values (?, ?, ?, ?, ?, ?)",
+      `trn_e2e_${index}`, id, index, wer, text, Date.now(),
+    );
   const andere = await browser.newPage();
   try {
-    await zug(0, "user", "Sind Sie öfter hier?");
+    zug(0, "user", "Sind Sie öfter hier?");
     await andere.goto(sessionUrl);
     await andere.getByText("Figur antwortet").waitFor();
     if (await andere.locator("#beitrag").isEnabled()) throw new Error("Feld ist offen");
@@ -125,18 +127,18 @@ await step("Neu geladen, während die Figur antwortet: warten statt doppelt schr
     });
     if (res.status() !== 423) throw new Error(`Erwartet 423, bekommen ${res.status()}`);
 
-    await zug(1, "persona", "Zum ersten Mal.");
+    zug(1, "persona", "Zum ersten Mal.");
     await andere.getByText("Zum ersten Mal.").waitFor({ timeout: 8000 });
     await andere.locator("#beitrag:enabled").waitFor();
   } finally {
-    await sql`delete from session_turns where id like 'trn_e2e_%'`;
-    await sql.end();
+    sql.run("delete from session_turns where id like 'trn_e2e_%'");
+    sql.close();
     await andere.close();
   }
 });
 
 await step("Gelöscht bleibt gelöscht, auch wenn noch eine Antwort läuft", async () => {
-  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const sql = datenbank();
   const andere = await browser.newPage();
   try {
     await andere.goto(`${BASE}/train`, { waitUntil: "networkidle" });
@@ -149,31 +151,34 @@ await step("Gelöscht bleibt gelöscht, auch wenn noch eine Antwort läuft", asy
     });
     const strom = res.body.getReader();
     await strom.read();
-    await sql.begin(async (tx) => {
-      await tx`select 1 from user_sessions where id = ${id} for update`;
-      await tx`delete from session_turns where session_id = ${id}`;
-      await tx`delete from user_sessions where id = ${id}`;
-    });
+    sql.run("delete from session_turns where session_id = ?", id);
+    sql.run("delete from user_sessions where id = ?", id);
     while (!(await strom.read()).done);
-    const [{ n }] = await sql`select count(*)::int n from session_turns where session_id = ${id}`;
+    const [{ n }] = sql.all("select count(*) n from session_turns where session_id = ?", id);
     if (n !== 0) throw new Error("Antwort wurde nach dem Löschen gespeichert");
   } finally {
-    await sql.end();
+    sql.close();
     await andere.close();
   }
 });
 
 await step("Nach der Frist geht ein Gespräch ganz, nie halb", async () => {
-  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const sql = datenbank();
   const andere = await browser.newPage();
   try {
-    await sql`insert into user_sessions (id, scenario_id, persona_id, target_skill_ids, started_at)
-      select 'ses_e2e_alt', id, persona_ids->>0, target_skills, now() - interval '95 days'
-      from scenarios where id = 'sc_kaffeeschlange'`;
+    const vor = (tage) => Date.now() - tage * 86400000;
+    sql.run(
+      `insert into user_sessions (id, scenario_id, persona_id, target_skill_ids, started_at)
+        select 'ses_e2e_alt', id, persona_ids->>0, target_skills, ?
+        from scenarios where id = 'sc_kaffeeschlange'`,
+      vor(95),
+    );
     for (const [index, wer, tage] of [[0, "user", 95], [1, "persona", 95], [2, "user", 1], [3, "persona", 1]]) {
-      await sql`insert into session_turns (id, session_id, turn_index, speaker, content, created_at)
-        values (${`trn_e2e_alt_${index}`}, 'ses_e2e_alt', ${index}, ${wer}, 'Ein Satz.',
-          now() - make_interval(days => ${tage}))`;
+      sql.run(
+        `insert into session_turns (id, session_id, turn_index, speaker, content, created_at)
+          values (?, 'ses_e2e_alt', ?, ?, 'Ein Satz.', ?)`,
+        `trn_e2e_alt_${index}`, index, wer, vor(tage),
+      );
     }
     await andere.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
     const knopf = andere.getByRole("button", { name: /Alte Gesprächsverläufe löschen/ });
@@ -193,9 +198,9 @@ await step("Nach der Frist geht ein Gespräch ganz, nie halb", async () => {
       throw new Error("Fortsetzen angeboten");
     }
   } finally {
-    await sql`delete from session_turns where session_id = 'ses_e2e_alt'`;
-    await sql`delete from user_sessions where id = 'ses_e2e_alt'`;
-    await sql.end();
+    sql.run("delete from session_turns where session_id = 'ses_e2e_alt'");
+    sql.run("delete from user_sessions where id = 'ses_e2e_alt'");
+    sql.close();
     await andere.close();
   }
 });
@@ -522,18 +527,22 @@ await step("Zu wenig Daten: das Radar behauptet kein Wachstum", async () => {
 await step("Radar zeigt Wachstum ohne Zahl und startet die Übung", async () => {
   // Der Fake bewertet immer gleich. Wachstum lässt sich deshalb nur mit direkt
   // eingetragenen Bewertungen prüfen. Das Löschen unten räumt sie mit ab.
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL fehlt für diesen Schritt");
-  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const sql = datenbank();
   try {
-    const [skill] = await sql`select id, name from skills order by id limit 1`;
+    const [skill] = sql.all("select id, name from skills order by id limit 1");
     for (const [i, score] of [3, 3, 8].entries()) {
       const id = `ses_radar_${i}`;
-      const at = new Date(Date.now() - (3 - i) * 86400000);
-      await sql`insert into user_sessions (id, scenario_id, persona_id, target_skill_ids, started_at, ended_at, ended_by)
-        select ${id}, scenario_id, persona_id, target_skill_ids, ${at}, ${at}, 'user'
-        from user_sessions where id = ${sessionUrl.split("/train/")[1]}`;
-      await sql`insert into evaluations (id, session_id, skill_id, observation, quote, next_step, source, confidence, score, created_at)
-        values (${`evl_radar_${i}`}, ${id}, ${skill.id}, 'Test', 'Test', 'Test', 'model_judgment', 'low', ${score}, ${new Date(Date.now() + i)})`;
+      const at = Date.now() - (3 - i) * 86400000;
+      sql.run(
+        `insert into user_sessions (id, scenario_id, persona_id, target_skill_ids, started_at, ended_at, ended_by)
+          select ?, scenario_id, persona_id, target_skill_ids, ?, ?, 'user' from user_sessions where id = ?`,
+        id, at, at, sessionUrl.split("/train/")[1],
+      );
+      sql.run(
+        `insert into evaluations (id, session_id, skill_id, observation, quote, next_step, source, confidence, score, created_at)
+          values (?, ?, ?, 'Test', 'Test', 'Test', 'model_judgment', 'low', ?, ?)`,
+        `evl_radar_${i}`, id, skill.id, score, Date.now() + i,
+      );
     }
 
     await handy(`${BASE}/`, "start-radar");
@@ -549,18 +558,25 @@ await step("Radar zeigt Wachstum ohne Zahl und startet die Übung", async () => 
     await page.locator(".radar-lever button").click();
     await page.waitForURL("**/train/ses_*", { timeout: 15000 });
   } finally {
-    await sql.end();
+    sql.close();
   }
 });
 
 await step("Alte Einträge bleiben erreichbar, gelöschter Wortlaut kostet keine Bewertung", async () => {
-  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const sql = datenbank();
   try {
     // Eine offene Einschätzung, die älter ist als 25 neuere Notizen.
-    await sql`insert into reflections (id, situation, person_role, read_interest_estimate, occurred_at)
-      values ('ref_e2e_alt', 'Alte offene Einschätzung', 'Rolle', 5, now() - interval '60 days')`;
-    await sql`insert into reflections (id, situation, person_role)
-      select 'ref_e2e_' || g, 'Notiz ' || g, 'Rolle' from generate_series(1, 25) g`;
+    sql.run(
+      `insert into reflections (id, situation, person_role, read_interest_estimate, occurred_at)
+        values ('ref_e2e_alt', 'Alte offene Einschätzung', 'Rolle', 5, ?)`,
+      Date.now() - 60 * 86400000,
+    );
+    for (let g = 1; g <= 25; g++) {
+      sql.run(
+        "insert into reflections (id, situation, person_role, occurred_at) values (?, ?, 'Rolle', ?)",
+        `ref_e2e_${g}`, `Notiz ${g}`, Date.now(),
+      );
+    }
     await page.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
     if (!(await page.getByText("Einschätzung nachtragen (1)").isVisible())) {
       throw new Error("Offene Einschätzung ist verschwunden");
@@ -574,7 +590,7 @@ await step("Alte Einträge bleiben erreichbar, gelöschter Wortlaut kostet keine
       throw new Error("Älteres Gespräch nicht erreichbar");
     }
 
-    await sql`delete from session_turns where session_id = ${id}`;
+    sql.run("delete from session_turns where session_id = ?", id);
     await page.goto(`${sessionUrl}/feedback`, { waitUntil: "networkidle" });
     if (!(await page.getByText("Der Wortlaut wurde nach der Aufbewahrungsfrist gelöscht").isVisible())) {
       throw new Error("Kein Hinweis auf den gelöschten Wortlaut");
@@ -584,12 +600,12 @@ await step("Alte Einträge bleiben erreichbar, gelöschter Wortlaut kostet keine
     }
     if (!(await page.locator(".quote").count())) throw new Error("Bewertung ist weg");
   } finally {
-    await sql.end();
+    sql.close();
   }
 });
 
 await step("Zwei Geräte gleichzeitig: ein Beitrag, eine Auswertung, kein Satz verloren", async () => {
-  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const sql = datenbank();
   const handy = await browser.newPage();
   const rechner = await browser.newPage();
   try {
@@ -614,17 +630,23 @@ await step("Zwei Geräte gleichzeitig: ein Beitrag, eine Auswertung, kein Satz v
     await rechner.getByRole("button", { name: "Senden" }).click();
     await rechner.locator(".bubble.persona").first().waitFor();
     await rechner.locator("#beitrag:enabled").waitFor();
-    const feld = await rechner.inputValue("#beitrag");
-    if (feld !== "Mein eigener Satz.") throw new Error(`Satz verloren, im Feld: "${feld}"`);
+    // Das Feld steht schon im HTML, den gemerkten Satz setzt erst React ein.
+    await rechner
+      .waitForFunction(() => document.querySelector("#beitrag")?.value === "Mein eigener Satz.", null, {
+        timeout: 5000,
+      })
+      .catch(() => {
+        throw new Error("Satz verloren");
+      });
     await rechner.getByRole("button", { name: "Senden" }).click();
     await rechner.locator(".bubble.persona").nth(1).waitFor();
     await rechner.locator("#beitrag:enabled").waitFor();
 
     await Promise.all([1, 2, 3].map(() => fetch(`${api}/evaluate`, { method: "POST" })));
-    const [{ n }] = await sql`select count(*)::int n from evaluation_jobs where session_id = ${id}`;
+    const [{ n }] = sql.all("select count(*) n from evaluation_jobs where session_id = ?", id);
     if (n !== 1) throw new Error(`${n} Auswertungen gestartet`);
   } finally {
-    await sql.end();
+    sql.close();
     await handy.close();
     await rechner.close();
   }
@@ -836,7 +858,7 @@ await step("Anmeldung läuft während der Auswertung ab: neu laden statt endlos 
 });
 
 await step("Mehrere Auswertungen gleichzeitig: jedes Gespräch zählt genau einmal", async () => {
-  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const sql = datenbank();
   try {
     const p = await browser.newPage();
     const ids = [];
@@ -860,28 +882,28 @@ await step("Mehrere Auswertungen gleichzeitig: jedes Gespräch zählt genau einm
     );
     await Promise.all(ids.map((id) => fetch(`${BASE}/api/sessions/${id}/evaluate`, { method: "POST" })));
     for (let i = 0; i < 40; i++) {
-      const [{ n }] = await sql`select count(*)::int n from evaluation_jobs where status = 'running'`;
+      const [{ n }] = sql.all("select count(*) n from evaluation_jobs where status = 'running'");
       if (n === 0) break;
       await new Promise((r) => setTimeout(r, 250));
     }
-    const soll = await sql`
-      select skill_id, count(distinct session_id)::int n from evaluations where score is not null group by 1 order by 1`;
-    const ist = await sql`select skill_id, data_points n from skill_progress order by 1`;
+    const soll = sql
+      .all("select skill_id, count(distinct session_id) n from evaluations where score is not null group by 1")
+      .map((z) => `${z.skill_id}:${z.n}`)
+      .sort();
+    const daten = await (await page.request.get(`${BASE}/api/export`)).json();
+    const ist = daten.progress.map((f) => `${f.skillId}:${f.dataPoints}`).sort();
     if (!soll.length || JSON.stringify(soll) !== JSON.stringify(ist)) {
       throw new Error(`Soll ${JSON.stringify(soll)}, ist ${JSON.stringify(ist)}`);
     }
   } finally {
-    await sql.end();
+    sql.close();
   }
 });
 
 await step("Datenbank lehnt ab: Text bleibt, kein verdeckter Zustand im Browser", async () => {
-  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const sql = datenbank();
   const p = await browser.newPage();
-  const aufraeumen = () =>
-    sql.unsafe(
-      "drop trigger if exists test_ablehnen on session_turns; drop function if exists test_ablehnen()",
-    );
+  const aufraeumen = () => sql.run("drop trigger if exists test_ablehnen");
   try {
     await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
     await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
@@ -889,46 +911,93 @@ await step("Datenbank lehnt ab: Text bleibt, kein verdeckter Zustand im Browser"
     await p.waitForLoadState("networkidle");
     const id = p.url().split("/train/")[1];
     // Nur die Antwort der Figur in genau diesem Gespräch wird abgelehnt.
-    await aufraeumen();
-    await sql.unsafe(`
-      create function test_ablehnen() returns trigger language plpgsql as $$ begin
-        if new.session_id = '${id}' and new.speaker = 'persona' then raise exception 'Test'; end if;
-        return new;
-      end $$;
-      create trigger test_ablehnen before insert on session_turns
-        for each row execute function test_ablehnen()`);
+    aufraeumen();
+    sql.run(`create trigger test_ablehnen before insert on session_turns
+      when new.session_id = '${id}' and new.speaker = 'persona'
+      begin select raise(abort, 'Test'); end`);
     await p.fill("#beitrag", "Guten Tag.");
     await p.getByRole("button", { name: "Senden" }).click();
     await p.getByText("Die Datenbank hat nicht mitgespielt").waitFor({ timeout: 10000 });
     if (/Failed query|params|patience/.test(await p.content())) throw new Error("Interna im Browser");
     if ((await p.inputValue("#beitrag")) !== "Guten Tag.") throw new Error("Text verloren");
 
-    await aufraeumen();
+    aufraeumen();
     await p.getByRole("button", { name: "Senden" }).click();
     await p.locator(".bubble.persona").waitFor({ timeout: 10000 });
   } finally {
-    await aufraeumen();
-    await sql.end();
+    aufraeumen();
+    sql.close();
     await p.close();
   }
 });
 
 await step("Nach einer Störung lädt „Noch einmal versuchen“ die Seite wirklich neu", async () => {
-  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const sql = datenbank();
   const p = await browser.newPage();
   try {
-    await sql`alter table missions rename to missions_gestoert`;
+    sql.run("alter table missions rename to missions_gestoert");
     try {
       await p.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
       await p.getByText("Das hat nicht geklappt").waitFor({ timeout: 10000 });
     } finally {
-      await sql`alter table missions_gestoert rename to missions`;
+      sql.run("alter table missions_gestoert rename to missions");
     }
     await p.getByRole("button", { name: "Noch einmal versuchen" }).click();
     await p.getByRole("heading", { name: "Neue Mission" }).waitFor({ timeout: 10000 });
   } finally {
-    await sql.end();
+    sql.close();
     await p.close();
+  }
+});
+
+await step("Mehr als 100 Gespräche: Export, Fristlauf und Löschen gehen weiter", async () => {
+  // D1 nimmt höchstens 100 Werte je Abfrage an. Eine Liste von Kennungen
+  // scheiterte erst nach Monaten, und zwar beim Export und beim Löschen.
+  const sql = datenbank();
+  try {
+    const alt = Date.now() - 120 * 86400000;
+    sql.run("begin");
+    for (let i = 0; i < 130; i++) {
+      const id = `ses_viele_${i}`;
+      sql.run(
+        `insert into user_sessions (id, scenario_id, persona_id, target_skill_ids, started_at)
+          select ?, scenario_id, persona_id, target_skill_ids, ? from user_sessions where id = ?`,
+        id, alt, sessionUrl.split("/train/")[1],
+      );
+      sql.run(
+        `insert into session_turns (id, session_id, turn_index, speaker, content, created_at)
+          values (?, ?, 0, 'user', 'Ein Satz.', ?)`,
+        `trn_viele_${i}`, id, alt,
+      );
+      sql.run(
+        `insert into missions (id, "trigger", location, action, created_at) values (?, 'Wenn', 'Ort', 'Tun', ?)`,
+        `mis_viele_${i}`, alt,
+      );
+      sql.run("insert into mission_calibrations (id, mission_id) values (?, ?)", `cal_viele_${i}`, `mis_viele_${i}`);
+    }
+    sql.run("commit");
+
+    const daten = await (await page.request.get(`${BASE}/api/export`)).json();
+    const viele = (liste) => liste.filter((z) => z.id.includes("_viele_")).length;
+    for (const key of ["sessions", "turns", "missions", "calibrations"]) {
+      if (viele(daten[key]) !== 130) throw new Error(`Export ${key}: ${viele(daten[key])}`);
+    }
+    for (const seite of ["/", "/train", "/daten"]) {
+      const res = await page.request.get(BASE + seite);
+      if (!res.ok()) throw new Error(`${seite}: ${res.status()}`);
+    }
+
+    // Derselbe Lauf, den der Zeitplan bei Cloudflare täglich auslöst.
+    const lauf = await page.request.get(`${BASE}/cdn-cgi/handler/scheduled`);
+    if (!lauf.ok()) throw new Error(`Zeitplan: ${lauf.status()}`);
+    const [{ n }] = sql.all("select count(*) n from session_turns where id like 'trn_viele_%'");
+    if (n !== 0) throw new Error(`${n} abgelaufene Beiträge sind noch da`);
+    const [{ zu }] = sql.all(
+      "select count(*) zu from user_sessions where id like 'ses_viele_%' and ended_by = 'timeout'",
+    );
+    if (zu !== 130) throw new Error(`Nur ${zu} Gespräche geschlossen`);
+  } finally {
+    sql.close();
   }
 });
 
@@ -941,7 +1010,7 @@ await step("Raeumt die eigenen Testdaten wieder ab", async () => {
   await page.waitForTimeout(1500);
 
   const daten = await (await page.request.get(`${BASE}/api/export`)).json();
-  for (const key of ["sessions", "turns", "evaluations", "progress"]) {
+  for (const key of ["sessions", "turns", "evaluations", "evaluationJobs", "missions", "calibrations", "reflections", "progress"]) {
     if (daten[key].length !== 0) throw new Error(`${key} nicht geleert: ${daten[key].length}`);
   }
 });

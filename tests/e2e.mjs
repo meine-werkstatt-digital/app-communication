@@ -1,7 +1,7 @@
 /**
  * Durchlauf durch die Kernwege im echten Browser.
  *
- *   npm run build && npm start &      (mit gesetzter DATABASE_URL)
+ *   npm run build && npm start      (in .dev.vars kein API-Key)
  *   npm run e2e
  *
  * Prüft die Wege, die ohne API-Key funktionieren: Missionen, Kalibrierung,
@@ -15,7 +15,7 @@ import { pruefeAufHandy } from "./mobil.mjs";
 const inTagen = (n) =>
   new Date(Date.now() + n * 86400000).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 
-const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3100";
+const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const EXECUTABLE = process.env.PLAYWRIGHT_CHROMIUM ?? undefined;
 /** Ordner für Handy-Bildschirmfotos, nur zum Ansehen. */
 const BILDER = process.env.E2E_SCREENSHOTS;

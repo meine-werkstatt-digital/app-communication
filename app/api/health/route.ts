@@ -1,7 +1,5 @@
-import { sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { hasApiKey, isFake, keyName, provider } from "@/engine/providers";
-import { profileFor, redact } from "@/lib/connection";
 
 export const dynamic = "force-dynamic";
 
@@ -18,69 +16,43 @@ function ursache(error: unknown): string {
  * arbeiten, sagt dieser Endpunkt in einem Aufruf, was steht und was fehlt.
  *
  * Liegt hinter dem Zugangscode, weil er die Konfiguration beschreibt.
- * Zugangsdaten stehen nirgends drin, die Datenbank-URL wird gekürzt.
+ * Zugangsdaten stehen nirgends drin.
  */
 export async function GET() {
   const checks: Record<string, unknown> = {};
   let ok = true;
 
-  // Datenbank
-  const url = process.env.DATABASE_URL;
-  if (!url) {
+  // Datenbank und Wissensbasis. Gezählt wird beides mit derselben Abfrage.
+  try {
+    const started = Date.now();
+    const database = db();
+    const [worlds, skills, personas, warmups] = await Promise.all([
+      database.select({ world: schema.scenarios.world }).from(schema.scenarios),
+      database.$count(schema.skills),
+      database.$count(schema.personas),
+      database.$count(schema.warmups),
+    ]);
+    checks.datenbank = { ok: true, art: "Cloudflare D1", antwortzeitMs: Date.now() - started };
+    const seeded = worlds.length > 0 && skills > 0;
+    if (!seeded) ok = false;
+    checks.wissensbasis = {
+      ok: seeded,
+      szenarien: worlds.length,
+      welten: [...new Set(worlds.map((s) => s.world))].sort(),
+      skills,
+      personas,
+      aufwaermuebungen: warmups,
+      ...(seeded ? {} : { problem: "Leer. Einmal npm run deploy ausführen, lokal npm run seed." }),
+    };
+  } catch (error) {
     ok = false;
-    checks.datenbank = { ok: false, problem: "DATABASE_URL ist nicht gesetzt" };
-  } else {
-    const profile = profileFor(url);
-    try {
-      const database = db();
-      const started = Date.now();
-      await database.execute(sql`select 1`);
-      checks.datenbank = {
-        ok: true,
-        ziel: redact(url),
-        art: profile.kind,
-        preparedStatements: profile.prepare,
-        antwortzeitMs: Date.now() - started,
-      };
-    } catch (error) {
-      ok = false;
-      checks.datenbank = {
-        ok: false,
-        ziel: redact(url),
-        art: profile.kind,
-        problem: ursache(error),
-      };
-    }
-  }
-
-  // Wissensbasis
-  if (checks.datenbank && (checks.datenbank as { ok: boolean }).ok) {
-    try {
-      const database = db();
-      const [scenarios, skills, personas, warmups] = await Promise.all([
-        database.select().from(schema.scenarios),
-        database.select().from(schema.skills),
-        database.select().from(schema.personas),
-        database.select().from(schema.warmups),
-      ]);
-      const seeded = scenarios.length > 0 && skills.length > 0;
-      if (!seeded) ok = false;
-      checks.wissensbasis = {
-        ok: seeded,
-        szenarien: scenarios.length,
-        welten: [...new Set(scenarios.map((s) => s.world))].sort(),
-        skills: skills.length,
-        personas: personas.length,
-        aufwaermuebungen: warmups.length,
-        ...(seeded ? {} : { problem: "Leer. Einmal npm run seed ausführen." }),
-      };
-    } catch (error) {
-      ok = false;
-      checks.wissensbasis = {
-        ok: false,
-        problem: `Tabellen fehlen. Einmal npm run seed ausführen. (${(error as Error).message})`,
-      };
-    }
+    const problem = ursache(error);
+    checks.datenbank = {
+      ok: false,
+      problem: /no such table/.test(problem)
+        ? "Tabellen fehlen. Einmal npm run deploy ausführen, lokal npm run seed."
+        : problem,
+    };
   }
 
   // AI-Zugang. Ohne ihn läuft die App, nur ohne Simulation und Feedback.
@@ -125,7 +97,7 @@ export async function GET() {
   // Zugangsschutz
   checks.zugangsschutz = process.env.APP_ACCESS_CODE
     ? { ok: true }
-    : { ok: false, problem: "APP_ACCESS_CODE ist leer, die App ist öffentlich erreichbar." };
+    : { ok: false, problem: "APP_ACCESS_CODE ist leer, OHNE_ZUGANGSCODE öffnet die App für alle." };
   if (!process.env.APP_ACCESS_CODE) ok = false;
 
   return Response.json(

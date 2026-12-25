@@ -1,7 +1,7 @@
 /**
  * Steuerzeichen, die beim Einfügen aus PDF oder Tabellen mitkommen können.
- * Man sieht sie nicht, und Postgres lehnt das Nullzeichen ab: der Eintrag ließe
- * sich nie speichern, ohne dass jemand sieht, warum (E63). Umbruch und
+ * Man sieht sie nicht, und eine Datenbank kann am Nullzeichen den Text abschneiden
+ * oder ablehnen, ohne dass jemand sieht, warum (E63). Umbruch und
  * Tabulator bleiben.
  */
 const STEUERZEICHEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;

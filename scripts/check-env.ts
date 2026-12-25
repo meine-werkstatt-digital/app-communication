@@ -1,16 +1,15 @@
 /**
- * Prüft die Konfiguration, bevor irgendetwas startet.
+ * Prüft die lokale Einrichtung, bevor irgendetwas startet.
  *
  *   npm run check
  *
- * Gedacht für die Übergabe: statt aus einem Stacktrace zu raten, sagt dieses
- * Skript in Klartext, was fehlt und was zu tun ist.
+ * Statt aus einem Stacktrace zu raten, sagt dieses Skript in Klartext, was
+ * fehlt und was zu tun ist. Für die laufende App bei Cloudflare beantwortet
+ * /api/health dieselben Fragen.
  */
-import { sql } from "drizzle-orm";
-import { closeDb, db, schema } from "../src/db";
 import { hasApiKey, isFake, keyName, provider } from "../src/engine/providers";
-import { profileFor, redact } from "../src/lib/connection";
 import { retentionDays } from "../src/lib/retention";
+import { DATABASE, read } from "./wrangler";
 
 type Result = { ok: boolean; label: string; detail: string };
 
@@ -18,46 +17,27 @@ const results: Result[] = [];
 const add = (ok: boolean, label: string, detail: string) =>
   results.push({ ok, label, detail });
 
-async function main() {
-  const url = process.env.DATABASE_URL;
-
-  if (!url) {
-    add(false, "DATABASE_URL", "fehlt. Verbindung aus Supabase kopieren, siehe HANDOVER.md");
-  } else {
-    const profile = profileFor(url);
-    add(true, "DATABASE_URL", `${redact(url)} (${profile.kind})`);
-
-    if (profile.kind === "transaction-pooler") {
-      add(
-        true,
-        "Pooler erkannt",
-        "Prepared Statements sind automatisch abgeschaltet. Für npm run seed bitte trotzdem die direkte Verbindung oder den Session-Pooler nehmen.",
-      );
-    }
-
-    try {
-      const database = db();
-      await database.execute(sql`select 1`);
-      add(true, "Verbindung", "steht");
-
-      try {
-        const scenarios = await database.select().from(schema.scenarios);
-        const worlds = [...new Set(scenarios.map((s) => s.world))].sort();
-        add(
-          scenarios.length > 0,
-          "Wissensbasis",
-          scenarios.length > 0
-            ? `${scenarios.length} Szenarien in ${worlds.length} Welten (${worlds.join(", ")})`
-            : "leer. Einmal npm run seed ausführen.",
-        );
-      } catch {
-        add(false, "Wissensbasis", "Tabellen fehlen. Einmal npm run seed ausführen.");
-      }
-    } catch (error) {
-      // Drizzle haengt die ganze Anfrage an. Fuer die Uebergabe reicht die erste Zeile.
-      add(false, "Verbindung", String((error as Error).message).split("\n")[0]);
-    }
+function pruefeDatenbank() {
+  try {
+    const [{ results: rows }] = read<Array<{ results: Array<{ world: string; n: number }> }>>([
+      "d1", "execute", DATABASE, "--local", "--json",
+      "--command", "select world, count(*) as n from scenarios group by world order by world",
+    ]);
+    const count = rows.reduce((sum, r) => sum + r.n, 0);
+    add(
+      count > 0,
+      "Wissensbasis",
+      count > 0
+        ? `${count} Szenarien in ${rows.length} Welten (${rows.map((r) => r.world).join(", ")})`
+        : "leer. Einmal npm run seed ausführen.",
+    );
+  } catch {
+    add(false, "Wissensbasis", "Tabellen fehlen. Einmal npm run seed ausführen.");
   }
+}
+
+async function main() {
+  pruefeDatenbank();
 
   const ai = provider();
   add(!isFake(), "AI_PROVIDER", isFake()
@@ -80,23 +60,18 @@ async function main() {
     add(models.ok, "Modelle", models.detail);
   }
 
+  const code = process.env.APP_ACCESS_CODE;
+  const offen = process.env.OHNE_ZUGANGSCODE === "1";
   add(
-    Boolean(process.env.APP_ACCESS_CODE),
+    Boolean(code) || offen,
     "APP_ACCESS_CODE",
-    process.env.APP_ACCESS_CODE
+    code
       ? "gesetzt"
-      : "leer. Die App wäre öffentlich erreichbar. Vor dem Deployment setzen.",
+      : offen
+        ? "leer, OHNE_ZUGANGSCODE=1 öffnet die App. Nur auf dem eigenen Rechner."
+        : "leer. Die App bleibt geschlossen, bis ein Code gesetzt ist.",
   );
-
-  // Kein Pflichtpunkt: ohne ihn laeuft die App, nur die Aufbewahrungsfrist
-  // bleibt ein Knopf statt eines Zeitplans (E43).
-  add(
-    true,
-    "CRON_SECRET",
-    process.env.CRON_SECRET
-      ? `gesetzt, Aufbewahrung nach ${retentionDays()} Tagen läuft automatisch`
-      : "nicht gesetzt. Die App läuft, aber alte Transkripte werden nur auf Knopfdruck gelöscht.",
-  );
+  add(true, "Aufbewahrung", `${retentionDays()} Tage, bei Cloudflare läuft das Löschen täglich`);
 
   const width = Math.max(...results.map((r) => r.label.length));
   console.log("");
@@ -109,15 +84,12 @@ async function main() {
   console.log(
     failed === 0
       ? "Alles gesetzt. npm run build && npm start"
-      : `${failed} ${failed === 1 ? "Punkt" : "Punkte"} offen. Details in HANDOVER.md.`,
+      : `${failed} ${failed === 1 ? "Punkt" : "Punkte"} offen. Vorlage ist .dev.vars.example.`,
   );
   process.exitCode = failed === 0 ? 0 : 1;
 }
 
-main()
-  .then(() => closeDb())
-  .catch(async (error) => {
-    console.error(error);
-    await closeDb().catch(() => {});
-    process.exitCode = 1;
-  });
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

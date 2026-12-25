@@ -1,10 +1,8 @@
+import { existsSync } from "node:fs";
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 const config: NextConfig = {
-  // Baut einen eigenstaendigen Server unter .next/standalone. Damit laeuft die
-  // App in einem schlanken Container, unabhaengig vom Hoster. Auf Vercel stoert
-  // die Einstellung nicht.
-  output: "standalone",
   // Grundschutz: nicht in fremde Seiten einbettbar, Adressen von Gesprächen
   // werden nicht an andere Seiten weitergegeben.
   async headers() {
@@ -19,7 +17,12 @@ const config: NextConfig = {
       },
     ];
   },
-  serverExternalPackages: ["postgres", "yaml"],
 };
+
+// Gibt `npm run dev` dieselbe lokale Datenbank und dieselben Werte wie `npm start`.
+if (process.env.NODE_ENV === "development") {
+  if (existsSync(".dev.vars")) process.loadEnvFile(".dev.vars");
+  void initOpenNextCloudflareForDev();
+}
 
 export default config;

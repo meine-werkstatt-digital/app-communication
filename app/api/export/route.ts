@@ -1,6 +1,7 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { USER } from "@/lib/access-control";
+import { progressFromEvaluations } from "@/lib/progress";
 import { tag } from "@/lib/zeit";
 
 /**
@@ -20,44 +21,41 @@ export async function GET() {
   // Nur die eigenen Zeilen. Bei einem Nutzer ist das dasselbe Ergebnis wie
   // vorher, aber der Export soll nicht die Stelle sein, an der die Trennung
   // fehlt, wenn es je einen zweiten Nutzer gibt (E41).
-  const [sessions, missions, reflections, progress, events] = await Promise.all([
-    database.select().from(schema.userSessions).where(eq(schema.userSessions.userId, USER)),
-    database.select().from(schema.missions).where(eq(schema.missions.userId, USER)),
-    database.select().from(schema.reflections).where(eq(schema.reflections.userId, USER)),
-    database.select().from(schema.skillProgress),
-    database.select().from(schema.events).where(eq(schema.events.userId, USER)),
-  ]);
+  // Unterabfragen statt Listen von Kennungen: D1 verträgt höchstens 100 Werte.
+  const eigeneGespraeche = database
+    .select({ id: schema.userSessions.id })
+    .from(schema.userSessions)
+    .where(eq(schema.userSessions.userId, USER));
+  const eigeneMissionen = database
+    .select({ id: schema.missions.id })
+    .from(schema.missions)
+    .where(eq(schema.missions.userId, USER));
 
-  const sessionIds = sessions.map((s) => s.id);
-  const missionIds = missions.map((m) => m.id);
-
-  const [turns, evaluations, calibrations, evaluationJobs] = await Promise.all([
-    sessionIds.length
-      ? database
-          .select()
-          .from(schema.sessionTurns)
-          .where(inArray(schema.sessionTurns.sessionId, sessionIds))
-          .orderBy(asc(schema.sessionTurns.sessionId), asc(schema.sessionTurns.turnIndex))
-      : Promise.resolve([]),
-    sessionIds.length
-      ? database
-          .select()
-          .from(schema.evaluations)
-          .where(inArray(schema.evaluations.sessionId, sessionIds))
-      : Promise.resolve([]),
-    missionIds.length
-      ? database
-          .select()
-          .from(schema.missionCalibrations)
-          .where(inArray(schema.missionCalibrations.missionId, missionIds))
-      : Promise.resolve([]),
-    sessionIds.length
-      ? database
-          .select()
-          .from(schema.evaluationJobs)
-          .where(inArray(schema.evaluationJobs.sessionId, sessionIds))
-      : Promise.resolve([]),
-  ]);
+  // Als batch, damit alles denselben Stand zeigt.
+  const [sessions, turns, evaluations, evaluationJobs, missions, calibrations, reflections, events] =
+    await database.batch([
+      database.select().from(schema.userSessions).where(eq(schema.userSessions.userId, USER)),
+      database
+        .select()
+        .from(schema.sessionTurns)
+        .where(inArray(schema.sessionTurns.sessionId, eigeneGespraeche))
+        .orderBy(asc(schema.sessionTurns.sessionId), asc(schema.sessionTurns.turnIndex)),
+      database
+        .select()
+        .from(schema.evaluations)
+        .where(inArray(schema.evaluations.sessionId, eigeneGespraeche)),
+      database
+        .select()
+        .from(schema.evaluationJobs)
+        .where(inArray(schema.evaluationJobs.sessionId, eigeneGespraeche)),
+      database.select().from(schema.missions).where(eq(schema.missions.userId, USER)),
+      database
+        .select()
+        .from(schema.missionCalibrations)
+        .where(inArray(schema.missionCalibrations.missionId, eigeneMissionen)),
+      database.select().from(schema.reflections).where(eq(schema.reflections.userId, USER)),
+      database.select().from(schema.events).where(eq(schema.events.userId, USER)),
+    ]);
 
   const payload = {
     exportedAt: new Date().toISOString(),
@@ -70,7 +68,7 @@ export async function GET() {
     missions,
     calibrations,
     reflections,
-    progress,
+    progress: progressFromEvaluations(evaluations),
     events,
   };
 

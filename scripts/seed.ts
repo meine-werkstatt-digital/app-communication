@@ -1,29 +1,50 @@
 /**
- * Spielt die YAML-Wissensbasis in die Datenbank ein.
+ * Legt die Tabellen an und spielt die YAML-Wissensbasis ein.
  *
- *   npm run seed
+ *   npm run seed                lokale Datenbank
+ *   npm run seed -- --remote    Datenbank bei Cloudflare (macht npm run deploy)
  *
  * Idempotent: bestehende Eintraege werden überschrieben, Nutzerdaten bleiben
  * unangetastet.
  */
-import { migrate } from "drizzle-orm/postgres-js/migrator";
-import { closeDb, db, schema } from "../src/db";
-import { loadKnowledge } from "../src/knowledge/load";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { getTableColumns, getTableName } from "drizzle-orm";
+import type { SQLiteTable } from "drizzle-orm/sqlite-core";
+import * as schema from "../src/db/schema";
 import type { PersonaState } from "../src/db/schema";
+import { loadKnowledge } from "../src/knowledge/load";
+import { DATABASE, run } from "./wrangler";
 
-async function main() {
-  const database = db();
-  // Der Migrator führt Buch darüber, was schon angewandt wurde. Ein zweiter
-  // Lauf ist damit ein No-op statt eines Fehlers.
-  await migrate(database, { migrationsFolder: "drizzle" });
+const quote = (value: unknown): string =>
+  value === null || value === undefined
+    ? "NULL"
+    : typeof value === "number"
+      ? String(value)
+      : `'${String(value).replaceAll("'", "''")}'`;
 
+/** Tabelle leeren und neu füllen, eine Anweisung je Zeile. */
+function rows<T extends SQLiteTable>(table: T, values: Array<T["$inferInsert"]>): string[] {
+  const name = getTableName(table);
+  const columns = Object.entries(getTableColumns(table));
+  return [
+    `DELETE FROM ${name};`,
+    ...values.map((row) => {
+      const cells = columns.map(([key, column]) => {
+        const value = (row as Record<string, unknown>)[key];
+        return quote(value === null || value === undefined ? null : column.mapToDriverValue(value));
+      });
+      return `INSERT INTO ${name} (${columns.map(([, c]) => c.name).join(", ")}) VALUES (${cells.join(", ")});`;
+    }),
+  ];
+}
+
+function main() {
+  const target = process.argv.includes("--remote") ? "--remote" : "--local";
   const k = loadKnowledge();
-
-  // Alles oder nichts: bricht der Lauf ab, bleibt die alte Wissensbasis stehen,
-  // und eine laufende App sieht nie leere Tabellen.
-  await database.transaction(async (tx) => {
-    await tx.delete(schema.sources);
-    await tx.insert(schema.sources).values(
+  const statements = [
+    ...rows(schema.sources, 
       k.sources.map((s) => ({
         id: s.id,
         title: s.title,
@@ -36,10 +57,9 @@ async function main() {
         url: s.url ?? null,
         notes: s.notes ?? null,
       })),
-    );
+    ),
 
-    await tx.delete(schema.principles);
-    await tx.insert(schema.principles).values(
+    ...rows(schema.principles, 
       k.principles.map((p) => ({
         id: p.id,
         statement: p.statement,
@@ -50,10 +70,9 @@ async function main() {
         counterStatement: p.counter_statement ?? null,
         note: p.note ?? null,
       })),
-    );
+    ),
 
-    await tx.delete(schema.skills);
-    await tx.insert(schema.skills).values(
+    ...rows(schema.skills, 
       k.skills.map((s) => ({
         id: s.id,
         name: s.name,
@@ -71,10 +90,9 @@ async function main() {
         negativeIndicators: s.negative_indicators ?? [],
         note: s.note ?? null,
       })),
-    );
+    ),
 
-    await tx.delete(schema.personas);
-    await tx.insert(schema.personas).values(
+    ...rows(schema.personas, 
       k.personas.map((p) => ({
         id: p.id,
         name: p.name,
@@ -89,10 +107,9 @@ async function main() {
         assumptionNote: p.assumption_note ?? null,
         trainingNote: p.training_note ?? null,
       })),
-    );
+    ),
 
-    await tx.delete(schema.scenarios);
-    await tx.insert(schema.scenarios).values(
+    ...rows(schema.scenarios, 
       k.scenarios.map((s) => ({
         id: s.id,
         world: s.world,
@@ -106,10 +123,9 @@ async function main() {
         difficulty: s.difficulty,
         trainingNote: s.training_note ?? null,
       })),
-    );
+    ),
 
-    await tx.delete(schema.evaluationCriteria);
-    await tx.insert(schema.evaluationCriteria).values(
+    ...rows(schema.evaluationCriteria, 
       k.criteria.map((c) => ({
         id: c.id,
         skillId: c.skill_id,
@@ -121,10 +137,9 @@ async function main() {
         negativeExample: c.negative_example ?? null,
         note: c.note ?? null,
       })),
-    );
+    ),
 
-    await tx.delete(schema.missionTemplates);
-    await tx.insert(schema.missionTemplates).values(
+    ...rows(schema.missionTemplates, 
       k.missions.map((m) => ({
         id: m.id,
         level: m.level,
@@ -135,10 +150,9 @@ async function main() {
         predictionPrompts: m.prediction_prompts,
         note: m.note ?? null,
       })),
-    );
+    ),
 
-    await tx.delete(schema.warmups);
-    await tx.insert(schema.warmups).values(
+    ...rows(schema.warmups, 
       k.warmups.map((w) => ({
         id: w.id,
         title: w.title,
@@ -148,8 +162,21 @@ async function main() {
         instruction: w.instruction,
         why: w.why,
       })),
-    );
-  });
+    ),
+  ];
+
+  // wrangler führt Buch darüber, was schon angewandt wurde. Ein zweiter Lauf ist
+  // damit ein No-op statt eines Fehlers.
+  run(["d1", "migrations", "apply", DATABASE, target]);
+
+  const dir = mkdtempSync(join(tmpdir(), "wissensbasis-"));
+  try {
+    const file = join(dir, "wissensbasis.sql");
+    writeFileSync(file, statements.join("\n"));
+    run(["d1", "execute", DATABASE, target, "--file", file, "--yes"], { still: true });
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
 
   console.log(
     [
@@ -167,12 +194,4 @@ async function main() {
   );
 }
 
-// PGlite schreibt sein Datenverzeichnis erst beim Schließen vollständig aus.
-// Ohne dieses await bleibt eine beschaedigte Datenbank zurück.
-main()
-  .then(() => closeDb())
-  .catch(async (error) => {
-    console.error(error);
-    await closeDb().catch(() => {});
-    process.exitCode = 1;
-  });
+main();

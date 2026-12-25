@@ -33,21 +33,15 @@ export const NO_USAGE: Usage = { input: null, output: null };
 /**
  * Längste Wartezeit auf ein Modell. Ohne Grenze hinge das Gespräch, wenn der
  * Anbieter die Verbindung annimmt und dann schweigt (E64).
- *
- * Ein Zug bleibt unter der Laufzeit seiner Route (60 Sekunden).
  */
 export const TURN_TIMEOUT_MS = 50 * 1000;
 
 /**
  * Zeit für eine ganze Bewertung, die mögliche Nachfrage eingeschlossen.
- *
- * Auf Vercel endet die Funktion nach 60 Sekunden (maxDuration). Ohne kürzere
- * Grenze stirbt sie mitten im Aufruf, und die Seite erfährt es erst nach zehn
- * Minuten (E66). Anderswo gibt es diese Grenze nicht.
+ * Muss unter STALE_AFTER_MS bleiben, sonst startet jemand einen zweiten
+ * Auftrag, während der erste noch bezahlt wird (E66, E80).
  */
-export function evaluationTimeoutMs(env: Record<string, string | undefined> = process.env): number {
-  return env.VERCEL ? 50 * 1000 : 4 * 60 * 1000;
-}
+export const EVALUATION_TIMEOUT_MS = 2 * 60 * 1000;
 
 /** Das Modell hat die Antwort zurückgehalten oder nichts geliefert. */
 export class ModelRefusedError extends Error {
