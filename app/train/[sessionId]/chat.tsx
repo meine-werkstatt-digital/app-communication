@@ -13,6 +13,7 @@ import {
 
 import { MAX_MESSAGE_CHARS } from "@/lib/conversation-limits";
 import { readDraft, writeDraft } from "@/lib/entwurf";
+import { antwortzeit } from "@/lib/labels";
 
 type Turn = { turnIndex: number; speaker: string; content: string };
 
@@ -393,7 +394,7 @@ export function Chat({
           />
           <div className="row" style={{ alignItems: "center", marginTop: 8 }}>
             <span className={`timer ${seconds >= LATE_AFTER_SECONDS ? "late" : ""}`}>
-              {busy ? "Figur antwortet …" : `${seconds}s seit dem letzten Beitrag`}
+              {busy ? "Figur antwortet …" : `${antwortzeit(seconds)} seit dem letzten Beitrag`}
             </span>
             <span className="actions" style={{ flex: "0 1 auto" }}>
               {voice && (

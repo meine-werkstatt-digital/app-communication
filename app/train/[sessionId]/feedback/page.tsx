@@ -4,7 +4,7 @@ import { db, schema } from "@/db";
 import { computeMetrics } from "@/engine/metrics";
 import { analyseSpeech, describeSpeech } from "@/lib/speech";
 import { startReplay } from "@/lib/actions";
-import { anzahl, confidenceLabel, dezimal } from "@/lib/labels";
+import { antwortzeit, anzahl, confidenceLabel, dezimal } from "@/lib/labels";
 import { jobState, MIN_USER_TURNS } from "@/lib/evaluation-job";
 import { newAttempt, replayStage, showAlternative } from "@/lib/replay";
 import { ReplayStatus } from "../replay-status";
@@ -198,7 +198,7 @@ export default async function FeedbackPage({
               : `${metrics.followUp.followUpQuestions} von ${metrics.followUp.totalQuestions}`}
           </li>
           <li>
-            Boomerasking:{" "}
+            Boomerasking, also fragen und dann ohne Bezug zur Antwort von dir erzählen:{" "}
             {metrics.boomerasking.length === 0
               ? "nicht erkannt"
               : `${metrics.boomerasking.length} mal`}
@@ -245,7 +245,7 @@ export default async function FeedbackPage({
           <div className={`bubble ${t.speaker}`} key={t.id}>
             <span className="idx">
               [{t.turnIndex}]
-              {t.responseTimeMs ? ` · ${Math.round(t.responseTimeMs / 1000)}s` : ""}
+              {t.responseTimeMs ? ` · ${antwortzeit(Math.round(t.responseTimeMs / 1000))}` : ""}
               {t.modality === "voice" ? " · gesprochen" : ""}
             </span>
             <span className="sr-only">{t.speaker === "user" ? "Du: " : "Gegenüber: "}</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 /**
  * Lädt nach Zurück und Vor den Stand vom Server.
@@ -13,7 +13,9 @@ import { useEffect, useRef } from "react";
 export function FrischNachZurueck() {
   const pathname = usePathname();
   const current = useRef(pathname);
-  useEffect(() => {
+  // Noch im selben Schritt wie die neue Adresse. Ein gewöhnlicher Effekt liefe
+  // kurz danach, und ein sofortiges Zurück zeigte wieder die gemerkte Seite.
+  useLayoutEffect(() => {
     current.current = pathname;
   }, [pathname]);
   useEffect(() => {

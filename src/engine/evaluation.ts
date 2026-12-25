@@ -80,7 +80,8 @@ export function machineFindings(turns: Turn[]): string[] {
     out.push(
       `Boomerasking erkannt (${m.boomerasking.length} mal): ${m.boomerasking
         .map((b) => `auf die eigene Frage "${b.question}" folgte "${b.quote}"`)
-        .join("; ")}.`,
+        .join("; ")}. ` +
+        "Auch das ist Wortvergleich. Greift der Nutzer die Antwort sinngemäß auf, ist es kein Boomerasking.",
     );
   }
 

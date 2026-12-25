@@ -62,4 +62,10 @@ describe("describeSpeech", () => {
   it("nennt ein einzelnes Füllwort in der Einzahl", () => {
     expect(describeSpeech(analyseSpeech("Ähm, wie lange machen Sie das schon?", 5000))).toContain("1 Füllwort (");
   });
+
+  it("macht aus einer langen Pause kein Sprechtempo", () => {
+    const stats = analyseSpeech("Guten Tag, was machen Sie beruflich", 30 * 60_000);
+    expect(stats.wordsPerMinute).toBeNull();
+    expect(describeSpeech(stats)).toBeNull();
+  });
 });

@@ -13,7 +13,7 @@ function goTo(path: string): NextResponse {
 }
 
 export async function POST(request: Request) {
-  const form = await request.formData();
+  const form = await request.formData().catch(() => new FormData());
   // Handytastaturen hängen beim Vervollständigen gern ein Leerzeichen an.
   const code = String(form.get("code") ?? "").trim();
   const expected = process.env.APP_ACCESS_CODE;

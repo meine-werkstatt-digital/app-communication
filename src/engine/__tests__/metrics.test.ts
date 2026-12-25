@@ -9,8 +9,7 @@ import {
   referencesPrevious,
   selfDisclosureRate,
   talkShare,
-  type Turn,
-} from "../metrics";
+  type Turn, sentences } from "../metrics";
 
 const t = (speaker: "user" | "persona", content: string): Turn => ({ speaker, content });
 
@@ -236,5 +235,66 @@ describe("computeMetrics", () => {
     expect(m.userTurnCount).toBe(3);
     expect(m.selfDisclosureRate).toBe(0);
     expect(m.followUp.ratio).toBeLessThan(0.5);
+  });
+});
+
+describe("Reaktion oder Erzählung", () => {
+  const nach = (reply: string) =>
+    detectBoomerasking([
+      t("user", "Was machen Sie beruflich?"),
+      t("persona", "Dachdecker, dritte Generation."),
+      t("user", reply),
+    ]).length;
+
+  it("hält interessierte Reaktionen nicht für Boomerasking", () => {
+    for (const reply of [
+      "Das finde ich spannend. Wie sind Sie dazu gekommen?",
+      "Kann ich mir gut vorstellen. Und was ist das Schwierigste?",
+      "Erzählen Sie mir mehr darüber.",
+      "Können Sie mir das kurz erklären?",
+      "Das glaube ich Ihnen.",
+      "Da kenne ich mich nicht aus. Was heißt das?",
+      "Darf ich fragen, wie groß Sie sind?",
+      "Würde mich interessieren, wie das läuft.",
+      "Freut mich, das zu hören.",
+      "Wie finden wir da zusammen?",
+    ]) {
+      expect(nach(reply), reply).toBe(0);
+      expect(selfDisclosureRate([t("user", reply)]), reply).toBe(0);
+    }
+  });
+
+  it("erkennt es weiter, wenn der Nutzer von sich erzählt", () => {
+    for (const reply of [
+      "Schön. Ich bin Unternehmer und wir bauen Software.",
+      "Das finde ich spannend, bei uns läuft das ganz anders.",
+      "Das kenne ich, mein Vater war auch Handwerker.",
+      "Interessant. Ich glaube, wir haben da was für den Betrieb.",
+    ]) {
+      expect(nach(reply), reply).toBe(1);
+      expect(selfDisclosureRate([t("user", reply)]), reply).toBe(1);
+    }
+  });
+
+  it("erkennt gesprochene Rückfragen ohne Fragezeichen", () => {
+    for (const q of ["Und Sie", "Und bei Ihnen", "Darf ich fragen, was Sie machen", "Wann eröffnen Sie die Halle"]) {
+      expect(questions(q), q).toHaveLength(1);
+    }
+    for (const q of ["Und Sie haben recht", "Was er sagt, stimmt."]) {
+      expect(questions(q), q).toHaveLength(0);
+    }
+  });
+
+  it("trennt nicht an Abkürzungen", () => {
+    expect(sentences("Wir haben z. B. ca. 5 Leute. Und Sie?")).toHaveLength(2);
+  });
+
+  it("hält eine leere Reaktion nicht für ein Aufgreifen", () => {
+    const turns = [
+      t("user", "Wie ist die Messe?"),
+      t("persona", "Ganz schön was los."),
+      t("user", "Schön. Bei mir war es ein Studium."),
+    ];
+    expect(detectBoomerasking(turns)).toHaveLength(1);
   });
 });

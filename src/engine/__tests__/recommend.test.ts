@@ -127,4 +127,18 @@ describe("recommend", () => {
     expect(r?.scenario.id).toBe("alt");
     expect(r?.reason).toContain("am längsten zurück");
   });
+
+  it("geht bei offener Mission alle passenden Szenarien durch, statt zu pendeln", () => {
+    const passend = SCENARIOS.filter((s) => s.targetSkills.includes("M2"));
+    const recentSessions: Array<{ scenarioId: string; targetSkillIds: string[]; startedAt: Date }> = [];
+    for (let i = 0; i < passend.length; i++) {
+      const r = recommend({ scenarios: SCENARIOS, progress: [], openMissionSkillIds: ["M2"], recentSessions });
+      recentSessions.unshift({
+        scenarioId: r!.scenario.id,
+        targetSkillIds: r!.scenario.targetSkills,
+        startedAt: new Date(2026, 1, i + 1),
+      });
+    }
+    expect(new Set(recentSessions.map((s) => s.scenarioId)).size).toBe(passend.length);
+  });
 });

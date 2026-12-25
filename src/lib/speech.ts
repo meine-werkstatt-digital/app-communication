@@ -39,6 +39,12 @@ export type SpeechStats = {
 /** Kürzeste Dauer, ab der ein Sprechtempo aussagekräftig ist. */
 const MIN_SECONDS_FOR_RATE = 3;
 
+/**
+ * Darunter besteht die Zeit fast nur aus Pause, etwa weil das Handy zwischendurch
+ * weglag. "0 Wörter pro Minute" sagt nichts über das Sprechen.
+ */
+const MIN_WORDS_PER_MINUTE = 20;
+
 export function analyseSpeech(text: string, durationMs: number | null): SpeechStats {
   const tokens = text
     .toLowerCase()
@@ -56,13 +62,11 @@ export function analyseSpeech(text: string, durationMs: number | null): SpeechSt
   }
 
   const seconds = durationMs === null ? 0 : durationMs / 1000;
+  const rate = seconds >= MIN_SECONDS_FOR_RATE ? (tokens.length / seconds) * 60 : 0;
   return {
     words: tokens.length,
     seconds,
-    wordsPerMinute:
-      seconds >= MIN_SECONDS_FOR_RATE && tokens.length > 0
-        ? (tokens.length / seconds) * 60
-        : null,
+    wordsPerMinute: rate >= MIN_WORDS_PER_MINUTE ? rate : null,
     fillers,
     fillerRate: tokens.length === 0 ? null : fillers / tokens.length,
     fillersUsed: [...used].sort(),

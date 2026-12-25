@@ -1104,6 +1104,23 @@ und Xing werden wie E-Mail-Adressen abgelehnt (Regel 5).
 
 ---
 
+### E70: Eine interessierte Reaktion ist kein Boomerasking. **entschieden**
+"Das finde ich spannend. Wie sind Sie dazu gekommen?" enthält "ich" und
+wiederholt kein Wort der Antwort. Das reichte bisher als Boomerasking und ging
+als feststehende Tatsache an die Bewertung: gutes Zuhören wurde zum Fehler.
+Wendungen, die sich auf das Gegenüber richten, zählen jetzt nicht mehr als
+Erzählung über sich selbst. Reine Fragen auch nicht. Die Liste ist von Hand
+gesammelt und nicht vollständig, deshalb bekommt das Modell den Hinweis, dass es
+ein Wortvergleich ist.
+
+**Vorschlag bei offener Mission.** Bisher kam immer das leichteste passende
+Szenario außer dem letzten, also zwei im Wechsel. Jetzt kommt das, das am
+längsten zurückliegt, noch nie gespielte zuerst, bei Gleichstand das leichteste.
+
+**Sprechtempo** steht nicht mehr da, wenn die Zeit fast nur aus Pause besteht.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

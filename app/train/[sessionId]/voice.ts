@@ -86,10 +86,11 @@ export function listen(options: {
     for (let i = event.resultIndex; i < event.results.length; i++) {
       const result = event.results[i];
       const transcript = result[0]?.transcript ?? "";
-      if (result.isFinal) finalText += transcript;
-      else interim += transcript;
+      // Nicht jeder Browser liefert das Leerzeichen zwischen den Stücken mit.
+      if (result.isFinal) finalText += ` ${transcript}`;
+      else interim += ` ${transcript}`;
     }
-    options.onText((finalText + interim).trim(), interim === "");
+    options.onText((finalText + interim).replace(/\s+/g, " ").trim(), interim === "");
   };
 
   recognition.onerror = (event) => {

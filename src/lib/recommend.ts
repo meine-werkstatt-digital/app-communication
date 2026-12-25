@@ -6,7 +6,8 @@
  * (docs/06-trainingsmethodik.md, Abschnitt "Auswahl der nächsten Übung").
  *
  * Reihenfolge:
- *   1. Gibt es eine offene Mission? Dann hat deren Skill Vorrang.
+ *   1. Gibt es eine offene Mission? Dann hat deren Skill Vorrang, in dem
+ *      Szenario, das am längsten zurückliegt, noch nie gespielte zuerst.
  *   2. Faellt ein Skill wiederholt auf? Dann dieser, aber in einem anderen
  *      Szenario als zuletzt (Interleaving).
  *   3. Sonst: der Skill mit dem laengsten Abstand seit der letzten Übung
@@ -65,11 +66,20 @@ export function recommend(input: {
   const available = scenarios.filter((s) => s.id !== lastScenarioId);
   const pool = available.length > 0 ? available : scenarios;
 
+  // Neueste zuerst: der erste Treffer ist das letzte Mal.
+  const lastPlayed = (id: string) =>
+    recentSessions.find((s) => s.scenarioId === id)?.startedAt.getTime() ?? -Infinity;
+
   // 1. Offene Mission
   if (openMissionSkillIds.length > 0) {
-    const match = pickEasiest(pool, (s) =>
-      s.targetSkills.some((skill) => openMissionSkillIds.includes(skill)),
-    );
+    // Eine Mission ist oft tagelang offen. Ginge es nur nach der Stufe, kämen
+    // immer dieselben zwei Szenarien im Wechsel (E70).
+    const match = pool
+      .filter((s) => s.targetSkills.some((skill) => openMissionSkillIds.includes(skill)))
+      .sort((a, b) => {
+        const [playedA, playedB] = [lastPlayed(a.id), lastPlayed(b.id)];
+        return playedA === playedB ? a.difficulty - b.difficulty : playedA - playedB;
+      })[0];
     if (match) {
       return {
         scenario: match,
