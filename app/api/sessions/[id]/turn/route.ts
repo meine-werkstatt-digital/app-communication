@@ -2,10 +2,12 @@ import { and, eq, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { db, schema } from "@/db";
 import { zeileWenn } from "@/db/bedingt";
+import { nochmal } from "@/db/nochmal";
 import { hasApiKey, keyName } from "@/engine/providers";
 import { ownsSession } from "@/lib/access-control";
 import { checkMessage, decideTurn, remainingNotice, replyPending } from "@/lib/conversation-limits";
 import { latestJobIs, readSession, turnCountIs, userMessage } from "@/lib/evaluation-job";
+import { kontingentHinweis, zaehleAnfrage } from "@/lib/kontingent";
 import { runTurn } from "@/engine/simulation";
 import { id as newId } from "@/lib/id";
 import type { PersonaState } from "@/db/schema";
@@ -21,7 +23,18 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const { id: sessionId } = await params;
+  const { id } = await params;
+  try {
+    return await zug(request, id);
+  } catch (error) {
+    // Ohne das hier käme ein 500 ohne Text, und der Nutzer erführe nicht, woran
+    // es liegt. Während des Streams fängt `spielen` selbst.
+    console.error(`[zug] Session ${id} nicht angenommen:`, error);
+    return new Response(userMessage(error, "antwort"), { status: 503 });
+  }
+}
+
+async function zug(request: Request, sessionId: string): Promise<Response> {
 
   // Erst Eigentuemerschaft, dann Konfiguration. Sonst verraet die Fehlermeldung
   // einem Fremden mehr ueber die Installation als noetig.
@@ -64,6 +77,9 @@ export async function POST(
   ]);
   if (!scenario || !persona) return new Response("Szenario oder Persona fehlt", { status: 500 });
 
+  const schluss = await kontingentHinweis();
+  if (schluss) return new Response(schluss, { status: 429 });
+
   const annehmen = async () => {
     const { session: current, turns, lastJob, job } = await readSession(sessionId);
     if (!current) return new Response("Session unbekannt", { status: 404 });
@@ -92,27 +108,33 @@ export async function POST(
     }
 
     const userTurnId = newId("trn");
-    const created = await database
-      .insert(schema.sessionTurns)
-      .select(
-        zeileWenn(
-          schema.sessionTurns,
-          {
-            id: userTurnId,
-            sessionId,
-            turnIndex: turns.length,
-            speaker: "user",
-            content: message,
-            modality: body?.modality === "voice" ? "voice" : "text",
-            responseTimeMs,
-          },
-          sql`${turnCountIs(sessionId, turns.length)}
-            and ${latestJobIs(sessionId, lastJob?.id ?? null)}
-            and exists (select 1 from ${schema.userSessions}
-              where ${schema.userSessions.id} = ${sessionId} and ${schema.userSessions.endedAt} is null)`,
-        ),
-      )
-      .returning({ id: schema.sessionTurns.id });
+    const [created] = await database.batch([
+      database
+        .insert(schema.sessionTurns)
+        .select(
+          zeileWenn(
+            schema.sessionTurns,
+            {
+              id: userTurnId,
+              sessionId,
+              turnIndex: turns.length,
+              speaker: "user",
+              content: message,
+              modality: body?.modality === "voice" ? "voice" : "text",
+              responseTimeMs,
+            },
+            sql`${turnCountIs(sessionId, turns.length)}
+              and ${latestJobIs(sessionId, lastJob?.id ?? null)}
+              and exists (select 1 from ${schema.userSessions}
+                where ${schema.userSessions.id} = ${sessionId} and ${schema.userSessions.endedAt} is null)`,
+          ),
+        )
+        .returning({ id: schema.sessionTurns.id }),
+      zaehleAnfrage(
+        database,
+        sql`exists (select 1 from ${schema.sessionTurns} where ${schema.sessionTurns.id} = ${userTurnId})`,
+      ),
+    ]);
     return created.length ? { turns, gate, userTurnId } : null;
   };
 
@@ -178,25 +200,30 @@ export async function POST(
       // nichts mehr und darf nicht wieder auftauchen (E59).
       const beitragSteht = sql`exists (select 1 from ${schema.sessionTurns}
         where ${schema.sessionTurns.id} = ${userTurnId})`;
-      await database.batch([
+      const replyId = newId("trn");
+      await nochmal(() => database.batch([
         // Eine leere Antwort waere ein Zug ohne Inhalt: er wuerde das Transkript
         // verfaelschen und die Kennzahlen mitzaehlen. Lieber gar keinen Zug.
-        database.insert(schema.sessionTurns).select(
-          zeileWenn(
-            schema.sessionTurns,
-            {
-              id: newId("trn"),
-              sessionId,
-              turnIndex: nextIndex + 1,
-              speaker: "persona",
-              content: result.reply,
-              personaState: result.state,
-              inputTokens: result.usage.input,
-              outputTokens: result.usage.output,
-            },
-            sql`${beitragSteht} and ${result.reply.trim().length > 0 ? 1 : 0} = 1`,
-          ),
-        ),
+        database
+          .insert(schema.sessionTurns)
+          .select(
+            zeileWenn(
+              schema.sessionTurns,
+              {
+                id: replyId,
+                sessionId,
+                turnIndex: nextIndex + 1,
+                speaker: "persona",
+                content: result.reply,
+                personaState: result.state,
+                inputTokens: result.usage.input,
+                outputTokens: result.usage.output,
+              },
+              sql`${beitragSteht} and ${result.reply.trim().length > 0 ? 1 : 0} = 1`,
+            ),
+          )
+          // Beim zweiten Versuch steht sie vielleicht schon da.
+          .onConflictDoNothing({ target: schema.sessionTurns.id }),
         ...(endedBy
           ? [
               database
@@ -205,7 +232,7 @@ export async function POST(
                 .where(and(eq(schema.userSessions.id, sessionId), beitragSteht)),
             ]
           : []),
-      ]);
+      ]));
       saved = true;
 
       if (process.env.LOG_TOKENS) {

@@ -8,6 +8,13 @@
       "when": 1798178155482,
       "tag": "0000_anfang",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798207777546,
+      "tag": "0001_ki-anfragen",
+      "breakpoints": true
     }
   ]
 }

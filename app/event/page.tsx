@@ -4,6 +4,7 @@ import { startSession, upcomingEvents } from "@/lib/actions";
 import { daysUntil, describeTiming, planEvent, type EventType } from "@/lib/eventprep";
 import { datum } from "@/lib/zeit";
 import { CreateEventForm, DeleteEventForm } from "./forms";
+import { StartKnopf } from "../start-knopf";
 
 export const dynamic = "force-dynamic";
 
@@ -124,13 +125,12 @@ export default async function EventPage() {
             </p>
             <form action={startSession}>
               <input type="hidden" name="scenarioId" value={full.id} />
-              <button
+              <StartKnopf
                 className={index === 0 ? undefined : "secondary"}
-                type="submit"
-                aria-label={`Starten: ${full.title}`}
+                label={`Starten: ${full.title}`}
               >
                 Starten
-              </button>
+              </StartKnopf>
             </form>
           </div>
         );

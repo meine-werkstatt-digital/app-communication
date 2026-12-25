@@ -46,7 +46,7 @@ function datenbank() {
 function geheimnisse() {
   const names = read<Array<{ name: string }>>(["secret", "list"]).map((s) => s.name);
   if (!names.includes("APP_ACCESS_CODE")) {
-    console.log("Die App bleibt geschlossen, bis sie einen Zugangscode hat. Mindestens 16 Zeichen.");
+    console.log("Die App bleibt geschlossen, bis sie einen Zugangscode hat. Kürzer als 16 Zeichen nimmt sie nicht an.");
     run(["secret", "put", "APP_ACCESS_CODE"], { rueckfragen: true });
   }
   if (!names.some((n) => n === "GEMINI_API_KEY" || n === "ANTHROPIC_API_KEY")) {
@@ -78,6 +78,7 @@ function main() {
   schritt("5 von 5: Zugangscode und API-Key");
   geheimnisse();
   console.log("\nFertig. Die Adresse steht oben bei Schritt 4 und endet auf workers.dev.");
+  console.log("Was du jetzt einmal prüfen solltest, steht in HANDOVER.md unter \"Nach dem ersten Mal\".");
 }
 
 try {

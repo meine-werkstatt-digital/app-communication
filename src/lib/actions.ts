@@ -141,17 +141,24 @@ export async function createReflection(formData: FormData) {
   if (!situation || !personRole) throw new Error("Situation und Rolle sind Pflicht.");
   checkFields(formData, OHNE_NAMEN.reflexion);
 
-  await database.insert(schema.reflections).values({
-    id: entryId("ref", formData),
-    userId: USER,
-    situation,
-    personRole,
-    whatWorked: klartext(formData.get("whatWorked")) || null,
-    whatWasHard: klartext(formData.get("whatWasHard")) || null,
-    outcome: klartext(formData.get("outcome")) || null,
-    ownFeeling: klartext(formData.get("ownFeeling")) || null,
-    readInterestEstimate: numberOrNull(formData.get("readInterestEstimate")),
-  }).onConflictDoNothing();
+  // Auch einzeln als batch: scheitert eine gewöhnliche Anweisung, schreibt Drizzle
+  // alle Werte in die Fehlermeldung, und die Notiz stünde im Serverlog (E83).
+  await database.batch([
+    database
+      .insert(schema.reflections)
+      .values({
+        id: entryId("ref", formData),
+        userId: USER,
+        situation,
+        personRole,
+        whatWorked: klartext(formData.get("whatWorked")) || null,
+        whatWasHard: klartext(formData.get("whatWasHard")) || null,
+        outcome: klartext(formData.get("outcome")) || null,
+        ownFeeling: klartext(formData.get("ownFeeling")) || null,
+        readInterestEstimate: numberOrNull(formData.get("readInterestEstimate")),
+      })
+      .onConflictDoNothing(),
+  ]);
   revalidatePath("/reflect");
 }
 
@@ -194,15 +201,21 @@ export async function createEvent(formData: FormData) {
   checkFields(formData, OHNE_NAMEN.veranstaltung);
 
   const database = db();
-  await database.insert(schema.events).values({
-    id: entryId("evt", formData),
-    userId: USER,
-    title,
-    type: String(formData.get("type") ?? "unternehmertag"),
-    eventDate,
-    goal: klartext(formData.get("goal")) || null,
-    audience: klartext(formData.get("audience")) || null,
-  }).onConflictDoNothing();
+  // Als batch, damit der Text bei einem Fehler nicht im Serverlog steht (E83).
+  await database.batch([
+    database
+      .insert(schema.events)
+      .values({
+        id: entryId("evt", formData),
+        userId: USER,
+        title,
+        type: String(formData.get("type") ?? "unternehmertag"),
+        eventDate,
+        goal: klartext(formData.get("goal")) || null,
+        audience: klartext(formData.get("audience")) || null,
+      })
+      .onConflictDoNothing(),
+  ]);
 
   revalidatePath("/event");
   revalidatePath("/");
@@ -352,6 +365,7 @@ export async function deleteAllUserData(formData: FormData) {
     database.delete(schema.userSessions).where(eq(schema.userSessions.userId, USER)),
     database.delete(schema.reflections).where(eq(schema.reflections.userId, USER)),
     database.delete(schema.events).where(eq(schema.events.userId, USER)),
+    database.delete(schema.kiAnfragen),
   ]);
 
   revalidatePath("/");

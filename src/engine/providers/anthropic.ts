@@ -4,6 +4,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import {
+  MODELS_TIMEOUT_MS,
   ModelRefusedError,
   TURN_TIMEOUT_MS,
   type Provider,
@@ -90,7 +91,10 @@ export function anthropicProvider(): Provider {
 
     async verifyModels() {
       try {
-        const models = await api().models.list();
+        const models = await api().models.list(
+          {},
+          { signal: AbortSignal.timeout(MODELS_TIMEOUT_MS) },
+        );
         const known = new Set(models.data.map((m) => m.id));
         const missing = [simulationModel, evaluationModel].filter((m) => !known.has(m));
         return missing.length === 0

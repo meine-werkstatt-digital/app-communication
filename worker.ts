@@ -1,16 +1,16 @@
 /**
  * Einstieg auf Cloudflare, steht in wrangler.jsonc als `main`.
  *
- * Davor der Zugangscode, dahinter die Next-App, und einmal am Tag die
+ * Davor der Eingang mit dem Zugangscode, dahinter die Next-App, und einmal am Tag die
  * Aufbewahrungsfrist.
  */
 import type { DurableObjectState, ScheduledController } from "@cloudflare/workers-types";
 // @ts-ignore Entsteht erst mit npm run build.
 import app from "./.open-next/worker.js";
 import { db } from "./src/db";
+import { eingang } from "./src/lib/eingang";
 import { pruneExpired } from "./src/lib/prune";
 import { retentionDays } from "./src/lib/retention";
-import { zugang } from "./src/lib/zugang";
 
 /**
  * Hier rechnet die Next-App. Speichern tut sie in D1, dieses Objekt bleibt leer.
@@ -31,12 +31,12 @@ export class App {
 }
 
 export default {
-  async fetch(request: Request, env: CloudflareEnv): Promise<Response> {
-    const geschlossen = await zugang(request);
-    if (geschlossen) return geschlossen;
-    // Ein Nutzer, ein Objekt. In Europa, nah an der Datenbank.
-    const id = env.APP.idFromName("app");
-    return env.APP.get(id, { locationHint: "weur" }).fetch(request);
+  fetch(request: Request, env: CloudflareEnv): Promise<Response> {
+    // Ein Nutzer, ein Objekt. In Europa, nah an der Datenbank. Der Zugriff darauf
+    // wird je Versuch neu geholt, ein gescheiterter lässt sich nicht weiterbenutzen.
+    return eingang(request, (weiter) =>
+      env.APP.get(env.APP.idFromName("app"), { locationHint: "weur" }).fetch(weiter),
+    );
   },
 
   /**

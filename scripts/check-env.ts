@@ -8,6 +8,7 @@
  * /api/health dieselben Fragen.
  */
 import { hasApiKey, isFake, keyName, provider } from "../src/engine/providers";
+import { codeProblem, MIN_CODE_LENGTH } from "../src/lib/access";
 import { retentionDays } from "../src/lib/retention";
 import { DATABASE, read } from "./wrangler";
 
@@ -60,16 +61,18 @@ async function main() {
     add(models.ok, "Modelle", models.detail);
   }
 
-  const code = process.env.APP_ACCESS_CODE;
-  const offen = process.env.OHNE_ZUGANGSCODE === "1";
+  const problem = codeProblem(process.env.APP_ACCESS_CODE);
+  const offen = problem === "fehlt" && process.env.OHNE_ZUGANGSCODE === "1";
   add(
-    Boolean(code) || offen,
+    problem === null || offen,
     "APP_ACCESS_CODE",
-    code
+    problem === null
       ? "gesetzt"
-      : offen
-        ? "leer, OHNE_ZUGANGSCODE=1 öffnet die App. Nur auf dem eigenen Rechner."
-        : "leer. Die App bleibt geschlossen, bis ein Code gesetzt ist.",
+      : problem === "zu kurz"
+        ? `zu kurz, die App bleibt geschlossen. Mindestens ${MIN_CODE_LENGTH} Zeichen.`
+        : offen
+          ? "leer, OHNE_ZUGANGSCODE=1 öffnet die App. Nur auf dem eigenen Rechner."
+          : "leer. Die App bleibt geschlossen, bis ein Code gesetzt ist.",
   );
   add(true, "Aufbewahrung", `${retentionDays()} Tage, bei Cloudflare läuft das Löschen täglich`);
 

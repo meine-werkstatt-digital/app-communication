@@ -61,6 +61,17 @@ describe("Zugang ohne Code", () => {
     }
   });
 
+  it("bleibt auch mit einem zu kurzen Code geschlossen und nennt den Grund", async () => {
+    for (const code of ["1234", "fuenfzehnzeiche", "   kurz mit Rand   "]) {
+      const res = await ohne({ APP_ACCESS_CODE: code, OHNE_ZUGANGSCODE: "1" });
+      expect(res?.status, code).toBe(503);
+      const html = await res?.text();
+      expect(html).toContain("zu kurz");
+      expect(html).not.toContain(code);
+    }
+    expect((await ohne({ APP_ACCESS_CODE: "sechzehn-zeichen" }))?.status).toBe(307);
+  });
+
   it("öffnet nur auf ausdrückliche Ansage, und ein Code geht immer vor", async () => {
     expect(await ohne({ OHNE_ZUGANGSCODE: "1" })).toBeNull();
     expect((await ohne({ OHNE_ZUGANGSCODE: "ja" }))?.status).toBe(503);

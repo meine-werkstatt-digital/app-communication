@@ -13,7 +13,9 @@ export default async function LoginPage({
         <div className="notice" role="alert">
           {fehler === "https"
             ? "Der Code stimmt, aber der Browser merkt sich die Anmeldung nur über https. Rufe die App über ihre https-Adresse auf."
-            : "Code stimmt nicht."}
+            : fehler === "zuviel"
+              ? "Zu viele Versuche. In 15 Minuten geht es wieder."
+              : "Code stimmt nicht."}
         </div>
       )}
       <div className="card">

@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { hasApiKey, keyName } from "@/engine/providers";
-import { jobState, runEvaluation, startEvaluation } from "@/lib/evaluation-job";
+import { jobState, runEvaluation, startEvaluation, userMessage } from "@/lib/evaluation-job";
 import { ownsSession } from "@/lib/access-control";
 
 /**
@@ -15,7 +15,17 @@ export async function POST(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const { id: sessionId } = await params;
+  const { id } = await params;
+  return starten(id).catch((error) => gescheitert(id, error));
+}
+
+/** Ohne das käme ein 500 ohne Text. */
+function gescheitert(sessionId: string, error: unknown): Response {
+  console.error(`[bewertung] Session ${sessionId}:`, error);
+  return Response.json({ error: userMessage(error) }, { status: 503 });
+}
+
+async function starten(sessionId: string): Promise<Response> {
 
   if (!(await ownsSession(sessionId))) {
     return Response.json({ error: "Session unbekannt" }, { status: 404 });
@@ -74,7 +84,11 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const { id: sessionId } = await params;
+  const { id } = await params;
+  return stand(id).catch((error) => gescheitert(id, error));
+}
+
+async function stand(sessionId: string): Promise<Response> {
 
   if (!(await ownsSession(sessionId))) {
     return Response.json({ error: "Session unbekannt" }, { status: 404 });

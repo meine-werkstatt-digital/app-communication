@@ -1,4 +1,5 @@
 import { db, schema } from "@/db";
+import { anfragenHeute, grenzeProTag } from "@/lib/kontingent";
 import { anzahl } from "@/lib/labels";
 import { describeRetention, expiredTurns, retentionDays } from "@/lib/retention";
 import { describeUsage, perSession, summarize } from "@/lib/usage";
@@ -16,7 +17,8 @@ export const dynamic = "force-dynamic";
  */
 export default async function DataPage() {
   const database = db();
-  const [turns, sessions, reflections, missions, jobs] = await Promise.all([
+  const grenze = grenzeProTag();
+  const [turns, sessions, reflections, missions, jobs, heute] = await Promise.all([
     // Ohne den Wortlaut: gezählt wird hier nur.
     database
       .select({
@@ -31,6 +33,7 @@ export default async function DataPage() {
     database.$count(schema.reflections),
     database.$count(schema.missions),
     database.select().from(schema.evaluationJobs),
+    anfragenHeute(),
   ]);
 
   const frist = retentionDays();
@@ -84,6 +87,12 @@ export default async function DataPage() {
         <p>{describeUsage(usage)}</p>
         {perSession(usage, measured) && (
           <p>{perSession(usage, measured)}</p>
+        )}
+        {grenze !== null && (
+          <p>
+            Heute {heute} von höchstens {grenze} Anfragen an die KI. Darüber ist bis zum nächsten Tag
+            Schluss, damit keine Kosten unbemerkt auflaufen.
+          </p>
         )}
         <p className="muted">
           Bewusst ohne Eurobetrag. Preise ändern sich häufiger als diese App, und eine
