@@ -19,6 +19,7 @@ function figur(id: string): string {
     typicalLines: p.typical_lines ?? [],
     scenarioTitle: s.title,
     scenarioSituation: s.situation,
+    world: s.world,
     isWinnable: s.is_winnable,
     exitThreshold: p.exit_threshold ?? 2,
     initialState: state,
@@ -57,6 +58,20 @@ describe("Prompt der Figur", () => {
   it("nennt den Satz, auf den die Situation nur anspielt", () => {
     expect(figur("sc_schicken_sie_mir_was")).toContain("Titel: Schicken Sie mir mal was");
     expect(figur("sc_genug_arbeit")).toContain("Wir haben genug Arbeit");
+  });
+
+  it("siezt geschäftlich und duzt in der Dating-Welt", () => {
+    for (const s of scenarios) {
+      const dating = s.world === "dating_social";
+      expect(figur(s.id).includes("Du siezt den Nutzer"), s.id).toBe(!dating);
+      expect(figur(s.id).includes("Ihr seid beide erwachsen und duzt euch"), s.id).toBe(dating);
+    }
+  });
+
+  // Dieselbe Figur kommt in gewinnbaren und nicht gewinnbaren Szenarien vor.
+  it("stellt nicht zu gewinnen über das Verhalten der Figur", () => {
+    expect(figur("sc_schicken_sie_mir_was")).toContain("Das geht allem vor");
+    expect(figur("sc_drei_minuten_gf")).not.toContain("nicht zu gewinnen");
   });
 });
 

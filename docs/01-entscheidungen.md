@@ -845,7 +845,7 @@ es dann auch kein Feedback.
 
 **Regel:** Die Grenze gilt je Wert. Sie ist die Schwelle der Figur oder ein
 Punkt unter ihrem Startwert, je nachdem, was niedriger ist. Code und Prompt
-nutzen dieselbe Funktion (`exitLimits`). Der Ausstieg bleibt möglich: bei null
+nutzen dieselbe Funktion (`exitLimits`). Seit E88 sind es zwei Punkte. Der Ausstieg bleibt möglich: bei null
 geht jede Figur, und sie darf sich weiterhin selbst verabschieden.
 
 Die Werte der Figuren sind unverändert. Ob ein echtes Modell die Grenze gut
@@ -1446,6 +1446,35 @@ Der Nutzer hat alle acht Figuren mit `assumption: true` ausdrücklich freigegebe
 **Die Markierung bleibt.** Freigegeben heißt: Damit darf trainiert werden. Belegt sind die
 Figuren dadurch nicht. Die Seite zum Durchgehen bleibt als Ort für das, was im Training
 auffällt.
+
+---
+
+### E88: Die acht Figuren sind geschärft, und ein einzelner Fehltritt beendet kein Gespräch. **entschieden, 25.12.2026**
+Auswahl, Namen, IDs und Startwerte sind unverändert. Geändert ist, wie die Figuren reagieren.
+
+**Ausstieg.** Fünf der acht Figuren gingen schon nach einem Punkt Verlust, der
+Bauunternehmer nach einem einzigen Beitrag ohne klaren Punkt. Bewertet wird ab zwei
+Beiträgen, also gab es genau dann kein Feedback, wenn es am nötigsten war. Die Grenze
+liegt jetzt mindestens zwei Punkte unter dem Startwert (ergänzt E53). Grobe Fehler dürfen
+weiter sofort beenden: Wer in der Dating-Welt eine Grenze übergeht, steht auf 1, und das
+Gespräch ist vorbei.
+
+**Abgrenzung.** Der Tischler hat nie Software benutzt, der SHK-Betrieb ist damit
+gescheitert. Ein Beispielsatz des Tischlers gehörte zum SHK-Betrieb. Die Büroleitung sagt
+nicht von selbst, dass sie nicht entscheidet. Der Nachfolger sagt zu schnell ja. Der
+Obermeister gibt seinen Namen nicht für Fremde her.
+
+**Kanten.** Jede der acht Figuren hat jetzt mindestens ein Verhalten, das sie öffnet, und
+eines, das sie verschließt, und dazu Beispielsätze für den Ton (`validate.py` prüft die
+Sätze). Die direkte Figur nimmt ein Nein sofort an, vorher fehlte das im Szenario "Eine
+eigene Grenze aussprechen".
+
+**Prompt für alle 17 Figuren.** Geschäftlich Sie, in der Dating-Welt Du. Was im Szenario
+schon geschehen ist, gilt als erlebt. "Nicht zu gewinnen" steht über dem Verhalten der
+Figur. Werte ändern sich meist um einen Punkt, bei groben Fehlern um zwei bis drei.
+
+**Grenze:** Die neuen Kanten sind Annahmen wie die Figuren selbst. Ob ein echtes Modell
+sie gut spielt, zeigt erst `npm run smoke`.
 
 ---
 

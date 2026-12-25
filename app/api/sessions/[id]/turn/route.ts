@@ -178,6 +178,7 @@ async function zug(request: Request, sessionId: string): Promise<Response> {
           typicalLines: persona.typicalLines ?? [],
           scenarioTitle: scenario.title,
           scenarioSituation: scenario.situation,
+          world: scenario.world,
           isWinnable: scenario.isWinnable,
           exitThreshold: persona.exitThreshold,
           initialState: persona.initialState,

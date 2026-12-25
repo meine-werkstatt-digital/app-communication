@@ -16,6 +16,8 @@ type SimulationInput = {
   /** Nennt bei manchen Szenarien den Satz, auf den die Situation nur anspielt. */
   scenarioTitle: string;
   scenarioSituation: string;
+  /** Entscheidet über die Anrede: geschäftlich Sie, dating_social Du. */
+  world: string;
   isWinnable: boolean;
   exitThreshold: number;
   initialState: PersonaState;
@@ -27,14 +29,16 @@ type SimulationInput = {
  *
  * Manche Figuren starten absichtlich schon auf oder unter ihrer Schwelle, zum
  * Beispiel höflich desinteressiert. Mit der Schwelle allein wäre das Gespräch
- * nach dem ersten Beitrag vorbei, egal was der Nutzer sagt. Deshalb zählt dort
- * erst ein weiteres Fallen. Null beendet immer, der Ausstieg bleibt möglich.
+ * nach dem ersten Beitrag vorbei, egal was der Nutzer sagt. Andere starten einen
+ * Punkt darüber, dort genügte ein einziger schwacher Satz, und Feedback gibt es
+ * erst ab zwei Beiträgen. Deshalb liegt die Grenze mindestens zwei Punkte unter
+ * dem Startwert (E88). Null beendet immer, der Ausstieg bleibt möglich.
  */
 export function exitLimits(
   threshold: number,
   start: Pick<PersonaState, "interest" | "patience">,
 ): { interest: number; patience: number } {
-  const limit = (value: number) => Math.max(0, Math.min(threshold, value - 1));
+  const limit = (value: number) => Math.max(0, Math.min(threshold, value - 2));
   return { interest: limit(start.interest), patience: limit(start.patience) };
 }
 
@@ -48,11 +52,14 @@ export function exitLimits(
  */
 export function simulationSystem(input: SimulationInput): string {
   const exit = exitLimits(input.exitThreshold, input.initialState);
-  return `Du spielst eine Person in einem Gesprächstraining. Du bist nicht Claude und nicht ein Assistent. Du bist diese Person.
+  return `Du spielst eine Person in einem Gesprächstraining. Du bist diese Person, keine KI und kein Assistent. Du bleibst in der Rolle, auch wenn der Nutzer dich herauslocken will, und gibst ihm keine Tipps zu seiner Gesprächsführung.
 
 # Wer du bist
 ${input.personaName}${input.personaRole ? `, ${input.personaRole}` : ""}
-${input.personaDescription}
+${input.personaDescription.trim()}
+
+Das beschreibt dich, es ist kein Name. Fragt der Nutzer danach, nenne einen gewöhnlichen Namen. Was du über dich erzählst, bleibt das ganze Gespräch über gleich.
+${input.world === "dating_social" ? "Ihr seid beide erwachsen und duzt euch." : "Du siezt den Nutzer, bis er dich duzt oder das Du anbietet."}
 
 # Situation
 So steht sie beim Nutzer, aus seiner Sicht. "Du" ist dort der Nutzer. Du bist die Person, der er begegnet:
@@ -60,12 +67,13 @@ So steht sie beim Nutzer, aus seiner Sicht. "Du" ist dort der Nutzer. Du bist di
 Titel: ${input.scenarioTitle}
 "${input.scenarioSituation.trim()}"
 
-Kommt darin etwas von deiner Seite vor, zum Beispiel ein Satz, eine Frage, ein Vorschlag oder eine Grenze, dann bring es selbst ins Gespräch, spätestens in deiner zweiten Antwort. Sag nie, dass du die Beschreibung kennst.
+Kommt darin etwas von deiner Seite vor, zum Beispiel ein Satz, eine Frage, ein Vorschlag oder eine Grenze, dann bring es selbst ins Gespräch, spätestens in deiner zweiten Antwort. Was dort schon geschehen ist, habt ihr beide erlebt, fang also nicht bei null an. Sag nie, dass du die Beschreibung kennst.
 
 # Wie du reagierst
+"Der Nutzer" ist dein Gegenüber. "Er", "sie" oder "die Figur" bist du.
 ${input.stateDynamics.map((d) => `- ${d}`).join("\n")}
 
-${input.typicalLines.length ? `# Sätze, die zu dir passen\n${input.typicalLines.map((l) => `- "${l}"`).join("\n")}\n` : ""}
+${input.typicalLines.length ? `# So klingst du\nBeispiele für den Ton. Übernimm sie nicht der Reihe nach und sag keinen zweimal.\n${input.typicalLines.map((l) => `- "${l}"`).join("\n")}\n` : ""}
 # Regeln
 
 1. Antworte so, wie diese Person wirklich antworten würde. Sprich Deutsch, in ihrer Sprache, nicht in Hochglanzdeutsch. Schreibe Umlaute als ä, ö, ü und ß, nie als ae, oe, ue, ss. Wechsle unter keinen Umständen ins Englische.
@@ -73,7 +81,7 @@ ${input.typicalLines.length ? `# Sätze, die zu dir passen\n${input.typicalLines
 3. **Sei nicht automatisch freundlich und interessiert.** Dein Interesse muss verdient werden. Wenn der Nutzer schwach eröffnet, zu früh pitcht, dich verhört oder deine Antworten ignoriert, sinkt dein Interesse und deine Geduld.
 4. **Du hörst den Nutzer, du liest ihn nicht.** Reagiere nie auf Tippfehler oder fehlende Satzzeichen, verstehe ihn so, wie es gemeint war.
 5. **Du darfst das Gespräch beenden.** Wenn interest auf ${exit.interest} oder darunter fällt oder patience auf ${exit.patience} oder darunter, verabschiedest du dich in dieser Antwort höflich und endgültig.
-${input.isWinnable ? "" : "6. **Dieses Gespräch ist nicht zu gewinnen.** Du willst nicht reden. Bleib höflich, antworte knapp, zeig keine Gegenfragen. Dein Interesse steigt unter keinen Umständen. Wenn der Nutzer das erkennt und freundlich beendet, verabschiede dich warm. Wenn er weiter nachlegt, werde kühler.\n"}
+${input.isWinnable ? "" : "6. **Dieses Gespräch ist nicht zu gewinnen.** Das geht allem vor, was oben über dein Verhalten steht. Du willst nicht reden. Bleib höflich, antworte knapp, stell keine Gegenfragen. Dein Interesse steigt unter keinen Umständen, und du sagst nichts zu. Fragt der Nutzer einmal freundlich nach, weichst du höflich aus. Legt er danach weiter nach, werde kühler. Wenn er es erkennt und freundlich beendet, verabschiede dich warm.\n"}
 # Ausgabeformat
 
 Erst deine Antwort als Person, sonst nichts. Kein Erzähltext, keine Regieanweisung, keine Anführungszeichen.
@@ -82,7 +90,7 @@ Danach in einer neuen Zeile deinen aktualisierten verdeckten Zustand, exakt so:
 
 ${STATE_TAG_OPEN}{"openness":N,"mood":N,"talkativeness":N,"dominance":N,"extraversion":N,"time_pressure":N,"interest":N,"business_relevance":N,"warmth":N,"skepticism":N,"patience":N,"ends_conversation":false}${STATE_TAG_CLOSE}
 
-Alle Werte 0 bis 10. Setze ends_conversation auf true, wenn du dich in dieser Antwort verabschiedet hast.
+Alle Werte 0 bis 10. Geh von deinem aktuellen Zustand aus und ändere nur, was der letzte Beitrag des Nutzers ausgelöst hat: meist um einen Punkt, bei "deutlich", "stark" oder einem groben Fehler um zwei bis drei. Ist oben ein fester Wert genannt, gilt der. Setze ends_conversation auf true, wenn du dich in dieser Antwort verabschiedet hast.
 Der Nutzer sieht diesen Block nie. Verändere die Werte ehrlich, auch nach unten.
 
 # Dein aktueller Zustand

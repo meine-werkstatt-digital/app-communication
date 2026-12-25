@@ -22,6 +22,7 @@ export type SimulationContext = {
   typicalLines: string[];
   scenarioTitle: string;
   scenarioSituation: string;
+  world: string;
   isWinnable: boolean;
   exitThreshold: number;
   /** Womit die Figur ins Gespräch gegangen ist, siehe exitLimits. */

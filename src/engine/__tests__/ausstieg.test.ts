@@ -1,8 +1,9 @@
 /**
  * Wann die Figur geht (E53).
  *
- * Gemessen wird mit den echten Figuren der Wissensbasis: vier davon starten auf
- * oder unter ihrer Schwelle und beendeten das Gespräch nach einem Beitrag.
+ * Gemessen wird mit den echten Figuren der Wissensbasis: viele starten auf, unter
+ * oder knapp über ihrer Schwelle. Ein einziger schwacher Satz beendete das
+ * Gespräch, bevor es ein Feedback geben konnte (E88).
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -28,6 +29,7 @@ function kontext(f: Figur): SimulationContext {
     typicalLines: [],
     scenarioTitle: "",
     scenarioSituation: "",
+    world: "networking_business",
     isWinnable: true,
     exitThreshold: f.exit_threshold ?? 2,
     initialState: f.initial_state,
@@ -56,9 +58,19 @@ describe("Ausstieg der Figur", () => {
     },
   );
 
+  it.each(
+    figuren.filter((f) => f.initial_state.interest > 1).map((f) => [f.id, f] as const),
+  )("%s bleibt nach einem Punkt Verlust und geht an der Grenze", async (_id, f) => {
+    const { interest, patience } = f.initial_state;
+    expect((await zug(f, { interest: interest - 1, patience: patience - 1 })).endsConversation).toBe(false);
+    const grenze = exitLimits(f.exit_threshold ?? 2, f.initial_state);
+    expect((await zug(f, { interest: grenze.interest })).endsConversation).toBe(true);
+    expect((await zug(f, { patience: grenze.patience })).endsConversation).toBe(true);
+  });
+
   it("lässt die Schwelle gelten, wenn die Figur darüber startet", () => {
     expect(exitLimits(2, { interest: 5, patience: 6 })).toEqual({ interest: 2, patience: 2 });
-    expect(exitLimits(3, { interest: 5, patience: 3 })).toEqual({ interest: 3, patience: 2 });
+    expect(exitLimits(3, { interest: 5, patience: 3 })).toEqual({ interest: 3, patience: 1 });
   });
 
   it("geht auch, wenn sich die Figur ausdrücklich verabschiedet", async () => {
