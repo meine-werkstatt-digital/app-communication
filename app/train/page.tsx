@@ -1,7 +1,7 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { openMissions, startSession } from "@/lib/actions";
-import { DEFAULT_WORLD, suggestionFor } from "@/lib/radar";
+import { openMissions, sessionIdsWithOwnTurn, startSession } from "@/lib/actions";
+import { DEFAULT_WORLD, practised, suggestionFor } from "@/lib/radar";
 
 export const dynamic = "force-dynamic";
 
@@ -29,20 +29,20 @@ export default async function TrainPage({
   const world = WORLDS.some((w) => w.id === welt) ? (welt as string) : DEFAULT_WORLD;
 
   const database = db();
-  const [scenarios, skills, progress, recent, missions] = await Promise.all([
+  const [scenarios, skills, progress, recent, missions, spoken] = await Promise.all([
     database
       .select()
       .from(schema.scenarios)
       .where(eq(schema.scenarios.world, world))
-      .orderBy(asc(schema.scenarios.difficulty)),
+      .orderBy(asc(schema.scenarios.difficulty), asc(schema.scenarios.id)),
     database.select().from(schema.skills),
     database.select().from(schema.skillProgress),
     database
       .select()
       .from(schema.userSessions)
-      .orderBy(desc(schema.userSessions.startedAt))
-      .limit(10),
+      .orderBy(desc(schema.userSessions.startedAt)),
     openMissions(),
+    sessionIdsWithOwnTurn(),
   ]);
 
   const suggestion = suggestionFor({
@@ -50,7 +50,7 @@ export default async function TrainPage({
     scenarios,
     progress,
     openMissionSkillIds: missions.flatMap((m) => m.skillIds ?? []),
-    sessions: recent,
+    sessions: practised(recent, spoken),
   });
 
   const skillName = (id: string) => skills.find((s) => s.id === id)?.name ?? id;

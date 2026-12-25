@@ -1,5 +1,8 @@
+import { loadKnowledge } from "@/knowledge/load";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { daysUntil, describeTiming, planEvent, readAudience, type ScenarioLike } from "@/lib/eventprep";
+import { daysUntil, describeTiming, planEvent,
+  isDatingMission, readAudience, type ScenarioLike } from "@/lib/eventprep";
 
 const sc = (id: string, targetSkills: string[], difficulty: number): ScenarioLike => ({
   id,
@@ -38,6 +41,27 @@ describe("planEvent", () => {
     expect(diffs).toEqual([...diffs].sort((a, b) => a - b));
   });
 
+  it("füllt auf drei auf, auch wenn schon weniger alle Schwerpunkte abdecken", () => {
+    const s = (id: string, targetSkills: string[]) => ({ id, title: id, targetSkills, difficulty: 2, isWinnable: true });
+    const plan = planEvent({
+      type: "messe",
+      scenarios: [s("alles", ["M1", "B1", "B2", "B4"]), s("stand", ["B1", "B2"]), s("doppelt", ["B2", "B1"]), s("fremd", ["X"])],
+      missionTemplates: [],
+    });
+    expect(plan.trainings.map((t) => t.id)).toEqual(["alles", "stand"]);
+  });
+
+  it("nimmt vor einer Messe das Gespräch am Messestand mit", () => {
+    const scenarios = loadKnowledge()
+      .scenarios.filter((s) => s.world === "networking_business")
+      .map((s) => ({ ...s, targetSkills: s.target_skills, isWinnable: s.is_winnable }));
+    for (const [type, id] of [["messe", "sc_messestand_besucher"], ["bni", "sc_bni_einzelgespraech"]] as const) {
+      const ids = planEvent({ type, scenarios, missionTemplates: [] }).trainings.map((t) => t.id);
+      expect(ids).toContain(id);
+      expect(ids).toHaveLength(3);
+    }
+  });
+
   it("liefert höchstens zwei Missionen und nimmt die anspruchsvolleren", () => {
     const plan = planEvent({ type: "unternehmertag", scenarios: SCENARIOS, missionTemplates: MISSIONS });
     expect(plan.missions).toHaveLength(2);
@@ -74,8 +98,9 @@ describe("daysUntil und describeTiming", () => {
   const now = new Date("2026-09-07T12:00:00Z");
 
   it("zählt Tage unabhängig von der Uhrzeit", () => {
-    expect(daysUntil(new Date("2026-09-07T23:00:00Z"), now)).toBe(0);
-    expect(daysUntil(new Date("2026-09-08T01:00:00Z"), now)).toBe(1);
+    expect(daysUntil(new Date("2026-09-07T21:00:00Z"), now)).toBe(0);
+    // In Berlin ist es dann schon der 8. September, 1 Uhr.
+    expect(daysUntil(new Date("2026-09-07T23:00:00Z"), now)).toBe(1);
     expect(daysUntil(new Date("2026-09-01T12:00:00Z"), now)).toBe(-6);
   });
 
@@ -106,5 +131,45 @@ describe("Freitext zum Teilnehmerkreis", () => {
 
   it("hält Aufbau nicht für ein Bauunternehmen", () => {
     expect(readAudience("Aufbau und Abbau").labels).toEqual([]);
+  });
+});
+
+describe("Missionen in der Vorbereitung", () => {
+  it("nimmt die passendsten, nicht immer die zwei höchsten Stufen", () => {
+    const { missions } = loadKnowledge();
+    const plan = planEvent({
+      type: "messe",
+      scenarios: [],
+      missionTemplates: missions.map((m) => ({ ...m, skillIds: m.skill_ids })),
+      audience: "Dachdecker, ich kenne dort niemanden",
+    });
+    expect(plan.missions.map((m) => m.id)).toEqual(["mi_l3_gespraech_beginnen", "mi_l7_business_transition"]);
+  });
+
+  it("nimmt keine Aufgabe aus der Dating-Welt, auch bei gleicher Fähigkeit", () => {
+    const plan = planEvent({
+      type: "messe",
+      audience: "Handwerk",
+      scenarios: [],
+      missionTemplates: [
+        { id: "mi_l8b_nein_annehmen", level: 8, title: "Business", skillIds: ["W2"] },
+        { id: "mi_ds_l7b_nein_annehmen", level: 7, title: "Dating", skillIds: ["W2"] },
+      ],
+    });
+    expect(plan.missions.map((m) => m.title)).toEqual(["Business"]);
+  });
+
+  it("erkennt jede Dating-Mission der Wissensbasis an ihrer Kennung", () => {
+    const yaml = readFileSync("knowledge/missions.yaml", "utf8");
+    const [business, dating] = yaml.split("# Welt dating_social");
+    const ids = (text: string) => [...text.matchAll(/^- id: (\S+)/gm)].map((m) => m[1]);
+    expect(ids(dating).length).toBeGreaterThan(0);
+    expect(ids(dating).every(isDatingMission)).toBe(true);
+    expect(ids(business).some(isDatingMission)).toBe(false);
+  });
+
+  it("hält unbekannte Leute nicht für Bekannte", () => {
+    expect(readAudience("Lauter unbekannte Leute").labels).toEqual(["Du kennst dort niemanden"]);
+    expect(readAudience("Viele Bekannte von früher").labels).toEqual(["Bekannte Kontakte"]);
   });
 });

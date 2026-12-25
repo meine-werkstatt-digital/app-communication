@@ -157,6 +157,9 @@ describe("looksGerman", () => {
 
   it("haelt echte Woerter mit ue nicht faelschlich fuer Ersatzschreibung", () => {
     // "Feuer", "Bauer", "Mauer" enthalten ue und oe, sind aber korrekt.
+    expect(looksGerman(["Zuerst bauen wir neue Dächer, teuer, aber genau. Aktuell alles quer."]).ok).toBe(true);
+    expect(looksGerman(["Für uns ist das blaue Dach individuell, neuen Leuten vertrauen wir."]).ok).toBe(true);
+    expect(looksGerman(["Fuer uns, ueber Umwege, Moebel"]).ok).toBe(false);
     expect(looksGerman(["Der Bauer hat Feuer gemacht, an der Mauer, das war sauer."]).ok).toBe(
       true,
     );

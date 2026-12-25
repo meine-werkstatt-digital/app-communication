@@ -17,11 +17,60 @@
  * Kostenrisiko (E45).
  */
 
+import { klartext } from "./eingabe";
+
 /** Hoechstzahl eigener Beitraege in einem Gespraech. */
 export const MAX_USER_TURNS = 20;
 
 /** Ab hier wird darauf hingewiesen, dass es zu Ende geht. */
 export const WARN_FROM_REMAINING = 3;
+
+/**
+ * Hoechstlaenge eines einzelnen Beitrags in Zeichen.
+ *
+ * Eine Setzung, nicht belegt: rund zwei Minuten Reden am Stueck. Der Beitrag
+ * geht bei jedem weiteren Zug wieder mit an das Modell, ohne Grenze reicht ein
+ * versehentlich eingefuegter langer Text fuer hohe Kosten (E45, E52).
+ */
+export const MAX_MESSAGE_CHARS = 2000;
+
+/** Prueft den Beitrag, bevor etwas gespeichert oder bezahlt wird. */
+export function checkMessage(
+  raw: unknown,
+): { ok: true; message: string } | { ok: false; reason: string } {
+  const message = klartext(raw);
+  if (!message) return { ok: false, reason: "Der Beitrag ist leer." };
+  if (message.length > MAX_MESSAGE_CHARS) {
+    return {
+      ok: false,
+      reason: `Der Beitrag ist zu lang. Höchstens ${MAX_MESSAGE_CHARS} Zeichen, im echten Gespräch wärst du längst unterbrochen worden.`,
+    };
+  }
+  return { ok: true, message };
+}
+
+/**
+ * So lange kann eine Antwort der Figur noch unterwegs sein. Entspricht der
+ * hoechsten Laufzeit eines Zuges (maxDuration der Route).
+ */
+export const REPLY_TIMEOUT_MS = 60 * 1000;
+
+/**
+ * Ist auf den letzten eigenen Beitrag noch eine Antwort unterwegs?
+ *
+ * Wer waehrenddessen neu laedt, sieht seinen Beitrag ohne Antwort. Schriebe er
+ * weiter, landeten zwei Beitraege auf demselben Platz (E57).
+ */
+export function replyPending(
+  turns: Array<{ turnIndex: number; speaker: string; createdAt: Date }>,
+  now: Date = new Date(),
+): boolean {
+  const last = turns.reduce<(typeof turns)[number] | null>(
+    (a, b) => (a === null || b.turnIndex > a.turnIndex ? b : a),
+    null,
+  );
+  return last?.speaker === "user" && now.getTime() - last.createdAt.getTime() < REPLY_TIMEOUT_MS;
+}
 
 export type TurnDecision =
   | { allow: true; remaining: number; lastTurn: boolean }

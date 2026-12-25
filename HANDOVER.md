@@ -237,7 +237,7 @@ Für beide wird Chromium gebraucht: `npx playwright install chromium`.
 ## Was der Code ist
 
 ```
-app/                 Seiten und API-Routen (Next.js 15, App Router)
+app/                 Seiten und API-Routen (Next.js 16, App Router)
 src/db/              Schema und Verbindung (Drizzle, Postgres)
 src/engine/          Simulation, Bewertung, Kennzahlen, Prompts
 src/lib/             Server Actions, Auswahllogik, Auswertungen

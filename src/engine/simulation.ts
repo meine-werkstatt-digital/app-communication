@@ -10,7 +10,7 @@
 import type { PersonaState } from "@/db/schema";
 import { provider } from "./providers";
 import type { Usage } from "./providers/types";
-import { STATE_TAG_CLOSE, STATE_TAG_OPEN, simulationSystem } from "./prompts";
+import { exitLimits, simulationSystem } from "./prompts";
 
 export type SimTurn = { speaker: "user" | "persona"; content: string };
 
@@ -20,9 +20,12 @@ export type SimulationContext = {
   personaDescription: string;
   stateDynamics: string[];
   typicalLines: string[];
+  scenarioTitle: string;
   scenarioSituation: string;
   isWinnable: boolean;
   exitThreshold: number;
+  /** Womit die Figur ins Gespräch gegangen ist, siehe exitLimits. */
+  initialState: PersonaState;
   state: PersonaState;
 };
 
@@ -42,25 +45,20 @@ function toMessages(turns: SimTurn[]) {
 }
 
 /**
- * Länge des Suffixes von `raw`, das der Anfang des Zustandstags sein könnte.
- * "Hallo.<zust" liefert 5, damit diese fünf Zeichen zurückgehalten werden
- * und der Rest sofort gezeigt werden kann.
+ * Wo der Zustandsblock beginnt. Modelle halten sich nicht immer an das Format:
+ * Tag großgeschrieben, in einem Codeblock, oder nur das nackte JSON. Unerkannt
+ * stünde der verdeckte Zustand im Gespräch und könnte nicht mehr fallen (E68).
  */
-function possibleTagSuffix(raw: string): number {
-  const max = Math.min(STATE_TAG_OPEN.length - 1, raw.length);
-  for (let n = max; n > 0; n--) {
-    if (STATE_TAG_OPEN.startsWith(raw.slice(raw.length - n))) return n;
-  }
-  return 0;
-}
+const BLOCK = /[\s*`]*(?:json\s*)?(?:<\s*zustand\b|\{\s*"[a-z_]+"\s*:)/i;
+const BLOCK_END = /<\s*\/\s*zustand\s*>/i;
 
 /**
  * Filtert den verdeckten Zustandsblock aus einem Textstrom.
  *
- * Zwei Dinge dürfen nie im Browser landen: der Block selbst und ein
- * angefangener Tag. Zurückgehalten wird deshalb nur, was tatsächlich der
- * Anfang des Tags sein könnte, plus abschließender Leerraum. Damit ist der
- * sichtbare Strom am Ende zeichengleich mit der gespeicherten Antwort.
+ * Ab dem ersten Zeichen, mit dem ein Block beginnen könnte, wird gewartet.
+ * Gesprochene Sprache enthält weder "<" noch "{". War es doch Text, gibt ihn
+ * `flush` am Ende frei. Damit ist der sichtbare Strom am Ende zeichengleich mit
+ * der gespeicherten Antwort.
  */
 export function createStreamFilter() {
   let raw = "";
@@ -70,9 +68,9 @@ export function createStreamFilter() {
     /** Nimmt ein Stück des Modelltexts und gibt zurück, was gezeigt werden darf. */
     push(delta: string): string {
       raw += delta;
-      const cut = raw.indexOf(STATE_TAG_OPEN);
-      let end = cut === -1 ? raw.length - possibleTagSuffix(raw) : cut;
-      while (end > forwarded && /\s/.test(raw[end - 1])) end--;
+      const cut = raw.search(/[<{]|```/);
+      let end = cut === -1 ? raw.length : cut;
+      while (end > forwarded && /[\s*`]/.test(raw[end - 1])) end--;
       if (end <= forwarded) return "";
       const out = raw.slice(forwarded, end);
       forwarded = end;
@@ -94,12 +92,17 @@ export function splitReplyAndState(raw: string): {
   reply: string;
   state: Partial<PersonaState> & { ends_conversation?: boolean };
 } {
-  const start = raw.indexOf(STATE_TAG_OPEN);
+  const start = raw.search(BLOCK);
   if (start === -1) return { reply: raw.trim(), state: {} };
 
-  const reply = raw.slice(0, start).trim();
-  const end = raw.indexOf(STATE_TAG_CLOSE, start);
-  const json = raw.slice(start + STATE_TAG_OPEN.length, end === -1 ? undefined : end);
+  const rest = raw.slice(start);
+  const close = BLOCK_END.exec(rest);
+  const block = close ? rest.slice(0, close.index) : rest;
+  const json = block.slice(block.indexOf("{"), block.lastIndexOf("}") + 1);
+  // Manche Antworten beginnen mit dem Block. Der Text dahinter ist dann die Antwort.
+  const end = close ? close.index + close[0].length : rest.lastIndexOf("}") + 1 || rest.length;
+  const after = rest.slice(end).split(BLOCK)[0].replace(/^[\s*`]+/, "");
+  const reply = raw.slice(0, start).trim() || after.trim();
 
   try {
     return { reply, state: JSON.parse(json) };
@@ -144,8 +147,9 @@ export async function runTurn(
     }
   }
 
+  const limits = exitLimits(ctx.exitThreshold, ctx.initialState);
   const belowThreshold =
-    merged.interest <= ctx.exitThreshold || merged.patience <= ctx.exitThreshold;
+    merged.interest <= limits.interest || merged.patience <= limits.patience;
 
   return {
     reply,

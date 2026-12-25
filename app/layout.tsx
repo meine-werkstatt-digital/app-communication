@@ -2,11 +2,14 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Nav } from "./nav";
 import { RegisterServiceWorker } from "./register-sw";
+import { FrischNachZurueck } from "./zurueck";
 
 export const metadata: Metadata = {
   title: "Kommunikationstraining",
   description: "Persönliches Training für Gesprächsführung, Networking und Business",
   appleWebApp: { capable: true, title: "Training", statusBarStyle: "default" },
+  // Eine private App gehört in keine Suchmaschine.
+  robots: { index: false, follow: false },
   icons: { apple: "/apple-icon-180.png" },
   other: {
     // Next rendert das moderne mobile-web-app-capable. Ab iOS 26 oeffnen
@@ -28,10 +31,18 @@ export const viewport: Viewport = {
   ],
 };
 
+/**
+ * Auf einem langsamen Gerät ist die Seite bedienbar, bevor React es ist. Wer
+ * dann schon speichert, dessen Klick wird vermerkt und nachgeholt, sobald das
+ * Formular bereit ist (useEarlySubmit in save-form.tsx).
+ */
+const EARLY_SUBMIT = `addEventListener("submit",function(e){var f=e.target;if(f.hasAttribute("data-frueh")&&!f.bereit){e.preventDefault();e.stopImmediatePropagation();f.fruehGesendet=true}},true)`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="de">
       <body>
+        <script dangerouslySetInnerHTML={{ __html: EARLY_SUBMIT }} />
         <a className="skip" href="#inhalt">
           Zum Inhalt springen
         </a>
@@ -45,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </div>
         <RegisterServiceWorker />
+        <FrischNachZurueck />
       </body>
     </html>
   );

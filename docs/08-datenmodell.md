@@ -117,7 +117,7 @@ Die richtige Antwort ist dort, das zu erkennen und sauber auszusteigen. Siehe
 id, name, role, short_description
 initial_state       JSON, die Parameter aus docs/07-architektur.md
 state_dynamics      Regeln, wie der Zustand auf Nutzerverhalten reagiert
-exit_threshold      ab wann die Figur das Gespräch beendet
+exit_threshold      ab wann die Figur das Gespräch beendet (Sonderfall: E53)
 ```
 
 ### evaluation_criteria

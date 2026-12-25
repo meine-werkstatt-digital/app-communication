@@ -142,6 +142,7 @@ Interaktivität, Rückmeldung.
 Praktisch heißt das im MVP eine einfache Regel, kein Algorithmus:
 
 1. Gibt es eine offene Real-World Mission? Dann hat deren Skill Vorrang.
+   Das passende Szenario, das am längsten zurückliegt, kommt zuerst (E70).
 2. Gibt es einen Skill, der in den letzten drei Sessions wiederholt auffiel?
    Dann diesen, aber in einem **anderen** Szenario (Interleaving).
 3. Sonst: der Skill mit dem längsten Abstand seit der letzten Übung (Spacing).

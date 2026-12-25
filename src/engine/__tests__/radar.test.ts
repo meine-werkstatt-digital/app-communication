@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  practised,
   strongestGrowth,
   suggestionFor,
   todaysLever,
@@ -141,5 +142,21 @@ describe("suggestionFor", () => {
   it("schlägt nur Szenarien der gewählten Welt vor", () => {
     const result = suggestionFor({ ...base, world: "dating_social" });
     expect(result?.scenario.id).toBe("bar");
+  });
+});
+
+describe("practised", () => {
+  it("zählt nur geöffnete Gespräche nicht, beendete ohne Wortlaut schon", () => {
+    const sessions = [
+      { id: "geoeffnet", endedAt: null, replayFromTurn: null },
+      { id: "gesprochen", endedAt: null, replayFromTurn: null },
+      { id: "wortlaut-geloescht", endedAt: day(1), replayFromTurn: null },
+      { id: "replay-ab-anfang", endedAt: null, replayFromTurn: 0 },
+    ];
+    expect(practised(sessions, new Set(["gesprochen"])).map((s) => s.id)).toEqual([
+      "gesprochen",
+      "wortlaut-geloescht",
+      "replay-ab-anfang",
+    ]);
   });
 });

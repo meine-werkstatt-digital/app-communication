@@ -1,7 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { createMission, resolveMission } from "@/lib/actions";
+import { createMission, deleteMission, resolveMission } from "@/lib/actions";
+import { isDatingMission } from "@/lib/eventprep";
+import { OHNE_NAMEN } from "@/lib/rolle";
+import { DeleteForm, NOT_BLANK, SaveForm } from "../save-form";
+
+const WORLDS = [
+  { label: "Networking und Business", dating: false },
+  { label: "Dating und Social", dating: true },
+];
 
 type Template = {
   id: string;
@@ -18,11 +26,31 @@ type Template = {
  * Anlegen einer Mission. Die drei Wenn-Dann-Felder sind required, damit das
  * Format erzwungen und nicht nur vorgeschlagen wird (Prinzip P7).
  */
-export function CreateMissionForm({ templates }: { templates: Template[] }) {
-  const [selected, setSelected] = useState<Template | null>(null);
+export function CreateMissionForm({
+  templates,
+  initialTemplateId,
+  initialLocation,
+}: {
+  templates: Template[];
+  /** Aus der Veranstaltungsvorbereitung übernommen. */
+  initialTemplateId?: string;
+  initialLocation?: string;
+}) {
+  const [selected, setSelected] = useState<Template | null>(
+    templates.find((t) => t.id === initialTemplateId) ?? null,
+  );
 
   return (
-    <form action={createMission}>
+    <SaveForm
+      save={createMission}
+      // Eine vorbelegte Mission aus der Veranstaltung ist ein eigener Entwurf.
+      entwurf={`mission:${initialTemplateId ?? ""}`}
+      saved="Gespeichert. Die Mission steht unten unter Offen."
+      ohneNamen={OHNE_NAMEN.mission}
+      // Das Formular ist danach leer. Die gemerkte Vorlage muss mit weg, sonst
+      // hängen ihre Fähigkeiten unsichtbar an der nächsten Mission.
+      onSaved={() => setSelected(null)}
+    >
       <label htmlFor="template">Vorlage</label>
       <select
         id="template"
@@ -30,13 +58,19 @@ export function CreateMissionForm({ templates }: { templates: Template[] }) {
         onChange={(e) =>
           setSelected(templates.find((t) => t.id === e.target.value) ?? null)
         }
-        defaultValue=""
+        value={selected?.id ?? ""}
       >
         <option value="">Ohne Vorlage</option>
-        {templates.map((t) => (
-          <option key={t.id} value={t.id}>
-            Level {t.level}: {t.title}
-          </option>
+        {WORLDS.map(({ label, dating }) => (
+          <optgroup key={label} label={label}>
+            {templates
+              .filter((t) => isDatingMission(t.id) === dating)
+              .map((t) => (
+                <option key={t.id} value={t.id}>
+                  Level {t.level}: {t.title}
+                </option>
+              ))}
+          </optgroup>
         ))}
       </select>
 
@@ -54,16 +88,30 @@ export function CreateMissionForm({ templates }: { templates: Template[] }) {
       )}
 
       <label htmlFor="trigger">Wenn ich … (Auslöser)</label>
-      <input id="trigger" name="trigger" required placeholder="morgen die Messehalle betrete" />
+      <input
+        id="trigger"
+        name="trigger"
+        required
+        pattern={NOT_BLANK}
+        placeholder="morgen die Messehalle betrete"
+      />
 
       <label htmlFor="location">… bei (Ort)</label>
-      <input id="location" name="location" required placeholder="Messe Leipzig, Garderobe" />
+      <input
+        id="location"
+        name="location"
+        required
+        pattern={NOT_BLANK}
+        defaultValue={initialLocation}
+        placeholder="Messe Leipzig, Garderobe"
+      />
 
       <label htmlFor="action">… dann (Handlung)</label>
       <input
         id="action"
         name="action"
         required
+        pattern={NOT_BLANK}
         placeholder="frage ich die erste Person, ob sie zum ersten Mal hier ist"
       />
 
@@ -72,10 +120,17 @@ export function CreateMissionForm({ templates }: { templates: Template[] }) {
         Vor der Mission, nicht danach. Gelernt wird durch die Abweichung zwischen Erwartung
         und Wirklichkeit.
       </p>
+      {selected && selected.predictionPrompts.length > 0 && (
+        <ul className="muted">
+          {selected.predictionPrompts.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
 
       <div className="row">
         <div>
-          <label htmlFor="rej">Ablehnung in Prozent</label>
+          <label htmlFor="rej">Geht schief, in Prozent</label>
           <input id="rej" name="predictedRejectionPct" type="number" min={0} max={100} />
         </div>
         <div>
@@ -90,43 +145,83 @@ export function CreateMissionForm({ templates }: { templates: Template[] }) {
       <p style={{ marginTop: 16 }}>
         <button type="submit">Mission speichern</button>
       </p>
-    </form>
+    </SaveForm>
+  );
+}
+
+export function DeleteMissionForm({ missionId, title }: { missionId: string; title: string }) {
+  return (
+    <DeleteForm
+      remove={deleteMission}
+      name="missionId"
+      id={missionId}
+      label="Mission löschen"
+      title={title}
+    />
   );
 }
 
 /** Auflösung nach der Mission: was ist tatsächlich passiert. */
-export function ResolveMissionForm({ missionId }: { missionId: string }) {
+export function ResolveMissionForm({
+  missionId,
+  predictedFear,
+}: {
+  missionId: string;
+  /** Ohne vorhergesagte Befürchtung gibt es nichts, was eintreten könnte. */
+  predictedFear: string | null;
+}) {
+  const [skipped, setSkipped] = useState(false);
+
   return (
-    <form action={resolveMission}>
+    <SaveForm save={resolveMission} entwurf={`ergebnis:${missionId}`} ohneNamen={OHNE_NAMEN.ergebnis}>
       <input type="hidden" name="missionId" value={missionId} />
 
-      <label htmlFor={`out-${missionId}`}>Was ist tatsächlich passiert?</label>
-      <input id={`out-${missionId}`} name="actualOutcome" required />
+      <label htmlFor={`st-${missionId}`}>Hast du es gemacht?</label>
+      <select
+        id={`st-${missionId}`}
+        name="status"
+        value={skipped ? "skipped" : "done"}
+        onChange={(e) => setSkipped(e.target.value === "skipped")}
+      >
+        <option value="done">ja, erledigt</option>
+        <option value="skipped">nicht gemacht</option>
+      </select>
 
-      <div className="row">
-        <div>
+      <label htmlFor={`out-${missionId}`}>
+        {skipped ? "Was kam dazwischen? (freiwillig)" : "Was ist tatsächlich passiert?"}
+      </label>
+      <input
+        id={`out-${missionId}`}
+        name="actualOutcome"
+        required={!skipped}
+        pattern={NOT_BLANK}
+      />
+
+      {!skipped && (
+        <>
           <label htmlFor={`ad-${missionId}`}>Wie unangenehm war es, 1 bis 10</label>
           <input id={`ad-${missionId}`} name="actualDiscomfort" type="number" min={1} max={10} />
-        </div>
-        <div>
-          <label htmlFor={`fm-${missionId}`}>Befürchtung eingetreten?</label>
-          <select id={`fm-${missionId}`} name="fearMaterialized" defaultValue="nein">
-            <option value="nein">nein</option>
-            <option value="ja">ja</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor={`st-${missionId}`}>Status</label>
-          <select id={`st-${missionId}`} name="status" defaultValue="done">
-            <option value="done">erledigt</option>
-            <option value="skipped">nicht gemacht</option>
-          </select>
-        </div>
-      </div>
+
+          {predictedFear && (
+            <>
+              <label htmlFor={`fm-${missionId}`}>
+                Deine Befürchtung war: „{predictedFear}“. Ist das eingetreten?
+              </label>
+              <select id={`fm-${missionId}`} name="fearMaterialized" defaultValue="" required>
+                <option value="" disabled>
+                  Bitte wählen
+                </option>
+                <option value="nein">nein</option>
+                <option value="ja">ja</option>
+              </select>
+            </>
+          )}
+        </>
+      )}
 
       <p style={{ marginTop: 12 }}>
         <button type="submit">Auflösen</button>
       </p>
-    </form>
+    </SaveForm>
   );
 }

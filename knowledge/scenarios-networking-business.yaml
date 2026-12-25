@@ -138,7 +138,7 @@ scenarios:
       Zahl: wie viele Angebote pro Monat bleiben unbeantwortet.
 
   - id: sc_gruppe_dazustossen
-    title: Zu einer Dreiergruppe dazustossen
+    title: Zu einer Dreiergruppe dazustoßen
     has_business_goal: true
     is_winnable: true
     difficulty: 4

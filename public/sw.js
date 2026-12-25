@@ -9,7 +9,7 @@
  * Deshalb: Netz zuerst, Zwischenspeicher nur als Notnagel. Nichts von dem, was
  * der Nutzer sieht, ist jemals veraltet.
  */
-const CACHE = "training-shell-v1";
+const CACHE = "training-shell-v2";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icon-192.png", "/icon-512.png"];
 
@@ -28,6 +28,16 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Einmal je Start des Service Workers die Offline-Seite auffrischen, sonst
+// bliebe sie auf dem Stand der Installation stehen.
+let refreshed = false;
+async function refreshOffline() {
+  if (refreshed) return;
+  refreshed = true;
+  const cache = await caches.open(CACHE);
+  await cache.add(OFFLINE_URL).catch(() => {});
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -38,7 +48,9 @@ self.addEventListener("fetch", (event) => {
   // Niemals zwischenspeichern: Seiten und API. Der Inhalt ist persönlich und
   // ändert sich laufend, ein alter Stand wäre schlimmer als eine Fehlermeldung.
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
+    const response = fetch(request);
+    event.waitUntil(response.then(refreshOffline, () => {}));
+    event.respondWith(response.catch(() => caches.match(OFFLINE_URL)));
     return;
   }
   if (url.pathname.startsWith("/api/")) return;

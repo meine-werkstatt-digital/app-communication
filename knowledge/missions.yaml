@@ -6,6 +6,11 @@
 #
 # Vor jeder Mission gibt der Nutzer eine Vorhersage ab, danach traegt er die
 # Realität ein. Grundlage P6: Lernen entsteht durch Erwartungsverletzung.
+#
+# Vorhersagefragen passen immer zu einem der zwei Felder im Formular und enden
+# deshalb auf "in Prozent?" oder "1 bis 10?", jede Art höchstens einmal. Die
+# Prozentfrage fragt immer danach, dass es schiefgeht, nie nach dem Erfolg.
+# Sonst zählt eine erwartete Zusage als erwartete Ablehnung (E72).
 
 - id: mi_l1_gruessen
   level: 1
@@ -16,7 +21,7 @@
     [Handlung: drei Menschen, die ich nicht kenne, mit Blickkontakt].
   success_criterion: Dreimal gegrüßt, unabhängig von der Reaktion.
   prediction_prompts:
-    - Wie viele der drei erwidern den Gruß?
+    - Wie wahrscheinlich grüßt niemand zurück, in Prozent?
     - Wie unangenehm wird das, 1 bis 10?
 
 - id: mi_l2_frage_stellen
@@ -103,7 +108,7 @@
     vor der ersten Pause drei Personen an, die ich nicht kenne.
   success_criterion: Drei Gespräche begonnen. Qualität zählt hier nicht.
   prediction_prompts:
-    - Wie viele der drei laufen länger als zwei Minuten?
+    - Wie wahrscheinlich bricht das erste Gespräch nach einem Satz ab, in Prozent?
     - Wie unangenehm wird der erste Kontakt, 1 bis 10?
 
 - id: mi_l7_business_transition
@@ -131,7 +136,7 @@
     KI, Automatisierung oder Digitalisierung.
   success_criterion: Eine Rückfrage kam.
   prediction_prompts:
-    - Wie wahrscheinlich kommt eine Rückfrage, in Prozent?
+    - Wie wahrscheinlich kommt keine Rückfrage, in Prozent?
   note: >
     Erfolgskriterium ist die Rückfrage, nicht das Verstehen. Beruht auf einer
     Annahme über die Zielgruppe, siehe docs/11-nutzerprofil.md.
@@ -148,7 +153,7 @@
     Ein Termin oder eine konkrete Handlung mit Datum vereinbart. Kontaktdaten
     allein zählen nicht.
   prediction_prompts:
-    - Wie wahrscheinlich sagt die Person zu, in Prozent?
+    - Wie wahrscheinlich sagt die Person ab, in Prozent?
     - Wie unangenehm wird das Fragen, 1 bis 10?
 
 - id: mi_l8b_nein_annehmen
@@ -252,7 +257,6 @@
     wenn das Nein sauber angenommen wurde.
   prediction_prompts:
     - Wie schlecht wirst du dich danach fühlen, 1 bis 10?
-    - Wie lange wird es dich beschäftigen, in Stunden?
 
 - id: mi_ds_l8_vorschlag
   level: 8
@@ -264,5 +268,5 @@
   success_criterion: >
     Konkret vorgeschlagen, mit Anlass und Zeitpunkt. "Mal wieder sehen" zählt nicht.
   prediction_prompts:
-    - Wie wahrscheinlich sagt die Person zu, in Prozent?
+    - Wie wahrscheinlich sagt die Person ab, in Prozent?
     - Wie unangenehm wird das Fragen, 1 bis 10?

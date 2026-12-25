@@ -19,6 +19,16 @@ describe("machineFindings", () => {
     expect(findings.join(" ")).toContain("keine Frage gestellt");
   });
 
+  it("hält eine Frage zur Eröffnung nicht für einen Themenwechsel", () => {
+    const text = machineFindings([
+      t("user", "Ist hier noch frei?"),
+      t("persona", "Ja, klar."),
+      t("user", "Danke."),
+    ]).join(" ");
+    expect(text).toContain("Nach der Eröffnung hat der Nutzer keine Frage mehr gestellt.");
+    expect(text).not.toContain("ohne Bezug");
+  });
+
   it("warnt bei zu wenigen Beiträgen vor belastbaren Aussagen", () => {
     const findings = machineFindings([t("user", "Hallo, wie geht es?"), t("persona", "Gut.")]);
     expect(findings.join(" ")).toContain("confidence entsprechend niedrig");
@@ -86,8 +96,16 @@ describe("Replay-Punkt", () => {
 
   it("bleibt nur, wenn er auf einen eigenen Beitrag zeigt", () => {
     expect(withValidReplay(finding(0), turns).replay_from_turn).toBe(0);
-    expect(withValidReplay(finding(1), turns).replay_from_turn).toBeNull();
-    expect(withValidReplay(finding(9), turns).replay_from_turn).toBeNull();
-    expect(withValidReplay(finding(-1), turns).replay_from_turn).toBeNull();
+    expect(withValidReplay(finding(null), turns).replay_from_turn).toBeNull();
+    for (const i of [1, 9, -1]) {
+      const ohneBeleg = { ...finding(i), quote: "nie gesagt" };
+      expect(withValidReplay(ohneBeleg, turns).replay_from_turn).toBeNull();
+    }
+  });
+
+  it("folgt dem Zitat, wenn das Modell sich verzählt", () => {
+    for (const i of [1, 9, -1]) {
+      expect(withValidReplay(finding(i), turns).replay_from_turn).toBe(0);
+    }
   });
 });

@@ -1,17 +1,26 @@
+import { returnPath } from "@/lib/access";
+
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ fehler?: string }>;
+  searchParams: Promise<{ fehler?: string; weiter?: string }>;
 }) {
-  const { fehler } = await searchParams;
+  const { fehler, weiter } = await searchParams;
   return (
     <main>
       <h2>Zugang</h2>
-      {fehler && <div className="notice">Code stimmt nicht.</div>}
+      {fehler && (
+        <div className="notice" role="alert">
+          {fehler === "https"
+            ? "Der Code stimmt, aber der Browser merkt sich die Anmeldung nur über https. Rufe die App über ihre https-Adresse auf."
+            : "Code stimmt nicht."}
+        </div>
+      )}
       <div className="card">
         <form method="post" action="/api/login">
+          <input type="hidden" name="weiter" value={returnPath(weiter)} />
           <label htmlFor="code">Zugangscode</label>
-          <input id="code" name="code" type="password" autoFocus required />
+          <input id="code" name="code" type="password" autoComplete="current-password" autoFocus required />
           <p style={{ marginTop: 16 }}>
             <button type="submit">Öffnen</button>
           </p>

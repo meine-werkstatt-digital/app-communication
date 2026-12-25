@@ -5,6 +5,8 @@
  * bewusst eine reine Funktion, damit genau das ohne Datenbank pruefbar ist.
  */
 import { describe, expect, it } from "vitest";
+import { DrizzleQueryError } from "drizzle-orm";
+import { z } from "zod";
 import { interpretJob, scrub, STALE_AFTER_MS, userMessage } from "@/lib/evaluation-job";
 
 const job = (over: Partial<Parameters<typeof interpretJob>[0] & object> = {}) => ({
@@ -123,10 +125,52 @@ describe("scrub", () => {
   });
 });
 
+describe("userMessage bei einem Datenbankfehler", () => {
+  it("zeigt weder Abfrage noch Werte, sonst stünde der verdeckte Zustand im Browser", () => {
+    const werte = ["ses_1", "Mein Kontingent, 429", '{"mood":7}'];
+    for (const error of [
+      new DrizzleQueryError("insert into session_turns", werte, new Error("ECONNREFUSED")),
+      new Error(`Failed query: insert into session_turns\nparams: ${werte}`),
+    ]) {
+      const text = userMessage(error, "antwort");
+      expect(text).toMatch(/Datenbank/);
+      expect(text).not.toMatch(/insert|mood|429/);
+    }
+  });
+});
+
 describe("userMessage mit unbekanntem Fehler", () => {
   it("reicht die Meldung durch, aber ohne Zugangsdaten", () => {
     const text = userMessage(new Error("write failed on postgres://app:geheim@host/db"));
     expect(text).toContain("gescheitert");
     expect(text).not.toContain("geheim");
+  });
+});
+
+describe("userMessage für einen Gesprächszug", () => {
+  it("spricht von der Antwort der Figur, nicht von der Bewertung", () => {
+    expect(userMessage(new Error("kaputt"), "antwort")).toMatch(/^Die Antwort der Figur/);
+    expect(userMessage(new Error("SAFETY"), "antwort")).toMatch(/Formuliere den Beitrag anders/);
+  });
+});
+
+describe("userMessage bei gestörtem Anbieter", () => {
+  it("übersetzt Überlastung und fehlende Verbindung", () => {
+    expect(userMessage(new Error('{"error":{"code":503,"status":"UNAVAILABLE"}}'))).toMatch(/überlastet/);
+    expect(userMessage(new Error("fetch failed"))).toMatch(/nicht erreichbar/);
+  });
+
+  it("übersetzt halbe Antworten und Schweigen, statt den Programmfehler zu zeigen", () => {
+    let halb: unknown;
+    try {
+      JSON.parse('{"findings":[{"obs');
+    } catch (error) {
+      halb = error;
+    }
+    expect(userMessage(halb)).toMatch(/unvollständig/);
+    expect(userMessage(z.object({ a: z.string() }).safeParse({}).error)).toMatch(/unvollständig/);
+    expect(userMessage(new DOMException("The operation was aborted due to timeout", "TimeoutError"))).toMatch(
+      /antwortet nicht/,
+    );
   });
 });

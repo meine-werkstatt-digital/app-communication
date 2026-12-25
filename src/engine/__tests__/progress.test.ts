@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confidenceFor, describeProgress, updateProgress, progressFromEvaluations } from "@/lib/progress";
+import { confidenceFor, describeBasis, describeProgress, updateProgress, progressFromEvaluations } from "@/lib/progress";
 
 describe("updateProgress", () => {
   it("übernimmt den ersten Wert unverändert", () => {
@@ -46,8 +46,18 @@ describe("describeProgress", () => {
     let p = updateProgress(null, 6);
     for (let i = 0; i < 7; i++) p = updateProgress(p, 6);
     const text = describeProgress("Discovery", p);
-    expect(text).toContain("6.0 von 10");
+    expect(text).toContain("6,0 von 10");
     expect(text).not.toContain("wenig belastbar");
+  });
+});
+
+describe("describeBasis", () => {
+  it("nennt die Datenbasis, aber nie den Wert (E14)", () => {
+    let p = updateProgress(null, 6);
+    p = updateProgress(updateProgress(p, 6), 6);
+    const text = describeBasis("Discovery", p);
+    expect(text).toBe("Discovery: Basis 3 Gespräche, wenig belastbar.");
+    expect(text).not.toContain("von 10");
   });
 });
 

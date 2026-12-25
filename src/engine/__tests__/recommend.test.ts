@@ -109,4 +109,36 @@ describe("recommend", () => {
     expect(r?.scenario.id).toBe("neu");
     expect(r?.reason).toContain("noch nicht geübt");
   });
+
+  it("behauptet nicht, etwas sei nie geübt, nur weil es viele Gespräche her ist", () => {
+    const r = recommend({
+      scenarios: [scenario("alt", ["M1"], 1), scenario("a", ["M2"], 2), scenario("b", ["B3"], 3)],
+      progress: [],
+      openMissionSkillIds: [],
+      recentSessions: [
+        ...Array.from({ length: 12 }, (_, i) =>
+          i % 2
+            ? { scenarioId: "a", targetSkillIds: ["M2"], startedAt: days(i + 1) }
+            : { scenarioId: "b", targetSkillIds: ["B3"], startedAt: days(i + 1) },
+        ),
+        { scenarioId: "alt", targetSkillIds: ["M1"], startedAt: days(60) },
+      ],
+    });
+    expect(r?.scenario.id).toBe("alt");
+    expect(r?.reason).toContain("am längsten zurück");
+  });
+
+  it("geht bei offener Mission alle passenden Szenarien durch, statt zu pendeln", () => {
+    const passend = SCENARIOS.filter((s) => s.targetSkills.includes("M2"));
+    const recentSessions: Array<{ scenarioId: string; targetSkillIds: string[]; startedAt: Date }> = [];
+    for (let i = 0; i < passend.length; i++) {
+      const r = recommend({ scenarios: SCENARIOS, progress: [], openMissionSkillIds: ["M2"], recentSessions });
+      recentSessions.unshift({
+        scenarioId: r!.scenario.id,
+        targetSkillIds: r!.scenario.targetSkills,
+        startedAt: new Date(2026, 1, i + 1),
+      });
+    }
+    expect(new Set(recentSessions.map((s) => s.scenarioId)).size).toBe(passend.length);
+  });
 });

@@ -40,6 +40,10 @@ const STOPWORDS = new Set([
   "denn", "eigentlich", "einfach", "ganz", "gerade", "halt", "irgendwie",
   "jemand", "leider", "meist", "nichts", "sicher",
   "wieso", "wirklich", "zusammen",
+  // Leere Reaktionen. "Schön. Meins war besser" greift "ganz schön was los"
+  // nicht auf (E70).
+  "schön", "super", "prima", "klasse", "spannend", "interessant", "okay",
+  "genau", "stimmt", "danke", "bitte",
 ]);
 
 /**
@@ -66,7 +70,53 @@ export function stem(word: string): string {
 
 const SELF_REFERENCE = /\b(ich|mir|mich|mein|meine|meinem|meinen|meiner|meines|wir|uns|unser|unsere|unserem|unseren)\b/i;
 
-const QUESTION_WORDS = /^(wie|was|wo|wann|warum|wieso|weshalb|wer|welche[rsnm]?|womit|wodurch|wofür|wofür|woran|worauf|worüber|worüber)\b/i;
+/**
+ * Wendungen mit "ich" oder "mir", die sich auf das Gegenüber richten: "Das finde
+ * ich spannend", "Erzählen Sie mir mehr". Wer so reagiert, hört zu und erzählt
+ * nicht von sich. Ohne diese Liste galt jede davon als Boomerasking (E70).
+ */
+const REACTIONS = [
+  // "finde ich", "das glaube ich Ihnen", "da kenne ich mich nicht aus"
+  "(?:finde?|glaube?|verstehe?|kenne?|sehe?|merke?|höre?|denke?|dachte|wusste|frage?|wünsche?|danke?) ich(?: (?:mich|mir))?",
+  "ich (?:finde?|glaube?|verstehe?|sehe?|merke?|höre?|denke?|frage? mich|wünsche?|danke?)",
+  "(?:kann|könnte|konnte) ich (?:mir |mich )?(?:da |das |so |sehr |gut |nur |schon |richtig )*(?:vorstellen|verstehen|nachvollziehen|hineinversetzen)",
+  "(?:freut|interessiert|überrascht|wundert|beeindruckt|fasziniert) mich",
+  "würde mich (?:auch |mal |sehr |wirklich )*interessieren",
+  "mich (?:würde |auch |mal |sehr |wirklich )*(?:freut|interessiert|interessieren|überrascht|wundert)",
+  "(?:sagen|erzählen|erklären|verraten|zeigen|helfen|geben) sie (?:mir|uns)",
+  "(?:sag|erzähl|erklär|verrat|zeig|hilf|gib)e? (?:mir|uns)",
+  "(?:mir|uns) (?:da |das |etwas |mehr |mal |kurz |noch |dazu )*(?:sagen|erzählen|erklären|verraten|zeigen)",
+  "(?:darf|dürfte|wenn) ich (?:sie |dich |das |da |mal |kurz |noch |etwas )*(?:fragen|nachfragen)(?: darf)?",
+  "ich (?:würde |möchte |will )(?:gerne? |da |das |noch |mehr |darüber )*(?:wissen|hören|verstehen|nachfragen)",
+  "(?:klingt|hört sich) für mich",
+  "(?:wenn|habe?) ich (?:sie |dich |das |da )*richtig (?:verstehe|verstanden)(?: habe)?",
+];
+const REACTION = new RegExp(`(?<!\\p{L})(?:${REACTIONS.join("|")})(?!\\p{L})`, "giu");
+
+/** Erzählt der Beitrag in mindestens einem Aussagesatz etwas über den Nutzer? */
+function talksAboutSelf(text: string): boolean {
+  return sentences(text).some(
+    (s) => questions(s).length === 0 && SELF_REFERENCE.test(s.replace(REACTION, " ")),
+  );
+}
+
+const QUESTION_WORDS =
+  /^(?:(?:an|auf|aus|bei|bis|für|in|mit|nach|seit|über|um|von|vor|zu)\s+)?(?:wie|wieviele?|was|wo|woher|wohin|wozu|wann|warum|wieso|weshalb|inwiefern|wer|wen|wem|wessen|welche[rsnm]?|womit|wodurch|wofür|woran|worauf|worüber|worum|wovon)\b/i;
+
+/**
+ * Beginnt mit einem Fragewort und ist trotzdem keine Frage. Im deutschen
+ * Hauptsatz folgt auf das Fragewort das Verb, im Nebensatz das Pronomen: "Was
+ * wir machen, ist" gegen "Was machen wir". Dazu feste Wendungen.
+ */
+const NO_QUESTION =
+  /^\S+\s+(?:ich|du|er|sie|es|wir|ihr|man)(?!\p{L})|^wie\s+(?:gesagt|schön|nett|toll|schade|spannend|interessant|auch\s+immer)(?!\p{L})/iu;
+
+/** "Und Sie", "Und bei Ihnen": gesprochen ohne Fragezeichen, immer eine Rückfrage. */
+const RETURN_QUESTION =
+  /^und\s+(?:(?:bei|mit|für)\s+)?(?:selbst|sie|ihnen|du|dir|dich|euch)(?:\s+(?:so|selbst))?[\s.]*$/i;
+
+/** "Darf ich fragen, was Sie machen". */
+const POLITE_QUESTION = /^(?:darf|dürfte)\s+ich\s+(?:\S+\s+){0,2}fragen(?!\p{L})/iu;
 
 function normalise(text: string): string {
   return text.toLowerCase().replace(/[^a-zäöüß0-9\s]/g, " ");
@@ -90,10 +140,10 @@ export function contentWords(text: string): Set<string> {
   return out;
 }
 
-/** Zerlegt einen Beitrag in Sätze. */
+/** Zerlegt einen Beitrag in Sätze. Der Punkt einer Abkürzung wie "z. B." trennt nicht. */
 export function sentences(text: string): string[] {
   return text
-    .split(/(?<=[.!?])\s+/)
+    .split(/(?<=[.!?])(?<!(?<!\p{L})(?:\p{L}|ca|bzw|evtl|inkl|Dr|Nr|Std|Min)\.)\s+/iu)
     .map((s) => s.trim())
     .filter(Boolean);
 }
@@ -106,7 +156,7 @@ export function sentences(text: string): string[] {
  * Satzzeichen, und gesprochene Fragen beginnen selten mit dem Fragewort.
  * "Und was heißt denn zu gut" ist eine Frage, "was" steht nur nicht vorn.
  */
-const LEADING_NOISE = /^(?:(?:und|aber|oder|also|ja|nee|nein|okay|ok|gut|naja|ähm|äh|hm|hmm|sag mal|mal)\s+)+/i;
+const LEADING_NOISE = /^(?:(?:und|aber|oder|also|ja|nee|nein|okay|ok|gut|naja|ähm|äh|hm|hmm|sag mal|mal)[\s,]+)+/i;
 
 /**
  * Sätze, die eine Frage sind: Fragezeichen, oder ein deutsches Fragewort am
@@ -121,7 +171,11 @@ const LEADING_NOISE = /^(?:(?:und|aber|oder|also|ja|nee|nein|okay|ok|gut|naja|ä
 export function questions(text: string): string[] {
   return sentences(text).filter((s) => {
     if (s.endsWith("?")) return true;
-    return QUESTION_WORDS.test(s.replace(LEADING_NOISE, ""));
+    if (s.endsWith("!")) return false;
+    if (RETURN_QUESTION.test(s)) return true;
+    const start = s.replace(LEADING_NOISE, "");
+    if (POLITE_QUESTION.test(start)) return true;
+    return QUESTION_WORDS.test(start) && !NO_QUESTION.test(start);
   });
 }
 
@@ -163,21 +217,25 @@ export function referencesPrevious(text: string, previous: string): boolean {
 }
 
 export type FollowUpResult = {
+  /** Fragen, vor denen die Figur etwas gesagt hat. Die Eröffnung zählt nicht. */
   totalQuestions: number;
+  /** Fragen ohne vorherige Antwort: dort gab es nichts aufzugreifen (E74). */
+  openingQuestions: number;
   followUpQuestions: number;
-  /** null, wenn der Nutzer keine Frage gestellt hat. Kein erfundener Wert. */
+  /** null ohne Frage nach der Eröffnung. Kein erfundener Wert. */
   ratio: number | null;
   /** Fragen ohne Bezug zum vorherigen Beitrag, wörtlich, für den Beleg. */
   topicSwitchExamples: string[];
 };
 
 /**
- * Anteil der Anschlussfragen an allen Fragen des Nutzers (Prinzip P1).
+ * Anteil der Anschlussfragen an den Fragen nach der Eröffnung (Prinzip P1).
  * Eine Frage gilt als Anschlussfrage, wenn sie sich auf den unmittelbar
  * vorangehenden Beitrag der Figur bezieht.
  */
 export function followUpRatio(turns: Turn[]): FollowUpResult {
   let total = 0;
+  let opening = 0;
   let followUps = 0;
   const switches: string[] = [];
 
@@ -185,14 +243,19 @@ export function followUpRatio(turns: Turn[]): FollowUpResult {
     if (turn.speaker !== "user") return;
     const previous = i > 0 && turns[i - 1].speaker === "persona" ? turns[i - 1].content : null;
     for (const q of questions(turn.content)) {
+      if (previous === null) {
+        opening += 1;
+        continue;
+      }
       total += 1;
-      if (previous && referencesPrevious(q, previous)) followUps += 1;
+      if (referencesPrevious(q, previous)) followUps += 1;
       else switches.push(q);
     }
   });
 
   return {
     totalQuestions: total,
+    openingQuestions: opening,
     followUpQuestions: followUps,
     ratio: total === 0 ? null : followUps / total,
     topicSwitchExamples: switches.slice(0, 3),
@@ -227,7 +290,7 @@ export function detectBoomerasking(turns: Turn[]): BoomeraskInstance[] {
     const asked = questions(ask.content);
     if (asked.length === 0) continue;
     if (referencesPrevious(reply.content, answer.content)) continue;
-    if (!SELF_REFERENCE.test(reply.content)) continue;
+    if (!talksAboutSelf(reply.content)) continue;
 
     found.push({
       questionTurn: i,
@@ -263,9 +326,7 @@ export function talkShare(turns: Turn[]): TalkShare {
 export function selfDisclosureRate(turns: Turn[]): number | null {
   const userTurns = turns.filter((t) => t.speaker === "user");
   if (userTurns.length === 0) return null;
-  const disclosing = userTurns.filter(
-    (t) => SELF_REFERENCE.test(t.content) && questions(t.content).length < sentences(t.content).length,
-  );
+  const disclosing = userTurns.filter((t) => talksAboutSelf(t.content));
   return disclosing.length / userTurns.length;
 }
 

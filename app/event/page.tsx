@@ -1,7 +1,8 @@
 import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { nextEvent, startSession } from "@/lib/actions";
+import { startSession, upcomingEvents } from "@/lib/actions";
 import { daysUntil, describeTiming, planEvent, type EventType } from "@/lib/eventprep";
+import { datum } from "@/lib/zeit";
 import { CreateEventForm, DeleteEventForm } from "./forms";
 
 export const dynamic = "force-dynamic";
@@ -15,16 +16,16 @@ export const dynamic = "force-dynamic";
  */
 export default async function EventPage() {
   const database = db();
-  const [event, scenarios, templates, skills] = await Promise.all([
-    nextEvent(),
+  const [[event, ...later], scenarios, templates, skills] = await Promise.all([
+    upcomingEvents(),
     // Nur die Business-Welt: eine Veranstaltungsvorbereitung, die ein
     // Bargespräch vorschlägt, wäre am Anlass vorbei.
     database
       .select()
       .from(schema.scenarios)
       .where(eq(schema.scenarios.world, "networking_business"))
-      .orderBy(asc(schema.scenarios.difficulty)),
-    database.select().from(schema.missionTemplates),
+      .orderBy(asc(schema.scenarios.difficulty), asc(schema.scenarios.id)),
+    database.select().from(schema.missionTemplates).orderBy(asc(schema.missionTemplates.id)),
     database.select().from(schema.skills),
   ]);
 
@@ -69,7 +70,7 @@ export default async function EventPage() {
       <h2>{event.title}</h2>
       <div className="card">
         <p>
-          {new Date(event.eventDate).toLocaleDateString("de-DE", {
+          {datum(event.eventDate, {
             weekday: "long",
             day: "numeric",
             month: "long",
@@ -98,7 +99,7 @@ export default async function EventPage() {
               : "Kein bekanntes Stichwort erkannt. Die Auswahl richtet sich nach der Art der Veranstaltung."}
           </p>
         )}
-        <DeleteEventForm eventId={event.id} />
+        <DeleteEventForm eventId={event.id} title={event.title} />
       </div>
 
       <h2>Trainings davor</h2>
@@ -123,7 +124,11 @@ export default async function EventPage() {
             </p>
             <form action={startSession}>
               <input type="hidden" name="scenarioId" value={full.id} />
-              <button className={index === 0 ? undefined : "secondary"} type="submit">
+              <button
+                className={index === 0 ? undefined : "secondary"}
+                type="submit"
+                aria-label={`Starten: ${full.title}`}
+              >
                 Starten
               </button>
             </form>
@@ -133,8 +138,8 @@ export default async function EventPage() {
 
       <h2>Auf der Veranstaltung</h2>
       <p className="muted">
-        Zwei Aufgaben für den Tag selbst. Lege sie unter Missionen im Wenn-Dann-Format an,
-        mit Auslöser und Ort, und gib vorher deine Vorhersage ab.
+        Zwei Aufgaben für den Tag selbst. Vorlage und Ort werden übernommen, Auslöser,
+        Handlung und Vorhersage kommen von dir.
       </p>
       {plan.missions.map((m) => {
         const full = templates.find((t) => t.id === m.id);
@@ -149,15 +154,16 @@ export default async function EventPage() {
                 <strong>Geschafft, wenn:</strong> {full.successCriterion}
               </p>
             )}
+            <a
+              className="button secondary"
+              href={`/missions?${new URLSearchParams({ vorlage: m.id, ort: event.title })}`}
+              aria-label={`Diese Mission anlegen: ${m.title}`}
+            >
+              Diese Mission anlegen
+            </a>
           </div>
         );
       })}
-      <p>
-        <a className="button" href="/missions">
-          Missionen anlegen
-        </a>
-      </p>
-
       <h2>Kurz vorher</h2>
       <div className="card">
         <ul>
@@ -168,6 +174,22 @@ export default async function EventPage() {
           ))}
         </ul>
       </div>
+
+      {later.length > 0 && (
+        <>
+          <h2>Danach</h2>
+          <p className="muted">
+            Die Vorbereitung oben gilt immer der nächsten Veranstaltung.
+          </p>
+          {later.map((e) => (
+            <div className="card" key={e.id}>
+              <h3>{e.title}</h3>
+              <p className="muted">{datum(e.eventDate, { day: "numeric", month: "long", year: "numeric" })}</p>
+              <DeleteEventForm eventId={e.id} title={e.title} />
+            </div>
+          ))}
+        </>
+      )}
 
       <h2>Andere Veranstaltung</h2>
       <div className="card">

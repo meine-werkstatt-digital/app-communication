@@ -1,17 +1,28 @@
 "use client";
 
 import { createEvent, deleteEvent } from "@/lib/actions";
+import { OHNE_NAMEN } from "@/lib/rolle";
+import { tag } from "@/lib/zeit";
+import { DeleteForm, NOT_BLANK, SaveForm } from "../save-form";
+
+/** Ohne Grenze nimmt das Datumsfeld auch sechsstellige Jahre an, ein Tippfehler genügt. */
+const LETZTER_TAG = "2099-12-31";
 
 export function CreateEventForm() {
   return (
-    <form action={createEvent}>
+    <SaveForm
+      save={createEvent}
+      saved="Gespeichert."
+      ohneNamen={OHNE_NAMEN.veranstaltung}
+      entwurf="veranstaltung"
+    >
       <label htmlFor="title">Was steht an?</label>
-      <input id="title" name="title" required placeholder="Ostdeutscher Unternehmertag" />
+      <input id="title" name="title" required pattern={NOT_BLANK} placeholder="Ostdeutscher Unternehmertag" />
 
       <div className="row">
         <div>
           <label htmlFor="eventDate">Wann</label>
-          <input id="eventDate" name="eventDate" type="date" required />
+          <input id="eventDate" name="eventDate" type="date" min={tag(new Date())} max={LETZTER_TAG} required />
         </div>
         <div>
           <label htmlFor="type">Art</label>
@@ -32,24 +43,18 @@ export function CreateEventForm() {
       <textarea
         id="audience"
         name="audience"
-        maxLength={1000}
         placeholder="Inhaber aus dem Handwerk, viele Dachdecker, ich kenne dort niemanden"
       />
 
       <p style={{ marginTop: 16 }}>
         <button type="submit">Vorbereitung erzeugen</button>
       </p>
-    </form>
+    </SaveForm>
   );
 }
 
-export function DeleteEventForm({ eventId }: { eventId: string }) {
+export function DeleteEventForm({ eventId, title }: { eventId: string; title: string }) {
   return (
-    <form action={deleteEvent}>
-      <input type="hidden" name="eventId" value={eventId} />
-      <button className="secondary" type="submit">
-        Entfernen
-      </button>
-    </form>
+    <DeleteForm remove={deleteEvent} name="eventId" id={eventId} label="Entfernen" title={title} />
   );
 }

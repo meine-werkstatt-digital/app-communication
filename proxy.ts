@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { accessToken, constantTimeEqual, secretsMatch } from "@/lib/access";
+import { accessToken, constantTimeEqual, returnPath, secretsMatch } from "@/lib/access";
 
 /**
  * Einfacher Zugangsschutz für eine Einzelnutzer-App.
@@ -8,12 +8,26 @@ import { accessToken, constantTimeEqual, secretsMatch } from "@/lib/access";
  * kein Passwort-Reset. Ein Zugangscode reicht und ist in Minuten geprüft.
  * Bei leerem APP_ACCESS_CODE ist der Schutz aus, was nur lokal sinnvoll ist.
  */
-export async function middleware(request: NextRequest) {
+/**
+ * Dateien ohne persönlichen Inhalt, die ohne Cookie abrufbar sein müssen.
+ *
+ * Der Browser holt Manifest und Service Worker auf eigene Faust. Landet er
+ * dabei auf der Anmeldeseite, lässt sich die App nicht installieren und die
+ * Offline-Seite fehlt (E51).
+ */
+const PUBLIC_FILES =
+  /^\/(?:sw\.js|manifest\.webmanifest|offline\.html|icon-[\w-]+\.png|apple-icon-\d+\.png)$/;
+
+export async function proxy(request: NextRequest) {
   const code = process.env.APP_ACCESS_CODE;
   if (!code) return NextResponse.next();
 
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith("/login") || pathname.startsWith("/api/login")) {
+  if (
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/api/login") ||
+    PUBLIC_FILES.test(pathname)
+  ) {
     return NextResponse.next();
   }
   // Zeitgesteuerte Laeufe kommen vom Host, nicht aus dem Browser. Sie haben
@@ -38,9 +52,18 @@ export async function middleware(request: NextRequest) {
   const cookie = request.cookies.get("access")?.value ?? "";
   if (constantTimeEqual(cookie, await accessToken(code))) return NextResponse.next();
 
+  // Hintergrundabfragen der Seiten können mit einer Weiterleitung nichts
+  // anfangen: der Chat würde die Anmeldeseite als Antwort der Figur zeigen.
+  if (pathname.startsWith("/api/sessions/")) {
+    return new NextResponse("Der Zugang ist abgelaufen. Seite neu laden und Code eingeben.", {
+      status: 401,
+    });
+  }
+
   const url = request.nextUrl.clone();
   url.pathname = "/login";
-  url.search = "";
+  const back = request.method === "GET" ? returnPath(pathname + request.nextUrl.search) : "/";
+  url.search = back === "/" ? "" : new URLSearchParams({ weiter: back }).toString();
   return NextResponse.redirect(url);
 }
 

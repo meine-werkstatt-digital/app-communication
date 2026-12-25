@@ -1,15 +1,17 @@
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { hasApiKey, isFake, keyName } from "@/engine/providers";
-import { describe, summarise } from "@/lib/calibration";
-import { nextEvent, openMissions } from "@/lib/actions";
+import { describe, describeRejection, isApproach, summarise } from "@/lib/calibration";
+import { upcomingEvents } from "@/lib/actions";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
 import { endedByLabel, minutesLabel } from "@/lib/labels";
-import { describeProgress } from "@/lib/progress";
+import { describeBasis, describeProgress, type Confidence } from "@/lib/progress";
 import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
-import { strongestGrowth, todaysLever } from "@/lib/radar";
+import { practised, strongestGrowth, todaysLever } from "@/lib/radar";
+import { datum, datumUhrzeit } from "@/lib/zeit";
 import { MIN_USER_TURNS } from "@/lib/evaluation-job";
 import { ResolveMissionForm } from "./missions/forms";
+import { Missionssatz } from "./missions/satz";
 import { Radar } from "./radar";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +20,7 @@ export default async function Today() {
   const database = db();
 
   const [
-    missions,
+    allMissions,
     calibrations,
     sessions,
     progress,
@@ -29,7 +31,7 @@ export default async function Today() {
     turns,
     jobs,
   ] = await Promise.all([
-    openMissions(),
+    database.select().from(schema.missions).orderBy(desc(schema.missions.createdAt)),
     database.select().from(schema.missionCalibrations),
     database
       .select()
@@ -38,20 +40,48 @@ export default async function Today() {
     database.select().from(schema.skillProgress),
     database.select().from(schema.skills),
     database.select().from(schema.evaluations),
-    database.select().from(schema.warmups),
-    database.select().from(schema.scenarios),
-    database.select().from(schema.sessionTurns),
+    database.select().from(schema.warmups).orderBy(asc(schema.warmups.id)),
+    database
+      .select()
+      .from(schema.scenarios)
+      .orderBy(asc(schema.scenarios.difficulty), asc(schema.scenarios.id)),
+    // Nur die eigenen Beiträge und nur diese Spalten. Der ganze Wortlaut samt
+    // Figurenzustand wären nach drei Monaten bei jedem Aufruf mehrere Megabyte.
+    database
+      .select({
+        sessionId: schema.sessionTurns.sessionId,
+        turnIndex: schema.sessionTurns.turnIndex,
+        speaker: schema.sessionTurns.speaker,
+        content: schema.sessionTurns.content,
+      })
+      .from(schema.sessionTurns)
+      .where(eq(schema.sessionTurns.speaker, "user")),
     database.select().from(schema.evaluationJobs),
   ]);
 
-  const event = await nextEvent();
+  const missions = allMissions.filter((m) => m.status === "open");
+  const [event] = await upcomingEvents();
+  const spoken = new Set(turns.map((t) => t.sessionId));
+  // Nur geöffnet ist nicht geübt: ohne eigenen Beitrag zählt ein Gespräch nirgends.
+  const talks = practised(sessions, spoken);
+  const evaluated = new Set([
+    ...evaluations.map((e) => e.sessionId),
+    ...jobs.filter((j) => j.status === "done").map((j) => j.sessionId),
+  ]);
+  // Unter der Mindestzahl an Beiträgen gäbe es dort nichts auszuwerten.
+  const ownTurns = (id: string) =>
+    turns.filter((t) => t.sessionId === id).length;
+  const toEvaluate = talks.find((s) => !evaluated.has(s.id) && ownTurns(s.id) >= MIN_USER_TURNS);
 
   const now = new Date();
   const steps = dailyPlan({
     now,
-    sessionStarts: sessions.map((s) => new Date(s.startedAt)),
+    sessionStarts: talks.map((s) => new Date(s.startedAt)),
     evaluationTimes: evaluations.map((e) => new Date(e.createdAt)),
-    missionTimes: missions.map((m) => new Date(m.createdAt)),
+    finishedJobTimes: jobs.flatMap((j) =>
+      j.status === "done" && j.finishedAt ? [new Date(j.finishedAt)] : [],
+    ),
+    missionTimes: allMissions.map((m) => new Date(m.createdAt)),
     unresolvedCalibrations: calibrations.filter((c) => c.resolvedAt === null).length,
   });
   const open = nextStep(steps);
@@ -59,7 +89,7 @@ export default async function Today() {
   const stepLink: Record<string, string> = {
     warmup: "#warmup",
     conversation: "/train",
-    feedback: "/",
+    feedback: toEvaluate ? `/train/${toEvaluate.id}/feedback` : "/train",
     mission: "/missions",
   };
 
@@ -67,12 +97,9 @@ export default async function Today() {
     scenarios,
     progress,
     openMissionSkillIds: missions.flatMap((m) => m.skillIds ?? []),
-    sessions,
+    sessions: talks,
     turns,
-    evaluatedSessionIds: new Set([
-      ...evaluations.map((e) => e.sessionId),
-      ...jobs.filter((j) => j.status === "done").map((j) => j.sessionId),
-    ]),
+    evaluatedSessionIds: evaluated,
     minUserTurns: MIN_USER_TURNS,
   });
   const growth = strongestGrowth(evaluations);
@@ -81,12 +108,37 @@ export default async function Today() {
       ? (sessions.find((s) => s.id === growth.sessionId)?.scenarioId ?? null)
       : null;
 
-  const summary = summarise(calibrations);
+  const summary = summarise(
+    calibrations.map((c) => ({
+      ...c,
+      approach: isApproach(allMissions.find((m) => m.id === c.missionId)?.skillIds ?? []),
+    })),
+  );
+  const rejection = describeRejection(summary);
   const openIds = new Set(missions.map((m) => m.id));
   const dueForResolution = missions.filter((m) => {
     const cal = calibrations.find((c) => c.missionId === m.id);
     return cal && cal.resolvedAt === null;
   });
+
+  // Schwächste zuerst. Der Wert selbst steht nur eingeklappt (E14).
+  const standings = progress
+    .slice()
+    .sort((a, b) => (a.estimate ?? 99) - (b.estimate ?? 99))
+    .map((p) => {
+      const name = skills.find((s) => s.id === p.skillId)?.name ?? p.skillId;
+      const stand = {
+        dataPoints: p.dataPoints,
+        estimate: p.estimate,
+        confidence: p.confidence as Confidence,
+      };
+      const shown = p.confidence !== "insufficient" && p.estimate !== null;
+      return {
+        id: p.id,
+        basis: describeBasis(name, stand),
+        value: shown ? describeProgress(name, stand) : null,
+      };
+    });
 
   return (
     <main>
@@ -106,7 +158,7 @@ export default async function Today() {
       )}
 
       <Radar
-        firstTime={sessions.length === 0}
+        firstTime={talks.length === 0}
         lever={lever}
         growth={growth}
         scenarioTitle={(id) => scenarios.find((s) => s.id === id)?.title ?? id}
@@ -169,14 +221,7 @@ export default async function Today() {
       <h2>Kalibrierung</h2>
       <div className="card">
         <p>{describe(summary)}</p>
-        {summary.avgPredictedRejection !== null && (
-          <p className="muted">
-            Du sagst im Schnitt {Math.round(summary.avgPredictedRejection)} Prozent
-            Ablehnungswahrscheinlichkeit voraus. In der Forschung führten 87 Prozent der
-            Gesprächsversuche mit Fremden bereits bei der ersten angesprochenen Person zu
-            einem Gespräch.
-          </p>
-        )}
+        {rejection && <p className="muted">{rejection}</p>}
       </div>
 
       <h2>Offene Missionen{dueForResolution.length ? ` (${dueForResolution.length})` : ""}</h2>
@@ -187,11 +232,16 @@ export default async function Today() {
       )}
       {dueForResolution.map((m) => (
         <div className="card" key={m.id}>
-          <p>
-            <strong>Wenn</strong> {m.trigger} <strong>bei</strong> {m.location},{" "}
-            <strong>dann</strong> {m.action}
-          </p>
-          <ResolveMissionForm missionId={m.id} />
+          <Missionssatz
+            trigger={m.trigger}
+            location={m.location}
+            action={m.action}
+            createdAt={m.createdAt}
+          />
+          <ResolveMissionForm
+            missionId={m.id}
+            predictedFear={calibrations.find((c) => c.missionId === m.id)?.predictedFear ?? null}
+          />
         </div>
       ))}
 
@@ -203,36 +253,55 @@ export default async function Today() {
             um die einzelnen Fähigkeiten steht, und ab wann das belastbar ist.
           </p>
         ) : (
-          <ul>
-            {progress
-              .slice()
-              .sort((a, b) => (a.estimate ?? 99) - (b.estimate ?? 99))
-              .map((p) => (
-                <li key={p.id} className={p.confidence === "insufficient" ? "muted" : undefined}>
-                  {describeProgress(
-                    skills.find((s) => s.id === p.skillId)?.name ?? p.skillId,
-                    { dataPoints: p.dataPoints, estimate: p.estimate, confidence: p.confidence as never },
-                  )}
+          <>
+            <ul>
+              {standings.map((p) => (
+                <li key={p.id} className={p.value === null ? "muted" : undefined}>
+                  {p.basis}
                 </li>
               ))}
-          </ul>
+            </ul>
+            {standings.some((p) => p.value !== null) && (
+              <details className="basis">
+                <summary>Zahlenwerte anzeigen</summary>
+                <ul className="muted">
+                  {standings.map((p) => p.value && <li key={p.id}>{p.value}</li>)}
+                </ul>
+              </details>
+            )}
+          </>
         )}
       </div>
 
-      {sessions.length > 0 && (
+      {talks.length > 0 && (
         <>
           <h2>Letzte Gespräche</h2>
-          {sessions.slice(0, 3).map((s) => (
+          {talks.slice(0, 3).map((s) => (
             <div className="card" key={s.id}>
+              <h3>{scenarios.find((c) => c.id === s.scenarioId)?.title ?? s.scenarioId}</h3>
               <p className="muted">
-                {new Date(s.startedAt).toLocaleString("de-DE")} ·{" "}
-                {endedByLabel(s.endedBy)}
+                {datumUhrzeit(s.startedAt)} · {endedByLabel(s.endedBy)}
               </p>
-              <a href={s.endedAt ? `/train/${s.id}/feedback` : `/train/${s.id}`}>
+              <a className="tap" href={s.endedAt ? `/train/${s.id}/feedback` : `/train/${s.id}`}>
                 {s.endedAt ? "Feedback ansehen" : "Fortsetzen"}
               </a>
             </div>
           ))}
+          {talks.length > 3 && (
+            <details className="card basis">
+              <summary>Ältere Gespräche ({talks.length - 3})</summary>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                {talks.slice(3).map((s) => (
+                  <li key={s.id}>
+                    <a className="tap" href={s.endedAt ? `/train/${s.id}/feedback` : `/train/${s.id}`}>
+                      {scenarios.find((c) => c.id === s.scenarioId)?.title ?? s.scenarioId},{" "}
+                      {datum(s.startedAt)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </>
       )}
 

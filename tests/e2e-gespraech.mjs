@@ -51,6 +51,8 @@ if (health.checks?.ai?.anbieter !== "fake") {
 
 const browser = await chromium.launch(EXECUTABLE ? { executablePath: EXECUTABLE } : {});
 const page = await browser.newPage({ viewport: { width: 900, height: 1200 } });
+const browserfehler = [];
+page.on("pageerror", (e) => browserfehler.push(`${page.url()} ${e.message.slice(0, 120)}`));
 
 let sessionUrl = null;
 
@@ -61,18 +63,219 @@ await step("Gespräch starten", async () => {
   sessionUrl = page.url();
 });
 
+await step("Unbrauchbare Beiträge werden abgewiesen, bevor sie etwas kosten", async () => {
+  const id = sessionUrl.split("/train/")[1];
+  const post = async (data) =>
+    (await page.request.post(`${BASE}/api/sessions/${id}/turn`, { data })).status();
+  const faelle = [
+    [{}, 400],
+    [{ message: "   " }, 400],
+    [{ message: "x".repeat(5000) }, 400],
+    // Derselbe Beitrag noch einmal nach einem Funkloch: der Server ist weiter.
+    [{ message: "Hallo", turnIndex: 4 }, 412],
+  ];
+  for (const [data, erwartet] of faelle) {
+    const status = await post(data);
+    if (status !== erwartet) throw new Error(`${JSON.stringify(data).slice(0, 40)}: ${status}`);
+  }
+  const daten = await (await page.request.get(`${BASE}/api/export`)).json();
+  if (daten.turns.length) throw new Error("Abgewiesener Beitrag wurde gespeichert");
+});
+
+await step("Nur geöffnet zählt nicht als geübt", async () => {
+  const start = await browser.newPage();
+  try {
+    await start.goto(BASE, { waitUntil: "networkidle" });
+    const text = await start.innerText("main");
+    if (!text.includes("Heute noch keins.")) throw new Error("Tagesplan hakt ein leeres Gespräch ab");
+    if (text.includes("Letzte Gespräche")) throw new Error("Leeres Gespräch steht in der Liste");
+  } finally {
+    await start.close();
+  }
+});
+
+await step("Während der Auswertung nimmt das Gespräch nichts an", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const id = sessionUrl.split("/train/")[1];
+  try {
+    await sql`insert into evaluation_jobs (id, session_id, status) values ('job_e2e', ${id}, 'running')`;
+    const res = await page.request.post(`${BASE}/api/sessions/${id}/turn`, { data: { message: "Hallo" } });
+    if (res.status() !== 409) throw new Error(`Erwartet 409, bekommen ${res.status()}`);
+  } finally {
+    await sql`delete from evaluation_jobs where id = 'job_e2e'`;
+    await sql.end();
+  }
+});
+
+await step("Neu geladen, während die Figur antwortet: warten statt doppelt schreiben", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const id = sessionUrl.split("/train/")[1];
+  const zug = (index, wer, text) => sql`
+    insert into session_turns (id, session_id, turn_index, speaker, content, created_at)
+    values (${`trn_e2e_${index}`}, ${id}, ${index}, ${wer}, ${text}, timezone('utc', now()))`;
+  const andere = await browser.newPage();
+  try {
+    await zug(0, "user", "Sind Sie öfter hier?");
+    await andere.goto(sessionUrl);
+    await andere.getByText("Figur antwortet").waitFor();
+    if (await andere.locator("#beitrag").isEnabled()) throw new Error("Feld ist offen");
+
+    const res = await andere.request.post(`${BASE}/api/sessions/${id}/turn`, {
+      data: { message: "Noch ein Satz", turnIndex: 1 },
+    });
+    if (res.status() !== 423) throw new Error(`Erwartet 423, bekommen ${res.status()}`);
+
+    await zug(1, "persona", "Zum ersten Mal.");
+    await andere.getByText("Zum ersten Mal.").waitFor({ timeout: 8000 });
+    await andere.locator("#beitrag:enabled").waitFor();
+  } finally {
+    await sql`delete from session_turns where id like 'trn_e2e_%'`;
+    await sql.end();
+    await andere.close();
+  }
+});
+
+await step("Gelöscht bleibt gelöscht, auch wenn noch eine Antwort läuft", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const andere = await browser.newPage();
+  try {
+    await andere.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await andere.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await andere.waitForURL("**/train/ses_*");
+    const id = andere.url().split("/train/")[1];
+    const res = await fetch(`${BASE}/api/sessions/${id}/turn`, {
+      method: "POST",
+      body: JSON.stringify({ message: "Guten Tag." }),
+    });
+    const strom = res.body.getReader();
+    await strom.read();
+    await sql.begin(async (tx) => {
+      await tx`select 1 from user_sessions where id = ${id} for update`;
+      await tx`delete from session_turns where session_id = ${id}`;
+      await tx`delete from user_sessions where id = ${id}`;
+    });
+    while (!(await strom.read()).done);
+    const [{ n }] = await sql`select count(*)::int n from session_turns where session_id = ${id}`;
+    if (n !== 0) throw new Error("Antwort wurde nach dem Löschen gespeichert");
+  } finally {
+    await sql.end();
+    await andere.close();
+  }
+});
+
+await step("Nach der Frist geht ein Gespräch ganz, nie halb", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const andere = await browser.newPage();
+  try {
+    await sql`insert into user_sessions (id, scenario_id, persona_id, target_skill_ids, started_at)
+      select 'ses_e2e_alt', id, persona_ids->>0, target_skills, now() - interval '95 days'
+      from scenarios where id = 'sc_kaffeeschlange'`;
+    for (const [index, wer, tage] of [[0, "user", 95], [1, "persona", 95], [2, "user", 1], [3, "persona", 1]]) {
+      await sql`insert into session_turns (id, session_id, turn_index, speaker, content, created_at)
+        values (${`trn_e2e_alt_${index}`}, 'ses_e2e_alt', ${index}, ${wer}, 'Ein Satz.',
+          now() - make_interval(days => ${tage}))`;
+    }
+    await andere.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
+    const knopf = andere.getByRole("button", { name: /Alte Gesprächsverläufe löschen/ });
+    andere.on("dialog", (d) => d.accept());
+
+    // Ohne Netz: Meldung an Ort und Stelle statt einer Fehlerseite.
+    await andere.context().setOffline(true);
+    await knopf.click();
+    await andere.getByText("Nicht gelöscht.").waitFor();
+    await andere.context().setOffline(false);
+
+    await knopf.click();
+    await knopf.waitFor({ state: "detached" });
+    await andere.goto(`${BASE}/train/ses_e2e_alt/feedback`, { waitUntil: "networkidle" });
+    await andere.getByText("Der Wortlaut wurde nach der Aufbewahrungsfrist gelöscht.").waitFor();
+    if (await andere.getByRole("link", { name: "Gespräch fortsetzen" }).count()) {
+      throw new Error("Fortsetzen angeboten");
+    }
+  } finally {
+    await sql`delete from session_turns where session_id = 'ses_e2e_alt'`;
+    await sql`delete from user_sessions where id = 'ses_e2e_alt'`;
+    await sql.end();
+    await andere.close();
+  }
+});
+
+await step("Neuladen verliert den getippten Satz nicht", async () => {
+  await page.goto(sessionUrl, { waitUntil: "networkidle" });
+  await page.fill("#beitrag", "Noch nicht gesendet");
+  await page.reload({ waitUntil: "networkidle" });
+  if ((await page.inputValue("#beitrag")) !== "Noch nicht gesendet") throw new Error("Satz ist weg");
+});
+
+await step("Bricht die Verbindung ab, bleibt die Antwort erhalten", async () => {
+  const andere = await browser.newPage();
+  try {
+    await andere.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await andere.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await andere.waitForURL("**/train/ses_*");
+    const abbruch = new AbortController();
+    const res = await fetch(`${BASE}/api/sessions/${andere.url().split("/train/")[1]}/turn`, {
+      method: "POST",
+      body: JSON.stringify({ message: "Guten Tag, ganz schön voll hier." }),
+      signal: abbruch.signal,
+    });
+    await res.body.getReader().read();
+    abbruch.abort();
+    await andere.waitForTimeout(800);
+    await andere.reload({ waitUntil: "networkidle" });
+    if ((await andere.locator(".bubble.persona").count()) !== 1) throw new Error("Antwort ist verloren");
+
+    // Ein eigener Beitrag ist zu wenig. Dann führt der Weg zurück ins Gespräch.
+    await andere.goto(`${andere.url()}/feedback`, { waitUntil: "networkidle" });
+    if (await andere.getByRole("button", { name: "Gespräch auswerten" }).count()) {
+      throw new Error("Auswertung angeboten, die abgelehnt würde");
+    }
+    await andere.getByRole("link", { name: "Gespräch fortsetzen" }).click();
+    await andere.waitForURL(/\/train\/ses_[^/]*$/);
+  } finally {
+    await andere.close();
+  }
+});
+
+await step("Senden während der Aufnahme lässt keinen Satz im Feld zurück", async () => {
+  // Echte Browser liefern nach dem Stoppen das letzte Ergebnis nach.
+  const stimme = await browser.newPage();
+  await stimme.addInitScript(() => {
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      melde(isFinal) {
+        this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: "guten Tag" }], { isFinal })] });
+      }
+      start() { setTimeout(() => this.melde(false), 30); }
+      stop() { setTimeout(() => { this.melde(true); this.onend?.(); }, 100); }
+      abort() { setTimeout(() => this.onend?.(), 10); }
+    };
+  });
+  try {
+    await stimme.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await stimme.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await stimme.waitForURL("**/train/ses_*");
+    await stimme.getByLabel("Sprechen statt tippen").check();
+    await stimme.getByRole("button", { name: "Sprechen", exact: true }).click();
+    await stimme.getByRole("button", { name: "Senden" }).click();
+    await stimme.locator(".bubble.persona:not([aria-hidden])").waitFor();
+    await stimme.waitForTimeout(300);
+    const rest = await stimme.inputValue("textarea");
+    if (rest) throw new Error(`Im Feld steht noch: ${rest}`);
+  } finally {
+    await stimme.close();
+  }
+});
+
 async function sendeBeitrag(text) {
   await page.fill("textarea", text);
   await page.click('button:has-text("Senden")');
-  // Warten, bis der Sendeknopf wieder bereit ist oder das Gespraech endet.
-  await page.waitForFunction(
-    () => {
-      const knopf = [...document.querySelectorAll("button")].find((b) => b.textContent === "Senden");
-      return !knopf || !knopf.disabled;
-    },
-    { timeout: 30000 },
-  ).catch(() => {});
-  await page.waitForTimeout(400);
+  // Warten, bis das Feld wieder frei ist oder das Gespraech endet. Der
+  // Sendeknopf taugt dafuer nicht: bei leerem Feld bleibt er gesperrt.
+  await page.waitForFunction(() => {
+    const feld = document.querySelector("#beitrag");
+    return !feld || !feld.disabled;
+  });
+  await page.waitForTimeout(100);
 }
 
 const BEITRAEGE = [
@@ -350,6 +553,385 @@ await step("Radar zeigt Wachstum ohne Zahl und startet die Übung", async () => 
   }
 });
 
+await step("Alte Einträge bleiben erreichbar, gelöschter Wortlaut kostet keine Bewertung", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  try {
+    // Eine offene Einschätzung, die älter ist als 25 neuere Notizen.
+    await sql`insert into reflections (id, situation, person_role, read_interest_estimate, occurred_at)
+      values ('ref_e2e_alt', 'Alte offene Einschätzung', 'Rolle', 5, now() - interval '60 days')`;
+    await sql`insert into reflections (id, situation, person_role)
+      select 'ref_e2e_' || g, 'Notiz ' || g, 'Rolle' from generate_series(1, 25) g`;
+    await page.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+    if (!(await page.getByText("Einschätzung nachtragen (1)").isVisible())) {
+      throw new Error("Offene Einschätzung ist verschwunden");
+    }
+
+    // Mehr als drei Gespräche: die älteren stehen eingeklappt darunter.
+    await page.goto(BASE, { waitUntil: "networkidle" });
+    await page.getByText(/Ältere Gespräche/).click();
+    const id = sessionUrl.split("/train/")[1];
+    if (!(await page.locator(`a[href="/train/ses_radar_0/feedback"]`).isVisible())) {
+      throw new Error("Älteres Gespräch nicht erreichbar");
+    }
+
+    await sql`delete from session_turns where session_id = ${id}`;
+    await page.goto(`${sessionUrl}/feedback`, { waitUntil: "networkidle" });
+    if (!(await page.getByText("Der Wortlaut wurde nach der Aufbewahrungsfrist gelöscht").isVisible())) {
+      throw new Error("Kein Hinweis auf den gelöschten Wortlaut");
+    }
+    if (await page.getByRole("button", { name: /neu spielen/ }).count()) {
+      throw new Error("Replay angeboten, das nur die Bewertung löschen würde");
+    }
+    if (!(await page.locator(".quote").count())) throw new Error("Bewertung ist weg");
+  } finally {
+    await sql.end();
+  }
+});
+
+await step("Zwei Geräte gleichzeitig: ein Beitrag, eine Auswertung, kein Satz verloren", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const handy = await browser.newPage();
+  const rechner = await browser.newPage();
+  try {
+    await handy.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await handy.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await handy.waitForURL("**/train/ses_*");
+    const id = handy.url().split("/train/")[1];
+    const api = `${BASE}/api/sessions/${id}`;
+    await rechner.goto(handy.url(), { waitUntil: "networkidle" });
+
+    const antworten = await Promise.all(
+      ["Vom Handy.", "Vom Rechner.", "Vom Tablet."].map((message) =>
+        fetch(`${api}/turn`, { method: "POST", body: JSON.stringify({ message, turnIndex: 0 }) }).then(
+          async (r) => (await r.text(), r.status),
+        ),
+      ),
+    );
+    if (antworten.filter((s) => s === 200).length !== 1) throw new Error(antworten.join(", "));
+
+    // Die zweite Seite weiß davon nichts und schreibt weiter.
+    await rechner.fill("#beitrag", "Mein eigener Satz.");
+    await rechner.getByRole("button", { name: "Senden" }).click();
+    await rechner.locator(".bubble.persona").first().waitFor();
+    await rechner.locator("#beitrag:enabled").waitFor();
+    const feld = await rechner.inputValue("#beitrag");
+    if (feld !== "Mein eigener Satz.") throw new Error(`Satz verloren, im Feld: "${feld}"`);
+    await rechner.getByRole("button", { name: "Senden" }).click();
+    await rechner.locator(".bubble.persona").nth(1).waitFor();
+    await rechner.locator("#beitrag:enabled").waitFor();
+
+    await Promise.all([1, 2, 3].map(() => fetch(`${api}/evaluate`, { method: "POST" })));
+    const [{ n }] = await sql`select count(*)::int n from evaluation_jobs where session_id = ${id}`;
+    if (n !== 1) throw new Error(`${n} Auswertungen gestartet`);
+  } finally {
+    await sql.end();
+    await handy.close();
+    await rechner.close();
+  }
+});
+
+await step("Zurück und Vor zeigen den heutigen Stand, nicht den gemerkten", async () => {
+  const p = await browser.newPage();
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await p.waitForURL("**/train/ses_*");
+    const url = p.url();
+    for (const [i, text] of ["Voll hier heute.", "Was machen Sie beruflich?"].entries()) {
+      await p.locator("#beitrag:enabled").waitFor();
+      await p.fill("#beitrag", text);
+      await p.getByRole("button", { name: "Senden" }).click();
+      await p.locator(".bubble.persona").nth(i).waitFor();
+    }
+    await p.locator("#beitrag:enabled").waitFor();
+    // Die App lädt danach selbst neu. Ein Klick mitten hinein bricht das ab.
+    const blaettern = async (richtung) => {
+      const geladen = p.waitForEvent("load");
+      await p[richtung]();
+      await geladen;
+    };
+    await blaettern("goBack");
+    if (!p.url().endsWith("/train")) throw new Error(p.url());
+    await blaettern("goForward");
+    await p.locator(".bubble.persona").nth(1).waitFor({ timeout: 5000 });
+
+    await p.goto(`${url}/feedback`, { waitUntil: "networkidle" });
+    await p.getByRole("button", { name: "Gespräch auswerten" }).click();
+    await p.locator(".quote").first().waitFor();
+    await p.waitForLoadState("networkidle");
+    await p.getByRole("button", { name: "neu spielen" }).first().click();
+    await p.waitForURL("**/train/ses_*?replayFrom=*");
+    await p.getByText("1 Neu sagen").waitFor();
+    await blaettern("goBack");
+    if (!p.url().endsWith("/feedback")) throw new Error(p.url());
+    if (await p.locator(".quote").count()) throw new Error("Alte Bewertung steht noch da");
+  } finally {
+    await p.close();
+  }
+});
+
+await step("Was nicht bewertet wird, steht im Feedback und bekommt keinen Befund", async () => {
+  const p = await browser.newPage();
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.locator('form:has(input[value="sc_gruppe_dazustossen"]) button').first().click();
+    await p.waitForURL("**/train/ses_*");
+    const url = p.url();
+    const api = `${BASE}/api/sessions/${url.split("/train/")[1]}`;
+    for (const message of ["Guten Abend, darf ich kurz zuhören?", "Wie sind Sie darauf gekommen?"]) {
+      await (await fetch(`${api}/turn`, { method: "POST", body: JSON.stringify({ message }) })).text();
+    }
+    await p.goto(`${url}/feedback`, { waitUntil: "networkidle" });
+    await p.getByRole("button", { name: "Gespräch auswerten" }).click();
+    await p.locator(".quote").first().waitFor();
+    const befunde = await p.locator(".card:has(.quote) h3").allTextContents();
+    if (befunde.join() !== "Einstieg") throw new Error(`Befunde zu: ${befunde.join(", ")}`);
+    const text = await p.getByText("Geübt, aber nicht bewertet").innerText();
+    if (!/Ambiguitätstoleranz/.test(text) || !/Rahmen lesen/.test(text)) throw new Error(text);
+  } finally {
+    await p.close();
+  }
+});
+
+await step("Die Antwort bleibt im Bild, auch quer oder über der Tastatur", async () => {
+  for (const viewport of [{ width: 360, height: 380 }, { width: 800, height: 360 }]) {
+    const p = await browser.newPage({ viewport });
+    try {
+      await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+      await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+      await p.waitForURL("**/train/ses_*");
+      for (const [i, text] of ["Voll hier heute.", "Was machen Sie beruflich?"].entries()) {
+        await p.locator("#beitrag:enabled").waitFor();
+        await p.fill("#beitrag", text);
+        await p.getByRole("button", { name: "Senden" }).click();
+        await p.locator(".bubble.persona").nth(i).waitFor();
+      }
+      await p.locator("#beitrag:enabled").waitFor();
+      // Das Rollen ist weich und braucht einen Moment.
+      await p
+        .waitForFunction(
+          () => {
+            const { top } = [...document.querySelectorAll(".bubble")].at(-1).getBoundingClientRect();
+            return top >= 0 && top < innerHeight / 2;
+          },
+          null,
+          { timeout: 5000 },
+        )
+        .catch(() => {
+          throw new Error(`Antwort nicht im Bild bei ${viewport.width}x${viewport.height}`);
+        });
+    } finally {
+      await p.close();
+    }
+  }
+});
+
+await step("Vorlesen: Zuhören zählt nicht als Antwortzeit, das Mikrofon hört die Figur nicht mit", async () => {
+  const p = await browser.newPage();
+  await p.addInitScript(() => {
+    let ende;
+    const stimme = {
+      speaking: false,
+      pending: false,
+      getVoices: () => [
+        { lang: "de-DE", localService: false, name: "online" },
+        { lang: "de-DE", localService: true, name: "gerät" },
+      ],
+      cancel() {
+        if (stimme.speaking) sessionStorage.setItem("verstummt", location.pathname);
+        clearTimeout(ende);
+        stimme.speaking = false;
+      },
+      speak(u) { window.gelesenMit = u?.voice?.name; stimme.speaking = true; ende = setTimeout(() => (stimme.speaking = false), window.dauer); },
+    };
+    window.dauer = 3500;
+    window.SpeechSynthesisUtterance = class {};
+    Object.defineProperty(window, "speechSynthesis", { value: stimme });
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      start() { window.figurSprachMit = stimme.speaking; }
+      stop() { this.onend?.(); }
+      abort() {}
+    };
+  });
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await p.waitForURL("**/train/ses_*");
+    await p.getByLabel("Die Figur vorlesen lassen").check();
+    const sende = async (text) => {
+      await p.fill("#beitrag", text);
+      await p.getByRole("button", { name: "Senden" }).click();
+      await p.locator("#beitrag:enabled").waitFor();
+    };
+    await sende("Voll hier heute.");
+    await p.waitForTimeout(2500);
+    const stimme = await p.evaluate(() => window.gelesenMit);
+    if (stimme !== "gerät") throw new Error(`Vorgelesen mit: ${stimme}`);
+    const waehrend = await p.locator(".timer").innerText();
+    if (waehrend !== "Figur spricht …") throw new Error(`Während des Vorlesens: ${waehrend}`);
+    await p.waitForTimeout(2500);
+    const danach = await p.locator(".timer").innerText();
+    if (!/^[0-2]s /.test(danach)) throw new Error(`Danach: ${danach}`);
+
+    await p.evaluate(() => (window.dauer = 30000));
+    await sende("Was machen Sie beruflich?");
+    await p.getByLabel("Sprechen statt tippen").check();
+    await p.getByRole("button", { name: "Sprechen", exact: true }).click();
+    if (await p.evaluate(() => window.figurSprachMit !== false)) {
+      throw new Error("Das Mikrofon läuft, während die Figur noch vorgelesen wird");
+    }
+
+    // Und beim Verlassen über einen Link verstummt sie.
+    await p.evaluate(() => {
+      sessionStorage.removeItem("verstummt");
+      window.speechSynthesis.speak();
+    });
+    await p.getByRole("link", { name: "Beenden" }).click();
+    await p.waitForURL("**/feedback");
+    if (!(await p.evaluate(() => sessionStorage.getItem("verstummt")))) {
+      throw new Error("Die Figur redet auf der Feedbackseite weiter");
+    }
+  } finally {
+    await p.close();
+  }
+});
+
+await step("Anmeldung läuft während der Auswertung ab: neu laden statt endlos zählen", async () => {
+  const kontext = await browser.newContext({ reducedMotion: "reduce" });
+  await kontext.addInitScript(() => {
+    window.gerollt = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (optionen) {
+      window.gerollt.push(optionen?.behavior);
+      return original.call(this, optionen);
+    };
+  });
+  const p = await kontext.newPage();
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await p.waitForURL("**/train/ses_*");
+    for (const text of ["Voll hier heute.", "Was machen Sie beruflich?"]) {
+      await p.fill("#beitrag", text);
+      await p.getByRole("button", { name: "Senden" }).click();
+      await p.locator("#beitrag:enabled").waitFor();
+    }
+    if (await p.evaluate(() => window.gerollt.includes("smooth"))) {
+      throw new Error("Weiches Rollen trotz reduzierter Bewegung");
+    }
+
+    await p.route("**/evaluate", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 202, json: { status: "running" } })
+        : route.fulfill({ status: 401, body: "Der Zugang ist abgelaufen." }),
+    );
+    await p.goto(`${p.url()}/feedback`, { waitUntil: "networkidle" });
+    const geladen = p.waitForEvent("load", { timeout: 8000 });
+    await p.getByRole("button", { name: "Gespräch auswerten" }).click();
+    await p.getByText("Wird ausgewertet").waitFor();
+    await geladen;
+  } finally {
+    await kontext.close();
+  }
+});
+
+await step("Mehrere Auswertungen gleichzeitig: jedes Gespräch zählt genau einmal", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  try {
+    const p = await browser.newPage();
+    const ids = [];
+    for (let i = 0; i < 6; i++) {
+      await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+      await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+      await p.waitForURL("**/train/ses_*");
+      ids.push(p.url().split("/train/")[1]);
+    }
+    await p.close();
+    await Promise.all(
+      ids.map(async (id) => {
+        for (const message of ["Guten Tag, voll hier.", "Was machen Sie beruflich?"]) {
+          const res = await fetch(`${BASE}/api/sessions/${id}/turn`, {
+            method: "POST",
+            body: JSON.stringify({ message }),
+          });
+          await res.text();
+        }
+      }),
+    );
+    await Promise.all(ids.map((id) => fetch(`${BASE}/api/sessions/${id}/evaluate`, { method: "POST" })));
+    for (let i = 0; i < 40; i++) {
+      const [{ n }] = await sql`select count(*)::int n from evaluation_jobs where status = 'running'`;
+      if (n === 0) break;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    const soll = await sql`
+      select skill_id, count(distinct session_id)::int n from evaluations where score is not null group by 1 order by 1`;
+    const ist = await sql`select skill_id, data_points n from skill_progress order by 1`;
+    if (!soll.length || JSON.stringify(soll) !== JSON.stringify(ist)) {
+      throw new Error(`Soll ${JSON.stringify(soll)}, ist ${JSON.stringify(ist)}`);
+    }
+  } finally {
+    await sql.end();
+  }
+});
+
+await step("Datenbank lehnt ab: Text bleibt, kein verdeckter Zustand im Browser", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const p = await browser.newPage();
+  const aufraeumen = () =>
+    sql.unsafe(
+      "drop trigger if exists test_ablehnen on session_turns; drop function if exists test_ablehnen()",
+    );
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await p.waitForURL("**/train/ses_*");
+    await p.waitForLoadState("networkidle");
+    const id = p.url().split("/train/")[1];
+    // Nur die Antwort der Figur in genau diesem Gespräch wird abgelehnt.
+    await aufraeumen();
+    await sql.unsafe(`
+      create function test_ablehnen() returns trigger language plpgsql as $$ begin
+        if new.session_id = '${id}' and new.speaker = 'persona' then raise exception 'Test'; end if;
+        return new;
+      end $$;
+      create trigger test_ablehnen before insert on session_turns
+        for each row execute function test_ablehnen()`);
+    await p.fill("#beitrag", "Guten Tag.");
+    await p.getByRole("button", { name: "Senden" }).click();
+    await p.getByText("Die Datenbank hat nicht mitgespielt").waitFor({ timeout: 10000 });
+    if (/Failed query|params|patience/.test(await p.content())) throw new Error("Interna im Browser");
+    if ((await p.inputValue("#beitrag")) !== "Guten Tag.") throw new Error("Text verloren");
+
+    await aufraeumen();
+    await p.getByRole("button", { name: "Senden" }).click();
+    await p.locator(".bubble.persona").waitFor({ timeout: 10000 });
+  } finally {
+    await aufraeumen();
+    await sql.end();
+    await p.close();
+  }
+});
+
+await step("Nach einer Störung lädt „Noch einmal versuchen“ die Seite wirklich neu", async () => {
+  const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+  const p = await browser.newPage();
+  try {
+    await sql`alter table missions rename to missions_gestoert`;
+    try {
+      await p.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
+      await p.getByText("Das hat nicht geklappt").waitFor({ timeout: 10000 });
+    } finally {
+      await sql`alter table missions_gestoert rename to missions`;
+    }
+    await p.getByRole("button", { name: "Noch einmal versuchen" }).click();
+    await p.getByRole("heading", { name: "Neue Mission" }).waitFor({ timeout: 10000 });
+  } finally {
+    await sql.end();
+    await p.close();
+  }
+});
+
 await step("Raeumt die eigenen Testdaten wieder ab", async () => {
   // Sonst sieht der naechste Testlauf einen bewerteten Fortschritt und die
   // Pruefung "noch keine Datenbasis" schlaegt aus dem falschen Grund fehl.
@@ -362,6 +944,11 @@ await step("Raeumt die eigenen Testdaten wieder ab", async () => {
   for (const key of ["sessions", "turns", "evaluations", "progress"]) {
     if (daten[key].length !== 0) throw new Error(`${key} nicht geleert: ${daten[key].length}`);
   }
+});
+
+await step("Keine Fehler im Browser gemeldet", async () => {
+  // Fängt auch Ladefehler von React (418), die man der Seite nicht ansieht.
+  if (browserfehler.length) throw new Error([...new Set(browserfehler)].join("; "));
 });
 
 await browser.close();

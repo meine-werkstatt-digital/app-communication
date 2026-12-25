@@ -1,6 +1,8 @@
 "use client";
 
-import { createReflection, resolveReflectionRead } from "@/lib/actions";
+import { createReflection, deleteReflection, resolveReflectionRead } from "@/lib/actions";
+import { OHNE_NAMEN } from "@/lib/rolle";
+import { DeleteForm, NOT_BLANK, SaveForm } from "../save-form";
 
 /**
  * Reflexionsformular.
@@ -11,15 +13,21 @@ import { createReflection, resolveReflectionRead } from "@/lib/actions";
  */
 export function CreateReflectionForm() {
   return (
-    <form action={createReflection}>
+    <SaveForm
+      save={createReflection}
+      entwurf="reflexion"
+      saved="Gespeichert. Der Eintrag steht unten unter Frühere Notizen."
+      ohneNamen={OHNE_NAMEN.reflexion}
+    >
       <label htmlFor="situation">Situation</label>
-      <input id="situation" name="situation" required placeholder="Messe Leipzig, Kaffeestand" />
+      <input id="situation" name="situation" required pattern={NOT_BLANK} placeholder="Messe Leipzig, Kaffeestand" />
 
       <label htmlFor="personRole">Person (Rolle, kein Name)</label>
       <input
         id="personRole"
         name="personRole"
         required
+        pattern={NOT_BLANK}
         placeholder="GF Tischlerei, ca. 10 Mitarbeiter"
       />
       <p className="muted">
@@ -48,13 +56,13 @@ export function CreateReflectionForm() {
       <p style={{ marginTop: 16 }}>
         <button type="submit">Speichern</button>
       </p>
-    </form>
+    </SaveForm>
   );
 }
 
 export function ResolveReadForm({ reflectionId }: { reflectionId: string }) {
   return (
-    <form action={resolveReflectionRead}>
+    <SaveForm save={resolveReflectionRead}>
       <input type="hidden" name="reflectionId" value={reflectionId} />
       <label htmlFor={`act-${reflectionId}`}>
         Wie interessiert war die Person tatsächlich, 1 bis 10?
@@ -73,6 +81,18 @@ export function ResolveReadForm({ reflectionId }: { reflectionId: string }) {
       <p style={{ marginTop: 12 }}>
         <button type="submit">Nachtragen</button>
       </p>
-    </form>
+    </SaveForm>
+  );
+}
+
+export function DeleteReflectionForm({ reflectionId, title }: { reflectionId: string; title: string }) {
+  return (
+    <DeleteForm
+      remove={deleteReflection}
+      name="reflectionId"
+      id={reflectionId}
+      label="Notiz löschen"
+      title={title}
+    />
   );
 }

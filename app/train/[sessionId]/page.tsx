@@ -1,6 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db, schema } from "@/db";
+import { replyPending } from "@/lib/conversation-limits";
 import { jobState } from "@/lib/evaluation-job";
 import { replayStage } from "@/lib/replay";
 import { Chat } from "./chat";
@@ -54,6 +55,7 @@ export default async function SessionPage({
         }))}
         ended={Boolean(session.endedAt)}
         replaying={session.replayFromTurn !== null}
+        awaitingReply={!session.endedAt && replyPending(turns)}
       />
     </main>
   );

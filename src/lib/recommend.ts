@@ -6,7 +6,8 @@
  * (docs/06-trainingsmethodik.md, Abschnitt "Auswahl der nächsten Übung").
  *
  * Reihenfolge:
- *   1. Gibt es eine offene Mission? Dann hat deren Skill Vorrang.
+ *   1. Gibt es eine offene Mission? Dann hat deren Skill Vorrang, in dem
+ *      Szenario, das am längsten zurückliegt, noch nie gespielte zuerst.
  *   2. Faellt ein Skill wiederholt auf? Dann dieser, aber in einem anderen
  *      Szenario als zuletzt (Interleaving).
  *   3. Sonst: der Skill mit dem laengsten Abstand seit der letzten Übung
@@ -43,6 +44,9 @@ export type Recommendation = {
   reason: string;
 };
 
+/** So viele Gespräche zurück gilt eine Situation als gerade erst gespielt. */
+const RECENT_WINDOW = 10;
+
 /** Ab diesem Wert gilt ein Skill als auffaellig. Skala 1 bis 10. */
 const WEAK_THRESHOLD = 6;
 /** So viele Datenpunkte braucht es, bevor eine Schwaeche behauptet wird. */
@@ -52,6 +56,7 @@ export function recommend(input: {
   scenarios: ScenarioLike[];
   progress: ProgressLike[];
   openMissionSkillIds: string[];
+  /** Alle bisherigen, neueste zuerst. Sonst hieße lange her "noch nie geübt". */
   recentSessions: SessionLike[];
 }): Recommendation | null {
   const { scenarios, progress, openMissionSkillIds, recentSessions } = input;
@@ -61,11 +66,20 @@ export function recommend(input: {
   const available = scenarios.filter((s) => s.id !== lastScenarioId);
   const pool = available.length > 0 ? available : scenarios;
 
+  // Neueste zuerst: der erste Treffer ist das letzte Mal.
+  const lastPlayed = (id: string) =>
+    recentSessions.find((s) => s.scenarioId === id)?.startedAt.getTime() ?? -Infinity;
+
   // 1. Offene Mission
   if (openMissionSkillIds.length > 0) {
-    const match = pickEasiest(pool, (s) =>
-      s.targetSkills.some((skill) => openMissionSkillIds.includes(skill)),
-    );
+    // Eine Mission ist oft tagelang offen. Ginge es nur nach der Stufe, kämen
+    // immer dieselben zwei Szenarien im Wechsel (E70).
+    const match = pool
+      .filter((s) => s.targetSkills.some((skill) => openMissionSkillIds.includes(skill)))
+      .sort((a, b) => {
+        const [playedA, playedB] = [lastPlayed(a.id), lastPlayed(b.id)];
+        return playedA === playedB ? a.difficulty - b.difficulty : playedA - playedB;
+      })[0];
     if (match) {
       return {
         scenario: match,
@@ -87,6 +101,7 @@ export function recommend(input: {
   for (const candidate of weak) {
     const usedIn = new Set(
       recentSessions
+        .slice(0, RECENT_WINDOW)
         .filter((s) => s.targetSkillIds.includes(candidate.skillId))
         .map((s) => s.scenarioId),
     );

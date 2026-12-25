@@ -13,7 +13,7 @@ Business Transition und Discovery, später Dating und Social.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 50 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 77 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
@@ -56,6 +56,7 @@ src/engine/prompts.ts      Alle Prompttexte, an einer Stelle
 src/engine/providers/      Anbieterschnittstelle, Gemini, Anthropic, Fake
 src/lib/evaluation-job.ts  Bewertung als Auftrag, nicht als Wartezeit
 src/lib/access-control.ts  Wem gehoert ein Datensatz
+src/lib/session-lock.ts    Änderungen an einem Gespräch nacheinander (E59)
 src/lib/conversation-limits.ts  Wie lang ein Gespraech sein darf
 src/lib/smoke-verdict.ts   Das Urteil des Rauchtests
 src/lib/usage.ts           Tokenverbrauch zusammenrechnen
@@ -67,6 +68,12 @@ src/lib/replay.ts          Replay-Schritte, wann ein Beispielsatz sichtbar ist
 src/lib/calibration.ts     Vorhersage gegen Realität
 src/lib/speech.ts          Sprechtempo und Füllwörter
 src/lib/daily.ts           Der Tagesablauf in vier Schritten
+src/lib/zeit.ts            Datum und Uhrzeit, immer deutsche Zeit (E51)
+src/lib/rolle.ts           Erkennt Namen, wo nur eine Rolle stehen darf
+src/lib/entwurf.ts         Angefangene Texte überstehen Neuladen (E55)
+src/lib/eingabe.ts         Steuerzeichen und Höchstlänge von Feldern (E63, E65)
+app/zurueck.tsx            Zurück und Vor zeigen den heutigen Stand (E67)
+app/save-form.tsx          Alle Eingabeformulare: nichts geht verloren (E54)
 knowledge/*.yaml           Wissensbasis, mit validate.py geprüft
 knowledge/scenarios-*.yaml Eine Datei je Trainingswelt
 ```

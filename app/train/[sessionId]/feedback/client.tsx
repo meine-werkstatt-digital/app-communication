@@ -29,8 +29,14 @@ export function RunEvaluation({
   const starting = useRef(false);
 
   const poll = useCallback(async () => {
-    const res = await fetch(`/api/sessions/${sessionId}/evaluate`, { cache: "no-store" });
-    if (!res.ok) return;
+    // Ein Funkloch beim Nachfragen ist kein Fehler der Auswertung.
+    const res = await fetch(`/api/sessions/${sessionId}/evaluate`, { cache: "no-store" }).catch(
+      () => null,
+    );
+    // Anmeldung abgelaufen oder Gespräch gelöscht: Nachfragen hilft nicht mehr,
+    // der Zähler liefe endlos. Neu laden zeigt, was los ist (E77).
+    if (res?.status === 401 || res?.status === 404) window.location.reload();
+    if (!res?.ok) return;
     const data = (await res.json()) as { status: State; error: string | null; count: number | null };
 
     if (data.status === "done") {
@@ -56,24 +62,37 @@ export function RunEvaluation({
     };
   }, [status, poll]);
 
+  // Der Knopf verschwindet beim Start. Der Tastaturfokus geht auf die Meldung,
+  // sonst landet er am Seitenanfang.
+  const started = useRef(false);
+  const focusOnStart = useCallback((el: HTMLParagraphElement | null) => {
+    if (started.current) el?.focus({ preventScroll: true });
+  }, []);
+
   async function start() {
     if (starting.current) return;
+    started.current = true;
     starting.current = true;
     setError(null);
     setSeconds(0);
     setStatus("running");
     try {
       const res = await fetch(`/api/sessions/${sessionId}/evaluate`, { method: "POST" });
-      const data = (await res.json()) as { error?: string; status?: State };
+      const data = (await res.json().catch(() => ({}))) as { error?: string; status?: State };
       if (!res.ok) {
         setStatus("failed");
-        setError(data.error ?? "Bewertung fehlgeschlagen.");
+        setError(
+          data.error ??
+            (res.status === 401
+              ? "Der Zugang ist abgelaufen. Seite neu laden und Code eingeben."
+              : "Bewertung fehlgeschlagen."),
+        );
         return;
       }
       if (data.status === "done") window.location.reload();
-    } catch (e) {
+    } catch {
       setStatus("failed");
-      setError((e as Error).message);
+      setError("Keine Verbindung. Sobald du wieder Netz hast, noch einmal versuchen.");
     } finally {
       starting.current = false;
     }
@@ -82,8 +101,10 @@ export function RunEvaluation({
   if (status === "running") {
     return (
       <>
-        <p aria-live="polite">
-          Wird ausgewertet, seit {seconds} Sekunden. Das dauert je nach Länge des Gesprächs
+        <p role="status" tabIndex={-1} ref={focusOnStart}>
+          Wird ausgewertet
+          {/* Ohne aria-hidden läse ein Vorleseprogramm jede Sekunde vor. */}
+          <span aria-hidden>, seit {seconds} Sekunden</span>. Das dauert je nach Länge des Gesprächs
           bis zu zwei Minuten.
         </p>
         <p className="muted">

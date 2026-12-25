@@ -4,8 +4,8 @@ import { db, schema } from "@/db";
 import { computeMetrics } from "@/engine/metrics";
 import { analyseSpeech, describeSpeech } from "@/lib/speech";
 import { startReplay } from "@/lib/actions";
-import { confidenceLabel } from "@/lib/labels";
-import { jobState } from "@/lib/evaluation-job";
+import { antwortzeit, anzahl, confidenceLabel, dezimal } from "@/lib/labels";
+import { jobState, MIN_USER_TURNS } from "@/lib/evaluation-job";
 import { newAttempt, replayStage, showAlternative } from "@/lib/replay";
 import { ReplayStatus } from "../replay-status";
 import { RunEvaluation } from "./client";
@@ -47,11 +47,22 @@ export default async function FeedbackPage({
   ]);
   if (!scenario) notFound();
 
+  // Ohne Wortlaut endet ein Gespräch nur durch die Aufbewahrungsfrist.
+  const expired = turns.length === 0 && session.endedAt !== null;
+
   const metrics = computeMetrics(
     turns.map((t) => ({ speaker: t.speaker as "user" | "persona", content: t.content })),
   );
   const skillName = (id: string) => skills.find((s) => s.id === id)?.name ?? id;
   const userTurns = metrics.userTurnCount;
+
+  // Oben beim Start stehen alle Fähigkeiten. Wozu hier nichts steht, muss
+  // dastehen, sonst sieht Schweigen wie "alles gut" aus (Regel 3).
+  const names = (list: typeof skills) => list.map((s) => s.name).join(", ");
+  const notScored = skills.filter((s) => !s.mvpScored && !findings.some((f) => f.skillId === s.id));
+  const withoutFinding = skills.filter(
+    (s) => s.mvpScored && !findings.some((f) => f.skillId === s.id),
+  );
 
   // Gesprochene Beiträge liefern zusätzlich Tempo und Füllwörter. Bei getippten
   // Beiträgen wäre beides bedeutungslos.
@@ -64,6 +75,10 @@ export default async function FeedbackPage({
 
   const stage = replayStage(session.replayFromTurn, turns, evaluation.status === "done");
   const attempt = newAttempt(session.replayFromTurn, turns);
+  // Nach der Aufbewahrungsfrist ist der Wortlaut weg, die Bewertung bleibt.
+  // Ohne die Stelle gibt es nichts neu zu spielen.
+  const canReplay = (from: number) =>
+    turns[from]?.turnIndex === from && turns[from].speaker === "user";
   const withAlternative = showAlternative(session.replayFromTurn, turns, findings);
 
   return (
@@ -74,6 +89,13 @@ export default async function FeedbackPage({
         <div className="notice">
           Die Figur hat das Gespräch selbst beendet. Interesse oder Geduld sind unter die
           Schwelle gefallen.
+        </div>
+      )}
+
+      {session.endedBy === "limit" && (
+        <div className="notice">
+          Die Höchstlänge ist erreicht, deshalb war Schluss. So viel Zeit gibt dir ein echtes
+          Gespräch selten: Komm beim nächsten Mal früher zum Punkt.
         </div>
       )}
 
@@ -102,8 +124,19 @@ export default async function FeedbackPage({
           </p>
           <p className="muted">
             Das passiert bei sehr kurzen Gesprächen. Führe eines mit mehr eigenen Beiträgen,
-            dann gibt es etwas zu belegen. Die gemessenen Werte oben stehen unabhängig davon.
+            dann gibt es etwas zu belegen. Die gemessenen Werte unten stehen unabhängig davon.
           </p>
+        </div>
+      ) : findings.length === 0 && userTurns < MIN_USER_TURNS && evaluation.status !== "running" ? (
+        <div className="card">
+          <p>
+            {expired
+              ? "Nicht ausgewertet. Ohne Wortlaut geht das nicht mehr."
+              : `Zu wenige eigene Beiträge für eine Bewertung. Ab ${MIN_USER_TURNS} geht es, besser sind deutlich mehr.`}
+          </p>
+          <a className="button" href={session.endedAt ? "/train" : `/train/${sessionId}`}>
+            {session.endedAt ? "Neues Gespräch wählen" : "Gespräch fortsetzen"}
+          </a>
         </div>
       ) : findings.length === 0 ? (
         <div className="card">
@@ -113,6 +146,13 @@ export default async function FeedbackPage({
             initialStatus={evaluation.status}
             initialError={evaluation.error}
           />
+          {!session.endedAt && evaluation.status !== "running" && (
+            <p style={{ margin: "8px 0 0" }}>
+              <a className="tap" href={`/train/${sessionId}`}>
+                Zurück zum Gespräch
+              </a>
+            </p>
+          )}
         </div>
       ) : (
         findings.map((f) => (
@@ -130,7 +170,7 @@ export default async function FeedbackPage({
               </p>
             )}
 
-            {f.replayFromTurn !== null && (
+            {f.replayFromTurn !== null && canReplay(f.replayFromTurn) && (
               <form action={startReplay}>
                 <p className="muted replay-hint">
                   Replay ersetzt die aktuelle Bewertung dieses Gesprächs. Alles ab Beitrag{" "}
@@ -147,8 +187,9 @@ export default async function FeedbackPage({
             <details className="scores">
               <summary>Zahlenwert anzeigen</summary>
               <p className="muted">
-                {f.score !== null ? `${f.score.toFixed(1)} von 10` : "kein Wert"} · Sicherheit:{" "}
-                {confidenceLabel(f.confidence)} · Basis: dieses eine Gespräch mit {userTurns} eigenen Beiträgen,
+                {f.score !== null ? `${dezimal(f.score)} von 10` : "kein Wert"} · Sicherheit:{" "}
+                {confidenceLabel(f.confidence)} · Basis: dieses eine Gespräch
+                {userTurns > 0 && ` mit ${anzahl(userTurns, "eigenen Beitrag", "eigenen Beiträgen")}`},
                 {userTurns < 8 ? " wenig belastbar." : " eingeschränkt belastbar."}
               </p>
             </details>
@@ -156,7 +197,18 @@ export default async function FeedbackPage({
         ))
       )}
 
-      <details className="card measured">
+      {findings.length > 0 && withoutFinding.length > 0 && (
+        <p className="muted">
+          Ohne belegten Befund: {names(withoutFinding)}. Das ist weder Lob noch Kritik.
+        </p>
+      )}
+      {evaluation.status === "done" && notScored.length > 0 && (
+        <p className="muted">
+          Geübt, aber nicht bewertet: {names(notScored)}. Dafür gibt es noch kein Kriterium.
+        </p>
+      )}
+
+      {turns.length > 0 && <details className="card measured">
         <summary>Gemessene Werte</summary>
         <p className="muted">
           Diese Werte sind gerechnet, nicht geschätzt. Sie stammen aus dem Transkript. Die
@@ -166,13 +218,15 @@ export default async function FeedbackPage({
         </p>
         <ul>
           <li>
-            Anschlussfragen:{" "}
+            Anschlussfragen, ohne die Eröffnung:{" "}
             {metrics.followUp.ratio === null
-              ? "keine Frage gestellt"
+              ? metrics.followUp.openingQuestions > 0
+                ? "danach keine Frage gestellt"
+                : "keine Frage gestellt"
               : `${metrics.followUp.followUpQuestions} von ${metrics.followUp.totalQuestions}`}
           </li>
           <li>
-            Boomerasking:{" "}
+            Boomerasking, also fragen und dann ohne Bezug zur Antwort von dir erzählen:{" "}
             {metrics.boomerasking.length === 0
               ? "nicht erkannt"
               : `${metrics.boomerasking.length} mal`}
@@ -201,18 +255,25 @@ export default async function FeedbackPage({
         )}
         {userTurns < 4 && (
           <p className="muted">
-            Nur {userTurns} eigene Beiträge. Für belastbare Aussagen ist das wenig.
+            Nur {anzahl(userTurns, "eigener Beitrag", "eigene Beiträge")}. Für belastbare Aussagen ist das wenig.
           </p>
         )}
-      </details>
+      </details>}
 
       <h2>Transkript</h2>
+      {turns.length === 0 && (
+        <p className="empty">
+          {expired
+            ? `Der Wortlaut wurde nach der Aufbewahrungsfrist gelöscht.${findings.length > 0 ? " Die Bewertung bleibt." : ""}`
+            : "Hier wurde noch nichts gesagt."}
+        </p>
+      )}
       <div className="chat">
         {turns.map((t) => (
           <div className={`bubble ${t.speaker}`} key={t.id}>
             <span className="idx">
               [{t.turnIndex}]
-              {t.responseTimeMs ? ` · ${Math.round(t.responseTimeMs / 1000)}s` : ""}
+              {t.responseTimeMs ? ` · ${antwortzeit(Math.round(t.responseTimeMs / 1000))}` : ""}
               {t.modality === "voice" ? " · gesprochen" : ""}
             </span>
             <span className="sr-only">{t.speaker === "user" ? "Du: " : "Gegenüber: "}</span>

@@ -65,6 +65,14 @@ def main():
         if c["principle_id"] not in principle_ids:
             errors.append(f"criteria: {c['id']} verweist auf unbekanntes Prinzip: {c['principle_id']}")
 
+    # Bewertet wird nur, wofür es ein Kriterium gibt (E73)
+    scored = {s["id"] for s in skills if s.get("mvp_scored")}
+    for sid in sorted(scored - {c["skill_id"] for c in criteria}):
+        errors.append(f"skills: {sid} wird bewertet, hat aber kein Kriterium (E73)")
+    for s in scenarios:
+        if not scored & set(s["target_skills"]):
+            errors.append(f"scenarios: {s['id']} hat keine Fähigkeit, die bewertet wird (E73)")
+
     seen = set()
     for s in scenarios:
         if s["id"] in seen:
@@ -92,6 +100,10 @@ def main():
             errors.append(f"missions: {m['id']} hat keinen Auslöser im Template (P7)")
         if not m.get("prediction_prompts"):
             errors.append(f"missions: {m['id']} hat keine Vorhersagefrage (E13)")
+        endings = ["in Prozent?" if q.endswith("in Prozent?") else "1 bis 10?" if q.endswith("1 bis 10?") else None
+                   for q in m.get("prediction_prompts", [])]
+        if None in endings or len(set(endings)) != len(endings):
+            errors.append(f"missions: {m['id']} hat eine Vorhersagefrage ohne eigenes Feld im Formular (E72)")
 
     # Zusammenfassung
     print(f"Quellen:      {len(sources)}")

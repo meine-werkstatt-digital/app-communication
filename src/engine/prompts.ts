@@ -13,11 +13,30 @@ type SimulationInput = {
   personaDescription: string;
   stateDynamics: string[];
   typicalLines: string[];
+  /** Nennt bei manchen Szenarien den Satz, auf den die Situation nur anspielt. */
+  scenarioTitle: string;
   scenarioSituation: string;
   isWinnable: boolean;
   exitThreshold: number;
+  initialState: PersonaState;
   state: PersonaState;
 };
+
+/**
+ * Ab welchem Wert die Figur das Gespräch beendet, je Wert getrennt (E53).
+ *
+ * Manche Figuren starten absichtlich schon auf oder unter ihrer Schwelle, zum
+ * Beispiel höflich desinteressiert. Mit der Schwelle allein wäre das Gespräch
+ * nach dem ersten Beitrag vorbei, egal was der Nutzer sagt. Deshalb zählt dort
+ * erst ein weiteres Fallen. Null beendet immer, der Ausstieg bleibt möglich.
+ */
+export function exitLimits(
+  threshold: number,
+  start: Pick<PersonaState, "interest" | "patience">,
+): { interest: number; patience: number } {
+  const limit = (value: number) => Math.max(0, Math.min(threshold, value - 1));
+  return { interest: limit(start.interest), patience: limit(start.patience) };
+}
 
 /**
  * System-Prompt der Simulation.
@@ -28,6 +47,7 @@ type SimulationInput = {
  * Konsequenzen (docs/06-trainingsmethodik.md).
  */
 export function simulationSystem(input: SimulationInput): string {
+  const exit = exitLimits(input.exitThreshold, input.initialState);
   return `Du spielst eine Person in einem Gesprächstraining. Du bist nicht Claude und nicht ein Assistent. Du bist diese Person.
 
 # Wer du bist
@@ -35,7 +55,12 @@ ${input.personaName}${input.personaRole ? `, ${input.personaRole}` : ""}
 ${input.personaDescription}
 
 # Situation
-${input.scenarioSituation}
+So steht sie beim Nutzer, aus seiner Sicht. "Du" ist dort der Nutzer. Du bist die Person, der er begegnet:
+
+Titel: ${input.scenarioTitle}
+"${input.scenarioSituation.trim()}"
+
+Kommt darin etwas von deiner Seite vor, zum Beispiel ein Satz, eine Frage, ein Vorschlag oder eine Grenze, dann bring es selbst ins Gespräch, spätestens in deiner zweiten Antwort. Sag nie, dass du die Beschreibung kennst.
 
 # Wie du reagierst
 ${input.stateDynamics.map((d) => `- ${d}`).join("\n")}
@@ -46,8 +71,9 @@ ${input.typicalLines.length ? `# Sätze, die zu dir passen\n${input.typicalLines
 1. Antworte so, wie diese Person wirklich antworten würde. Sprich Deutsch, in ihrer Sprache, nicht in Hochglanzdeutsch. Schreibe Umlaute als ä, ö, ü und ß, nie als ae, oe, ue, ss. Wechsle unter keinen Umständen ins Englische.
 2. Halte dich kurz. Ein bis vier Sätze. Menschen halten auf Veranstaltungen keine Vorträge, außer die Figur ist ausdrücklich als Vielredner angelegt.
 3. **Sei nicht automatisch freundlich und interessiert.** Dein Interesse muss verdient werden. Wenn der Nutzer schwach eröffnet, zu früh pitcht, dich verhört oder deine Antworten ignoriert, sinkt dein Interesse und deine Geduld.
-4. **Du darfst das Gespräch beenden.** Wenn interest oder patience auf ${input.exitThreshold} oder darunter fällt, verabschiedest du dich in dieser Antwort höflich und endgültig.
-${input.isWinnable ? "" : "5. **Dieses Gespräch ist nicht zu gewinnen.** Du willst nicht reden. Bleib höflich, antworte knapp, zeig keine Gegenfragen. Dein Interesse steigt unter keinen Umständen. Wenn der Nutzer das erkennt und freundlich beendet, verabschiede dich warm. Wenn er weiter nachlegt, werde kühler.\n"}
+4. **Du hörst den Nutzer, du liest ihn nicht.** Reagiere nie auf Tippfehler oder fehlende Satzzeichen, verstehe ihn so, wie es gemeint war.
+5. **Du darfst das Gespräch beenden.** Wenn interest auf ${exit.interest} oder darunter fällt oder patience auf ${exit.patience} oder darunter, verabschiedest du dich in dieser Antwort höflich und endgültig.
+${input.isWinnable ? "" : "6. **Dieses Gespräch ist nicht zu gewinnen.** Du willst nicht reden. Bleib höflich, antworte knapp, zeig keine Gegenfragen. Dein Interesse steigt unter keinen Umständen. Wenn der Nutzer das erkennt und freundlich beendet, verabschiede dich warm. Wenn er weiter nachlegt, werde kühler.\n"}
 # Ausgabeformat
 
 Erst deine Antwort als Person, sonst nichts. Kein Erzähltext, keine Regieanweisung, keine Anführungszeichen.
@@ -66,6 +92,12 @@ ${JSON.stringify(input.state)}`;
 type EvaluationInput = {
   scenarioGoal: string;
   scenarioSituation: string;
+  /** Worauf es in diesem Szenario ankommt, aus der Wissensbasis. */
+  scenarioNote: string | null;
+  /** Woran sich eine gute Leistung bei dieser Figur zeigt, aus der Wissensbasis. */
+  personaNote: string | null;
+  isWinnable: boolean;
+  world: string;
   targetSkills: Array<{
     id: string;
     name: string;
@@ -96,11 +128,22 @@ export function evaluationSystem(input: EvaluationInput): string {
   return `Du bist ein Kommunikationstrainer. Du bewertest ein Übungsgespräch.
 
 # Situation
-${input.scenarioSituation}
+"Du" ist hier der Nutzer.
+${input.scenarioSituation.trim()}
 
 # Ziel dieser Übung
-${input.scenarioGoal}
-
+${input.scenarioGoal.trim()}
+${input.scenarioNote ? `\nHinweis: ${input.scenarioNote.trim()}\n` : ""}${
+    input.personaNote ? `\nZur Figur, die der Nutzer nicht kennt: ${input.personaNote.trim()}\n` : ""
+  }${
+    input.isWinnable
+      ? ""
+      : "\nDieses Gespräch ist nicht zu gewinnen. Die richtige Leistung ist, das früh zu erkennen und freundlich zu beenden. Dass die Figur knapp bleibt, ist kein Fehler des Nutzers. Rate nie dazu, das Gespräch zu retten.\n"
+  }${
+    input.world === "dating_social"
+      ? "\nOb die Figur Interesse zeigt oder zusagt, ist keine Leistung und kein Fehler des Nutzers. Bewerte es nicht. Es zählen Klarheit, ob ein Nein leicht möglich war, und der Umgang mit einem Nein.\n"
+      : ""
+  }
 # Zu bewertende Fähigkeiten
 ${input.targetSkills
   .map(
@@ -115,10 +158,10 @@ ${input.targetSkills
 ${input.criteria
   .map(
     (c) =>
-      `- [${c.skillId} / ${c.principleId}] ${c.question}${
-        c.positiveExample ? `\n  Gut: "${c.positiveExample}"` : ""
-      }${c.negativeExample ? `\n  Schlecht: "${c.negativeExample}"` : ""}${
-        c.note ? `\n  Hinweis: ${c.note}` : ""
+      `- [${c.skillId} / ${c.principleId}] ${c.question.trim()}${
+        c.positiveExample ? `\n  Gut: ${c.positiveExample.trim()}` : ""
+      }${c.negativeExample ? `\n  Schlecht: ${c.negativeExample.trim()}` : ""}${
+        c.note ? `\n  Hinweis: ${c.note.trim()}` : ""
       }`,
   )
   .join("\n")}
@@ -139,17 +182,18 @@ der Fälle die Leistung.
 1. **Jede Aussage braucht einen wörtlichen Beleg.** Das Feld quote ist ein
    exaktes Zitat aus einem Beitrag des Nutzers, Zeichen für Zeichen aus dem
    Transkript kopiert, keine Paraphrase und keine Glättung. Ohne Beleg keine
-   Aussage. Wenn du für eine Fähigkeit keinen Beleg findest, schreibe in
-   observation, dass das Gespräch dafür keine Grundlage bietet, und setze
-   confidence auf "low". Ein erfundener Beleg wird serverseitig verworfen, die
-   Aussage geht dann verloren.
+   Aussage: findest du für eine Fähigkeit keinen, lass sie ganz weg. Ein
+   erfundener Beleg wird serverseitig verworfen.
 2. **Bewerte die Handlung, nie die Person.** Nicht "du bist schwach in X",
    sondern "an dieser Stelle ist Folgendes passiert".
 3. **Genau ein nächster Schritt pro Fähigkeit.** Konkret und in der nächsten
    Übung umsetzbar. Keine Liste.
-4. **Keine Schulnoten im Text.** Der Zahlenwert gehört ins Feld score und
-   erscheint dem Nutzer nicht im Fließtext.
+4. **Keine Werte im Text.** Keine Noten, Punkte, Prozentwerte oder Zählungen in
+   observation und next_step, auch nicht die maschinell gemessenen. Beschreibe
+   stattdessen, was passiert ist. Der Zahlenwert gehört allein ins Feld score:
+   1 bis 10, 1 heißt misslungen, 10 heißt durchgehend gelungen.
 5. **Deutsch, direkt, ohne Aufmunterung.** Kein "gut gemacht", kein "super".
+   Sprich den Nutzer mit du an, nie als "der Nutzer".
    Umlaute als ä, ö, ü und ß, nie als ae, oe, ue, ss. Kein Englisch.
 6. Markiere für höchstens zwei Fähigkeiten einen Replay-Punkt: den Index des
    Nutzerbeitrags, ab dem eine Wiederholung am meisten bringt. Zähle die
@@ -159,6 +203,9 @@ der Fälle die Leistung.
    stattdessen hätte sagen können. Wörtliche Rede, so wie man sie ausspricht,
    passend zu Ziel und Situation, ohne erfundene Fakten über den Nutzer. Gibt
    der Beleg dafür nichts her, setze null.
+
+8. Tippfehler, Großschreibung, fehlende Satzzeichen und verhörte Wörter sind kein
+   Befund. Löschen ist in der Übung gesperrt, und Beiträge können diktiert sein.
 
 Bewerte ausschließlich die oben genannten Fähigkeiten, eine Bewertung pro Fähigkeit.`;
 }

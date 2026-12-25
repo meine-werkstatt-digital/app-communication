@@ -24,9 +24,6 @@ export const MIN_GROWTH = 1;
 /** So viele Gespräche zurück wird nach einem offenen Replay gesucht. */
 const REPLAY_WINDOW = 3;
 
-/** So viele Gespräche fließen in den Vorschlag ein. */
-const RECENT_WINDOW = 10;
-
 export type Growth =
   | { state: "grown"; skillId: string; sessionId: string; conversations: number }
   /** Genug Daten, aber nichts liegt deutlich über dem früheren Stand. */
@@ -78,6 +75,25 @@ export function strongestGrowth(findings: ScoredFinding[]): Growth {
   return { state: conversations >= MIN_FOR_LOW ? "flat" : "insufficient", conversations };
 }
 
+/**
+ * Gespräche, in denen etwas gesagt wurde.
+ *
+ * Wer eine Übung nur öffnet und wieder geht, hat nicht geübt. Beendete
+ * Gespräche zählen auch ohne Beiträge: ihr Wortlaut kann schon nach der
+ * Aufbewahrungsfrist gelöscht sein. Dasselbe gilt für ein Replay ab dem ersten
+ * Beitrag, das noch auf den neuen Satz wartet.
+ */
+export function practised<
+  T extends { id: string; endedAt: Date | null; replayFromTurn: number | null },
+>(
+  sessions: T[],
+  sessionIdsWithOwnTurn: Set<string>,
+): T[] {
+  return sessions.filter(
+    (s) => s.endedAt !== null || s.replayFromTurn !== null || sessionIdsWithOwnTurn.has(s.id),
+  );
+}
+
 export type RadarSession = SessionLike & {
   id: string;
   replayFromTurn: number | null;
@@ -106,7 +122,7 @@ export function suggestionFor(input: {
     openMissionSkillIds: input.openMissionSkillIds,
     // Nur Gespräche aus dieser Welt, sonst verschiebt ein Bargespräch die
     // Reihenfolge der Messeszenarien.
-    recentSessions: input.sessions.slice(0, RECENT_WINDOW).filter((s) => inWorld.has(s.scenarioId)),
+    recentSessions: input.sessions.filter((s) => inWorld.has(s.scenarioId)),
   });
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { summarisePersonaAnswers, type PersonaAnswers } from "@/lib/persona-check";
 
 type Persona = {
@@ -18,6 +18,8 @@ export function PersonaCheck({ personas }: { personas: Persona[] }) {
   const [answers, setAnswers] = useState<PersonaAnswers>({});
   const [loaded, setLoaded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [marked, setMarked] = useState(false);
+  const output = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     try {
@@ -33,6 +35,17 @@ export function PersonaCheck({ personas }: { personas: Persona[] }) {
     setAnswers(next);
     setCopied(false);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  }
+
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch {
+      // Ohne Freigabe oder ohne https gibt es keine Zwischenablage.
+      output.current?.select();
+      setMarked(true);
+    }
   }
 
   // Erst nach dem Laden zeigen, sonst überschreibt eine schnelle Eingabe den Stand.
@@ -52,20 +65,19 @@ export function PersonaCheck({ personas }: { personas: Persona[] }) {
               <strong>Annahme:</strong> {p.assumption.replace(/^Annahme:\s*/, "")}
             </p>
           )}
-          <p>
+          <div className="actions" role="group" aria-label={`Urteil zu ${p.name}`}>
             {VERDICTS.map((v) => (
-              <label key={v} style={{ display: "inline", marginRight: 16 }}>
+              <label key={v} className="check" style={{ marginRight: 8 }}>
                 <input
                   type="radio"
                   name={p.id}
                   checked={answers[p.id]?.verdict === v}
                   onChange={() => update(p.id, { verdict: v })}
-                  style={{ width: "auto", marginRight: 6 }}
                 />
                 {v}
               </label>
             ))}
-          </p>
+          </div>
           <input
             aria-label={`Anmerkung zu ${p.name}`}
             placeholder="Ein Satz, falls anders"
@@ -79,14 +91,14 @@ export function PersonaCheck({ personas }: { personas: Persona[] }) {
         Ergebnis ({done} von {personas.length})
       </h2>
       <div className="card">
-        <textarea aria-label="Ergebnis als Text" readOnly rows={10} value={summary} />
+        <textarea ref={output} aria-label="Ergebnis als Text" readOnly rows={10} value={summary} />
         <p style={{ marginTop: 12 }}>
-          <button
-            type="button"
-            onClick={() => void navigator.clipboard.writeText(summary).then(() => setCopied(true))}
-          >
+          <button type="button" onClick={() => void copy(summary)}>
             {copied ? "Kopiert" : "Text kopieren"}
           </button>
+        </p>
+        <p role="status" className="muted">
+          {marked && !copied && "Automatisch kopieren geht hier nicht. Der Text ist markiert, bitte von Hand kopieren."}
         </p>
       </div>
     </>

@@ -10,11 +10,14 @@
  * Bewusst keine Warteschlange und kein zusaetzlicher Dienst. Ein Nutzer, ein
  * Auftrag zur Zeit, eine Tabelle.
  */
-import { asc, desc, eq, inArray } from "drizzle-orm";
+import { DrizzleQueryError, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { ZodError } from "zod";
 import { db, schema } from "@/db";
-import { evaluateSession } from "@/engine/evaluation";
+import { evaluateSession, evaluationContext } from "@/engine/evaluation";
+import { replyPending } from "@/lib/conversation-limits";
 import { id as newId } from "@/lib/id";
 import { progressFromEvaluations } from "@/lib/progress";
+import { withSessionLock, type Session, type Tx } from "@/lib/session-lock";
 
 /**
  * Ab wann ein laufender Auftrag als abgebrochen gilt.
@@ -69,8 +72,10 @@ export function interpretJob(
 }
 
 /** Der aktuelle Stand fuer eine Session. */
-export async function jobState(sessionId: string): Promise<JobState> {
-  const database = db();
+export async function jobState(
+  sessionId: string,
+  database: Tx | ReturnType<typeof db> = db(),
+): Promise<JobState> {
   const [jobs, findings] = await Promise.all([
     database
       .select()
@@ -91,12 +96,15 @@ export type StartResult =
  * Nimmt den Auftrag an. Prueft alles, was sofort pruefbar ist, damit ein
  * aussichtsloser Auftrag gar nicht erst startet.
  */
-export async function startEvaluation(sessionId: string): Promise<StartResult> {
-  const database = db();
+export function startEvaluation(sessionId: string): Promise<StartResult> {
+  return withSessionLock(sessionId, (tx, session) => checkAndStart(tx, session, sessionId));
+}
 
-  const session = await database.query.userSessions.findFirst({
-    where: eq(schema.userSessions.id, sessionId),
-  });
+async function checkAndStart(
+  database: Tx,
+  session: Session | null,
+  sessionId: string,
+): Promise<StartResult> {
   if (!session) return { ok: false, status: 404, error: "Session unbekannt." };
 
   const existing = await database.query.evaluations.findMany({
@@ -113,6 +121,11 @@ export async function startEvaluation(sessionId: string): Promise<StartResult> {
       status: 400,
       error: "Zu wenige Beiträge für eine Bewertung. Führe das Gespräch weiter.",
     };
+  }
+
+  // Sonst fehlt in der Bewertung die letzte Antwort der Figur.
+  if (replyPending(turns)) {
+    return { ok: false, status: 423, error: "Die Figur antwortet noch. Gleich noch einmal auswerten." };
   }
 
   const jobs = await database
@@ -152,8 +165,9 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
     });
     if (!session) throw new Error("Session unbekannt.");
 
-    const [scenario, turns, targetSkills, criteria] = await Promise.all([
+    const [scenario, persona, turns, targetSkills, criteria] = await Promise.all([
       database.query.scenarios.findFirst({ where: eq(schema.scenarios.id, session.scenarioId) }),
+      database.query.personas.findFirst({ where: eq(schema.personas.id, session.personaId) }),
       database.query.sessionTurns.findMany({
         where: eq(schema.sessionTurns.sessionId, sessionId),
         orderBy: asc(schema.sessionTurns.turnIndex),
@@ -166,67 +180,67 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
     if (!scenario) throw new Error("Szenario fehlt.");
 
     const { findings, usage, calls } = await evaluateSession(
-      {
-        scenarioGoal: scenario.goal,
-        scenarioSituation: scenario.situation,
-        targetSkills: targetSkills.map((s) => ({
-          id: s.id,
-          name: s.name,
-          description: s.description,
-          commonMistakes: s.commonMistakes ?? [],
-          principleIds: s.principleIds ?? [],
-        })),
-        criteria: criteria.map((c) => ({
-          skillId: c.skillId,
-          principleId: c.principleId,
-          question: c.question,
-          positiveExample: c.positiveExample,
-          negativeExample: c.negativeExample,
-          note: c.note,
-        })),
-        personaEnded: session.endedBy === "persona_exit",
-      },
+      evaluationContext(
+        scenario,
+        persona?.trainingNote ?? null,
+        targetSkills,
+        criteria,
+        session.endedBy === "persona_exit",
+      ),
       turns.map((t) => ({ speaker: t.speaker as "user" | "persona", content: t.content })),
     );
 
-    if (findings.length) {
-      await database.insert(schema.evaluations).values(
-        findings.map((f) => ({
-          id: newId("evl"),
-          sessionId,
-          skillId: f.skill_id,
-          principleId: f.principle_id,
-          observation: f.observation,
-          quote: f.quote,
-          nextStep: f.next_step,
-          alternative: f.alternative?.trim() || null,
-          source: "model_judgment",
-          confidence: f.confidence,
-          score: f.score,
-          replayFromTurn: f.replay_from_turn,
-        })),
-      );
-    }
+    const kept = await withSessionLock(sessionId, async (tx, current) => {
+      // Inzwischen gelöscht: dann darf nichts davon zurückkommen (E59).
+      // Galt er als abgebrochen und wurde neu gestartet, zählt nur der neueste
+      // Auftrag, sonst stünden alle Befunde doppelt da.
+      const job = await tx.query.evaluationJobs.findFirst({
+        where: eq(schema.evaluationJobs.sessionId, sessionId),
+        orderBy: desc(schema.evaluationJobs.startedAt),
+      });
+      if (!current || job?.id !== jobId) return false;
 
-    await rebuildSkillProgress();
+      if (findings.length) {
+        await tx.insert(schema.evaluations).values(
+          findings.map((f) => ({
+            id: newId("evl"),
+            sessionId,
+            skillId: f.skill_id,
+            principleId: f.principle_id,
+            observation: f.observation,
+            quote: f.quote,
+            nextStep: f.next_step,
+            alternative: f.alternative?.trim() || null,
+            source: "model_judgment",
+            confidence: f.confidence,
+            score: f.score,
+            replayFromTurn: f.replay_from_turn,
+          })),
+        );
+      }
 
-    if (!session.endedAt) {
-      await database
-        .update(schema.userSessions)
-        .set({ endedAt: new Date(), endedBy: "user" })
-        .where(eq(schema.userSessions.id, sessionId));
-    }
+      await rebuildSkillProgress(tx);
 
-    await database
-      .update(schema.evaluationJobs)
-      .set({
-        status: "done",
-        findingCount: findings.length,
-        inputTokens: usage.input,
-        outputTokens: usage.output,
-        finishedAt: new Date(),
-      })
-      .where(eq(schema.evaluationJobs.id, jobId));
+      if (!current.endedAt) {
+        await tx
+          .update(schema.userSessions)
+          .set({ endedAt: new Date(), endedBy: "user" })
+          .where(eq(schema.userSessions.id, sessionId));
+      }
+
+      await tx
+        .update(schema.evaluationJobs)
+        .set({
+          status: "done",
+          findingCount: findings.length,
+          inputTokens: usage.input,
+          outputTokens: usage.output,
+          finishedAt: new Date(),
+        })
+        .where(eq(schema.evaluationJobs.id, jobId));
+      return true;
+    });
+    if (!kept) return;
 
     if (process.env.LOG_TOKENS) {
       console.log(
@@ -252,21 +266,40 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
  * Uebersetzt einen Fehler in einen Satz, mit dem der Nutzer etwas anfangen kann.
  * Der Stacktrace bleibt im Log.
  */
-export function userMessage(error: unknown): string {
+export function userMessage(error: unknown, was: "bewertung" | "antwort" = "bewertung"): string {
   const raw = error instanceof Error ? error.message : String(error);
+  // Als Erstes: die Meldung enthält die ganze Abfrage samt Werten, also auch den
+  // verdeckten Zustand der Figur und den Wortlaut des Gesprächs (E63).
+  if (error instanceof DrizzleQueryError || raw.startsWith("Failed query")) {
+    return "Die Datenbank hat nicht mitgespielt, es wurde nichts gespeichert. Gleich noch einmal versuchen.";
+  }
+  if (error instanceof SyntaxError || error instanceof ZodError) {
+    return "Das Modell hat die Bewertung unvollständig geliefert. Noch einmal auswerten.";
+  }
+  if (/abort|timeout|timed out/i.test(raw)) {
+    return "Der AI-Anbieter antwortet nicht. Gleich noch einmal versuchen.";
+  }
   if (/API[-_ ]?[Kk]ey|GEMINI_API_KEY|ANTHROPIC_API_KEY/.test(raw)) {
     return "Der API-Key fehlt oder wird abgelehnt. Konfiguration prüfen, dann erneut.";
   }
   if (/quota|rate.?limit|429|RESOURCE_EXHAUSTED/i.test(raw)) {
     return "Das Kontingent beim Anbieter ist erschöpft. Später erneut versuchen.";
   }
+  if (/\b50[0234]\b|UNAVAILABLE|overloaded/i.test(raw)) {
+    return "Der AI-Anbieter ist gerade überlastet oder gestört. In ein paar Minuten noch einmal versuchen.";
+  }
+  if (/fetch failed|ECONN|ENOTFOUND|ETIMEDOUT|terminated|socket/i.test(raw)) {
+    return "Der AI-Anbieter ist gerade nicht erreichbar. Gleich noch einmal versuchen.";
+  }
   if (/zurückgehalten|zurueckgehalten|SAFETY|PROHIBITED/i.test(raw)) {
-    return "Das Modell hat die Bewertung zurückgehalten. Dieses Gespräch lässt sich nicht bewerten.";
+    return was === "antwort"
+      ? "Das Modell hat die Antwort zurückgehalten. Formuliere den Beitrag anders."
+      : "Das Modell hat die Bewertung zurückgehalten. Dieses Gespräch lässt sich nicht bewerten.";
   }
   if (/not found|is not available|unbekannte Modelle/i.test(raw)) {
     return "Das eingestellte Modell gibt es beim Anbieter nicht mehr. npm run check sagt, welche es gibt.";
   }
-  return `Die Bewertung ist gescheitert: ${scrub(raw)}`;
+  return `${was === "antwort" ? "Die Antwort der Figur" : "Die Bewertung"} ist gescheitert: ${scrub(raw)}`;
 }
 
 /**
@@ -292,15 +325,16 @@ export function scrub(text: string): string {
 
 /**
  * Berechnet den Fortschritt aller Fähigkeiten neu. Aufzurufen, wann immer
- * Bewertungen dazukommen oder verworfen werden.
+ * Bewertungen dazukommen oder verworfen werden, in derselben Transaktion.
  */
-export async function rebuildSkillProgress(): Promise<void> {
-  await db().transaction(async (tx) => {
-    const findings = await tx.select().from(schema.evaluations);
-    const rows = progressFromEvaluations(findings);
-    await tx.delete(schema.skillProgress);
-    if (rows.length) {
-      await tx.insert(schema.skillProgress).values(rows.map((r) => ({ id: newId("prg"), ...r })));
-    }
-  });
+export async function rebuildSkillProgress(tx: Tx): Promise<void> {
+  // Werden zwei Gespräche gleichzeitig fertig, sähe jede Transaktion nur die
+  // eigene Bewertung und beide schrieben ihren Stand. Deshalb nacheinander.
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext('skill_progress'))`);
+  const findings = await tx.select().from(schema.evaluations);
+  const rows = progressFromEvaluations(findings);
+  await tx.delete(schema.skillProgress);
+  if (rows.length) {
+    await tx.insert(schema.skillProgress).values(rows.map((r) => ({ id: newId("prg"), ...r })));
+  }
 }

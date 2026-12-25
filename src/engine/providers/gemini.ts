@@ -21,7 +21,12 @@ import {
   type GenerateContentResponse,
 } from "@google/genai";
 import { geminiSchema } from "./schema";
-import { ModelRefusedError, type Provider, type Usage } from "./types";
+import {
+  ModelRefusedError,
+  TURN_TIMEOUT_MS,
+  type Provider,
+  type Usage,
+} from "./types";
 
 /**
  * Standardmodelle.
@@ -102,8 +107,9 @@ export function assertUsable(reason: string | undefined, where: string): void {
 }
 
 export function geminiProvider(): Provider {
-  const simulationModel = process.env.MODEL_SIMULATION ?? DEFAULT_SIMULATION;
-  const evaluationModel = process.env.MODEL_EVALUATION ?? DEFAULT_EVALUATION;
+  // || statt ??: in .env.example stehen beide Zeilen leer, und leer heisst Standard.
+  const simulationModel = process.env.MODEL_SIMULATION?.trim() || DEFAULT_SIMULATION;
+  const evaluationModel = process.env.MODEL_EVALUATION?.trim() || DEFAULT_EVALUATION;
 
   return {
     id: "gemini",
@@ -124,7 +130,9 @@ export function geminiProvider(): Provider {
           systemInstruction: system,
           safetySettings: SAFETY,
           temperature: 0.9,
-          maxOutputTokens: 2000,
+          // Denkschritte zählen mit. Zu knapp, und die Antwort bricht mitten im Satz ab.
+          maxOutputTokens: 8000,
+          abortSignal: AbortSignal.timeout(TURN_TIMEOUT_MS),
         },
       });
 
@@ -147,7 +155,7 @@ export function geminiProvider(): Provider {
       return raw;
     },
 
-    async evaluate({ system, prompt, schema, onUsage }) {
+    async evaluate({ system, prompt, schema, signal, onUsage }) {
       const response = await api().models.generateContent({
         model: evaluationModel,
         contents: [{ role: "user", parts: [{ text: prompt }] }],
@@ -155,6 +163,9 @@ export function geminiProvider(): Provider {
           systemInstruction: system,
           safetySettings: SAFETY,
           temperature: 0.2,
+          // Denkschritte zählen mit, deshalb deutlich mehr, als die Befunde brauchen.
+          maxOutputTokens: 16000,
+          abortSignal: signal,
           responseMimeType: "application/json",
           responseSchema: geminiSchema(schema),
         },

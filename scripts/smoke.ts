@@ -19,7 +19,7 @@
  */
 import { eq } from "drizzle-orm";
 import { closeDb, db, schema } from "../src/db";
-import { evaluateSession, machineFindings, quoteIsGenuine } from "../src/engine/evaluation";
+import { evaluateSession, evaluationContext, machineFindings, quoteIsGenuine } from "../src/engine/evaluation";
 import { hasApiKey, isFake, keyName, provider } from "../src/engine/providers";
 import { runTurn } from "../src/engine/simulation";
 import { explain, judge, type RunSummary } from "../src/lib/smoke-verdict";
@@ -129,9 +129,11 @@ async function main() {
           personaDescription: persona!.shortDescription,
           stateDynamics: persona!.stateDynamics ?? [],
           typicalLines: persona!.typicalLines ?? [],
+          scenarioTitle: scenario!.title,
           scenarioSituation: scenario!.situation,
           isWinnable: scenario!.isWinnable,
           exitThreshold: persona!.exitThreshold,
+          initialState: persona!.initialState,
           state,
         },
         turns,
@@ -186,28 +188,13 @@ async function main() {
   const targets = skills.filter((s) => scenario.targetSkills.includes(s.id));
 
   const bewertung = await evaluateSession(
-    {
-      scenarioGoal: scenario.goal,
-      scenarioSituation: scenario.situation,
-      targetSkills: targets.map((s) => ({
-        id: s.id,
-        name: s.name,
-        description: s.description,
-        commonMistakes: s.commonMistakes ?? [],
-        principleIds: s.principleIds ?? [],
-      })),
-      criteria: criteria
-        .filter((c) => scenario.targetSkills.includes(c.skillId))
-        .map((c) => ({
-          skillId: c.skillId,
-          principleId: c.principleId,
-          question: c.question,
-          positiveExample: c.positiveExample,
-          negativeExample: c.negativeExample,
-          note: c.note,
-        })),
-      personaEnded: schlecht.summary.personaExited,
-    },
+    evaluationContext(
+      scenario,
+      persona.trainingNote,
+      targets,
+      criteria,
+      schlecht.summary.personaExited,
+    ),
     schlecht.turns,
   );
 

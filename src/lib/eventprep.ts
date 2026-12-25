@@ -7,6 +7,8 @@
  * ist kostenlos und testbar.
  */
 
+import { tagesnummer } from "./zeit";
+
 export type EventType = "messe" | "unternehmertag" | "bni" | "abendveranstaltung" | "konferenz";
 
 export type ScenarioLike = {
@@ -39,7 +41,7 @@ const AUDIENCE_RULES: Array<{ label: string; pattern: RegExp; skills: string[] }
   },
   { label: "Verbände und Innungen", pattern: /innung|obermeister|verband|kammer|kreishandwerker/i, skills: ["B3", "B4"] },
   { label: "Du kennst dort niemanden", pattern: /niemand|zum ersten mal|erstmals|unbekannt/i, skills: ["M1", "Z2"] },
-  { label: "Bekannte Kontakte", pattern: /bestandskund|wiedersehen|kennen mich|bekannte/i, skills: ["B4", "M7"] },
+  { label: "Bekannte Kontakte", pattern: /bestandskund|wiedersehen|kennen mich|\bbekannte/i, skills: ["B4", "M7"] },
   { label: "Aussteller und Stände", pattern: /aussteller|messestand|zulieferer/i, skills: ["M2", "B1"] },
 ];
 
@@ -49,6 +51,14 @@ export function readAudience(text: string): { labels: string[]; skills: string[]
     labels: hits.map((h) => h.label),
     skills: [...new Set(hits.flatMap((h) => h.skills))],
   };
+}
+
+/**
+ * Missionen der Welt dating_social. Die Vorlagen tragen keine Welt, wohl aber
+ * eine feste Kennung, und Kennungen ändern sich nie (Regel 6 in CLAUDE.md).
+ */
+export function isDatingMission(templateId: string): boolean {
+  return templateId.startsWith("mi_ds_");
 }
 
 export type EventPlan = {
@@ -76,6 +86,12 @@ const FOCUS: Record<EventType, string[]> = {
   bni: ["B3", "B4", "B2"],
   abendveranstaltung: ["M1", "M2", "M7", "B5"],
   konferenz: ["M1", "M2", "B1", "B4"],
+};
+
+/** Das Szenario, das genau dort spielt, gehört immer dazu. */
+const VENUE: Partial<Record<EventType, string>> = {
+  messe: "sc_messestand_besucher",
+  bni: "sc_bni_einzelgespraech",
 };
 
 const REMINDERS: Array<{ text: string; principleId: string; forTypes?: EventType[] }> = [
@@ -129,7 +145,14 @@ export function planEvent(input: {
       hits: weight(s.targetSkills),
     }))
     .filter((r) => r.hits > 0)
-    .sort((a, b) => (b.hits !== a.hits ? b.hits - a.hits : a.scenario.difficulty - b.scenario.difficulty));
+    .sort((a, b) => {
+      const here = (id: string) => Number(id === VENUE[input.type]);
+      return (
+        here(b.scenario.id) - here(a.scenario.id) ||
+        b.hits - a.hits ||
+        a.scenario.difficulty - b.scenario.difficulty
+      );
+    });
 
   // Keine zwei Trainings für dieselbe Fähigkeitskombination.
   const trainings: ScenarioLike[] = [];
@@ -143,16 +166,26 @@ export function planEvent(input: {
     for (const skill of scenario.targetSkills) covered.add(skill);
     if (trainings.length === 3) break;
   }
+  // Decken schon ein oder zwei alles ab, füllen die nächstbesten auf.
+  const combination = (s: ScenarioLike) => [...s.targetSkills].sort().join();
+  const used = new Set(trainings.map(combination));
+  for (const { scenario } of ranked) {
+    if (trainings.length === 3) break;
+    if (used.has(combination(scenario))) continue;
+    used.add(combination(scenario));
+    trainings.push(scenario);
+  }
   trainings.sort((a, b) => a.difficulty - b.difficulty);
 
   // Missionen: die passendsten zwei, aufsteigend nach Level.
+  // Fähigkeiten wie "Grenzen annehmen" gibt es in beiden Welten. Eine
+  // Dating-Aufgabe hat auf dem Innungsabend nichts verloren.
   const missions = input.missionTemplates
+    .filter((m) => !isDatingMission(m.id))
     .filter((m) => m.skillIds.some((skill) => focusSkills.includes(skill)))
-    .sort(
-      (a, b) =>
-        Number(a.skillIds.some((s) => boosted.has(s))) -
-          Number(b.skillIds.some((s) => boosted.has(s))) || a.level - b.level,
-    )
+    // Gewichtet wie die Trainings. Sonst kämen immer die zwei höchsten Stufen,
+    // auch für jemanden, der dort niemanden kennt (E74).
+    .sort((a, b) => weight(a.skillIds) - weight(b.skillIds) || a.level - b.level)
     .slice(-2)
     .sort((a, b) => a.level - b.level);
 
@@ -165,10 +198,7 @@ export function planEvent(input: {
 
 /** Wie viele Tage bis zur Veranstaltung. Negativ heisst: liegt zurück. */
 export function daysUntil(date: Date, now = new Date()): number {
-  const day = 86400000;
-  const a = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-  const b = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((a - b) / day);
+  return tagesnummer(date) - tagesnummer(now);
 }
 
 /** Ein Satz zum zeitlichen Abstand, damit die Vorbereitung passend ausfällt. */
@@ -176,6 +206,6 @@ export function describeTiming(days: number): string {
   if (days < 0) return "Die Veranstaltung liegt zurück.";
   if (days === 0) return "Heute. Für ein Training reicht die Zeit noch, für zwei knapp.";
   if (days === 1) return "Morgen. Ein Training heute, eines morgen früh.";
-  if (days <= 7) return `In ${days} Tagen. Genug Zeit für alle drei Trainings, verteilt statt am Stück.`;
+  if (days <= 7) return `In ${days} Tagen. Genug Zeit für alle Trainings, verteilt statt am Stück.`;
   return `In ${days} Tagen. Noch früh, ein Training pro Woche reicht.`;
 }

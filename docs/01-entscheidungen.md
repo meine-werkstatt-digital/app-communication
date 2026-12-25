@@ -796,6 +796,461 @@ Im sichtbaren Text steht keine Zahl, die Datenbasis ist aufklappbar (E14).
 
 ---
 
+### E51: Der Tag ist ein deutscher Tag, und ohne Netz gibt es trotzdem eine Übung. **entschieden**
+Der Server läuft in der Cloud meist auf UTC. Der Tagesplan sprang dadurch erst
+nachts um eins oder zwei auf den neuen Tag um, und Uhrzeiten waren verschoben.
+Alle Datumsangaben rechnen jetzt fest mit `Europe/Berlin` (`src/lib/zeit.ts`).
+
+**Installation:** Manifest, Symbole, Service Worker und Offline-Seite sind ohne
+Zugangscode abrufbar. Der Browser holt sie ohne Cookie, und mit der Sperre davor
+ließ sich die App nicht installieren. Sie enthalten nichts Persönliches.
+
+**Offline:** Die Offline-Seite zeigt die Aufwärmübungen aus der Wissensbasis.
+Gespräche brauchen weiterhin Netz (E32 bleibt).
+
+---
+
+### E52: Ein Beitrag hat höchstens 2000 Zeichen. **entschieden**
+E45 begrenzt die Zahl der Beiträge, aber nicht ihre Länge. Ein versehentlich
+eingefügter langer Text wäre bei jedem weiteren Zug erneut mitgeschickt worden.
+Die Zahl ist eine Setzung, nicht belegt. Im echten Gespräch wäre ein Beitrag
+dieser Länge ein Vortrag.
+
+**Fehlgeschlagener Zug:** Kommt keine Antwort, wird auch der eigene Beitrag
+nicht gespeichert. Der Text steht wieder im Feld.
+
+---
+
+### E53: Wer schon an der Schwelle startet, geht erst, wenn der Wert weiter fällt. **entschieden**
+Vier von 17 Figuren starten auf oder unter ihrer Ausstiegsschwelle, etwa die
+höflich Desinteressierte. Das Gespräch endete damit nach dem ersten Beitrag,
+solange der Wert nicht sofort stieg. Ab zwei Beiträgen wird bewertet, also gab
+es dann auch kein Feedback.
+
+**Regel:** Die Grenze gilt je Wert. Sie ist die Schwelle der Figur oder ein
+Punkt unter ihrem Startwert, je nachdem, was niedriger ist. Code und Prompt
+nutzen dieselbe Funktion (`exitLimits`). Der Ausstieg bleibt möglich: bei null
+geht jede Figur, und sie darf sich weiterhin selbst verabschieden.
+
+Die Werte der Figuren sind unverändert. Ob ein echtes Modell die Grenze gut
+trifft, zeigt erst `npm run smoke`.
+
+---
+
+### E54: Formulare verlieren nichts, und ohne Vorhersage gibt es keinen Vergleich. **entschieden**
+Reflexionen und Missionen entstehen unterwegs, oft mit schlechtem Netz. Ein
+Fehler beim Speichern hat bisher das ganze Formular durch eine Fehlerseite
+ersetzt. Jetzt bleibt der Text stehen, geleert wird erst nach dem Speichern, und
+ein Doppelklick speichert nur einmal (`app/save-form.tsx`).
+
+**Keine erfundene Angabe:** "Befürchtung eingetreten?" war mit "nein"
+vorbelegt, auch wenn nie eine Befürchtung genannt wurde. Das hat die
+Kalibrierung geschönt. Gefragt wird jetzt nur noch nach einer genannten
+Befürchtung, und eine Antwort ist Pflicht. Alte Einträge ohne Befürchtung zählen
+nicht mehr mit.
+
+**Namen:** Die Prüfung auf Namen mit Anrede gilt jetzt in allen Textfeldern über
+Personen, nicht nur im Rollenfeld. Ein Name ohne Anrede fällt weiterhin nicht
+auf. Deshalb lässt sich eine einzelne Notiz jetzt löschen.
+
+**Nach der Aufbewahrungsfrist:** Ist der Wortlaut gelöscht, bietet das Feedback
+kein Replay mehr an. Es hätte nur die Bewertung gelöscht.
+
+---
+
+### E55: Angefangene Texte überstehen Wegtippen und Neuladen. **entschieden**
+Wer ohne Netz auf einen anderen Menüpunkt tippte, landete auf der Offline-Seite,
+und das halb ausgefüllte Formular war weg. Angefangene Texte merkt sich jetzt der
+Browser-Tab (`src/lib/entwurf.ts`), im Formular und im Gespräch. Sie gehen nicht
+an den Server und sind mit dem Tab weg.
+
+**Im Gespräch gilt weiter: nichts zurücknehmen.** Bisher ließ sich ein Satz durch
+Neuladen löschen. Das geht jetzt nicht mehr.
+
+**Offline-Seite:** Sie fragt alle vier Sekunden nach, ob der Server antwortet,
+und kehrt dann von selbst zurück. Vorher versuchte sie es nur einmal.
+
+---
+
+### E56: Next.js 16 statt 15. **entschieden**
+React meldete selten den Fehler 418 beim Laden. Ursache ist ein Fehler in React
+19.2: Kommt ein Teil der Seite nach, während React sie übernimmt, fängt React bei
+einem Element neu an und sucht es an der falschen Stelle. React 19.3 behebt das.
+Next bringt sein React selbst mit, und die 15er-Reihe hat die Korrektur in
+15.5.31 nicht. Next 16.5.3 hat sie.
+
+**Gemessen** mit absichtlich verzögerter Auslieferung: vorher 57 Fehler bei 1.844
+Aufrufen, nachher keiner bei 1.900.
+
+**Folge:** Der Zugangsschutz liegt jetzt in `proxy.ts`, so heißt `middleware.ts`
+in Next 16.
+
+---
+
+### E57: Erst die Antwort, dann der nächste Satz, und die App stellt die Uhr. **entschieden**
+Wer neu lud, während die Figur noch antwortete, durfte weiterschreiben. Dann
+standen zwei Beiträge auf demselben Platz, und die Antwort landete hinter dem
+falschen Satz. Jetzt wartet die Seite und holt die Antwort selbst nach. Der
+Server nimmt so lange weder Beitrag noch Auswertung an, höchstens 60 Sekunden.
+Danach gilt die Antwort als verloren, sonst hinge das Gespräch fest.
+
+**Uhrzeit:** Zeitpunkte setzt jetzt die App, nicht die Datenbank. Eine Datenbank
+auf deutscher Zeit hat vorher alles um ein bis zwei Stunden verschoben, auch den
+Tageswechsel im Tagesplan.
+
+---
+
+### E58: Verbreitete Vornamen werden erkannt. **entschieden**
+Regel 5 verlangt, dass das Formular Namen verhindert. "Mit Sabine geredet" ging
+bisher durch. Jetzt prüft `src/lib/rolle.ts` eine Liste verbreiteter Vornamen und
+nennt in der Meldung das gefundene Wort.
+
+**Annahme, nicht belegt:** Die Liste ist von Hand zusammengestellt. Namen, die
+auch etwas anderes heißen (Ernst, Mark, Max), fehlen mit Absicht.
+
+**Lücke bleibt:** Nachnamen allein und seltene Vornamen fallen nicht auf.
+
+---
+
+### E59: Änderungen an einem Gespräch laufen nacheinander. **entschieden**
+Schickten Handy und Rechner im selben Augenblick, wurde beides gespeichert und
+beides bezahlt. Genauso ließ sich eine Auswertung doppelt starten. Und wer alle
+Daten löschte, während noch eine Antwort lief, fand deren Text danach wieder in
+der Datenbank.
+
+Jetzt sperrt jede Änderung zuerst die Zeile des Gesprächs
+(`src/lib/session-lock.ts`). Wer zu spät kommt, bekommt nichts gespeichert, und
+sein Satz steht nach dem Neuladen wieder im Feld. Ist das Gespräch inzwischen
+gelöscht, werden Antwort und Bewertung verworfen.
+
+**Warum kein eindeutiger Index:** Er bräuchte eine Migration, die an schon
+vorhandenen doppelten Einträgen scheitern würde, und löst das Löschen nicht.
+
+**Regel dabei:** Innerhalb der Sperre nur `tx` verwenden und nie ein Modell
+aufrufen. Am Transaktions-Pooler gibt es nur eine Verbindung.
+
+---
+
+### E60: Nach der Frist geht ein Gespräch ganz, nie halb. **entschieden**
+Die Frist aus E43 galt je Beitrag. Ein nach Wochen fortgesetztes Gespräch verlor
+so nur seine erste Hälfte, und neue Beiträge landeten vor den alten. Jetzt zählt
+der älteste Beitrag, und der ganze Wortlaut geht. Das offene Gespräch wird dabei
+geschlossen. Bewertungen bleiben.
+
+**Preis:** Auch neuere Beiträge in einem alten Gespräch gehen mit. Das löscht im
+Zweifel mehr Persönliches, nicht weniger.
+
+---
+
+### E61: Auch Nachnamen, Schreibweisen und Kontaktdaten. **entschieden**
+Ergänzt E58. Bisher gingen "Müller hat zugesagt", "mit sabine geredet" und
+"Dr Muster" durch. Jetzt erkennt `src/lib/rolle.ts` zusätzlich verbreitete
+Nachnamen, mehr Vornamen, Kleinschreibung und "Joerg" statt "Jörg", Namen nach
+"namens" oder "er heißt", im Rollenfeld auch "J. Muster", dazu E-Mail-Adressen
+und Telefonnummern.
+
+**Bewusst nicht gesperrt:** Nachnamen, die auch ein Beruf oder ein Wort sind,
+etwa Schneider, Zimmermann, Koch, Klein, Keller. In einer App über
+Handwerksbetriebe wäre das Formular sonst unbrauchbar.
+
+**Geprüft:** Kein falscher Treffer in den Texten aus `knowledge/` und `docs/`.
+Das sagt nichts darüber, wie viele echte Namen durchgehen.
+
+**Lücke bleibt:** Seltene Namen ohne Anrede und die bewussten Ausnahmen oben.
+Die Firma eines Inhabers ("Tischlerei Schmidt") gilt als Name, denn sie
+bezeichnet eine Person.
+
+---
+
+### E62: Bedienbar auf langsamen Geräten, mit Tastatur und großer Schrift. **entschieden**
+**Ein Eintrag entsteht genau einmal.** Ging die Antwort beim Speichern verloren,
+stand der Text noch im Formular, und das zweite Senden legte ihn doppelt an.
+Jeder Eintrag trägt jetzt eine Kennung aus Vorgang und Inhalt (`entryId`). Wer
+den Text vorher ändert, bekommt bewusst einen zweiten Eintrag: lieber einer zu
+viel als ein verlorener Satz.
+
+**Früh Getipptes zählt.** Auf einem langsamen Gerät ist die Seite sichtbar,
+bevor sie bedienbar ist. Text und Klick aus dieser Zeit werden nachgeholt.
+
+**Schrift in rem, nicht in px.** Sonst wirkt die Schriftgröße nicht, die jemand
+im Browser einstellt.
+
+**Fokus.** Verschwindet ein Formular nach dem Speichern oder Löschen, geht der
+Fokus auf die Überschrift darüber statt an den Seitenanfang.
+
+---
+
+### E63: Störungen zeigen nichts Internes und lassen einen Ausweg. **entschieden**
+**Datenbankfehler werden nie im Wortlaut gezeigt.** Die Meldung von Drizzle
+enthält die ganze Abfrage samt Werten. Lehnte die Datenbank die Antwort der
+Figur ab, stand damit der verdeckte Zustand im Chat (Regel 4 lebt davon, dass
+der Nutzer ihn nicht kennt). Jetzt steht dort nur, dass nichts gespeichert wurde.
+
+**„Noch einmal versuchen“ lädt neu.** Vorher zeichnete der Knopf nur dieselbe
+Fehlerseite noch einmal.
+
+**Steuerzeichen werden entfernt** (`src/lib/eingabe.ts`). Aus einer PDF
+eingefügter Text kann ein unsichtbares Nullzeichen enthalten, das Postgres
+ablehnt. Der Eintrag ließ sich dann nie speichern.
+
+**Ohne https sagt die Anmeldung, warum sie nicht klappt.** Das Cookie bleibt
+bewusst auf https beschränkt.
+
+**Kontrast mindestens 4,5 zu 1,** hell und dunkel, auch für Platzhalter. Ein
+Browsertest misst das.
+
+---
+
+### E64: Der Server prüft, was das Modell liefert, nicht nur den Beleg. **entschieden**
+Regeln im Prompt sind Bitten. Bisher wurde nur das Zitat geprüft. Jetzt auch:
+
+- **Skala.** Dem Modell wurde nie gesagt, worauf sich `score` bezieht, die App
+  zeigt aber "von 10". Der Prompt nennt jetzt 1 bis 10. Ein Wert außerhalb wird
+  verworfen, nicht umgerechnet: 85 kann 8,5 heißen oder ein Irrtum sein.
+- **Keine Zahlenwerte im Text** (Regel 2). Prozent, Punkte und Zählungen lösen
+  die eine Nachfrage aus, danach wird der Befund verworfen. Zahlen, die im
+  Gespräch gefallen sind, bleiben erlaubt.
+- **Ein Befund pro Fähigkeit.** Der erste zählt.
+- **Ohne Beleg keine Nachfrage.** Der Prompt verlangte einen Befund auch ohne
+  Beleg, der Server fragte dann nach und verwarf ihn doch. Das kostete einen
+  zweiten Aufruf ohne Ergebnis.
+- **Scheitert die Nachfrage,** gelten die belegten Befunde des ersten Aufrufs.
+- **Zustandsblock.** Steckt er in einem Codeblock oder vor der Antwort, wird er
+  trotzdem gelesen. Sonst bliebe der Zustand stehen (Regel 4).
+
+**Grenze:** Geprüft mit nachgestellten Antworten. Wie oft ein echtes Modell so
+antwortet, ist nicht bekannt.
+
+---
+
+### E65: Jeder Modellaufruf hat auch eine Zeitgrenze. **entschieden**
+Nimmt der Anbieter die Verbindung an und schweigt, hing das Gespräch ohne
+Meldung. Ein Zug endet jetzt nach 50 Sekunden, eine Bewertung nach 4 Minuten
+(auf Vercel früher, siehe E66). Der Text steht danach wieder im Feld. Die Bewertung hat bei Gemini
+zusätzlich eine Obergrenze von 16000 Tokens (Regel 10). Beide Zahlen sind
+Setzungen, nicht an der echten API gemessen.
+
+**Gleichzeitig fertige Bewertungen** schreiben den Fortschritt nacheinander.
+Vorher standen Fähigkeiten doppelt da und Gespräche fehlten.
+
+**Der Vorschlag kennt alle Gespräche.** Er sah nur die letzten zehn und nannte
+ältere Übungen "noch nicht geübt".
+
+**Formularfelder haben 2000 Zeichen,** wie ein Beitrag im Gespräch (E52). Zu
+langer Text wird gemeldet, nicht still gekürzt.
+
+---
+
+### E66: Die Bewertung kennt die Laufzeit des Hosts. **entschieden**
+Auf Vercel endet die Funktion nach 60 Sekunden (E40), die Zeitgrenze aus E65 lag
+aber bei Minuten. Eine zu lange Bewertung wäre stumm gestorben, die Seite hätte
+es erst nach zehn Minuten gemeldet. Jetzt gilt eine Frist für die ganze
+Bewertung samt Nachfrage: 50 Sekunden auf Vercel, sonst 4 Minuten. Läuft sie
+erst in der Nachfrage ab, gelten die belegten Befunde des ersten Aufrufs.
+
+**Grenze:** Vercel wird an der Umgebungsvariable `VERCEL` erkannt. Das ist nicht
+auf Vercel selbst geprüft. Fehlt sie dort, bleibt es beim Verhalten aus E40.
+Reichen 50 Sekunden im Betrieb nicht, steigen `maxDuration` und diese Frist
+zusammen.
+
+---
+
+### E67: Zurück und Vor laden den heutigen Stand. **entschieden**
+Next zeigt beim Zurückgehen die gemerkte Seite. Ein laufendes Gespräch stand
+dann ohne seine Beiträge da, und nach einem Replay erschien die schon ersetzte
+Bewertung mit Knopf. `app/zurueck.tsx` lädt nach Zurück und Vor neu, außer ohne
+Verbindung.
+
+**Die Vorbereitung nennt drei Trainings und das passende zum Ort.** Deckten zwei
+schon alle Schwerpunkte ab, blieb es dabei, und vor einer Messe fehlte das
+Gespräch am Messestand.
+
+**Feste Reihenfolge.** Bei gleicher Stufe entschied die Datenbank, was oben
+steht. Nach jedem `npm run seed` konnten Vorschlag und Aufwärmübung wechseln.
+
+**`npm run seed` läuft ganz oder gar nicht.** Bricht er ab, bleibt die alte
+Wissensbasis stehen.
+
+---
+
+### E68: Der verdeckte Zustand bleibt verdeckt, auch bei falschem Format. **entschieden**
+Die Figur liefert ihren Zustand in einem markierten Block mit. Schrieb das
+Modell die Markierung groß, packte sie in einen Codeblock oder ließ sie weg,
+stand der Block sichtbar im Gespräch. Zugleich blieb der Zustand stehen und
+konnte nicht fallen (Regel 4). Jetzt wird der Block in all diesen Formen erkannt
+und abgeschnitten. Ab dem ersten Zeichen, das einen Block einleiten könnte,
+wartet der Textstrom, bis klar ist, was es war.
+
+**Fragen ohne Fragezeichen.** "Woher", "Mit wem" und "Seit wann" zählen jetzt
+als Frage. "Wie gesagt, ..." und "Was wir machen, ist ..." nicht mehr: folgt auf
+das Fragewort ein Pronomen, ist es ein Nebensatz.
+
+**Der Schnitt je Gespräch** unter Verbrauch zählt nur Gespräche mit gemessenem
+Verbrauch, nicht die nur geöffneten.
+
+---
+
+### E69: Jede Aussage der Kalibrierung trägt ihre eigene Datenbasis. **entschieden**
+Nicht jede Mission hat eine Befürchtung und eine Unannehmlichkeit. Bisher reichte
+eine einzige Befürchtung unter acht Missionen für "in 100 Prozent der Fälle
+eingetreten. Basis: 8 Missionen". Jetzt zählt jede Angabe für sich: unter drei
+Fällen steht sie nicht da, sonst nennt sie ihre eigene Basis (Regel 3).
+
+**Replay-Stelle.** Zeigt das Modell auf einen falschen Beitrag, gilt der, aus dem
+das Zitat stammt. Vorher fiel der Replay-Knopf weg.
+
+**Kontaktdaten.** Telefonnummern mit Klammern oder Punkt und Profile bei LinkedIn
+und Xing werden wie E-Mail-Adressen abgelehnt (Regel 5).
+
+---
+
+### E70: Eine interessierte Reaktion ist kein Boomerasking. **entschieden**
+"Das finde ich spannend. Wie sind Sie dazu gekommen?" enthält "ich" und
+wiederholt kein Wort der Antwort. Das reichte bisher als Boomerasking und ging
+als feststehende Tatsache an die Bewertung: gutes Zuhören wurde zum Fehler.
+Wendungen, die sich auf das Gegenüber richten, zählen jetzt nicht mehr als
+Erzählung über sich selbst. Reine Fragen auch nicht. Die Liste ist von Hand
+gesammelt und nicht vollständig, deshalb bekommt das Modell den Hinweis, dass es
+ein Wortvergleich ist.
+
+**Vorschlag bei offener Mission.** Bisher kam immer das leichteste passende
+Szenario außer dem letzten, also zwei im Wechsel. Jetzt kommt das, das am
+längsten zurückliegt, noch nie gespielte zuerst, bei Gleichstand das leichteste.
+
+**Sprechtempo** steht nicht mehr da, wenn die Zeit fast nur aus Pause besteht.
+
+---
+
+### E71: Figur und Bewertung wissen, was im Szenario gemeint ist. **entschieden**
+**Figur.** Die Situationen sprechen den Nutzer an: "Du hast einen konkreten
+Vorschlag gemacht." Genau so ging der Text an die Figur, die sich damit selbst
+gemeint fühlen musste. Jetzt steht davor, dass "du" dort der Nutzer ist. Kommt in
+der Situation etwas von der Figur vor, etwa "Schicken Sie mir mal was", bringt sie
+es selbst ins Gespräch. Den Titel bekommt sie mit, weil der Satz oft nur dort steht.
+
+**Bewertung.** Der Hinweis des Szenarios ("ein zweiter Versuch zählt als Fehler")
+stand in der Wissensbasis und kam nie bei der Bewertung an, ebenso wenig, dass
+ein Gespräch nicht zu gewinnen ist. Beides geht jetzt mit. In der Welt
+dating_social steht ausdrücklich dabei, dass Interesse oder Zusage der Figur
+nicht bewertet werden (Regel 8).
+
+Geprüft ist, dass der Text beim Anbieter ankommt. Ob ein echtes Modell sich daran
+hält, zeigt erst ein Lauf mit Key.
+
+---
+
+### E72: Jede Vorhersagefrage gehört zu einem Feld und fragt nach dem Scheitern. **entschieden**
+Manche Vorlagen fragten "Wie wahrscheinlich sagt die Person zu, in Prozent?", das
+einzige Prozentfeld hieß aber "Ablehnung". Wer mit 90 Prozent Zusage rechnete,
+las auf der Startseite, er erwarte 90 Prozent Ablehnung. Andere Fragen ("Wie
+viele der drei", "in Stunden") hatten gar kein Feld. Jetzt fragt jede
+Prozentfrage nach dem Scheitern, und `validate.py` prüft, dass es zu jeder Frage
+genau ein Feld gibt. Früher eingetragene Werte lassen sich nicht nachträglich
+richtigstellen.
+
+**Vergleich mit der Forschung.** Er steht erst ab drei Missionen da und zählt nur
+Missionen, in denen jemand angesprochen wird. Ob ein Folgetermin zustande kommt,
+misst die Studie nicht.
+
+**Missionen löschen.** Wie Notiz und Veranstaltung, mit Rückfrage. Bei offenen
+Missionen steht der Tag, an dem sie angelegt wurden, weil "morgen" sonst nach
+zwei Tagen nichts mehr sagt.
+
+---
+
+### E73: Bewertet wird nur, wofür es ein Kriterium gibt. **entschieden**
+Das Kompetenzmodell legt mit `mvp_scored` fest, welche Fähigkeiten bewertet
+werden. Ausgewertet wurde dieses Feld nirgends. In acht Szenarien sollte das
+Modell deshalb Ambiguitätstoleranz, Rahmen lesen oder Statusgefälle bewerten,
+ohne Kriterium, und der geratene Wert ging in den Fortschritt ein. Jetzt bleiben
+diese Fähigkeiten draußen. Geübt werden sie weiter.
+
+Umgekehrt sollte "Fragen kalibrieren" bewertet werden und hatte kein Kriterium.
+Es hat jetzt eines, belegt mit P3. `validate.py` prüft beides.
+
+**Feedback.** Zu Fähigkeiten ohne Befund steht jetzt da, ob nichts Belegbares
+gefunden wurde oder ob sie gar nicht bewertet werden. Vorher fehlten sie einfach,
+und das ließ sich als Lob lesen.
+
+**Hinweis der Figur.** In "Kaffeeschlange", "Raucherecke" und "Bar" kann eine
+Figur kommen, die nicht zu gewinnen ist. Der Hinweis dazu stand in der
+Wissensbasis und erreichte die Bewertung nicht, die Knappheit der Figur wäre dem
+Nutzer angelastet worden. Er geht jetzt mit, wie der Hinweis des Szenarios (E71).
+
+---
+
+### E74: Eine Eröffnungsfrage kann keine Anschlussfrage sein. **entschieden**
+Die erste Frage eines Gesprächs stand unter "Fragen ohne Bezug zum vorherigen
+Beitrag" und ging so als feststehende Tatsache an die Bewertung. Vorher hatte aber
+niemand etwas gesagt. Gezählt wird jetzt erst nach der Eröffnung, und die Seite
+sagt das dazu. Alte Gespräche zeigen dadurch eine etwas andere Zahl.
+
+**Vorbereitung auf eine Veranstaltung.** Die zwei Missionen waren fast immer die mit
+der höchsten Stufe, auch wer dort niemanden kennt, bekam "Ein Nein annehmen".
+Jetzt zählt, wie gut sie zu Veranstaltung und Teilnehmern passen, gewichtet wie
+bei den Trainings. Die Stufe entscheidet nur noch bei Gleichstand.
+
+**Verlauf.** Nach einer Antwort rollt die Seite an deren Anfang, nicht mehr an das
+Ende des Verlaufs. Quer gehalten oder über der Tastatur war sie sonst schon oben
+aus dem Bild. Die Schalter für Vorlesen und Sprechen stehen unter dem Antwortfeld,
+damit Antwort, Feld und Senden zusammen sichtbar sind.
+
+**Anrede.** Die Bewertung soll den Nutzer mit du ansprechen. Im Auftrag hieß er
+bisher nur "der Nutzer". Ob ein echtes Modell das befolgt, zeigt erst ein Lauf mit Key.
+
+---
+
+### E75: Zuhören ist keine Antwortzeit. **entschieden**
+Mit "Die Figur vorlesen lassen" lief die Uhr schon, während die Figur noch sprach.
+Wer eine lange Antwort zu Ende hörte, sah die Zeit rot werden, und beim Sprechen
+kam ein zu langsames Tempo heraus. Jetzt steht dort "Figur spricht …", und die Zeit
+beginnt danach. Wer auf Sprechen oder Senden tippt, fällt der Figur ins Wort: das
+Vorlesen endet. Vorher hätte das Mikrofon die Figur mitgeschrieben, und
+zurücknehmen lässt sich das nicht. Auch beim Klick auf "Beenden" verstummt sie jetzt,
+vorher redete sie auf der Feedbackseite weiter.
+
+**Tippfehler und Diktat.** Löschen ist gesperrt, und die Spracherkennung liefert
+keine Satzzeichen. Figur und Bewertung bekommen jetzt gesagt, dass beides kein
+Befund ist. Ob ein echtes Modell sich daran hält, zeigt erst ein Lauf mit Key.
+
+---
+
+### E76: Vorlesen nur mit Stimmen auf dem Gerät. **entschieden**
+Die App verspricht beim Vorlesen "nichts wird übertragen" (E44). Browser können aber
+auch Onlinestimmen anbieten, und genommen wurde einfach die erste deutsche. Jetzt
+zählen nur Stimmen, die der Browser als lokal meldet. Gibt es nur Onlinestimmen, sagt
+die App das und liest nicht vor.
+
+**Aufnahme.** "Aufnahme stoppen" bleibt sichtbar, bis der Browser das Ende meldet.
+Vorher konnte man sofort neu starten: das Mikrofon lief dann, während der Knopf "aus"
+zeigte. Stücke, die ein Browser mehrfach liefert, stehen nur noch einmal im Feld. Eine
+echte Doppelung am Satzanfang ("ja, ja genau") kann dabei verschwinden.
+
+**Formulare.** Wer beim Speichern weitertippt, behält den neuen Text (ergänzt E54).
+
+**Löschen in zwei Fenstern.** Ist ein Eintrag schon weg, verschwindet er auch im zweiten
+Fenster. Vorher stand dort dauerhaft "Prüfe die Verbindung".
+
+**Höchstlänge.** Endet ein Gespräch an der Grenze aus E45, nennt das Feedback den Grund.
+Vorher stand dort nichts.
+
+---
+
+### E77: Nach der Anmeldung zurück an dieselbe Stelle. **entschieden**
+Läuft der Zugang mitten im Gespräch ab, fordert die App zum Neuladen auf. Danach
+landete man auf der Startseite und musste das Gespräch suchen. Jetzt führt die
+Anmeldung zurück auf die Seite, die offen war, angefangener Text steht wieder im
+Feld. Erlaubt sind nur Seiten dieser App (`returnPath` in `src/lib/access.ts`),
+sonst ließe sich der Link für fremde Ziele missbrauchen.
+
+**Auswertung.** Lief der Zugang während der Auswertung ab, zählte "Wird ausgewertet"
+endlos weiter. Jetzt lädt die Seite neu.
+
+**Bewegung.** Wer im Gerät weniger Bewegung einstellt, bekommt im Gespräch kein weiches
+Rollen mehr.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

@@ -5,14 +5,19 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { rebuildSkillProgress } from "./evaluation-job";
-import { id } from "./id";
-import { cutoffDate, DEFAULT_RETENTION_DAYS } from "./retention";
+import { daysUntil } from "./eventprep";
+import { klartext, zuLang } from "./eingabe";
+import { entryId, id } from "./id";
+import { pruneExpired } from "./prune";
+import { retentionDays } from "./retention";
+import { findeNamen, namensHinweis, OHNE_NAMEN } from "./rolle";
 import {
   assertOwnMission,
   assertOwnRow,
   assertOwnSession,
   USER,
 } from "./access-control";
+import { withSessionLock } from "./session-lock";
 
 /* ------------------------------- Missionen ------------------------------- */
 
@@ -22,32 +27,41 @@ import {
  * Die Vorhersage wird im selben Schritt erfasst (E13).
  */
 export async function createMission(formData: FormData) {
-  const trigger = String(formData.get("trigger") ?? "").trim();
-  const location = String(formData.get("location") ?? "").trim();
-  const action = String(formData.get("action") ?? "").trim();
+  const trigger = klartext(formData.get("trigger"));
+  const location = klartext(formData.get("location"));
+  const action = klartext(formData.get("action"));
   if (!trigger || !location || !action) {
     throw new Error("Auslöser, Ort und Handlung sind Pflicht. Ohne sie wirkt die Mission nicht.");
   }
+  checkFields(formData, OHNE_NAMEN.mission);
 
   const database = db();
-  const missionId = id("mis");
+  const missionId = entryId("mis", formData);
 
-  await database.insert(schema.missions).values({
-    id: missionId,
-    userId: USER,
-    templateId: (formData.get("templateId") as string) || null,
-    trigger,
-    location,
-    action,
-    skillIds: JSON.parse((formData.get("skillIds") as string) || "[]"),
-  });
-
-  await database.insert(schema.missionCalibrations).values({
-    id: id("cal"),
-    missionId,
-    predictedRejectionPct: numberOrNull(formData.get("predictedRejectionPct")),
-    predictedDiscomfort: numberOrNull(formData.get("predictedDiscomfort")),
-    predictedFear: String(formData.get("predictedFear") ?? "").trim() || null,
+  // Zusammen oder gar nicht: eine Mission ohne Vorhersage liesse sich nie auflösen.
+  await database.transaction(async (tx) => {
+    const created = await tx
+      .insert(schema.missions)
+      .values({
+        id: missionId,
+        userId: USER,
+        templateId: (formData.get("templateId") as string) || null,
+        trigger,
+        location,
+        action,
+        skillIds: JSON.parse((formData.get("skillIds") as string) || "[]"),
+      })
+      .onConflictDoNothing()
+      .returning({ id: schema.missions.id });
+    // Schon beim ersten Versuch angekommen.
+    if (!created.length) return;
+    await tx.insert(schema.missionCalibrations).values({
+      id: id("cal"),
+      missionId,
+      predictedRejectionPct: numberOrNull(formData.get("predictedRejectionPct")),
+      predictedDiscomfort: numberOrNull(formData.get("predictedDiscomfort")),
+      predictedFear: klartext(formData.get("predictedFear")) || null,
+    });
   });
 
   revalidatePath("/missions");
@@ -58,25 +72,57 @@ export async function createMission(formData: FormData) {
 export async function resolveMission(formData: FormData) {
   const missionId = String(formData.get("missionId"));
   await assertOwnMission(missionId);
+  checkFields(formData, OHNE_NAMEN.ergebnis);
   const database = db();
   const status = String(formData.get("status") ?? "done");
   const skipped = status === "skipped";
+  const calibration = await database.query.missionCalibrations.findFirst({
+    where: eq(schema.missionCalibrations.missionId, missionId),
+  });
+  // Ohne vorhergesagte Befürchtung oder ohne Antwort bleibt das Feld leer. Ein
+  // "nein" waere eine erfundene Angabe und zoege die Quote nach unten.
+  const answer = formData.get("fearMaterialized");
+  const fearMaterialized =
+    skipped || !calibration?.predictedFear || (answer !== "ja" && answer !== "nein")
+      ? null
+      : answer === "ja";
 
-  await database
-    .update(schema.missions)
-    .set({ status })
-    .where(eq(schema.missions.id, missionId));
+  await database.transaction(async (tx) => {
+    await tx.update(schema.missions).set({ status }).where(eq(schema.missions.id, missionId));
+    await tx
+      .update(schema.missionCalibrations)
+      .set({
+        actualOutcome: klartext(formData.get("actualOutcome")) || null,
+        actualDiscomfort: skipped ? null : numberOrNull(formData.get("actualDiscomfort")),
+        fearMaterialized,
+        resolvedAt: new Date(),
+      })
+      .where(eq(schema.missionCalibrations.missionId, missionId));
+  });
 
-  await database
-    .update(schema.missionCalibrations)
-    .set({
-      actualOutcome: String(formData.get("actualOutcome") ?? "").trim() || null,
-      actualDiscomfort: skipped ? null : numberOrNull(formData.get("actualDiscomfort")),
-      fearMaterialized: skipped ? null : formData.get("fearMaterialized") === "ja",
-      resolvedAt: new Date(),
-    })
-    .where(eq(schema.missionCalibrations.missionId, missionId));
+  revalidatePath("/missions");
+  revalidatePath("/");
+}
 
+/**
+ * Entfernt eine Mission samt Vorhersage, etwa nach einem Tippfehler.
+ *
+ * Für alles Löschen gilt: Ist der Eintrag schon weg, etwa in einem zweiten
+ * Fenster gelöscht, ist das Ziel erreicht und kein Fehler (E76).
+ */
+export async function deleteMission(formData: FormData) {
+  const missionId = String(formData.get("missionId"));
+  await db().transaction(async (tx) => {
+    const own = await tx
+      .select({ id: schema.missions.id })
+      .from(schema.missions)
+      .where(and(eq(schema.missions.id, missionId), eq(schema.missions.userId, USER)));
+    if (!own.length) return;
+    await tx
+      .delete(schema.missionCalibrations)
+      .where(eq(schema.missionCalibrations.missionId, missionId));
+    await tx.delete(schema.missions).where(eq(schema.missions.id, missionId));
+  });
   revalidatePath("/missions");
   revalidatePath("/");
 }
@@ -89,17 +135,22 @@ export async function resolveMission(formData: FormData) {
  */
 export async function createReflection(formData: FormData) {
   const database = db();
+  const situation = klartext(formData.get("situation"));
+  const personRole = klartext(formData.get("personRole"));
+  if (!situation || !personRole) throw new Error("Situation und Rolle sind Pflicht.");
+  checkFields(formData, OHNE_NAMEN.reflexion);
+
   await database.insert(schema.reflections).values({
-    id: id("ref"),
+    id: entryId("ref", formData),
     userId: USER,
-    situation: String(formData.get("situation") ?? "").trim(),
-    personRole: String(formData.get("personRole") ?? "").trim(),
-    whatWorked: String(formData.get("whatWorked") ?? "").trim() || null,
-    whatWasHard: String(formData.get("whatWasHard") ?? "").trim() || null,
-    outcome: String(formData.get("outcome") ?? "").trim() || null,
-    ownFeeling: String(formData.get("ownFeeling") ?? "").trim() || null,
+    situation,
+    personRole,
+    whatWorked: klartext(formData.get("whatWorked")) || null,
+    whatWasHard: klartext(formData.get("whatWasHard")) || null,
+    outcome: klartext(formData.get("outcome")) || null,
+    ownFeeling: klartext(formData.get("ownFeeling")) || null,
     readInterestEstimate: numberOrNull(formData.get("readInterestEstimate")),
-  });
+  }).onConflictDoNothing();
   revalidatePath("/reflect");
 }
 
@@ -118,24 +169,39 @@ export async function resolveReflectionRead(formData: FormData) {
   revalidatePath("/reflect");
 }
 
+/** Entfernt eine einzelne Notiz, etwa wenn doch ein Name hineingeraten ist. */
+export async function deleteReflection(formData: FormData) {
+  const reflectionId = String(formData.get("reflectionId"));
+  await db()
+    .delete(schema.reflections)
+    .where(and(eq(schema.reflections.id, reflectionId), eq(schema.reflections.userId, USER)));
+  revalidatePath("/reflect");
+}
+
 /* ------------------------------ Veranstaltung ------------------------------ */
 
 /** Traegt eine anstehende Veranstaltung ein. */
 export async function createEvent(formData: FormData) {
-  const title = String(formData.get("title") ?? "").trim();
-  const date = String(formData.get("eventDate") ?? "").trim();
+  const title = klartext(formData.get("title"));
+  const date = klartext(formData.get("eventDate"));
   if (!title || !date) throw new Error("Name und Datum sind Pflicht.");
+  const eventDate = new Date(date);
+  // Eine vergangene Veranstaltung taucht nirgends auf, sie waere stumm verschwunden.
+  if (Number.isNaN(eventDate.getTime()) || daysUntil(eventDate) < 0) {
+    throw new Error("Das Datum muss heute oder später sein.");
+  }
+  checkFields(formData, OHNE_NAMEN.veranstaltung);
 
   const database = db();
   await database.insert(schema.events).values({
-    id: id("evt"),
+    id: entryId("evt", formData),
     userId: USER,
     title,
     type: String(formData.get("type") ?? "unternehmertag"),
-    eventDate: new Date(date),
-    goal: String(formData.get("goal") ?? "").trim() || null,
-    audience: String(formData.get("audience") ?? "").trim().slice(0, 1000) || null,
-  });
+    eventDate,
+    goal: klartext(formData.get("goal")) || null,
+    audience: klartext(formData.get("audience")) || null,
+  }).onConflictDoNothing();
 
   revalidatePath("/event");
   revalidatePath("/");
@@ -144,24 +210,23 @@ export async function createEvent(formData: FormData) {
 /** Entfernt eine Veranstaltung, etwa wenn sie vorbei ist. */
 export async function deleteEvent(formData: FormData) {
   const eventId = String(formData.get("eventId"));
-  await assertOwnRow(schema.events, eventId, "Veranstaltung");
-  const database = db();
-  await database.delete(schema.events).where(eq(schema.events.id, eventId));
+  await db()
+    .delete(schema.events)
+    .where(and(eq(schema.events.id, eventId), eq(schema.events.userId, USER)));
   revalidatePath("/event");
   revalidatePath("/");
 }
 
-/** Die nächste Veranstaltung, die noch nicht vorbei ist. */
-export async function nextEvent() {
+/** Alle Veranstaltungen, die noch nicht vorbei sind, die nächste zuerst. */
+export async function upcomingEvents() {
   const database = db();
   const yesterday = new Date(Date.now() - 86400000);
   const rows = await database
     .select()
     .from(schema.events)
     .where(and(eq(schema.events.userId, USER), gte(schema.events.eventDate, yesterday)))
-    .orderBy(asc(schema.events.eventDate))
-    .limit(1);
-  return rows[0] ?? null;
+    .orderBy(asc(schema.events.eventDate));
+  return rows.filter((e) => daysUntil(e.eventDate) >= 0);
 }
 
 /* -------------------------------- Session -------------------------------- */
@@ -196,38 +261,44 @@ export async function startReplay(formData: FormData) {
   const sessionId = String(formData.get("sessionId"));
   const fromTurn = Number(formData.get("fromTurn"));
   await assertOwnSession(sessionId);
-  const database = db();
 
-  const turns = await database.query.sessionTurns.findMany({
-    where: eq(schema.sessionTurns.sessionId, sessionId),
+  const replaced = await withSessionLock(sessionId, async (tx) => {
+    const turns = await tx.query.sessionTurns.findMany({
+      where: eq(schema.sessionTurns.sessionId, sessionId),
+    });
+
+    // Fehlt die Stelle, ist der Wortlaut nach der Frist gelöscht oder der Knopf
+    // zweimal getroffen. Dann nichts verwerfen, sonst wäre die Bewertung weg.
+    const old = turns.find((t) => t.turnIndex === fromTurn && t.speaker === "user");
+    if (!old) return false;
+
+    await tx
+      .delete(schema.sessionTurns)
+      .where(
+        and(
+          eq(schema.sessionTurns.sessionId, sessionId),
+          gte(schema.sessionTurns.turnIndex, fromTurn),
+        ),
+      );
+    await tx
+      .update(schema.userSessions)
+      .set({
+        endedAt: null,
+        endedBy: null,
+        replayFromTurn: fromTurn,
+        replayOldText: old.content,
+      })
+      .where(eq(schema.userSessions.id, sessionId));
+
+    await tx.delete(schema.evaluations).where(eq(schema.evaluations.sessionId, sessionId));
+    // Auch den Auftragsstand wegraeumen, sonst meldet die Feedbackseite nach dem
+    // Replay "schon bewertet", obwohl die Befunde gerade geloescht wurden.
+    await tx.delete(schema.evaluationJobs).where(eq(schema.evaluationJobs.sessionId, sessionId));
+    // Die verworfene Bewertung darf im Fortschritt nicht weiterzaehlen.
+    await rebuildSkillProgress(tx);
+    return true;
   });
-
-  for (const turn of turns) {
-    if (turn.turnIndex >= fromTurn) {
-      await database.delete(schema.sessionTurns).where(eq(schema.sessionTurns.id, turn.id));
-    }
-  }
-
-  // Fehlt der Zug schon (Doppelklick), bleibt der gemerkte Satz stehen.
-  const replaced = turns.find((t) => t.turnIndex === fromTurn && t.speaker === "user");
-
-  await database
-    .update(schema.userSessions)
-    .set({
-      endedAt: null,
-      endedBy: null,
-      ...(replaced && { replayFromTurn: fromTurn, replayOldText: replaced.content }),
-    })
-    .where(eq(schema.userSessions.id, sessionId));
-
-  await database.delete(schema.evaluations).where(eq(schema.evaluations.sessionId, sessionId));
-  // Auch den Auftragsstand wegraeumen, sonst meldet die Feedbackseite nach dem
-  // Replay "schon bewertet", obwohl die Befunde gerade geloescht wurden.
-  await database
-    .delete(schema.evaluationJobs)
-    .where(eq(schema.evaluationJobs.sessionId, sessionId));
-  // Die verworfene Bewertung darf im Fortschritt nicht weiterzaehlen.
-  await rebuildSkillProgress();
+  if (!replaced) redirect(`/train/${sessionId}`);
 
   redirect(`/train/${sessionId}?replayFrom=${fromTurn}`);
 }
@@ -242,66 +313,62 @@ export async function startReplay(formData: FormData) {
  * versehentlich getroffen fuer eine Handlung, die nicht rueckgaengig zu machen ist.
  */
 export async function deleteAllUserData(formData: FormData) {
-  if (String(formData.get("confirm") ?? "").trim().toUpperCase() !== "LOESCHEN") {
+  const word = klartext(formData.get("confirm")).toUpperCase().replace("Ö", "OE");
+  if (word !== "LOESCHEN") {
     throw new Error('Zum Löschen bitte LOESCHEN eintippen.');
   }
-  const database = db();
-  // Reihenfolge zaehlt: abhaengige Zeilen zuerst, sonst bleiben Waisen stehen.
-  // Tabellen mit userId werden auf den Nutzer eingeschraenkt, die uebrigen
-  // haengen ueber ihre Session oder Mission an ihm.
-  const sessions = await database
-    .select({ id: schema.userSessions.id })
-    .from(schema.userSessions)
-    .where(eq(schema.userSessions.userId, USER));
-  const missions = await database
-    .select({ id: schema.missions.id })
-    .from(schema.missions)
-    .where(eq(schema.missions.userId, USER));
+  await db().transaction(async (tx) => {
+    // Reihenfolge zaehlt: abhaengige Zeilen zuerst, sonst bleiben Waisen stehen.
+    // Tabellen mit userId werden auf den Nutzer eingeschraenkt, die uebrigen
+    // haengen ueber ihre Session oder Mission an ihm.
+    const sessions = await tx
+      .select({ id: schema.userSessions.id })
+      .from(schema.userSessions)
+      .where(eq(schema.userSessions.userId, USER))
+      // Eine laufende Antwort oder Auswertung wartet und findet dann nichts mehr
+      // vor. Sonst stünde ihr Text nach dem Löschen wieder da (E59).
+      .for("update");
+    const missions = await tx
+      .select({ id: schema.missions.id })
+      .from(schema.missions)
+      .where(eq(schema.missions.userId, USER));
 
-  const sessionIds = sessions.map((s) => s.id);
-  const missionIds = missions.map((m) => m.id);
+    const sessionIds = sessions.map((s) => s.id);
+    const missionIds = missions.map((m) => m.id);
 
-  if (missionIds.length) {
-    await database
-      .delete(schema.missionCalibrations)
-      .where(inArray(schema.missionCalibrations.missionId, missionIds));
-  }
-  if (sessionIds.length) {
-    await database
-      .delete(schema.evaluations)
-      .where(inArray(schema.evaluations.sessionId, sessionIds));
-    await database
-      .delete(schema.evaluationJobs)
-      .where(inArray(schema.evaluationJobs.sessionId, sessionIds));
-    await database
-      .delete(schema.sessionTurns)
-      .where(inArray(schema.sessionTurns.sessionId, sessionIds));
-  }
+    if (missionIds.length) {
+      await tx
+        .delete(schema.missionCalibrations)
+        .where(inArray(schema.missionCalibrations.missionId, missionIds));
+    }
+    if (sessionIds.length) {
+      await tx
+        .delete(schema.evaluations)
+        .where(inArray(schema.evaluations.sessionId, sessionIds));
+      await tx
+        .delete(schema.evaluationJobs)
+        .where(inArray(schema.evaluationJobs.sessionId, sessionIds));
+      await tx
+        .delete(schema.sessionTurns)
+        .where(inArray(schema.sessionTurns.sessionId, sessionIds));
+    }
 
-  await database.delete(schema.missions).where(eq(schema.missions.userId, USER));
-  await database.delete(schema.userSessions).where(eq(schema.userSessions.userId, USER));
-  await database.delete(schema.reflections).where(eq(schema.reflections.userId, USER));
-  await database.delete(schema.events).where(eq(schema.events.userId, USER));
-  // Der Fortschritt haengt an der Faehigkeit, nicht am Nutzer. Bei einem Nutzer
-  // ist er vollstaendig seiner.
-  await database.delete(schema.skillProgress);
+    await tx.delete(schema.missions).where(eq(schema.missions.userId, USER));
+    await tx.delete(schema.userSessions).where(eq(schema.userSessions.userId, USER));
+    await tx.delete(schema.reflections).where(eq(schema.reflections.userId, USER));
+    await tx.delete(schema.events).where(eq(schema.events.userId, USER));
+    // Der Fortschritt haengt an der Faehigkeit, nicht am Nutzer. Bei einem Nutzer
+    // ist er vollstaendig seiner.
+    await tx.delete(schema.skillProgress);
+  });
 
   revalidatePath("/");
   revalidatePath("/daten");
 }
 
-/** Loescht Rohtranskripte aelter als die Frist. Bewertungen bleiben erhalten. */
-export async function pruneTranscripts(formData: FormData) {
-  const days = Number(formData.get("days") ?? DEFAULT_RETENTION_DAYS);
-  const database = db();
-  await database
-    .delete(schema.sessionTurns)
-    .where(lt(schema.sessionTurns.createdAt, cutoffDate(days)));
-  // Der gemerkte Satz aus einem Replay ist ebenfalls Wortlaut.
-  await database
-    .update(schema.userSessions)
-    .set({ replayOldText: null })
-    .where(lt(schema.userSessions.startedAt, cutoffDate(days)));
+/** Löscht die Wortlaute alter Gespräche. Bewertungen bleiben erhalten. */
+export async function pruneTranscripts() {
+  await pruneExpired(retentionDays());
   revalidatePath("/daten");
 }
 
@@ -316,6 +383,15 @@ export async function openMissions() {
     .orderBy(desc(schema.missions.createdAt));
 }
 
+/** Kennungen der Gespräche mit mindestens einem eigenen Beitrag. */
+export async function sessionIdsWithOwnTurn(): Promise<Set<string>> {
+  const rows = await db()
+    .selectDistinct({ sessionId: schema.sessionTurns.sessionId })
+    .from(schema.sessionTurns)
+    .where(eq(schema.sessionTurns.speaker, "user"));
+  return new Set(rows.map((r) => r.sessionId));
+}
+
 export async function unresolvedReflections() {
   const database = db();
   return database
@@ -323,6 +399,18 @@ export async function unresolvedReflections() {
     .from(schema.reflections)
     .where(and(eq(schema.reflections.userId, USER), isNull(schema.reflections.readResolvedAt)))
     .orderBy(desc(schema.reflections.occurredAt));
+}
+
+/** Der Browser prüft dasselbe vorher. Das hier ist die Sicherung dahinter. */
+function checkFields(formData: FormData, fields: readonly string[]) {
+  for (const value of formData.values()) {
+    const hinweis = zuLang(klartext(value));
+    if (hinweis) throw new Error(hinweis);
+  }
+  for (const field of fields) {
+    const name = findeNamen(klartext(formData.get(field)), field !== "personRole");
+    if (name) throw new Error(namensHinweis(name));
+  }
 }
 
 function numberOrNull(value: FormDataEntryValue | null): number | null {

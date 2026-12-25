@@ -10,6 +10,8 @@
  * Spracherkennung liefert Text, keine Zeitstempel pro Wort.
  */
 
+import { anzahl } from "./labels";
+
 /**
  * Deutsche Füllwörter und Verzögerungslaute.
  *
@@ -19,8 +21,28 @@
  */
 const FILLERS = [
   "ähm", "ähem", "äh", "öh", "hm", "hmm", "mhm",
-  "halt", "sozusagen", "irgendwie", "quasi", "also",
+  "halt", "sozusagen", "irgendwie", "also",
 ];
+
+/**
+ * Setzt die erkannten Stücke zu einem Text zusammen.
+ *
+ * Manche Browser liefern jedes Stück noch einmal samt Vorgänger: "guten",
+ * "guten Tag". Beginnt ein Stück mit dem Ende des bisherigen Texts, ersetzt es
+ * dieses, sonst stünde alles doppelt im Feld, und löschen geht dort nicht (E76).
+ */
+export function joinTranscripts(pieces: string[]): string {
+  let parts: string[] = [];
+  for (const piece of pieces) {
+    const next = piece.replace(/\s+/g, " ").trim();
+    if (!next) continue;
+    const repeated = parts.findIndex((_, i) =>
+      `${next} `.toLowerCase().startsWith(`${parts.slice(i).join(" ")} `.toLowerCase()),
+    );
+    parts = [...(repeated === -1 ? parts : parts.slice(0, repeated)), next];
+  }
+  return parts.join(" ");
+}
 
 export type SpeechStats = {
   words: number;
@@ -36,6 +58,12 @@ export type SpeechStats = {
 
 /** Kürzeste Dauer, ab der ein Sprechtempo aussagekräftig ist. */
 const MIN_SECONDS_FOR_RATE = 3;
+
+/**
+ * Darunter besteht die Zeit fast nur aus Pause, etwa weil das Handy zwischendurch
+ * weglag. "0 Wörter pro Minute" sagt nichts über das Sprechen.
+ */
+const MIN_WORDS_PER_MINUTE = 20;
 
 export function analyseSpeech(text: string, durationMs: number | null): SpeechStats {
   const tokens = text
@@ -54,13 +82,11 @@ export function analyseSpeech(text: string, durationMs: number | null): SpeechSt
   }
 
   const seconds = durationMs === null ? 0 : durationMs / 1000;
+  const rate = seconds >= MIN_SECONDS_FOR_RATE ? (tokens.length / seconds) * 60 : 0;
   return {
     words: tokens.length,
     seconds,
-    wordsPerMinute:
-      seconds >= MIN_SECONDS_FOR_RATE && tokens.length > 0
-        ? (tokens.length / seconds) * 60
-        : null,
+    wordsPerMinute: rate >= MIN_WORDS_PER_MINUTE ? rate : null,
     fillers,
     fillerRate: tokens.length === 0 ? null : fillers / tokens.length,
     fillersUsed: [...used].sort(),
@@ -79,11 +105,13 @@ export function describeSpeech(stats: SpeechStats): string | null {
 
   const parts: string[] = [];
   if (stats.wordsPerMinute !== null) {
-    parts.push(`${Math.round(stats.wordsPerMinute)} Wörter pro Minute`);
+    // Die Dauer laeuft ab dem Ende der Antwort der Figur, nicht ab dem ersten
+    // Wort. Ohne den Zusatz saehe Nachdenken aus wie langsames Sprechen.
+    parts.push(`${Math.round(stats.wordsPerMinute)} Wörter pro Minute, Denkpausen mitgerechnet`);
   }
   if (stats.fillers > 0 && stats.fillerRate !== null) {
     parts.push(
-      `${stats.fillers} Füllwörter (${stats.fillersUsed.join(", ")}), das sind ${Math.round(
+      `${anzahl(stats.fillers, "Füllwort", "Füllwörter")} (${stats.fillersUsed.join(", ")}), das sind ${Math.round(
         stats.fillerRate * 100,
       )} Prozent`,
     );

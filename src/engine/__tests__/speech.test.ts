@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyseSpeech, describeSpeech } from "@/lib/speech";
+import { analyseSpeech, describeSpeech, joinTranscripts } from "@/lib/speech";
 
 describe("analyseSpeech", () => {
   it("zählt Wörter und Füllwörter", () => {
@@ -36,6 +36,7 @@ describe("analyseSpeech", () => {
     // "eigentlich" steht bewusst nicht auf der Liste: es kann inhaltlich
     // gemeint sein, und falsches Anstreichen ist schlimmer als kein Feedback.
     expect(analyseSpeech("Was ist eigentlich dein Plan gewesen?", 5000).fillers).toBe(0);
+    expect(analyseSpeech("Das ist quasi ein Neubau.", 5000).fillers).toBe(0);
   });
 });
 
@@ -48,7 +49,7 @@ describe("describeSpeech", () => {
     const text = describeSpeech(
       analyseSpeech("Ähm also ich weiß nicht so genau was ich sagen soll ähm", 10000),
     );
-    expect(text).toContain("Wörter pro Minute");
+    expect(text).toContain("Wörter pro Minute, Denkpausen mitgerechnet");
     expect(text).toContain("Füllwörter");
     expect(text).toContain("ähm");
   });
@@ -56,5 +57,32 @@ describe("describeSpeech", () => {
   it("nennt keinen Zielwert für das Tempo", () => {
     const text = describeSpeech(analyseSpeech("eins zwei drei vier fünf sechs sieben", 7000));
     expect(text).not.toMatch(/zu schnell|zu langsam|optimal|ideal/);
+  });
+
+  it("nennt ein einzelnes Füllwort in der Einzahl", () => {
+    expect(describeSpeech(analyseSpeech("Ähm, wie lange machen Sie das schon?", 5000))).toContain("1 Füllwort (");
+  });
+
+  it("macht aus einer langen Pause kein Sprechtempo", () => {
+    const stats = analyseSpeech("Guten Tag, was machen Sie beruflich", 30 * 60_000);
+    expect(stats.wordsPerMinute).toBeNull();
+    expect(describeSpeech(stats)).toBeNull();
+  });
+});
+
+describe("joinTranscripts", () => {
+  it("verbindet Stücke mit genau einem Leerzeichen", () => {
+    expect(joinTranscripts(["Guten Tag", " ganz schön voll ", "", "hier"])).toBe(
+      "Guten Tag ganz schön voll hier",
+    );
+  });
+
+  it("schreibt wiederholt gelieferte Stücke nur einmal", () => {
+    expect(joinTranscripts(["guten", "guten Tag", "Guten Tag zusammen"])).toBe("Guten Tag zusammen");
+    expect(joinTranscripts(["Hallo.", "ist hier", "ist hier frei"])).toBe("Hallo. ist hier frei");
+  });
+
+  it("hält Wörter mit gleichem Anfang auseinander", () => {
+    expect(joinTranscripts(["in", "interessant"])).toBe("in interessant");
   });
 });

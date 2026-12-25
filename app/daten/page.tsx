@@ -1,4 +1,5 @@
 import { db, schema } from "@/db";
+import { anzahl } from "@/lib/labels";
 import { describeRetention, expiredTurns, retentionDays } from "@/lib/retention";
 import { describeUsage, perSession, summarize } from "@/lib/usage";
 import { DeleteAllForm, PruneForm } from "./forms";
@@ -24,30 +25,29 @@ export default async function DataPage() {
   ]);
 
   const frist = retentionDays();
-  const expired = expiredTurns(
-    turns.map((t) => ({ id: t.id, createdAt: t.createdAt })),
-    frist,
-  );
+  const expired = expiredTurns(turns, frist);
 
   // Verbrauch aus beiden Modellwegen: Gespraechszuege und Bewertungen.
-  const usage = summarize([
-    ...turns.filter((t) => t.speaker === "persona"),
-    ...jobs,
-  ]);
+  const calls = [...turns.filter((t) => t.speaker === "persona"), ...jobs];
+  const usage = summarize(calls);
+  // Nur geöffnete Gespräche und solche mit gelöschtem Wortlaut haben keinen
+  // Verbrauch. Mitgezählt drückten sie den Schnitt.
+  const measured = new Set(calls.filter((c) => c.inputTokens !== null).map((c) => c.sessionId)).size;
 
   return (
     <main>
       <h2>Eigene Daten</h2>
       <div className="card">
         <ul>
-          <li>{sessions.length} Trainingsgespräche</li>
-          <li>{turns.length} gespeicherte Beiträge</li>
-          <li>{reflections.length} Reflexionen über reale Gespräche</li>
-          <li>{missions.length} Missionen</li>
+          <li>{anzahl(sessions.length, "Trainingsgespräch", "Trainingsgespräche")}</li>
+          <li>{anzahl(turns.length, "gespeicherter Beitrag", "gespeicherte Beiträge")}</li>
+          <li>{anzahl(reflections.length, "Reflexion", "Reflexionen")} über reale Gespräche</li>
+          <li>{anzahl(missions.length, "Mission", "Missionen")}</li>
         </ul>
         <p className="muted">
-          Über reale Personen ist nur eine Rolle gespeichert, nie ein Name. Das erzwingt das
-          Formular, nicht die Disziplin.
+          Über reale Personen gehört nur eine Rolle hierher, nie ein Name. Die Formulare
+          lehnen verbreitete Namen, Telefonnummern und E-Mail-Adressen ab. Seltene Namen
+          ohne Anrede erkennen sie nicht.
         </p>
       </div>
 
@@ -73,8 +73,8 @@ export default async function DataPage() {
       <h2>Verbrauch</h2>
       <div className="card">
         <p>{describeUsage(usage)}</p>
-        {perSession(usage, sessions.length) && (
-          <p>{perSession(usage, sessions.length)}</p>
+        {perSession(usage, measured) && (
+          <p>{perSession(usage, measured)}</p>
         )}
         <p className="muted">
           Bewusst ohne Eurobetrag. Preise ändern sich häufiger als diese App, und eine

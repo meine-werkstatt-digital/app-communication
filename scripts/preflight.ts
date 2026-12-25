@@ -224,12 +224,13 @@ async function main() {
 
   const fehler = results.filter((r) => r.level === "fehler").length;
   const warnungen = results.filter((r) => r.level === "warnung").length;
+  const hinweise = `${warnungen} ${warnungen === 1 ? "Hinweis" : "Hinweise"}`;
 
   console.log("");
   if (fehler > 0) {
-    console.log(`${fehler} ${fehler === 1 ? "Fehler" : "Fehler"}, ${warnungen} Hinweise. Noch nicht startklar.`);
+    console.log(`${fehler} Fehler, ${hinweise}. Noch nicht startklar.`);
   } else {
-    console.log(`Keine Fehler, ${warnungen} Hinweise.`);
+    console.log(`Keine Fehler, ${hinweise}.`);
     console.log("");
     console.log("Bleibt der Rauchtest, und der ist das eigentliche Go/No-Go:");
     console.log("  npm run smoke");
