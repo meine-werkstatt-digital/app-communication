@@ -13,7 +13,7 @@ Business Transition und Discovery, später Dating und Social.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 77 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 81 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
@@ -56,7 +56,11 @@ src/engine/prompts.ts      Alle Prompttexte, an einer Stelle
 src/engine/providers/      Anbieterschnittstelle, Gemini, Anthropic, Fake
 src/lib/evaluation-job.ts  Bewertung als Auftrag, nicht als Wartezeit
 src/lib/access-control.ts  Wem gehoert ein Datensatz
-src/lib/session-lock.ts    Änderungen an einem Gespräch nacheinander (E59)
+src/lib/zugang.ts          Zugangscode, laeuft vor der App (E81)
+src/db/bedingt.ts          Prüfen und Schreiben in einer Anweisung (E59, E79)
+worker.ts                  Einstieg auf Cloudflare: Zugang, App, Zeitplan (E78)
+wrangler.jsonc             Was bei Cloudflare laeuft
+scripts/deploy.ts          Das ganze Deployment, ein Befehl
 src/lib/conversation-limits.ts  Wie lang ein Gespraech sein darf
 src/lib/smoke-verdict.ts   Das Urteil des Rauchtests
 src/lib/usage.ts           Tokenverbrauch zusammenrechnen
@@ -85,11 +89,15 @@ npx tsc --noEmit
 npm test
 python3 knowledge/validate.py
 npm run build
-# Server ohne API-Key starten, dann:
+npm run e2e:zugang
+# npm start mit AI_PROVIDER=gemini und ohne Key in .dev.vars, dann:
 npm run e2e
-# Server mit AI_PROVIDER=fake starten, dann:
+# npm start mit AI_PROVIDER=fake in .dev.vars, dann:
 npm run e2e:gespraech
 ```
+
+`npm start` startet den gebauten Worker in Cloudflares Laufzeit. Nur das zählt
+als Test: `npm run dev` läuft in Node und verhält sich an einigen Stellen anders.
 
 Vor einem Deployment zusaetzlich `npm run preflight`, und als Go/No-Go
 `npm run smoke`. Der Rauchtest kostet Geld und faellt selbst ein Urteil
@@ -101,6 +109,15 @@ anderem, dass ein fehlender Key verstaendlich gemeldet wird, `e2e:gespraech`
 braucht einen Anbieter, der antwortet. Beide raeumen ihre Daten am Ende ab.
 
 Nach jeder Änderung an `knowledge/*.yaml`: `npm run seed`.
+
+## Datenbank (Cloudflare D1, also SQLite)
+
+- Keine offenen Transaktionen. Zusammengehöriges in `db().batch([...])`, eine
+  Bedingung gehört in die Anweisung selbst (`zeileWenn`, E79).
+- Höchstens 100 gebundene Werte je Abfrage. Keine Listen mit IDs übergeben,
+  sondern Unterabfragen.
+- Geheimnisse nur in `.dev.vars` oder mit `wrangler secret put`. Der Inhalt von
+  `.env`-Dateien landet beim Build im Worker.
 
 ## Bekannte Grenzen
 

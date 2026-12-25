@@ -21,8 +21,8 @@ subskills                         replays
 exercises                         missions
 scenarios                         mission_calibrations
 personas                          reflections
-evaluation_criteria               skill_progress
-common_mistakes                   training_plans
+evaluation_criteria               training_plans
+common_mistakes
 coaching_suggestions
 mission_templates
 ```
@@ -167,8 +167,8 @@ score               1..10 oder null, siehe unten
 
 `score` wird berechnet und gespeichert, erscheint aber nicht im sichtbaren
 Feedbacktext. Sichtbar nur nach bewusstem Aufklappen, erst ab einer Mindestzahl
-von Sessions pro Dimension, und immer zusammen mit `skill_progress.confidence`
-und `data_points`. Entscheidung E14.
+von Sessions pro Dimension, und immer zusammen mit Sicherheit und
+Datenbasis. Entscheidung E14.
 
 `quote` ist Pflichtfeld. Ohne Beleg keine Feedback-Aussage.
 Siehe `docs/06-trainingsmethodik.md`, Regel 1.
@@ -217,13 +217,14 @@ Die App wertet die Differenz zwischen Einschätzung und Realität über Zeit aus
 personenbezogenen Daten Dritter gespeichert werden. Siehe
 `docs/07-architektur.md`.
 
-### skill_progress
+### Fortschritt je Fähigkeit
+
+Keine Tabelle. Er wird beim Lesen aus `evaluations` gerechnet (E79) und kann
+deshalb nie davon abweichen:
 ```
-id, user_id, skill_id
-data_points          Anzahl zugrundeliegender Sessions
+dataPoints           Anzahl zugrundeliegender Sessions
 estimate             Wert oder null
 confidence           low | medium | high | insufficient
-updated_at
 ```
 
 `confidence = insufficient` ist ein gültiger und häufiger Zustand. Die UI muss

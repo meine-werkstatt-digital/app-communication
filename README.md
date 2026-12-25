@@ -22,50 +22,46 @@ weil in der Entwicklungsumgebung kein API-Key vorhanden war. Beide Pfade sind
 über Unit-Tests abgedeckt, der erste echte Durchlauf steht aus. Dafür gibt es
 `npm run smoke`.
 
-## Deployment
+## Online bringen
 
-Alles für die Übergabe an einen Entwickler steht in **`HANDOVER.md`**: Supabase
-einrichten, Umgebungsvariablen, Vercel oder Container, Prüfliste danach.
+Läuft kostenlos auf Cloudflare, Hosting und Datenbank zusammen. Drei Befehle,
+Schritt für Schritt in **[`HANDOVER.md`](HANDOVER.md)**.
 
-Kurz vorweg, weil es die häufigste Fehlannahme ist: Supabase hostet die
-Datenbank, nicht die Anwendung. Next.js braucht zusätzlich einen eigenen Host.
+## Lokal starten
 
-## Loslegen
-
-Ohne Vorkenntnisse: [`LOKAL-STARTEN.md`](LOKAL-STARTEN.md).
-
-Voraussetzung ist Node 22 und eine Postgres-Datenbank. Für den Betrieb wird
-eine EU-Region empfohlen (Neon oder Supabase, Frankfurt), lokal geht auch jede
-andere Postgres-Instanz.
+Braucht nur Node 22, kein Konto. Ohne Vorkenntnisse:
+[`LOKAL-STARTEN.md`](LOKAL-STARTEN.md).
 
 ```bash
-cp .env.example .env      # DATABASE_URL und GEMINI_API_KEY eintragen
-npm install
-npm run seed              # legt das Schema an und spielt knowledge/ ein
-npm run dev               # http://localhost:3000
+npm ci
+cp .dev.vars.example .dev.vars   # Testbetrieb ohne KI voreingestellt
+npm run seed                     # legt die lokale Datenbank an
+npm run dev                      # http://localhost:3000
 ```
 
-Als AI-Anbieter ist Google Gemini voreingestellt. Anthropic bleibt über
-`AI_PROVIDER=anthropic` und `ANTHROPIC_API_KEY` nutzbar, der Code spricht beide
-über dieselbe Schnittstelle (`src/engine/providers/`).
+Als AI-Anbieter ist Google Gemini vorgesehen (`AI_PROVIDER=gemini` und
+`GEMINI_API_KEY`). Anthropic geht über `AI_PROVIDER=anthropic` und
+`ANTHROPIC_API_KEY`, der Code spricht beide über dieselbe Schnittstelle
+(`src/engine/providers/`).
 
 Ohne API-Key laufen Missionen, Kalibrierung und Reflexion. Die Simulation und
 das Feedback melden dann verständlich, dass der Key fehlt.
-
-`npm run check` prüft die Konfiguration und schlägt die eingestellten
-Modellnamen beim Anbieter nach.
 
 ## Befehle
 
 | Befehl | Zweck |
 |---|---|
 | `npm run dev` | Entwicklungsserver |
-| `npm run build` / `npm start` | Produktionsbuild und -start |
-| `npm run seed` | Schema anlegen und Wissensbasis einspielen |
+| `npm run build` / `npm start` | Bauen und lokal in Cloudflares Laufzeit starten |
+| `npm run deploy` | Zu Cloudflare bringen, beim ersten Mal und bei jedem Update |
+| `npm run seed` | Tabellen anlegen und Wissensbasis einspielen (`-- --remote`: bei Cloudflare) |
 | `npm run check` | Konfiguration prüfen und in Klartext ausgeben |
 | `npm run typecheck` | TypeScript prüfen |
 | `npm test` | Unit-Tests (Metriken, Kalibrierung, Streamfilter) |
-| `npm run e2e` | Browserdurchlauf gegen einen laufenden Server |
+| `npm run e2e` | Browserdurchlauf gegen einen laufenden Server ohne Key |
+| `npm run e2e:gespraech` | Der ganze Gesprächsweg gegen einen Server mit Fake-KI |
+| `npm run e2e:zugang` | Zugangsschutz, startet eigene Server |
+| `npm run preflight` | Startklar-Prüfung vor dem Livegang |
 | `npm run smoke` | Ein echtes Gespräch gegen die API, braucht einen Key |
 | `npm run db:generate` | Migration aus dem Schema erzeugen |
 | `python3 knowledge/validate.py` | Wissensbasis auf Konsistenz prüfen |
@@ -95,13 +91,14 @@ app/                 Seiten und API-Routen (Next.js App Router)
   reflect/           Reflexion über reale Gespräche
   daten/             Export, Aufbewahrung, Löschung
 src/
-  db/                Schema und Verbindung
+  db/                Schema und Verbindung (Cloudflare D1)
   engine/            Simulation, Bewertung, Metriken, Prompts
   lib/               Server Actions, Kalibrierungsauswertung
 knowledge/           Kuratierte Wissensbasis als YAML
 docs/                Produktvision, Research, Entscheidungen, Architektur
 tests/e2e.mjs        Browserdurchlauf
-scripts/             Seed und Rauchtest
+scripts/             Deployment, Seed, Prüfungen, Rauchtest
+worker.ts            Einstieg auf Cloudflare: Zugangscode, App, Zeitplan
 ```
 
 ### Drei Modellaufrufe, klar getrennt
@@ -145,8 +142,9 @@ Tatsachen in die Bewertung ein, damit das Modell ihnen nicht widerspricht.
   Formular erzwingt das.
 - Unter `/daten` liegen Export als JSON, Löschung alter Gesprächsverläufe und
   vollständiges Löschen. Das Löschen verlangt ein getipptes Bestätigungswort.
-- Ein Zugangscode (`APP_ACCESS_CODE`) schützt die App. Leer lassen schaltet ihn
-  ab, was nur lokal sinnvoll ist.
+- Ein Zugangscode (`APP_ACCESS_CODE`) schützt die App. Ohne Code bleibt sie
+  geschlossen. Nur lokal öffnet `OHNE_ZUGANGSCODE=1` sie.
+- Rohtranskripte werden nach 90 Tagen automatisch gelöscht.
 - Gesprächsinhalte gehen an den AI-Anbieter. Die AVV-Lage ist noch ungeprüft,
   siehe `docs/01-entscheidungen.md`.
 

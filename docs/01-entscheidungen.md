@@ -181,6 +181,8 @@ jede Übungssituation geschäftlich sein sollte).
 ## Beim Bauen des MVP getroffen
 
 ### E17: Postgres überall, keine eingebettete Ausweichdatenbank. **entschieden**
+*Überholt durch E78: D1 statt Postgres. Der Grundsatz gilt weiter, lokal und im Netz läuft dieselbe Datenbank.*
+
 Erst war für die lokale Entwicklung PGlite vorgesehen (Postgres als WebAssembly,
 ohne Serverinstallation). Das wurde verworfen.
 
@@ -226,6 +228,8 @@ Ohne diese Einschränkung trainiert der Nutzer Aufsätze statt Gespräche
 **Bekannter Nachteil:** Tippfehler bleiben stehen. Das ist gewollt.
 
 ### E20: Zugangscode statt Authentifizierung. **entschieden**
+*Geändert durch E81: ohne Code bleibt die App geschlossen.*
+
 Ein Code in `APP_ACCESS_CODE`, gesetzt als httpOnly-Cookie. Keine Registrierung,
 keine Rollen, kein Passwort-Reset. Ein Nutzer braucht nicht mehr. Leerer Wert
 schaltet den Schutz ab, was nur lokal sinnvoll ist.
@@ -437,6 +441,8 @@ für Symbole und die Offline-Seite.
 ---
 
 ### E33: Der Pooler wird im Code erkannt, nicht in der Anleitung erklärt. **entschieden**
+*Überholt durch E78: es gibt keinen Pooler mehr.*
+
 Supabase bietet drei Wege in dieselbe Datenbank. Der Transaktions-Pooler auf
 Port 6543 verträgt keine Prepared Statements. Wer das nicht abschaltet, bekommt
 sporadische Fehler, die erst unter Last auftreten.
@@ -455,6 +461,8 @@ Session-Pooler oder die direkte Verbindung. Steht in `HANDOVER.md`.
 ---
 
 ### E34: Zwei Deployment-Wege, kein bevorzugter. **entschieden**
+*Überholt durch E78: ein Weg, Cloudflare.*
+
 `vercel.json` für Vercel (Region Frankfurt, Laufzeiten für Gesprächszug und
 Bewertung) und ein `Dockerfile` für beliebige Container-Hoster. `next.config.ts`
 baut dafür einen eigenständigen Server.
@@ -506,6 +514,8 @@ einwegig.
 ---
 
 ### E37: Gemini nur auf der kostenpflichtigen Stufe. **entschieden**
+*Geändert am 25.12.2026: Der Nutzer entscheidet selbst zwischen Free und Paid Tier. Für echte Inhalte bleibt Paid Tier die Empfehlung, die Begründung unten gilt unverändert.*
+
 Das Google-Cloud-Projekt hinter dem Key muss auf Paid Tier stehen.
 
 **Warum:** Auf der kostenlosen Stufe dürfen eingereichte Inhalte zur
@@ -566,6 +576,8 @@ ein Aufruf am Ende, kein Aufruf pro Zug.
 ---
 
 ### E40: Die Bewertung wird angenommen, nicht abgewartet. **entschieden**
+*Laufzeit und Host geändert durch E80, das Prinzip gilt weiter.*
+
 `POST /api/sessions/<id>/evaluate` legt einen Auftrag an und antwortet sofort.
 Die Arbeit laeuft danach in `after()` von Next. Die Feedbackseite fragt den
 Stand ueber `GET` ab. Tabelle `evaluation_jobs`.
@@ -633,6 +645,8 @@ mit fehlendem Key ehrlich stehenbleibt.
 ---
 
 ### E43: Die Aufbewahrungsfrist laeuft nach Plan, nicht auf Knopfdruck. **entschieden**
+*Der Zeitplan steht jetzt in `wrangler.jsonc`, ohne Endpunkt und ohne `CRON_SECRET` (E81).*
+
 `/api/cron/prune` loescht Rohtranskripte aelter als `RETENTION_DAYS`, taeglich
 um 4 Uhr ueber den Zeitplan in `vercel.json`. Der Knopf unter `/daten` bleibt
 zusaetzlich.
@@ -765,6 +779,8 @@ funktioniert, beantwortet sie nicht und sagt das am Ende auch.
 ---
 
 ### E49: Zeitgesteuerte Laeufe werden in der Middleware geprueft. **entschieden**
+*Überholt durch E81: es gibt keinen Endpunkt mehr.*
+
 `/api/cron/*` ist vom Zugangscode ausgenommen, weil der Zeitplan des Hosts kein
 Cookie hat. Die Ausnahme prueft aber selbst das `CRON_SECRET`, statt nur
 durchzulassen. Die Route prueft danach noch einmal.
@@ -913,6 +929,8 @@ auch etwas anderes heißen (Ernst, Mark, Max), fehlen mit Absicht.
 ---
 
 ### E59: Änderungen an einem Gespräch laufen nacheinander. **entschieden**
+*Der Grundsatz gilt weiter, umgesetzt ist er jetzt nach E79.*
+
 Schickten Handy und Rechner im selben Augenblick, wurde beides gespeichert und
 beides bezahlt. Genauso ließ sich eine Auswertung doppelt starten. Und wer alle
 Daten löschte, während noch eine Antwort lief, fand deren Text danach wieder in
@@ -1042,6 +1060,8 @@ langer Text wird gemeldet, nicht still gekürzt.
 ---
 
 ### E66: Die Bewertung kennt die Laufzeit des Hosts. **entschieden**
+*Überholt durch E80.*
+
 Auf Vercel endet die Funktion nach 60 Sekunden (E40), die Zeitgrenze aus E65 lag
 aber bei Minuten. Eine zu lange Bewertung wäre stumm gestorben, die Seite hätte
 es erst nach zehn Minuten gemeldet. Jetzt gilt eine Frist für die ganze
@@ -1251,8 +1271,75 @@ Rollen mehr.
 
 ---
 
+### E78: Alles auf Cloudflare, Workers und D1. **entschieden**
+Vorgabe des Nutzers am 25.12.2026: 0 EUR für Hosting und Datenbank, kein Supabase,
+kein externes Postgres. Die Next-App läuft über OpenNext auf Cloudflare Workers,
+die Daten liegen in Cloudflare D1. Ein Anbieter, ein Befehl (`npm run deploy`), kein
+Dienst, der nach Tagen ohne Zugriff pausiert.
+
+**Verworfen: Speicher im Browser.** Auf den ersten Blick noch einfacher. Aber Handy
+und Rechner sähen verschiedene Daten (E59), wer den Browser leert, verliert alles,
+die automatische Löschfrist (E43) liefe nur bei offener App, und der verdeckte
+Zustand der Figur läge offen beim Nutzer.
+
+**Verworfen: Neubau ohne Next.** Hätte eine geprüfte App weggeworfen, um eine
+Abhängigkeit zu sparen.
+
+**Preis:** OpenNext steht zwischen Next und Cloudflare. Ein großer Sprung bei Next
+kann warten müssen, bis OpenNext nachzieht. Bestehende Postgres-Daten werden nicht
+übernommen.
+
+**Grenze:** Geprüft in Cloudflares Laufzeit auf dem eigenen Rechner, nicht auf einem
+echten Konto. Die Tarifgrenzen stammen nicht aus einer frischen Prüfung.
+
+---
+
+### E79: Die Bedingung steht in der Anweisung. **entschieden**
+D1 kennt keine offenen Transaktionen, in denen man erst liest und dann entscheidet.
+Die Sperre aus E59 geht so nicht mehr. Stattdessen schreibt jede Anweisung nur, wenn
+ihre Bedingung im selben Moment noch gilt (`src/db/bedingt.ts`), und ein eindeutiger
+Index verhindert zwei Beiträge auf demselben Platz. Schreibt sie nichts, wird neu
+gelesen, und der Nutzer sieht den wirklichen Grund. Ein Browsertest mit zwei Geräten
+prüft das.
+
+**Fortschritt wird nicht mehr gespeichert,** sondern beim Lesen aus den Bewertungen
+gerechnet. Eine Tabelle weniger, und er kann nicht mehr von den Bewertungen abweichen.
+
+---
+
+### E80: Die App rechnet in einem Durable Object. **entschieden**
+Lokal gemessen braucht eine Seite rund 25 ms Rechenzeit. Der kostenlose Tarif erlaubt
+einem gewöhnlichen Aufruf nach meinem Kenntnisstand 10 ms, einem Durable Object 30
+Sekunden. Der Worker prüft deshalb nur den Zugang und reicht an ein einziges Objekt
+weiter. Es speichert nichts, alle Daten liegen in D1.
+
+**Verworfen: der bezahlte Tarif.** Er löst dasselbe Problem, ist aber nicht 0 EUR.
+
+**Die Bewertung** läuft weiter, wenn die Seite geschlossen wird. Lokal geprüft mit
+einer Bewertung von 35 Sekunden und abgebrochener Verbindung. Solange die Seite offen
+ist, hält sie zusätzlich die Verbindung. Zeitgrenze für Bewertung samt Nachfrage:
+2 Minuten. Nach 3 Minuten gilt ein Auftrag als abgebrochen und lässt sich neu starten.
+
+**Grenze:** Dass die Rechenzeit im kostenlosen Tarif reicht, zeigt erst das erste
+Deployment.
+
+---
+
+### E81: Ohne Zugangscode bleibt die App zu. **entschieden**
+Bisher schaltete ein leerer Code den Schutz ab. Bei Cloudflare ist die Adresse sofort
+für alle erreichbar, und zwischen Veröffentlichen und Code setzen liegt ein Moment.
+Jetzt zeigt die App ohne Code nur eine Anleitung. Öffnen lässt sie sich ohne Code
+allein mit `OHNE_ZUGANGSCODE=1`, gedacht für den eigenen Rechner.
+
+Geprüft wird in `worker.ts`, bevor die App überhaupt startet. `npm run e2e:zugang`
+prüft das am laufenden Worker.
+
+**Der tägliche Löschlauf** ist kein Endpunkt mehr, sondern ein Zeitplan, den von außen
+niemand aufrufen kann. `CRON_SECRET` entfällt.
+
+---
+
 ## Noch nicht behandelt
 
-- Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)
 - Datenschutzarchitektur im Detail
 - Aufbewahrungsfristen für Rohtranskripte

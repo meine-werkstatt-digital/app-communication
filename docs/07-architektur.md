@@ -24,18 +24,18 @@ Abweichungen von der ursprünglichen Hypothese sind als solche gekennzeichnet.
 |---|---|---|
 | Framework | Next.js (App Router), TypeScript | Ein Deployment für Frontend und Backend, Streaming eingebaut, funktioniert im Smartphone-Browser ohne Extraarbeit, gut mit Claude Code bearbeitbar |
 | UI | einfaches CSS, kein Framework | **Abweichung von der Hypothese.** Tailwind wäre eine Abhängigkeit plus Build-Konfiguration für eine App mit sechs Seiten. Eine Datei mit CSS-Variablen reicht und unterstützt hellen wie dunklen Modus |
-| Datenbank | Postgres, überall | braucht JSON-Felder (Gesprächsverläufe) und relationale Verknüpfung. Bewusst keine eingebettete Ausweichdatenbank für die Entwicklung, siehe E17 |
+| Datenbank | Cloudflare D1 (SQLite) | kostenlos, beim selben Anbieter wie die App, kein eigener Dienst zu pflegen. Lokal läuft dieselbe Datenbank ohne Konto, siehe E78 |
 | DB-Zugriff | Drizzle | schlanker als Prisma, ausreichend |
 | AI | Anbieter-SDK direkt, mit Streaming, hinter einer dünnen eigenen Schnittstelle (`src/engine/providers/`) | direkt, ohne Framework-Zwischenschicht. Ausdrücklich kein LangChain: das wäre die unnötige Komplexität, die ausgeschlossen wurde. Die eigene Schnittstelle hat zwei Methoden und existiert, damit der Anbieterwechsel ein Variablenwechsel bleibt, siehe E36 |
-| Auth | ein Zugangscode als httpOnly-Cookie | ein Nutzer. Volle Auth-Infrastruktur ist Overhead ohne Nutzen. Umgesetzt in `proxy.ts`, siehe E20 |
-| Deployment | ein Anbieter mit EU-Region | Entscheidung E2 |
+| Auth | ein Zugangscode als httpOnly-Cookie | ein Nutzer. Volle Auth-Infrastruktur ist Overhead ohne Nutzen. Geprüft in `worker.ts`, bevor die App startet, siehe E20 und E81 |
+| Deployment | Cloudflare Workers, über OpenNext | 0 EUR, ein Befehl. Datenbank mit Speicherort EU, siehe E2 und E78 |
 | Mobil | responsive plus PWA-Manifest | vom Handy installierbar. Nativer Wrapper bleibt möglich, wird vermutlich nie nötig |
 
 Zur AVV- und Datenlokalisierungslage beim AI-Anbieter: bei Google Gemini hängt
 sie an der Abrechnungsstufe des Projekts. Auf der kostenlosen Stufe dürfen
 Eingaben zur Produktverbesserung verwendet werden, auf der kostenpflichtigen
-nicht. Diese App speichert Dating-Reflexionen und Geschäftskontakte und ist
-deshalb nur auf der kostenpflichtigen Stufe betreibbar. Siehe E37.
+nicht. Diese App speichert Dating-Reflexionen und Geschäftskontakte. Für echte
+Inhalte wird deshalb die kostenpflichtige Stufe empfohlen. Siehe E37.
 
 ---
 
