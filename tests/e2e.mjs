@@ -271,6 +271,36 @@ await step("Ohne Netz bleibt ein ausgefülltes Formular stehen", async () => {
   }
 });
 
+await step("Eine Mission lässt sich mit Rückfrage löschen, samt Vorhersage", async () => {
+  const p = await browser.newPage({ viewport: { width: 360, height: 800 } });
+  try {
+    await p.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
+    await p.selectOption("#template", "mi_l8_naechster_schritt");
+    // Gefragt wird nach dem Scheitern, sonst zählt eine Zusage als Ablehnung (E72).
+    await p.getByText("Wie wahrscheinlich sagt die Person ab, in Prozent?").waitFor();
+    await p.fill("#trigger", "morgen ein Gespräch beende");
+    await p.fill("#location", "Messe");
+    await p.fill("#action", "nenne ich einen Tippfehler");
+    await p.fill("#rej", "90");
+    await p.click('button:has-text("Mission speichern")');
+    await p.getByText("Gespeichert.").waitFor();
+    const karte = p.locator(".card", { hasText: "nenne ich einen Tippfehler" });
+    await karte.getByText(/^Angelegt am \d+\.\d+\.\d{4}$/).waitFor();
+    const knopf = p.getByRole("button", { name: "Mission löschen: nenne ich einen Tippfehler" });
+    p.once("dialog", (d) => d.dismiss());
+    await knopf.click();
+    await p.waitForTimeout(300);
+    if (!(await knopf.count())) throw new Error("Trotz Abbruch gelöscht");
+    p.once("dialog", (d) => d.accept());
+    await knopf.click();
+    await knopf.waitFor({ state: "detached" });
+    const daten = await (await p.request.get(`${BASE}/api/export`)).text();
+    if (daten.includes("nenne ich einen Tippfehler")) throw new Error("Steht noch im Export");
+  } finally {
+    await p.close();
+  }
+});
+
 await step("Kalibrierung nennt Unsicherheit statt Trend", async () => {
   await page.goto(BASE, { waitUntil: "networkidle" });
   const text = await page.textContent("main");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describe as describeSummary, describeComparison, summarise, type CalibrationRow } from "@/lib/calibration";
+import { describe as describeSummary, describeComparison, describeRejection, isApproach, summarise, type CalibrationRow } from "@/lib/calibration";
 
 const row = (p: number | null, a: number | null, fear: boolean | null, resolved = true): CalibrationRow => ({
   predictedRejectionPct: 50,
@@ -99,5 +99,22 @@ describe("Datenbasis je Aussage", () => {
     const s = summarise([row(7, 4, null), row(7, 4, null), row(null, null, true)]);
     expect(s.confidence).toBe("insufficient");
     expect(describeSummary(s)).toContain("keine Angabe liegt oft genug vor");
+  });
+});
+
+describe("erwartete Ablehnung", () => {
+  const n = (count: number, approach?: boolean) =>
+    Array.from({ length: count }, () => ({ ...row(5, 5, null, false), approach }));
+
+  it("sagt unter drei Missionen nichts", () => {
+    expect(describeRejection(summarise(n(2)))).toBeNull();
+    expect(describeRejection(summarise(n(3)))).toContain("50 Prozent");
+    expect(describeRejection(summarise(n(3)))).toContain("Basis für deinen Wert: 3 Missionen, wenig belastbar.");
+  });
+
+  it("vergleicht nur Missionen, in denen jemand angesprochen wird", () => {
+    expect(isApproach(["Z1", "M1"])).toBe(true);
+    expect(isApproach(["B4", "M7"])).toBe(false);
+    expect(describeRejection(summarise([...n(2, true), ...n(5, false)]))).toBeNull();
   });
 });

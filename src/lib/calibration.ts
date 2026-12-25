@@ -15,6 +15,8 @@ export type CalibrationRow = {
   predictedFear: string | null;
   fearMaterialized: boolean | null;
   resolvedAt: Date | null;
+  /** Ging es darum, jemanden anzusprechen? Ohne Angabe: ja. */
+  approach?: boolean;
 };
 
 export type CalibrationSummary = {
@@ -27,7 +29,7 @@ export type CalibrationSummary = {
   fearRate: number | null;
   /** Missionen mit vorhergesagter und aufgelöster Befürchtung. */
   fearCount: number;
-  /** Mittlere vorhergesagte Ablehnungswahrscheinlichkeit in Prozent. */
+  /** Mittlere vorhergesagte Ablehnungswahrscheinlichkeit beim Ansprechen, in Prozent. */
   avgPredictedRejection: number | null;
   rejectionCount: number;
   /** Reicht die Datenlage für eine Aussage? */
@@ -43,6 +45,26 @@ function hasGap(r: Pick<CalibrationRow, "predictedDiscomfort" | "actualDiscomfor
 
 function hasFear(r: Pick<CalibrationRow, "predictedFear" | "fearMaterialized">): boolean {
   return r.predictedFear !== null && r.fearMaterialized !== null;
+}
+
+/**
+ * Geht es in der Mission ums Ansprechen (Z1, M1)? Nur dort passt der Vergleich
+ * mit der Forschung zu Gesprächsversuchen mit Fremden. Ob ein Folgetermin
+ * zustande kommt, ist eine andere Frage (E72). Ohne Vorlage ist es unbekannt.
+ */
+export function isApproach(skillIds: string[]): boolean {
+  return skillIds.includes("Z1") || skillIds.includes("M1");
+}
+
+/** Die eigene Erwartung beim Ansprechen gegen die Forschung (P4), ab drei Missionen. */
+export function describeRejection(s: CalibrationSummary): string | null {
+  if (s.avgPredictedRejection === null || s.rejectionCount < MIN_FOR_LOW) return null;
+  return (
+    `Beim Ansprechen erwartest du im Schnitt zu ${Math.round(s.avgPredictedRejection)} Prozent, ` +
+    "dass es schiefgeht. In der Forschung führten 87 Prozent der Gesprächsversuche mit Fremden " +
+    "bereits bei der ersten angesprochenen Person zu einem Gespräch. " +
+    `Basis für deinen Wert: ${s.rejectionCount} Missionen${s.rejectionCount < MIN_FOR_MEDIUM ? ", wenig belastbar" : ""}.`
+  );
 }
 
 /** Vorhersage und Ergebnis einer Mission, nur soweit beides vorliegt. */
@@ -68,6 +90,7 @@ export function summarise(rows: CalibrationRow[]): CalibrationSummary {
 
   const fears = resolved.filter(hasFear);
   const rejections = rows
+    .filter((r) => r.approach !== false)
     .map((r) => r.predictedRejectionPct)
     .filter((v): v is number => v !== null);
 

@@ -1,10 +1,10 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { hasApiKey, isFake, keyName } from "@/engine/providers";
-import { describe, summarise } from "@/lib/calibration";
+import { describe, describeRejection, isApproach, summarise } from "@/lib/calibration";
 import { upcomingEvents } from "@/lib/actions";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
-import { anzahl, endedByLabel, minutesLabel } from "@/lib/labels";
+import { endedByLabel, minutesLabel } from "@/lib/labels";
 import { describeBasis, describeProgress, type Confidence } from "@/lib/progress";
 import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
 import { practised, strongestGrowth, todaysLever } from "@/lib/radar";
@@ -108,7 +108,13 @@ export default async function Today() {
       ? (sessions.find((s) => s.id === growth.sessionId)?.scenarioId ?? null)
       : null;
 
-  const summary = summarise(calibrations);
+  const summary = summarise(
+    calibrations.map((c) => ({
+      ...c,
+      approach: isApproach(allMissions.find((m) => m.id === c.missionId)?.skillIds ?? []),
+    })),
+  );
+  const rejection = describeRejection(summary);
   const openIds = new Set(missions.map((m) => m.id));
   const dueForResolution = missions.filter((m) => {
     const cal = calibrations.find((c) => c.missionId === m.id);
@@ -215,15 +221,7 @@ export default async function Today() {
       <h2>Kalibrierung</h2>
       <div className="card">
         <p>{describe(summary)}</p>
-        {summary.avgPredictedRejection !== null && (
-          <p className="muted">
-            Du sagst im Schnitt {Math.round(summary.avgPredictedRejection)} Prozent
-            Ablehnungswahrscheinlichkeit voraus. In der Forschung führten 87 Prozent der
-            Gesprächsversuche mit Fremden bereits bei der ersten angesprochenen Person zu
-            einem Gespräch. Basis für deinen Wert:{" "}
-            {anzahl(summary.rejectionCount, "Mission", "Missionen")}.
-          </p>
-        )}
+        {rejection && <p className="muted">{rejection}</p>}
       </div>
 
       <h2>Offene Missionen{dueForResolution.length ? ` (${dueForResolution.length})` : ""}</h2>
@@ -234,7 +232,12 @@ export default async function Today() {
       )}
       {dueForResolution.map((m) => (
         <div className="card" key={m.id}>
-          <Missionssatz trigger={m.trigger} location={m.location} action={m.action} />
+          <Missionssatz
+            trigger={m.trigger}
+            location={m.location}
+            action={m.action}
+            createdAt={m.createdAt}
+          />
           <ResolveMissionForm
             missionId={m.id}
             predictedFear={calibrations.find((c) => c.missionId === m.id)?.predictedFear ?? null}

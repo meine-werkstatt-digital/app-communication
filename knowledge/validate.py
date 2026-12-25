@@ -92,6 +92,10 @@ def main():
             errors.append(f"missions: {m['id']} hat keinen Auslöser im Template (P7)")
         if not m.get("prediction_prompts"):
             errors.append(f"missions: {m['id']} hat keine Vorhersagefrage (E13)")
+        endings = ["in Prozent?" if q.endswith("in Prozent?") else "1 bis 10?" if q.endswith("1 bis 10?") else None
+                   for q in m.get("prediction_prompts", [])]
+        if None in endings or len(set(endings)) != len(endings):
+            errors.append(f"missions: {m['id']} hat eine Vorhersagefrage ohne eigenes Feld im Formular (E72)")
 
     # Zusammenfassung
     print(f"Quellen:      {len(sources)}")

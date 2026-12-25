@@ -130,7 +130,8 @@ export function geminiProvider(): Provider {
           systemInstruction: system,
           safetySettings: SAFETY,
           temperature: 0.9,
-          maxOutputTokens: 2000,
+          // Denkschritte zählen mit. Zu knapp, und die Antwort bricht mitten im Satz ab.
+          maxOutputTokens: 8000,
           abortSignal: AbortSignal.timeout(TURN_TIMEOUT_MS),
         },
       });

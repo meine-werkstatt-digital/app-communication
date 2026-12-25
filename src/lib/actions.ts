@@ -104,6 +104,20 @@ export async function resolveMission(formData: FormData) {
   revalidatePath("/");
 }
 
+/** Entfernt eine Mission samt Vorhersage, etwa nach einem Tippfehler. */
+export async function deleteMission(formData: FormData) {
+  const missionId = String(formData.get("missionId"));
+  await assertOwnMission(missionId);
+  await db().transaction(async (tx) => {
+    await tx
+      .delete(schema.missionCalibrations)
+      .where(eq(schema.missionCalibrations.missionId, missionId));
+    await tx.delete(schema.missions).where(eq(schema.missions.id, missionId));
+  });
+  revalidatePath("/missions");
+  revalidatePath("/");
+}
+
 /* ------------------------------- Reflexion ------------------------------- */
 
 /**

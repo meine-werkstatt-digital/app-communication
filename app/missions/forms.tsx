@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { createMission, resolveMission } from "@/lib/actions";
+import { createMission, deleteMission, resolveMission } from "@/lib/actions";
 import { isDatingMission } from "@/lib/eventprep";
 import { OHNE_NAMEN } from "@/lib/rolle";
-import { NOT_BLANK, SaveForm } from "../save-form";
+import { DeleteForm, NOT_BLANK, SaveForm } from "../save-form";
 
 const WORLDS = [
   { label: "Networking und Business", dating: false },
@@ -130,7 +130,7 @@ export function CreateMissionForm({
 
       <div className="row">
         <div>
-          <label htmlFor="rej">Ablehnung in Prozent</label>
+          <label htmlFor="rej">Geht schief, in Prozent</label>
           <input id="rej" name="predictedRejectionPct" type="number" min={0} max={100} />
         </div>
         <div>
@@ -146,6 +146,18 @@ export function CreateMissionForm({
         <button type="submit">Mission speichern</button>
       </p>
     </SaveForm>
+  );
+}
+
+export function DeleteMissionForm({ missionId, title }: { missionId: string; title: string }) {
+  return (
+    <DeleteForm
+      remove={deleteMission}
+      name="missionId"
+      id={missionId}
+      label="Mission löschen"
+      title={title}
+    />
   );
 }
 

@@ -36,7 +36,8 @@ export function anthropicProvider(): Provider {
       const stream = api().messages.stream(
         {
           model: simulationModel,
-          max_tokens: 2000,
+          // Denkschritte zählen mit.
+          max_tokens: 8000,
           output_config: { effort: "medium" },
           system,
           messages: history.map((t) => ({ role: t.role, content: t.content })),

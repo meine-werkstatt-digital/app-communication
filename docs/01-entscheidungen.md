@@ -1139,6 +1139,25 @@ hält, zeigt erst ein Lauf mit Key.
 
 ---
 
+### E72: Jede Vorhersagefrage gehört zu einem Feld und fragt nach dem Scheitern. **entschieden**
+Manche Vorlagen fragten "Wie wahrscheinlich sagt die Person zu, in Prozent?", das
+einzige Prozentfeld hieß aber "Ablehnung". Wer mit 90 Prozent Zusage rechnete,
+las auf der Startseite, er erwarte 90 Prozent Ablehnung. Andere Fragen ("Wie
+viele der drei", "in Stunden") hatten gar kein Feld. Jetzt fragt jede
+Prozentfrage nach dem Scheitern, und `validate.py` prüft, dass es zu jeder Frage
+genau ein Feld gibt. Früher eingetragene Werte lassen sich nicht nachträglich
+richtigstellen.
+
+**Vergleich mit der Forschung.** Er steht erst ab drei Missionen da und zählt nur
+Missionen, in denen jemand angesprochen wird. Ob ein Folgetermin zustande kommt,
+misst die Studie nicht.
+
+**Missionen löschen.** Wie Notiz und Veranstaltung, mit Rückfrage. Bei offenen
+Missionen steht der Tag, an dem sie angelegt wurden, weil "morgen" sonst nach
+zwei Tagen nichts mehr sagt.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

@@ -2,7 +2,7 @@ import { asc, desc } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { describeComparison } from "@/lib/calibration";
 import { datum } from "@/lib/zeit";
-import { CreateMissionForm, ResolveMissionForm } from "./forms";
+import { CreateMissionForm, DeleteMissionForm, ResolveMissionForm } from "./forms";
 import { Missionssatz } from "./satz";
 
 export const dynamic = "force-dynamic";
@@ -39,11 +39,12 @@ export default async function MissionsPage({
           <p className="muted">{describeComparison(cal)}</p>
         )}
         {cal?.actualOutcome && (
-          <p className="muted" style={{ margin: 0 }}>
+          <p className="muted">
             <strong>{m.status === "done" ? "Was passiert ist:" : "Was dazwischen kam:"}</strong>{" "}
             {cal.actualOutcome}
           </p>
         )}
+        <DeleteMissionForm missionId={m.id} title={m.action} />
       </div>
     );
   };
@@ -72,11 +73,17 @@ export default async function MissionsPage({
       {open.length === 0 && <p className="empty">Nichts offen.</p>}
       {open.map((m) => (
         <div className="card" key={m.id}>
-          <Missionssatz trigger={m.trigger} location={m.location} action={m.action} />
+          <Missionssatz
+            trigger={m.trigger}
+            location={m.location}
+            action={m.action}
+            createdAt={m.createdAt}
+          />
           <ResolveMissionForm
             missionId={m.id}
             predictedFear={calibrations.find((c) => c.missionId === m.id)?.predictedFear ?? null}
           />
+          <DeleteMissionForm missionId={m.id} title={m.action} />
         </div>
       ))}
 
