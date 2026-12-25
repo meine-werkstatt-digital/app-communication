@@ -157,7 +157,7 @@ textarea { min-height: 4.625rem; resize: vertical; }
 
 /* Gespräch */
 .chat { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
-.bubble { padding: 10px 14px; border-radius: 14px; max-width: 82%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble { padding: 10px 14px; border-radius: 14px; max-width: 82%; scroll-margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bubble.persona { background: var(--panel); border: 1px solid var(--border); align-self: flex-start; }
 .bubble.user { background: var(--accent-soft); align-self: flex-end; }
 .bubble .idx { display: block; font-size: 0.6875rem; color: var(--muted); margin-bottom: 2px; }

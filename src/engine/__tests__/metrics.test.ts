@@ -152,9 +152,12 @@ describe("followUpRatio", () => {
       t("user", "Wie viele Mitarbeiter haben Sie?"),
     ];
     const r = followUpRatio(turns);
-    expect(r.totalQuestions).toBe(3);
+    // Die Eröffnung kann an nichts anschließen und zählt deshalb nicht mit.
+    expect(r.openingQuestions).toBe(1);
+    expect(r.totalQuestions).toBe(2);
     expect(r.followUpQuestions).toBe(1);
-    expect(r.ratio).toBeCloseTo(1 / 3);
+    expect(r.ratio).toBeCloseTo(1 / 2);
+    expect(r.topicSwitchExamples).not.toContain("Waren Sie zum ersten Mal hier?");
     expect(r.topicSwitchExamples).toContain("Wie viele Mitarbeiter haben Sie?");
   });
 

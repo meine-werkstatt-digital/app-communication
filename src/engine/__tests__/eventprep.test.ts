@@ -135,6 +135,17 @@ describe("Freitext zum Teilnehmerkreis", () => {
 });
 
 describe("Missionen in der Vorbereitung", () => {
+  it("nimmt die passendsten, nicht immer die zwei höchsten Stufen", () => {
+    const { missions } = loadKnowledge();
+    const plan = planEvent({
+      type: "messe",
+      scenarios: [],
+      missionTemplates: missions.map((m) => ({ ...m, skillIds: m.skill_ids })),
+      audience: "Dachdecker, ich kenne dort niemanden",
+    });
+    expect(plan.missions.map((m) => m.id)).toEqual(["mi_l3_gespraech_beginnen", "mi_l7_business_transition"]);
+  });
+
   it("nimmt keine Aufgabe aus der Dating-Welt, auch bei gleicher Fähigkeit", () => {
     const plan = planEvent({
       type: "messe",

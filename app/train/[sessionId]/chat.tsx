@@ -90,7 +90,7 @@ export function Chat({
   const [canHear, setCanHear] = useState(false);
   const [readAloud, setReadAloud] = useState(false);
   const startedAt = useRef(Date.now());
-  const bottom = useRef<HTMLDivElement>(null);
+  const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const refocus = useRef(false);
   const listener = useRef<Listener | null>(null);
@@ -155,7 +155,10 @@ export function Chat({
   }, [busy]);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth" });
+    // An den Anfang des letzten Beitrags, nicht ans Ende des Verlaufs. Sonst
+    // liegt die Antwort auf einem quer gehaltenen Handy oder über einer offenen
+    // Tastatur schon außerhalb des Bildes (E74).
+    log.current?.lastElementChild?.scrollIntoView({ behavior: "smooth" });
   }, [turns.length, streaming]);
 
   const send = useCallback(async () => {
@@ -288,7 +291,7 @@ export function Chat({
 
   return (
     <>
-      <div className="chat" role="log" aria-label="Gesprächsverlauf">
+      <div className="chat" ref={log} role="log" aria-label="Gesprächsverlauf">
         {turns.map((t) => (
           <div className={`bubble ${t.speaker}`} key={t.turnIndex}>
             <span className="idx">[{t.turnIndex}]</span>
@@ -303,7 +306,6 @@ export function Chat({
             {streaming}
           </div>
         )}
-        <div ref={bottom} />
       </div>
 
       {error && (
@@ -328,47 +330,6 @@ export function Chat({
         </div>
       ) : (
         <>
-          {canHear && (
-            <div className="muted" style={{ marginBottom: 8 }}>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={readAloud}
-                  onChange={(e) => {
-                    setReadAloud(e.target.checked);
-                    if (!e.target.checked) stopSpeaking();
-                  }}
-                />
-                Die Figur vorlesen lassen
-              </label>
-              Läuft auf dem Gerät, nichts wird übertragen. Zuhören trainiert etwas
-              anderes als mitlesen: du hörst die Antwort nur einmal.
-            </div>
-          )}
-
-          {canSpeak && (
-            <div className="muted" style={{ marginBottom: 8 }}>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={voice}
-                  onChange={(e) => {
-                    setVoice(e.target.checked);
-                    if (!e.target.checked && listening) toggleListening();
-                  }}
-                />
-                Sprechen statt tippen
-              </label>
-              {voice && (
-                <span>
-                  Dein Browser schickt die Aufnahme zur Erkennung an einen Dienst des
-                  Browserherstellers. Für persönliche Gespräche ist das eine bewusste
-                  Entscheidung.
-                </span>
-              )}
-            </div>
-          )}
-
           <label htmlFor="beitrag" className="sr-only">
             Deine Antwort
           </label>
@@ -421,6 +382,48 @@ export function Chat({
             Ab {LATE_AFTER_SECONDS} Sekunden färbt sich die Zeit: im echten Gespräch hättest
             du diese Pause nicht.
           </p>
+
+          {/* Unter dem Feld, damit Antwort und Feld über der Tastatur zusammenbleiben. */}
+          {canHear && (
+            <div className="muted" style={{ marginBottom: 8 }}>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={readAloud}
+                  onChange={(e) => {
+                    setReadAloud(e.target.checked);
+                    if (!e.target.checked) stopSpeaking();
+                  }}
+                />
+                Die Figur vorlesen lassen
+              </label>
+              Läuft auf dem Gerät, nichts wird übertragen. Zuhören trainiert etwas
+              anderes als mitlesen: du hörst die Antwort nur einmal.
+            </div>
+          )}
+
+          {canSpeak && (
+            <div className="muted" style={{ marginBottom: 8 }}>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={voice}
+                  onChange={(e) => {
+                    setVoice(e.target.checked);
+                    if (!e.target.checked && listening) toggleListening();
+                  }}
+                />
+                Sprechen statt tippen
+              </label>
+              {voice && (
+                <span>
+                  Dein Browser schickt die Aufnahme zur Erkennung an einen Dienst des
+                  Browserherstellers. Für persönliche Gespräche ist das eine bewusste
+                  Entscheidung.
+                </span>
+              )}
+            </div>
+          )}
         </>
       )}
     </>

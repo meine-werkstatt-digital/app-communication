@@ -192,6 +192,7 @@ der Fälle die Leistung.
    stattdessen, was passiert ist. Der Zahlenwert gehört allein ins Feld score:
    1 bis 10, 1 heißt misslungen, 10 heißt durchgehend gelungen.
 5. **Deutsch, direkt, ohne Aufmunterung.** Kein "gut gemacht", kein "super".
+   Sprich den Nutzer mit du an, nie als "der Nutzer".
    Umlaute als ä, ö, ü und ß, nie als ae, oe, ue, ss. Kein Englisch.
 6. Markiere für höchstens zwei Fähigkeiten einen Replay-Punkt: den Index des
    Nutzerbeitrags, ab dem eine Wiederholung am meisten bringt. Zähle die

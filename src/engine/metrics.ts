@@ -217,21 +217,25 @@ export function referencesPrevious(text: string, previous: string): boolean {
 }
 
 export type FollowUpResult = {
+  /** Fragen, vor denen die Figur etwas gesagt hat. Die Eröffnung zählt nicht. */
   totalQuestions: number;
+  /** Fragen ohne vorherige Antwort: dort gab es nichts aufzugreifen (E74). */
+  openingQuestions: number;
   followUpQuestions: number;
-  /** null, wenn der Nutzer keine Frage gestellt hat. Kein erfundener Wert. */
+  /** null ohne Frage nach der Eröffnung. Kein erfundener Wert. */
   ratio: number | null;
   /** Fragen ohne Bezug zum vorherigen Beitrag, wörtlich, für den Beleg. */
   topicSwitchExamples: string[];
 };
 
 /**
- * Anteil der Anschlussfragen an allen Fragen des Nutzers (Prinzip P1).
+ * Anteil der Anschlussfragen an den Fragen nach der Eröffnung (Prinzip P1).
  * Eine Frage gilt als Anschlussfrage, wenn sie sich auf den unmittelbar
  * vorangehenden Beitrag der Figur bezieht.
  */
 export function followUpRatio(turns: Turn[]): FollowUpResult {
   let total = 0;
+  let opening = 0;
   let followUps = 0;
   const switches: string[] = [];
 
@@ -239,14 +243,19 @@ export function followUpRatio(turns: Turn[]): FollowUpResult {
     if (turn.speaker !== "user") return;
     const previous = i > 0 && turns[i - 1].speaker === "persona" ? turns[i - 1].content : null;
     for (const q of questions(turn.content)) {
+      if (previous === null) {
+        opening += 1;
+        continue;
+      }
       total += 1;
-      if (previous && referencesPrevious(q, previous)) followUps += 1;
+      if (referencesPrevious(q, previous)) followUps += 1;
       else switches.push(q);
     }
   });
 
   return {
     totalQuestions: total,
+    openingQuestions: opening,
     followUpQuestions: followUps,
     ratio: total === 0 ? null : followUps / total,
     topicSwitchExamples: switches.slice(0, 3),

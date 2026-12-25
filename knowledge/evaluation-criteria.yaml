@@ -16,7 +16,7 @@
     Wie viele der gestellten Fragen bezogen sich auf den letzten Beitrag des
     Gegenübers (Anschlussfrage) statt ein neues Thema zu öffnen?
   computation: >
-    Anteil Anschlussfragen an allen Fragen des Nutzers. Eine Frage gilt als
+    Anteil Anschlussfragen an allen Fragen des Nutzers nach der Eröffnung. Eine Frage gilt als
     Anschlussfrage, wenn sie sich inhaltlich auf den unmittelbar vorangehenden
     Beitrag der Figur bezieht.
   positive_example: "Sie sagten, das dauert abends. Wie lange denn ungefähr?"

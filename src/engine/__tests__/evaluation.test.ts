@@ -19,6 +19,16 @@ describe("machineFindings", () => {
     expect(findings.join(" ")).toContain("keine Frage gestellt");
   });
 
+  it("hält eine Frage zur Eröffnung nicht für einen Themenwechsel", () => {
+    const text = machineFindings([
+      t("user", "Ist hier noch frei?"),
+      t("persona", "Ja, klar."),
+      t("user", "Danke."),
+    ]).join(" ");
+    expect(text).toContain("Nach der Eröffnung hat der Nutzer keine Frage mehr gestellt.");
+    expect(text).not.toContain("ohne Bezug");
+  });
+
   it("warnt bei zu wenigen Beiträgen vor belastbaren Aussagen", () => {
     const findings = machineFindings([t("user", "Hallo, wie geht es?"), t("persona", "Gut.")]);
     expect(findings.join(" ")).toContain("confidence entsprechend niedrig");

@@ -183,11 +183,9 @@ export function planEvent(input: {
   const missions = input.missionTemplates
     .filter((m) => !isDatingMission(m.id))
     .filter((m) => m.skillIds.some((skill) => focusSkills.includes(skill)))
-    .sort(
-      (a, b) =>
-        Number(a.skillIds.some((s) => boosted.has(s))) -
-          Number(b.skillIds.some((s) => boosted.has(s))) || a.level - b.level,
-    )
+    // Gewichtet wie die Trainings. Sonst kämen immer die zwei höchsten Stufen,
+    // auch für jemanden, der dort niemanden kennt (E74).
+    .sort((a, b) => weight(a.skillIds) - weight(b.skillIds) || a.level - b.level)
     .slice(-2)
     .sort((a, b) => a.level - b.level);
 

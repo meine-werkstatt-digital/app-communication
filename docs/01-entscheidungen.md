@@ -1179,6 +1179,27 @@ Nutzer angelastet worden. Er geht jetzt mit, wie der Hinweis des Szenarios (E71)
 
 ---
 
+### E74: Eine Eröffnungsfrage kann keine Anschlussfrage sein. **entschieden**
+Die erste Frage eines Gesprächs stand unter "Fragen ohne Bezug zum vorherigen
+Beitrag" und ging so als feststehende Tatsache an die Bewertung. Vorher hatte aber
+niemand etwas gesagt. Gezählt wird jetzt erst nach der Eröffnung, und die Seite
+sagt das dazu. Alte Gespräche zeigen dadurch eine etwas andere Zahl.
+
+**Vorbereitung auf eine Veranstaltung.** Die zwei Missionen waren fast immer die mit
+der höchsten Stufe, auch wer dort niemanden kennt, bekam "Ein Nein annehmen".
+Jetzt zählt, wie gut sie zu Veranstaltung und Teilnehmern passen, gewichtet wie
+bei den Trainings. Die Stufe entscheidet nur noch bei Gleichstand.
+
+**Verlauf.** Nach einer Antwort rollt die Seite an deren Anfang, nicht mehr an das
+Ende des Verlaufs. Quer gehalten oder über der Tastatur war sie sonst schon oben
+aus dem Bild. Die Schalter für Vorlesen und Sprechen stehen unter dem Antwortfeld,
+damit Antwort, Feld und Senden zusammen sichtbar sind.
+
+**Anrede.** Die Bewertung soll den Nutzer mit du ansprechen. Im Auftrag hieß er
+bisher nur "der Nutzer". Ob ein echtes Modell das befolgt, zeigt erst ein Lauf mit Key.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

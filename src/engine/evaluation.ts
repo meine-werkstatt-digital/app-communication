@@ -116,7 +116,7 @@ export function machineFindings(turns: Turn[]): string[] {
 
   if (m.followUp.ratio !== null) {
     out.push(
-      `Von ${m.followUp.totalQuestions} erkannten Fragen des Nutzers greifen ${m.followUp.followUpQuestions} ein Wort aus der vorherigen Antwort auf.`,
+      `Von ${m.followUp.totalQuestions} erkannten Fragen des Nutzers nach der Eröffnung greifen ${m.followUp.followUpQuestions} ein Wort aus der vorherigen Antwort auf.`,
     );
     out.push(
       "Diese Zählung ist eine Untergrenze: sie vergleicht Wortstämme, nicht Bedeutung. " +
@@ -130,6 +130,8 @@ export function machineFindings(turns: Turn[]): string[] {
           .join(", ")}.`,
       );
     }
+  } else if (m.followUp.openingQuestions > 0) {
+    out.push("Nach der Eröffnung hat der Nutzer keine Frage mehr gestellt.");
   } else {
     out.push("Der Nutzer hat im gesamten Gespräch keine Frage gestellt.");
   }

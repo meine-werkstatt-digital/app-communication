@@ -693,6 +693,39 @@ await step("Was nicht bewertet wird, steht im Feedback und bekommt keinen Befund
   }
 });
 
+await step("Die Antwort bleibt im Bild, auch quer oder über der Tastatur", async () => {
+  for (const viewport of [{ width: 360, height: 380 }, { width: 800, height: 360 }]) {
+    const p = await browser.newPage({ viewport });
+    try {
+      await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+      await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+      await p.waitForURL("**/train/ses_*");
+      for (const [i, text] of ["Voll hier heute.", "Was machen Sie beruflich?"].entries()) {
+        await p.locator("#beitrag:enabled").waitFor();
+        await p.fill("#beitrag", text);
+        await p.getByRole("button", { name: "Senden" }).click();
+        await p.locator(".bubble.persona").nth(i).waitFor();
+      }
+      await p.locator("#beitrag:enabled").waitFor();
+      // Das Rollen ist weich und braucht einen Moment.
+      await p
+        .waitForFunction(
+          () => {
+            const { top } = [...document.querySelectorAll(".bubble")].at(-1).getBoundingClientRect();
+            return top >= 0 && top < innerHeight / 2;
+          },
+          null,
+          { timeout: 5000 },
+        )
+        .catch(() => {
+          throw new Error(`Antwort nicht im Bild bei ${viewport.width}x${viewport.height}`);
+        });
+    } finally {
+      await p.close();
+    }
+  }
+});
+
 await step("Mehrere Auswertungen gleichzeitig: jedes Gespräch zählt genau einmal", async () => {
   const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
   try {

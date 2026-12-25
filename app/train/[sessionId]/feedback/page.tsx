@@ -211,9 +211,11 @@ export default async function FeedbackPage({
         </p>
         <ul>
           <li>
-            Anschlussfragen:{" "}
+            Anschlussfragen, ohne die Eröffnung:{" "}
             {metrics.followUp.ratio === null
-              ? "keine Frage gestellt"
+              ? metrics.followUp.openingQuestions > 0
+                ? "danach keine Frage gestellt"
+                : "keine Frage gestellt"
               : `${metrics.followUp.followUpQuestions} von ${metrics.followUp.totalQuestions}`}
           </li>
           <li>
