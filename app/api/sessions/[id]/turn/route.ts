@@ -10,8 +10,7 @@ import { withSessionLock } from "@/lib/session-lock";
 import type { PersonaState } from "@/db/schema";
 
 /**
- * Ein Zug ist kurz: hoechstens 2000 Tokens. 60 Sekunden reichen und passen in
- * jeden Hosting-Tarif (E40).
+ * Ein Zug ist kurz. 60 Sekunden reichen und passen in jeden Hosting-Tarif (E40).
  */
 export const maxDuration = 60;
 

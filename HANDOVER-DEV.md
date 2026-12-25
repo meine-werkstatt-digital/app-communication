@@ -196,7 +196,7 @@ npm start &                     # ohne API-Key
 npm run e2e                     # 57 Browsertests
 
 AI_PROVIDER=fake npm start &
-npm run e2e:gespraech           # 41 Tests, der ganze Gesprächsweg
+npm run e2e:gespraech           # 42 Tests, der ganze Gesprächsweg
 ```
 
 Die beiden Browsersuiten brauchen verschiedene Server: `e2e` prüft unter

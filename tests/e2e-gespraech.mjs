@@ -726,6 +726,70 @@ await step("Die Antwort bleibt im Bild, auch quer oder über der Tastatur", asyn
   }
 });
 
+await step("Vorlesen: Zuhören zählt nicht als Antwortzeit, das Mikrofon hört die Figur nicht mit", async () => {
+  const p = await browser.newPage();
+  await p.addInitScript(() => {
+    let ende;
+    const stimme = {
+      speaking: false,
+      pending: false,
+      getVoices: () => [],
+      cancel() {
+        if (stimme.speaking) sessionStorage.setItem("verstummt", location.pathname);
+        clearTimeout(ende);
+        stimme.speaking = false;
+      },
+      speak() { stimme.speaking = true; ende = setTimeout(() => (stimme.speaking = false), window.dauer); },
+    };
+    window.dauer = 3500;
+    Object.defineProperty(window, "speechSynthesis", { value: stimme });
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      start() { window.figurSprachMit = stimme.speaking; }
+      stop() { this.onend?.(); }
+      abort() {}
+    };
+  });
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await p.waitForURL("**/train/ses_*");
+    await p.getByLabel("Die Figur vorlesen lassen").check();
+    const sende = async (text) => {
+      await p.fill("#beitrag", text);
+      await p.getByRole("button", { name: "Senden" }).click();
+      await p.locator("#beitrag:enabled").waitFor();
+    };
+    await sende("Voll hier heute.");
+    await p.waitForTimeout(2500);
+    const waehrend = await p.locator(".timer").innerText();
+    if (waehrend !== "Figur spricht …") throw new Error(`Während des Vorlesens: ${waehrend}`);
+    await p.waitForTimeout(2500);
+    const danach = await p.locator(".timer").innerText();
+    if (!/^[0-2]s /.test(danach)) throw new Error(`Danach: ${danach}`);
+
+    await p.evaluate(() => (window.dauer = 30000));
+    await sende("Was machen Sie beruflich?");
+    await p.getByLabel("Sprechen statt tippen").check();
+    await p.getByRole("button", { name: "Sprechen", exact: true }).click();
+    if (await p.evaluate(() => window.figurSprachMit !== false)) {
+      throw new Error("Das Mikrofon läuft, während die Figur noch vorgelesen wird");
+    }
+
+    // Und beim Verlassen über einen Link verstummt sie.
+    await p.evaluate(() => {
+      sessionStorage.removeItem("verstummt");
+      window.speechSynthesis.speak();
+    });
+    await p.getByRole("link", { name: "Beenden" }).click();
+    await p.waitForURL("**/feedback");
+    if (!(await p.evaluate(() => sessionStorage.getItem("verstummt")))) {
+      throw new Error("Die Figur redet auf der Feedbackseite weiter");
+    }
+  } finally {
+    await p.close();
+  }
+});
+
 await step("Mehrere Auswertungen gleichzeitig: jedes Gespräch zählt genau einmal", async () => {
   const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
   try {

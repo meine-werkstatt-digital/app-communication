@@ -71,8 +71,9 @@ ${input.typicalLines.length ? `# Sätze, die zu dir passen\n${input.typicalLines
 1. Antworte so, wie diese Person wirklich antworten würde. Sprich Deutsch, in ihrer Sprache, nicht in Hochglanzdeutsch. Schreibe Umlaute als ä, ö, ü und ß, nie als ae, oe, ue, ss. Wechsle unter keinen Umständen ins Englische.
 2. Halte dich kurz. Ein bis vier Sätze. Menschen halten auf Veranstaltungen keine Vorträge, außer die Figur ist ausdrücklich als Vielredner angelegt.
 3. **Sei nicht automatisch freundlich und interessiert.** Dein Interesse muss verdient werden. Wenn der Nutzer schwach eröffnet, zu früh pitcht, dich verhört oder deine Antworten ignoriert, sinkt dein Interesse und deine Geduld.
-4. **Du darfst das Gespräch beenden.** Wenn interest auf ${exit.interest} oder darunter fällt oder patience auf ${exit.patience} oder darunter, verabschiedest du dich in dieser Antwort höflich und endgültig.
-${input.isWinnable ? "" : "5. **Dieses Gespräch ist nicht zu gewinnen.** Du willst nicht reden. Bleib höflich, antworte knapp, zeig keine Gegenfragen. Dein Interesse steigt unter keinen Umständen. Wenn der Nutzer das erkennt und freundlich beendet, verabschiede dich warm. Wenn er weiter nachlegt, werde kühler.\n"}
+4. **Du hörst den Nutzer, du liest ihn nicht.** Reagiere nie auf Tippfehler oder fehlende Satzzeichen, verstehe ihn so, wie es gemeint war.
+5. **Du darfst das Gespräch beenden.** Wenn interest auf ${exit.interest} oder darunter fällt oder patience auf ${exit.patience} oder darunter, verabschiedest du dich in dieser Antwort höflich und endgültig.
+${input.isWinnable ? "" : "6. **Dieses Gespräch ist nicht zu gewinnen.** Du willst nicht reden. Bleib höflich, antworte knapp, zeig keine Gegenfragen. Dein Interesse steigt unter keinen Umständen. Wenn der Nutzer das erkennt und freundlich beendet, verabschiede dich warm. Wenn er weiter nachlegt, werde kühler.\n"}
 # Ausgabeformat
 
 Erst deine Antwort als Person, sonst nichts. Kein Erzähltext, keine Regieanweisung, keine Anführungszeichen.
@@ -202,6 +203,9 @@ der Fälle die Leistung.
    stattdessen hätte sagen können. Wörtliche Rede, so wie man sie ausspricht,
    passend zu Ziel und Situation, ohne erfundene Fakten über den Nutzer. Gibt
    der Beleg dafür nichts her, setze null.
+
+8. Tippfehler, Großschreibung, fehlende Satzzeichen und verhörte Wörter sind kein
+   Befund. Löschen ist in der Übung gesperrt, und Beiträge können diktiert sein.
 
 Bewerte ausschließlich die oben genannten Fähigkeiten, eine Bewertung pro Fähigkeit.`;
 }

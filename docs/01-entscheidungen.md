@@ -1200,6 +1200,21 @@ bisher nur "der Nutzer". Ob ein echtes Modell das befolgt, zeigt erst ein Lauf m
 
 ---
 
+### E75: Zuhören ist keine Antwortzeit. **entschieden**
+Mit "Die Figur vorlesen lassen" lief die Uhr schon, während die Figur noch sprach.
+Wer eine lange Antwort zu Ende hörte, sah die Zeit rot werden, und beim Sprechen
+kam ein zu langsames Tempo heraus. Jetzt steht dort "Figur spricht …", und die Zeit
+beginnt danach. Wer auf Sprechen oder Senden tippt, fällt der Figur ins Wort: das
+Vorlesen endet. Vorher hätte das Mikrofon die Figur mitgeschrieben, und
+zurücknehmen lässt sich das nicht. Auch beim Klick auf "Beenden" verstummt sie jetzt,
+vorher redete sie auf der Feedbackseite weiter.
+
+**Tippfehler und Diktat.** Löschen ist gesperrt, und die Spracherkennung liefert
+keine Satzzeichen. Figur und Bewertung bekommen jetzt gesagt, dass beides kein
+Befund ist. Ob ein echtes Modell sich daran hält, zeigt erst ein Lauf mit Key.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

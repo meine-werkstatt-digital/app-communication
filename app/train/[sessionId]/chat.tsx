@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  isSpeaking,
   listen,
   speak,
   speechOutputSupported,
@@ -89,6 +90,7 @@ export function Chat({
   const [canSpeak, setCanSpeak] = useState(false);
   const [canHear, setCanHear] = useState(false);
   const [readAloud, setReadAloud] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const startedAt = useRef(Date.now());
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -135,12 +137,23 @@ export function Chat({
   }, [awaitingReply]);
 
   // Beim Verlassen der Seite verstummen. Sonst redet die Figur weiter, waehrend
-  // schon das Feedback offen ist.
-  useEffect(() => stopSpeaking, []);
+  // schon das Feedback offen ist. Links laden die Seite neu, dann räumt React
+  // nicht auf, deshalb zusätzlich pagehide.
+  useEffect(() => {
+    window.addEventListener("pagehide", stopSpeaking);
+    return () => {
+      window.removeEventListener("pagehide", stopSpeaking);
+      stopSpeaking();
+    };
+  }, []);
 
   useEffect(() => {
     if (busy || finished) return;
     const timer = setInterval(() => {
+      // Zuhören ist keine Antwortzeit: erst danach läuft die Uhr (E75).
+      const talking = isSpeaking();
+      if (talking) startedAt.current = Date.now();
+      setSpeaking(talking);
       setSeconds(Math.floor((Date.now() - startedAt.current) / 1000));
     }, 1000);
     return () => clearInterval(timer);
@@ -170,6 +183,8 @@ export function Chat({
     listener.current?.cancel();
     listener.current = null;
     setListening(false);
+    stopSpeaking();
+    setSpeaking(false);
 
     const responseTimeMs = Date.now() - startedAt.current;
     refocus.current = true;
@@ -243,7 +258,10 @@ export function Chat({
         ]);
         // Erst vorlesen, wenn die Antwort vollstaendig ist. Stueckweise
         // vorgelesen klingt sie zerhackt und der Sinn geht verloren.
-        if (readAloud) speak(reply);
+        if (readAloud) {
+          speak(reply);
+          setSpeaking(true);
+        }
       }
       setStreaming("");
       if (acc.includes("[[ENDE]]")) setFinished(true);
@@ -274,6 +292,9 @@ export function Chat({
       return;
     }
     setError(null);
+    // Sonst schriebe das Mikrofon die Figur mit, und zurücknehmen geht nicht.
+    stopSpeaking();
+    setSpeaking(false);
     // Die Erkennung endet bei Sprechpausen von selbst. Ein neuer Start haengt
     // an, sonst waere Gesagtes zuruecknehmbar.
     const before = draft.trim();
@@ -355,7 +376,7 @@ export function Chat({
           />
           <div className="row" style={{ alignItems: "center", marginTop: 8 }}>
             <span className={`timer ${seconds >= LATE_AFTER_SECONDS ? "late" : ""}`}>
-              {busy ? "Figur antwortet …" : `${antwortzeit(seconds)} seit dem letzten Beitrag`}
+              {busy ? "Figur antwortet …" : speaking ? "Figur spricht …" : `${antwortzeit(seconds)} seit dem letzten Beitrag`}
             </span>
             <span className="actions" style={{ flex: "0 1 auto" }}>
               {voice && (

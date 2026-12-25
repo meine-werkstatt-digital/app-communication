@@ -141,11 +141,8 @@ export function speechOutputSupported(): boolean {
  * Standardstimme, was bei einem englischen System deutsche Saetze englisch
  * ausspricht.
  */
-export function speak(text: string, onEnd?: () => void): void {
-  if (!speechOutputSupported() || !text.trim()) {
-    onEnd?.();
-    return;
-  }
+export function speak(text: string): void {
+  if (!speechOutputSupported() || !text.trim()) return;
   const synth = window.speechSynthesis;
   synth.cancel();
 
@@ -157,9 +154,13 @@ export function speak(text: string, onEnd?: () => void): void {
   const deutsch = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith("de"));
   if (deutsch) utterance.voice = deutsch;
 
-  utterance.onend = () => onEnd?.();
-  utterance.onerror = () => onEnd?.();
   synth.speak(utterance);
+}
+
+/** Wird gerade vorgelesen? */
+export function isSpeaking(): boolean {
+  if (!speechOutputSupported()) return false;
+  return window.speechSynthesis.speaking || window.speechSynthesis.pending;
 }
 
 /** Bricht das Vorlesen ab, etwa beim Verlassen der Seite. */
