@@ -92,6 +92,13 @@ export default async function FeedbackPage({
         </div>
       )}
 
+      {session.endedBy === "limit" && (
+        <div className="notice">
+          Die Höchstlänge ist erreicht, deshalb war Schluss. So viel Zeit gibt dir ein echtes
+          Gespräch selten: Komm beim nächsten Mal früher zum Punkt.
+        </div>
+      )}
+
       <ReplayStatus stage={stage} />
 
       {attempt && session.replayOldText && (

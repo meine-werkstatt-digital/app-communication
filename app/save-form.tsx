@@ -149,11 +149,20 @@ export function SaveForm({
     setState("saving");
     rememberHeading();
     formData.set("vorgang", vorgang.current);
+    const sent = new Map(form.current ? ownFields(form.current).map((f) => [f, f.value]) : []);
     try {
       await save(formData);
       vorgang.current = newVorgang();
       if (entwurf) writeDraft(entwurf, null);
+      // Was während des Speicherns dazukam, ist noch nicht gespeichert und bleibt.
+      const later = form.current
+        ? ownFields(form.current)
+            .filter((f) => !(f instanceof HTMLSelectElement) && f.value !== sent.get(f))
+            .map((f) => [f, f.value] as const)
+        : [];
       form.current?.reset();
+      for (const [field, value] of later) field.value = value;
+      if (later.length) remember();
       onSaved?.();
       setState("saved");
     } catch {

@@ -152,10 +152,10 @@ hineinrutscht.
 Unterschieden wird "der Anbieter hat nichts gemeldet" von "null Tokens". Beide
 werden getrennt gezählt und getrennt formuliert.
 
-### Sprachausgabe (E44)
+### Sprachausgabe (E44, E76)
 
-`speechSynthesis` des Browsers, abschaltbar, standardmäßig aus. Läuft lokal,
-anders als die Spracherkennung. Deshalb ein anderer Hinweis am Schalter.
+`speechSynthesis` des Browsers, abschaltbar, standardmäßig aus. Läuft nur
+mit Stimmen auf dem Gerät, anders als die Spracherkennung. Deshalb ein anderer Hinweis am Schalter.
 
 ---
 
@@ -188,12 +188,12 @@ danach aussieht.
 
 ```bash
 npx tsc --noEmit
-npm test                        # 400 Unit-Tests
+npm test                        # 403 Unit-Tests
 python3 knowledge/validate.py
 npm run build
 
 npm start &                     # ohne API-Key
-npm run e2e                     # 57 Browsertests
+npm run e2e                     # 61 Browsertests
 
 AI_PROVIDER=fake npm start &
 npm run e2e:gespraech           # 42 Tests, der ganze Gesprächsweg

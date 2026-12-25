@@ -733,15 +733,19 @@ await step("Vorlesen: Zuhören zählt nicht als Antwortzeit, das Mikrofon hört 
     const stimme = {
       speaking: false,
       pending: false,
-      getVoices: () => [],
+      getVoices: () => [
+        { lang: "de-DE", localService: false, name: "online" },
+        { lang: "de-DE", localService: true, name: "gerät" },
+      ],
       cancel() {
         if (stimme.speaking) sessionStorage.setItem("verstummt", location.pathname);
         clearTimeout(ende);
         stimme.speaking = false;
       },
-      speak() { stimme.speaking = true; ende = setTimeout(() => (stimme.speaking = false), window.dauer); },
+      speak(u) { window.gelesenMit = u?.voice?.name; stimme.speaking = true; ende = setTimeout(() => (stimme.speaking = false), window.dauer); },
     };
     window.dauer = 3500;
+    window.SpeechSynthesisUtterance = class {};
     Object.defineProperty(window, "speechSynthesis", { value: stimme });
     window.SpeechRecognition = window.webkitSpeechRecognition = class {
       start() { window.figurSprachMit = stimme.speaking; }
@@ -761,6 +765,8 @@ await step("Vorlesen: Zuhören zählt nicht als Antwortzeit, das Mikrofon hört 
     };
     await sende("Voll hier heute.");
     await p.waitForTimeout(2500);
+    const stimme = await p.evaluate(() => window.gelesenMit);
+    if (stimme !== "gerät") throw new Error(`Vorgelesen mit: ${stimme}`);
     const waehrend = await p.locator(".timer").innerText();
     if (waehrend !== "Figur spricht …") throw new Error(`Während des Vorlesens: ${waehrend}`);
     await p.waitForTimeout(2500);

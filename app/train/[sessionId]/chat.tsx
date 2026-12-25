@@ -6,9 +6,9 @@ import {
   isSpeaking,
   listen,
   speak,
-  speechOutputSupported,
   speechSupported,
   stopSpeaking,
+  voiceSource,
   type Listener,
 } from "./voice";
 
@@ -88,7 +88,7 @@ export function Chat({
   const [notice, setNotice] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
-  const [canHear, setCanHear] = useState(false);
+  const [voices, setVoices] = useState<ReturnType<typeof voiceSource>>("none");
   const [readAloud, setReadAloud] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const startedAt = useRef(Date.now());
@@ -96,10 +96,11 @@ export function Chat({
   const input = useRef<HTMLTextAreaElement>(null);
   const refocus = useRef(false);
   const listener = useRef<Listener | null>(null);
+  const stopping = useRef(false);
 
   useEffect(() => {
     setCanSpeak(speechSupported());
-    setCanHear(speechOutputSupported());
+    setVoices(voiceSource());
   }, []);
 
   // Neu laden darf einen Satz weder verlieren noch zurücknehmen (E55). Der
@@ -154,6 +155,7 @@ export function Chat({
       const talking = isSpeaking();
       if (talking) startedAt.current = Date.now();
       setSpeaking(talking);
+      setVoices(voiceSource());
       setSeconds(Math.floor((Date.now() - startedAt.current) / 1000));
     }, 1000);
     return () => clearInterval(timer);
@@ -260,7 +262,7 @@ export function Chat({
         // vorgelesen klingt sie zerhackt und der Sinn geht verloren.
         if (readAloud) {
           speak(reply);
-          setSpeaking(true);
+          setSpeaking(isSpeaking());
         }
       }
       setStreaming("");
@@ -286,11 +288,19 @@ export function Chat({
 
   function toggleListening() {
     if (listening) {
-      listener.current?.stop();
-      listener.current = null;
-      setListening(false);
+      // Bis der Browser das Ende meldet, kommt noch der Schluss des Satzes. So
+      // lange bleibt der Knopf an, sonst überlappen sich zwei Aufnahmen, und das
+      // Mikrofon läuft, während hier "aus" steht (E76). Ein zweiter Tipp bricht ab.
+      if (stopping.current) {
+        listener.current?.cancel();
+        setListening(false);
+      } else {
+        stopping.current = true;
+        listener.current?.stop();
+      }
       return;
     }
+    stopping.current = false;
     setError(null);
     // Sonst schriebe das Mikrofon die Figur mit, und zurücknehmen geht nicht.
     stopSpeaking();
@@ -405,7 +415,13 @@ export function Chat({
           </p>
 
           {/* Unter dem Feld, damit Antwort und Feld über der Tastatur zusammenbleiben. */}
-          {canHear && (
+          {voices === "online" && (
+            <p className="muted">
+              Vorlesen geht hier nicht: Dein Browser hat keine deutsche Stimme auf dem Gerät.
+              Onlinestimmen nutzt die App nicht, sie würden den Text übertragen.
+            </p>
+          )}
+          {voices === "device" && (
             <div className="muted" style={{ marginBottom: 8 }}>
               <label className="check">
                 <input

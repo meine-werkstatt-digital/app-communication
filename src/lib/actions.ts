@@ -104,11 +104,20 @@ export async function resolveMission(formData: FormData) {
   revalidatePath("/");
 }
 
-/** Entfernt eine Mission samt Vorhersage, etwa nach einem Tippfehler. */
+/**
+ * Entfernt eine Mission samt Vorhersage, etwa nach einem Tippfehler.
+ *
+ * Für alles Löschen gilt: Ist der Eintrag schon weg, etwa in einem zweiten
+ * Fenster gelöscht, ist das Ziel erreicht und kein Fehler (E76).
+ */
 export async function deleteMission(formData: FormData) {
   const missionId = String(formData.get("missionId"));
-  await assertOwnMission(missionId);
   await db().transaction(async (tx) => {
+    const own = await tx
+      .select({ id: schema.missions.id })
+      .from(schema.missions)
+      .where(and(eq(schema.missions.id, missionId), eq(schema.missions.userId, USER)));
+    if (!own.length) return;
     await tx
       .delete(schema.missionCalibrations)
       .where(eq(schema.missionCalibrations.missionId, missionId));
@@ -163,8 +172,9 @@ export async function resolveReflectionRead(formData: FormData) {
 /** Entfernt eine einzelne Notiz, etwa wenn doch ein Name hineingeraten ist. */
 export async function deleteReflection(formData: FormData) {
   const reflectionId = String(formData.get("reflectionId"));
-  await assertOwnRow(schema.reflections, reflectionId, "Reflexion");
-  await db().delete(schema.reflections).where(eq(schema.reflections.id, reflectionId));
+  await db()
+    .delete(schema.reflections)
+    .where(and(eq(schema.reflections.id, reflectionId), eq(schema.reflections.userId, USER)));
   revalidatePath("/reflect");
 }
 
@@ -200,9 +210,9 @@ export async function createEvent(formData: FormData) {
 /** Entfernt eine Veranstaltung, etwa wenn sie vorbei ist. */
 export async function deleteEvent(formData: FormData) {
   const eventId = String(formData.get("eventId"));
-  await assertOwnRow(schema.events, eventId, "Veranstaltung");
-  const database = db();
-  await database.delete(schema.events).where(eq(schema.events.id, eventId));
+  await db()
+    .delete(schema.events)
+    .where(and(eq(schema.events.id, eventId), eq(schema.events.userId, USER)));
   revalidatePath("/event");
   revalidatePath("/");
 }

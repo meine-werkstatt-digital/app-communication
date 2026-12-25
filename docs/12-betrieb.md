@@ -134,8 +134,8 @@ wird nirgends gespeichert.
 
 Getrennt davon lässt sich die Figur vorlesen ("Die Figur vorlesen lassen").
 Auch das ist die Web Speech API, aber der Datenschutzfall ist ein anderer:
-vorgelesen wird lokal mit den Stimmen des Systems, es verlässt nichts das
-Gerät. Deshalb steht an den beiden Schaltern ein unterschiedlicher Hinweis.
+vorgelesen wird nur mit Stimmen, die der Browser als lokal meldet, es verlässt
+nichts das Gerät. Gibt es keine deutsche, bietet die App das Vorlesen nicht an (E76). Deshalb steht an den beiden Schaltern ein unterschiedlicher Hinweis.
 
 Fachlich ist es kein Komfortmerkmal. Wer mitliest, kann eine Antwort dreimal
 durchgehen. Wer zuhört, muss beim ersten Mal verstehen, und genau das ist die

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyseSpeech, describeSpeech } from "@/lib/speech";
+import { analyseSpeech, describeSpeech, joinTranscripts } from "@/lib/speech";
 
 describe("analyseSpeech", () => {
   it("zählt Wörter und Füllwörter", () => {
@@ -67,5 +67,22 @@ describe("describeSpeech", () => {
     const stats = analyseSpeech("Guten Tag, was machen Sie beruflich", 30 * 60_000);
     expect(stats.wordsPerMinute).toBeNull();
     expect(describeSpeech(stats)).toBeNull();
+  });
+});
+
+describe("joinTranscripts", () => {
+  it("verbindet Stücke mit genau einem Leerzeichen", () => {
+    expect(joinTranscripts(["Guten Tag", " ganz schön voll ", "", "hier"])).toBe(
+      "Guten Tag ganz schön voll hier",
+    );
+  });
+
+  it("schreibt wiederholt gelieferte Stücke nur einmal", () => {
+    expect(joinTranscripts(["guten", "guten Tag", "Guten Tag zusammen"])).toBe("Guten Tag zusammen");
+    expect(joinTranscripts(["Hallo.", "ist hier", "ist hier frei"])).toBe("Hallo. ist hier frei");
+  });
+
+  it("hält Wörter mit gleichem Anfang auseinander", () => {
+    expect(joinTranscripts(["in", "interessant"])).toBe("in interessant");
   });
 });

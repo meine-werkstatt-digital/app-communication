@@ -1215,6 +1215,27 @@ Befund ist. Ob ein echtes Modell sich daran hält, zeigt erst ein Lauf mit Key.
 
 ---
 
+### E76: Vorlesen nur mit Stimmen auf dem Gerät. **entschieden**
+Die App verspricht beim Vorlesen "nichts wird übertragen" (E44). Browser können aber
+auch Onlinestimmen anbieten, und genommen wurde einfach die erste deutsche. Jetzt
+zählen nur Stimmen, die der Browser als lokal meldet. Gibt es nur Onlinestimmen, sagt
+die App das und liest nicht vor.
+
+**Aufnahme.** "Aufnahme stoppen" bleibt sichtbar, bis der Browser das Ende meldet.
+Vorher konnte man sofort neu starten: das Mikrofon lief dann, während der Knopf "aus"
+zeigte. Stücke, die ein Browser mehrfach liefert, stehen nur noch einmal im Feld. Eine
+echte Doppelung am Satzanfang ("ja, ja genau") kann dabei verschwinden.
+
+**Formulare.** Wer beim Speichern weitertippt, behält den neuen Text (ergänzt E54).
+
+**Löschen in zwei Fenstern.** Ist ein Eintrag schon weg, verschwindet er auch im zweiten
+Fenster. Vorher stand dort dauerhaft "Prüfe die Verbindung".
+
+**Höchstlänge.** Endet ein Gespräch an der Grenze aus E45, nennt das Feedback den Grund.
+Vorher stand dort nichts.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

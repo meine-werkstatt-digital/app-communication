@@ -24,6 +24,26 @@ const FILLERS = [
   "halt", "sozusagen", "irgendwie", "also",
 ];
 
+/**
+ * Setzt die erkannten Stücke zu einem Text zusammen.
+ *
+ * Manche Browser liefern jedes Stück noch einmal samt Vorgänger: "guten",
+ * "guten Tag". Beginnt ein Stück mit dem Ende des bisherigen Texts, ersetzt es
+ * dieses, sonst stünde alles doppelt im Feld, und löschen geht dort nicht (E76).
+ */
+export function joinTranscripts(pieces: string[]): string {
+  let parts: string[] = [];
+  for (const piece of pieces) {
+    const next = piece.replace(/\s+/g, " ").trim();
+    if (!next) continue;
+    const repeated = parts.findIndex((_, i) =>
+      `${next} `.toLowerCase().startsWith(`${parts.slice(i).join(" ")} `.toLowerCase()),
+    );
+    parts = [...(repeated === -1 ? parts : parts.slice(0, repeated)), next];
+  }
+  return parts.join(" ");
+}
+
 export type SpeechStats = {
   words: number;
   seconds: number;

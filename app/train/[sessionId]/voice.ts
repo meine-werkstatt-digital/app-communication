@@ -1,5 +1,7 @@
 "use client";
 
+import { joinTranscripts } from "@/lib/speech";
+
 /**
  * Spracheingabe über die Web Speech API des Browsers.
  *
@@ -26,8 +28,7 @@ type SpeechRecognitionLike = {
 };
 
 type SpeechRecognitionResultEventLike = {
-  resultIndex: number;
-  results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
+  results: ArrayLike<ArrayLike<{ transcript: string }>>;
 };
 
 type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
@@ -67,7 +68,7 @@ export type Listener = {
  * ist klein.
  */
 export function listen(options: {
-  onText: (text: string, isFinal: boolean) => void;
+  onText: (text: string) => void;
   onError: (message: string) => void;
   onEnd: () => void;
 }): Listener | null {
@@ -79,18 +80,9 @@ export function listen(options: {
   recognition.continuous = true;
   recognition.interimResults = true;
 
-  let finalText = "";
-
+  // Jedes Mal alles neu zusammensetzen: `results` enthält die ganze Aufnahme.
   recognition.onresult = (event) => {
-    let interim = "";
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const result = event.results[i];
-      const transcript = result[0]?.transcript ?? "";
-      // Nicht jeder Browser liefert das Leerzeichen zwischen den Stücken mit.
-      if (result.isFinal) finalText += ` ${transcript}`;
-      else interim += ` ${transcript}`;
-    }
-    options.onText((finalText + interim).replace(/\s+/g, " ").trim(), interim === "");
+    options.onText(joinTranscripts(Array.from(event.results, (r) => r[0]?.transcript ?? "")));
   };
 
   recognition.onerror = (event) => {
@@ -123,7 +115,7 @@ export function listen(options: {
  *
  * Auch das ist die Web Speech API des Browsers, also kein zusaetzlicher Dienst
  * und kein Key. Anders als bei der Eingabe verlaesst dabei nichts das Geraet:
- * vorgelesen wird lokal mit den Stimmen, die das System mitbringt (E44).
+ * vorgelesen wird nur mit Stimmen, die auf dem Geraet liegen (E44, E76).
  *
  * Warum das mehr ist als Bequemlichkeit: Ein Gespraech zu lesen und ein
  * Gespraech zu hoeren sind verschiedene Aufgaben. Wer mitliest, kann eine
@@ -134,6 +126,22 @@ export function speechOutputSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
+const germanVoices = () =>
+  speechOutputSupported()
+    ? window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("de"))
+    : [];
+
+/**
+ * Womit könnte vorgelesen werden? Chrome bietet neben den Stimmen des Geräts
+ * auch solche an, die den Text an einen Onlinedienst schicken. Manche Browser
+ * nennen ihre Stimmen erst kurz nach dem Laden, deshalb wiederholt fragen.
+ */
+export function voiceSource(): "device" | "online" | "none" {
+  const voices = germanVoices();
+  if (voices.some((v) => v.localService)) return "device";
+  return voices.length > 0 ? "online" : "none";
+}
+
 /**
  * Liest einen Text vor und bricht ab, was gerade laeuft.
  *
@@ -142,7 +150,8 @@ export function speechOutputSupported(): boolean {
  * ausspricht.
  */
 export function speak(text: string): void {
-  if (!speechOutputSupported() || !text.trim()) return;
+  const voice = germanVoices().find((v) => v.localService);
+  if (!voice || !text.trim()) return;
   const synth = window.speechSynthesis;
   synth.cancel();
 
@@ -151,8 +160,7 @@ export function speak(text: string): void {
   // Etwas langsamer als der Standard. Gespraechstempo, nicht Nachrichtentempo.
   utterance.rate = 0.95;
 
-  const deutsch = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith("de"));
-  if (deutsch) utterance.voice = deutsch;
+  utterance.voice = voice;
 
   synth.speak(utterance);
 }

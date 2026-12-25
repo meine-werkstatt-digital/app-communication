@@ -681,6 +681,136 @@ await step("Sprachausgabe lässt sich umschalten und bleibt auf dem Gerät", asy
   await vorlesen.uncheck();
 });
 
+await step("Vorlesen nur mit einer Stimme auf dem Gerät", async () => {
+  const mitStimmen = async (stimmen) => {
+    const p = await browser.newPage();
+    await p.addInitScript((liste) => {
+      const synth = { speaking: false, pending: false, cancel() {}, speak() {}, getVoices: () => liste };
+      Object.defineProperty(window, "speechSynthesis", { value: synth });
+    }, stimmen);
+    await p.goto(page.url(), { waitUntil: "networkidle" });
+    const ergebnis = {
+      schalter: await p.getByLabel("Die Figur vorlesen lassen").count(),
+      text: await p.textContent("main"),
+    };
+    await p.close();
+    return ergebnis;
+  };
+  const online = { lang: "de-DE", localService: false };
+  const nurOnline = await mitStimmen([online]);
+  if (nurOnline.schalter || !nurOnline.text.includes("Vorlesen geht hier nicht")) {
+    throw new Error("Vorlesen angeboten, obwohl der Text übertragen würde");
+  }
+  const beides = await mitStimmen([online, { lang: "de_DE", localService: true }]);
+  if (!beides.schalter || !beides.text.includes("nichts wird übertragen")) {
+    throw new Error("Vorlesen fehlt trotz Stimme auf dem Gerät");
+  }
+});
+
+await step("Aufnahme stoppen: Knopf und Mikrofon stimmen überein, kein Wort doppelt", async () => {
+  const p = await browser.newPage();
+  await p.addInitScript(() => {
+    window.offen = 0;
+    const stueck = (text) => Object.assign([{ transcript: text }], { isFinal: true });
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      start() {
+        window.offen += 1;
+        this.offen = true;
+        // Manche Browser liefern jedes Stück noch einmal samt Vorgänger.
+        setTimeout(() => this.onresult?.({ resultIndex: 0, results: [stueck("guten")] }), 20);
+      }
+      stop() {
+        setTimeout(() => {
+          this.onresult?.({ resultIndex: 1, results: [stueck("guten"), stueck("guten Tag")] });
+          this.ende();
+          this.onend?.();
+        }, 300);
+      }
+      abort() { this.ende(); }
+      ende() {
+        if (this.offen) window.offen -= 1;
+        this.offen = false;
+      }
+    };
+  });
+  try {
+    await p.goto(page.url(), { waitUntil: "networkidle" });
+    await p.getByLabel("Sprechen statt tippen").check();
+    const vorher = await p.inputValue("#beitrag");
+    const knopf = p.locator(".actions button").first();
+    const stand = async () => [await knopf.innerText(), await p.evaluate(() => window.offen)].join(" ");
+
+    await knopf.click();
+    await p.waitForTimeout(100);
+    await knopf.click();
+    if ((await stand()) !== "Aufnahme stoppen 1") throw new Error(`Beim Stoppen: ${await stand()}`);
+    await p.waitForTimeout(500);
+    if ((await stand()) !== "Sprechen 0") throw new Error(`Danach: ${await stand()}`);
+    const text = await p.inputValue("#beitrag");
+    if (text !== `${vorher} guten Tag`.trim()) throw new Error(`Feld enthält: ${text}`);
+
+    // Hastig dreimal getippt: danach darf keine Aufnahme übrig sein.
+    for (let i = 0; i < 3; i++) await knopf.click();
+    await p.waitForTimeout(500);
+    if ((await stand()) !== "Sprechen 0") throw new Error(`Nach drei Tipps: ${await stand()}`);
+  } finally {
+    await p.close();
+  }
+});
+
+await step("Im anderen Fenster schon gelöscht: der Eintrag verschwindet ohne Fehler", async () => {
+  for (const [pfad, felder, speichern, loeschen] of [
+    ["reflect", { "#situation": "Zwei Fenster", "#personRole": "Rolle" }, "Speichern", "Notiz löschen: Zwei Fenster"],
+    [
+      "missions",
+      { "#trigger": "ankomme", "#location": "Halle", "#action": "Zwei Fenster" },
+      "Mission speichern",
+      "Mission löschen: Zwei Fenster",
+    ],
+  ]) {
+    const fenster = [await browser.newPage(), await browser.newPage()];
+    try {
+      const [a, b] = fenster;
+      for (const p of fenster) p.on("dialog", (d) => d.accept());
+      await a.goto(`${BASE}/${pfad}`, { waitUntil: "networkidle" });
+      for (const [feld, wert] of Object.entries(felder)) await a.fill(feld, wert);
+      await a.getByRole("button", { name: speichern }).click();
+      await a.getByRole("button", { name: loeschen }).waitFor();
+      await b.goto(`${BASE}/${pfad}`, { waitUntil: "networkidle" });
+      for (const p of fenster) {
+        await p.getByRole("button", { name: loeschen }).click();
+        await p.getByRole("button", { name: loeschen }).waitFor({ state: "detached", timeout: 5000 });
+      }
+    } finally {
+      for (const p of fenster) await p.close();
+    }
+  }
+});
+
+await step("Beim Speichern weitergetippt: der neue Text bleibt", async () => {
+  const p = await browser.newPage();
+  try {
+    await p.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+    await p.route("**/reflect", async (route) => {
+      if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 1000));
+      await route.continue();
+    });
+    await p.fill("#situation", "Weitergetippt");
+    await p.fill("#personRole", "Rolle");
+    await p.getByRole("button", { name: "Speichern" }).click();
+    await p.fill("#whatWorked", "Kam während des Speicherns dazu");
+    await p.getByText("Gespeichert.").waitFor();
+    if ((await p.inputValue("#whatWorked")) !== "Kam während des Speicherns dazu") {
+      throw new Error("Neuer Text ist weg");
+    }
+    if (await p.inputValue("#situation")) throw new Error("Gespeichertes steht noch im Formular");
+    await p.reload({ waitUntil: "networkidle" });
+    if (!(await p.inputValue("#whatWorked"))) throw new Error("Neuer Text übersteht das Neuladen nicht");
+  } finally {
+    await p.close();
+  }
+});
+
 await step("Erneutes Sprechen hängt an statt zu überschreiben", async () => {
   // Nachgebaute Spracherkennung: jeder Start liefert einen festen Satz.
   const voicePage = await browser.newPage();
