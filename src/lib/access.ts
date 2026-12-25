@@ -5,9 +5,6 @@
  * Cookie sieht, kennt damit nicht den Code, den der Nutzer eingibt und
  * möglicherweise anderswo verwendet.
  *
- * Web Crypto statt node:crypto, weil die Middleware in der Edge-Runtime läuft
- * und dort keine Node-Module verfügbar sind.
- *
  * Das ist kein Ersatz für echte Authentifizierung. Es ist ein Riegel für eine
  * Einzelnutzer-App, siehe Entscheidung E20.
  */
@@ -28,17 +25,6 @@ export async function accessToken(code: string): Promise<string> {
  */
 export async function matchesCode(input: string, expected: string): Promise<boolean> {
   return constantTimeEqual(await accessToken(input), await accessToken(expected));
-}
-
-/**
- * Vergleicht zwei Geheimnisse beliebiger Laenge, ohne die Laenge zu verraten.
- *
- * `constantTimeEqual` steigt bei unterschiedlicher Laenge sofort aus. Bei zwei
- * Hashes ist das egal, sie sind immer gleich lang. Bei einem frei gewaehlten
- * Geheimnis wie CRON_SECRET waere es eine Auskunft. Deshalb erst hashen.
- */
-export async function secretsMatch(a: string, b: string): Promise<boolean> {
-  return constantTimeEqual(await accessToken(a), await accessToken(b));
 }
 
 export function constantTimeEqual(a: string, b: string): boolean {

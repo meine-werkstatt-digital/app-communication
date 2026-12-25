@@ -1,5 +1,5 @@
 import { and, inArray, isNull, lt, or } from "drizzle-orm";
-import { db, schema } from "@/db";
+import { db, schema, type Database } from "@/db";
 import { cutoffDate } from "./retention";
 
 /**
@@ -7,32 +7,28 @@ import { cutoffDate } from "./retention";
  * liegt, und schließt sie. Benutzt vom täglichen Lauf und vom Knopf unter
  * /daten. Gibt die Zahl der gelöschten Beiträge zurück.
  */
-export function pruneExpired(days: number): Promise<number> {
+export async function pruneExpired(days: number, database: Database = db()): Promise<number> {
   const cutoff = cutoffDate(days);
-  return db().transaction(async (tx) => {
-    const old = await tx
-      .selectDistinct({ id: schema.sessionTurns.sessionId })
-      .from(schema.sessionTurns)
-      .where(lt(schema.sessionTurns.createdAt, cutoff));
-    const ids = old.map((o) => o.id);
+  const old = database
+    .select({ id: schema.sessionTurns.sessionId })
+    .from(schema.sessionTurns)
+    .where(lt(schema.sessionTurns.createdAt, cutoff));
 
+  // Die Beiträge zuletzt: an ihnen erkennen die Schritte davor die Gespräche.
+  const [, , removed] = await database.batch([
     // Der gemerkte Satz aus einem Replay ist ebenfalls Wortlaut.
-    await tx
+    database
       .update(schema.userSessions)
       .set({ replayOldText: null })
-      .where(
-        or(lt(schema.userSessions.startedAt, cutoff), inArray(schema.userSessions.id, ids)),
-      );
-    if (!ids.length) return 0;
-
-    await tx
+      .where(or(lt(schema.userSessions.startedAt, cutoff), inArray(schema.userSessions.id, old))),
+    database
       .update(schema.userSessions)
       .set({ endedAt: new Date(), endedBy: "timeout" })
-      .where(and(inArray(schema.userSessions.id, ids), isNull(schema.userSessions.endedAt)));
-    const removed = await tx
+      .where(and(inArray(schema.userSessions.id, old), isNull(schema.userSessions.endedAt))),
+    database
       .delete(schema.sessionTurns)
-      .where(inArray(schema.sessionTurns.sessionId, ids))
-      .returning({ id: schema.sessionTurns.id });
-    return removed.length;
-  });
+      .where(inArray(schema.sessionTurns.sessionId, old))
+      .returning({ id: schema.sessionTurns.id }),
+  ]);
+  return removed.length;
 }

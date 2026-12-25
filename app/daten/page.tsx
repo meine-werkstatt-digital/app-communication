@@ -17,10 +17,19 @@ export const dynamic = "force-dynamic";
 export default async function DataPage() {
   const database = db();
   const [turns, sessions, reflections, missions, jobs] = await Promise.all([
-    database.select().from(schema.sessionTurns),
-    database.select().from(schema.userSessions),
-    database.select().from(schema.reflections),
-    database.select().from(schema.missions),
+    // Ohne den Wortlaut: gezählt wird hier nur.
+    database
+      .select({
+        sessionId: schema.sessionTurns.sessionId,
+        speaker: schema.sessionTurns.speaker,
+        createdAt: schema.sessionTurns.createdAt,
+        inputTokens: schema.sessionTurns.inputTokens,
+        outputTokens: schema.sessionTurns.outputTokens,
+      })
+      .from(schema.sessionTurns),
+    database.$count(schema.userSessions),
+    database.$count(schema.reflections),
+    database.$count(schema.missions),
     database.select().from(schema.evaluationJobs),
   ]);
 
@@ -39,10 +48,10 @@ export default async function DataPage() {
       <h2>Eigene Daten</h2>
       <div className="card">
         <ul>
-          <li>{anzahl(sessions.length, "Trainingsgespräch", "Trainingsgespräche")}</li>
+          <li>{anzahl(sessions, "Trainingsgespräch", "Trainingsgespräche")}</li>
           <li>{anzahl(turns.length, "gespeicherter Beitrag", "gespeicherte Beiträge")}</li>
-          <li>{anzahl(reflections.length, "Reflexion", "Reflexionen")} über reale Gespräche</li>
-          <li>{anzahl(missions.length, "Mission", "Missionen")}</li>
+          <li>{anzahl(reflections, "Reflexion", "Reflexionen")} über reale Gespräche</li>
+          <li>{anzahl(missions, "Mission", "Missionen")}</li>
         </ul>
         <p className="muted">
           Über reale Personen gehört nur eine Rolle hierher, nie ein Name. Die Formulare

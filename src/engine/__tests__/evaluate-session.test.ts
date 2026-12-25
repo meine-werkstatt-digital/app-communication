@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { evaluateSession, type Finding } from "../evaluation";
 import type { Turn } from "../metrics";
-import { evaluationTimeoutMs } from "../providers/types";
+import { EVALUATION_TIMEOUT_MS } from "../providers/types";
 import { STALE_AFTER_MS } from "@/lib/evaluation-job";
-import { maxDuration } from "../../../app/api/sessions/[id]/evaluate/route";
 
 const evaluate = vi.fn();
 vi.mock("../providers", () => ({
@@ -109,8 +108,7 @@ describe("evaluateSession", () => {
     expect(zweiter.signal).toBe(erster.signal);
   });
 
-  it("bleibt auf Vercel unter der Laufzeit der Route", () => {
-    expect(evaluationTimeoutMs({ VERCEL: "1" })).toBeLessThan(maxDuration * 1000);
-    expect(evaluationTimeoutMs({})).toBeLessThan(STALE_AFTER_MS);
+  it("endet, bevor ein zweiter Auftrag starten darf", () => {
+    expect(EVALUATION_TIMEOUT_MS).toBeLessThan(STALE_AFTER_MS);
   });
 });

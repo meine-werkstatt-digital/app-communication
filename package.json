@@ -4,32 +4,33 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "opennextjs-cloudflare build && opennextjs-cloudflare populateCache local",
+    "start": "wrangler dev --port 3000",
+    "deploy": "tsx scripts/deploy.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:push": "drizzle-kit push",
-    "seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
-    "db:reset": "rm -rf .pgdata && npm run seed",
+    "seed": "tsx scripts/seed.ts",
+    "check": "tsx --env-file-if-exists=.dev.vars scripts/check-env.ts",
+    "preflight": "tsx scripts/preflight.ts",
+    "smoke": "tsx --env-file-if-exists=.dev.vars scripts/smoke.ts",
     "e2e": "node tests/e2e.mjs",
-    "smoke": "tsx --env-file-if-exists=.env scripts/smoke.ts",
-    "check": "tsx --env-file-if-exists=.env scripts/check-env.ts",
-    "e2e:gespraech": "node --env-file-if-exists=.env tests/e2e-gespraech.mjs",
-    "preflight": "tsx --env-file-if-exists=.env scripts/preflight.ts"
+    "e2e:gespraech": "node tests/e2e-gespraech.mjs",
+    "e2e:zugang": "node tests/e2e-zugang.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
     "@google/genai": "^2.22.0",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.3",
-    "postgres": "^3.4.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "yaml": "^2.6.0",
     "zod": "^4.5.4"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
@@ -38,7 +39,8 @@
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   },
   "engines": {
     "node": ">=22.12"

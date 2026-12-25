@@ -17,11 +17,11 @@
  *
  * Mit LOG_TOKENS=1 wird zusaetzlich der Verbrauch ausgewiesen.
  */
-import { eq } from "drizzle-orm";
-import { closeDb, db, schema } from "../src/db";
+import type { PersonaState } from "../src/db/schema";
 import { evaluateSession, evaluationContext, machineFindings, quoteIsGenuine } from "../src/engine/evaluation";
 import { hasApiKey, isFake, keyName, provider } from "../src/engine/providers";
 import { runTurn } from "../src/engine/simulation";
+import { loadKnowledge } from "../src/knowledge/load";
 import { explain, judge, type RunSummary } from "../src/lib/smoke-verdict";
 import { describeUsage, summarize, type UsageRow } from "../src/lib/usage";
 
@@ -93,16 +93,27 @@ async function main() {
     return;
   }
 
-  const database = db();
-  const scenario = await database.query.scenarios.findFirst({
-    where: eq(schema.scenarios.id, SCENARIO),
-  });
-  if (!scenario) throw new Error(`Szenario ${SCENARIO} nicht gefunden. Erst npm run seed.`);
-
-  const persona = await database.query.personas.findFirst({
-    where: eq(schema.personas.id, scenario.personaIds[0]),
-  });
-  if (!persona) throw new Error("Persona nicht gefunden.");
+  // Direkt aus den YAML-Dateien. Der Rauchtest braucht keine Datenbank.
+  const k = loadKnowledge();
+  const rawScenario = k.scenarios.find((s) => s.id === SCENARIO);
+  if (!rawScenario) throw new Error(`Szenario ${SCENARIO} nicht gefunden.`);
+  const rawPersona = k.personas.find((p) => p.id === rawScenario.persona_ids[0]);
+  if (!rawPersona) throw new Error("Persona nicht gefunden.");
+  const scenario = {
+    ...rawScenario,
+    trainingNote: rawScenario.training_note ?? null,
+    isWinnable: rawScenario.is_winnable,
+  };
+  const persona = {
+    name: rawPersona.name,
+    role: rawPersona.role ?? null,
+    shortDescription: rawPersona.short_description,
+    stateDynamics: rawPersona.state_dynamics ?? [],
+    typicalLines: rawPersona.typical_lines ?? [],
+    exitThreshold: rawPersona.exit_threshold ?? 2,
+    initialState: rawPersona.initial_state as unknown as PersonaState,
+    trainingNote: rawPersona.training_note ?? null,
+  };
 
   console.log(`Szenario: ${scenario.title}`);
   console.log(`Figur:    ${persona.name}`);
@@ -114,7 +125,7 @@ async function main() {
     const states: Array<{ interest: number; patience: number }> = [];
     const replies: string[] = [];
     const usage: UsageRow[] = [];
-    let state = persona!.initialState;
+    let state = persona.initialState;
     let exited = false;
 
     for (const message of skript) {
@@ -124,16 +135,16 @@ async function main() {
 
       const result = await runTurn(
         {
-          personaName: persona!.name,
-          personaRole: persona!.role,
-          personaDescription: persona!.shortDescription,
-          stateDynamics: persona!.stateDynamics ?? [],
-          typicalLines: persona!.typicalLines ?? [],
-          scenarioTitle: scenario!.title,
-          scenarioSituation: scenario!.situation,
-          isWinnable: scenario!.isWinnable,
-          exitThreshold: persona!.exitThreshold,
-          initialState: persona!.initialState,
+          personaName: persona.name,
+          personaRole: persona.role,
+          personaDescription: persona.shortDescription,
+          stateDynamics: persona.stateDynamics,
+          typicalLines: persona.typicalLines,
+          scenarioTitle: scenario.title,
+          scenarioSituation: scenario.situation,
+          isWinnable: scenario.isWinnable,
+          exitThreshold: persona.exitThreshold,
+          initialState: persona.initialState,
           state,
         },
         turns,
@@ -161,8 +172,8 @@ async function main() {
       summary: {
         label,
         initial: {
-          interest: persona!.initialState.interest,
-          patience: persona!.initialState.patience,
+          interest: persona.initialState.interest,
+          patience: persona.initialState.patience,
         },
         states,
         personaExited: exited,
@@ -183,9 +194,24 @@ async function main() {
   console.log(`\n${"=".repeat(70)}\nBEWERTUNG des zweiten Gesprächs\n${"=".repeat(70)}`);
   for (const finding of machineFindings(schlecht.turns)) console.log(`- ${finding}`);
 
-  const skills = await database.query.skills.findMany();
-  const criteria = await database.query.evaluationCriteria.findMany();
-  const targets = skills.filter((s) => scenario.targetSkills.includes(s.id));
+  const targets = k.skills
+    .filter((s) => rawScenario.target_skills.includes(s.id))
+    .map((s) => ({
+      id: s.id,
+      name: s.name,
+      description: s.description ?? null,
+      commonMistakes: s.common_mistakes ?? [],
+      principleIds: s.principle_ids ?? [],
+      mvpScored: s.mvp_scored ?? false,
+    }));
+  const criteria = k.criteria.map((c) => ({
+    skillId: c.skill_id,
+    principleId: c.principle_id,
+    question: c.question,
+    positiveExample: c.positive_example ?? null,
+    negativeExample: c.negative_example ?? null,
+    note: c.note ?? null,
+  }));
 
   const bewertung = await evaluateSession(
     evaluationContext(
@@ -242,10 +268,7 @@ async function main() {
   process.exitCode = verdict.passed ? 0 : 1;
 }
 
-main()
-  .then(() => closeDb())
-  .catch(async (error) => {
-    console.error(error);
-    await closeDb().catch(() => {});
-    process.exitCode = 1;
-  });
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

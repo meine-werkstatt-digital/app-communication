@@ -1,68 +1,53 @@
 # Betrieb
 
-Wie die App in Betrieb geht. Alles hier ist geprüft, außer den beiden
-ausdrücklich markierten Punkten.
+Die Schritte zum Livegang stehen in `HANDOVER.md`. Hier steht, was dahinter
+passiert.
 
-## 1. Datenbank
+## 1. Was bei Cloudflare läuft
 
-Postgres in einer EU-Region. Geprüft wurde gegen Postgres 16.
-
-**Neon** (empfohlen, kostenloser Tarif reicht für einen Nutzer):
-1. Projekt anlegen, Region **Europe (Frankfurt)**
-2. Verbindungszeichenfolge kopieren
-3. In `.env` als `DATABASE_URL` eintragen
-
-**Supabase** geht genauso, Region Frankfurt.
-
-Danach:
-
-```bash
-npm run seed
+```
+Browser -> worker.ts           Zugangscode prüfen (E81)
+        -> Durable Object App  die Next-App (E80)
+        -> D1                  Datenbank, Speicherort EU
+Zeitplan, täglich 03:17 UTC -> alte Gesprächsverläufe löschen (E43)
 ```
 
-Das legt das Schema über den Migrator an und spielt `knowledge/` ein. Der
-Befehl ist idempotent und lässt Nutzerdaten unangetastet.
+Alles steht in `wrangler.jsonc`. `npm run deploy` legt an, was fehlt, baut,
+prüft Größe und Geheimnisse, spielt Tabellen und Wissensbasis ein und
+veröffentlicht. Beliebig oft wiederholbar.
 
-## 2. API-Key
+Tarifgrenzen, mit denen gerechnet wurde (aus dem Gedächtnis, Stand 2026, bitte
+bei Cloudflare nachsehen): 100.000 Aufrufe am Tag, Worker gepackt höchstens
+3 MiB (die App hat rund 1,8), D1 mit 5 GB und 100.000 geschriebenen Zeilen am Tag.
 
-`GEMINI_API_KEY` in `.env`, dazu `AI_PROVIDER=gemini`. Ohne Key laufen
-Missionen, Kalibrierung, Reflexion und die Event-Vorbereitung. Simulation und
-Feedback nicht.
+## 2. Einstellungen
 
-Das Google-Cloud-Projekt hinter dem Key muss auf **Paid Tier** stehen. Auf der
-kostenlosen Stufe dürfen Eingaben zur Produktverbesserung verwendet werden, und
-diese App speichert Dating-Reflexionen und Geschäftskontakte.
+| Name | Pflicht | Wirkung wenn leer |
+|---|---|---|
+| `APP_ACCESS_CODE` | ja | die App bleibt geschlossen |
+| `GEMINI_API_KEY` | für KI | Gespräche und Feedback melden, dass der Key fehlt. Alles andere läuft |
+| `AI_PROVIDER` | nein | entscheidet nach vorhandenem Key. `fake` ist der Testbetrieb |
+| `ANTHROPIC_API_KEY` | nur mit `AI_PROVIDER=anthropic` | |
+| `MODEL_SIMULATION`, `MODEL_EVALUATION` | nein | Standard des Anbieters |
+| `RETENTION_DAYS` | nein | 90 Tage |
 
-Für Anthropic statt Gemini: `AI_PROVIDER=anthropic` und `ANTHROPIC_API_KEY`.
+Bei Cloudflare mit `npx wrangler secret put NAME`, lokal in `.dev.vars`. Nicht in
+`.env`-Dateien: deren Inhalt landet beim Build im Worker. `npm run preflight`
+bricht dann ab.
 
-```bash
-npm run check
-```
-
-prüft die Verbindung, die Wissensbasis, den Zugangscode und schlägt die
-eingestellten Modellnamen beim Anbieter nach. Der letzte Punkt ist nicht
-kosmetisch: Modelle werden abgeschaltet, und ohne diese Prüfung fällt es erst
+`npm run check` prüft den eigenen Rechner und schlägt die Modellnamen beim
+Anbieter nach. Modelle werden abgeschaltet, und ohne diese Prüfung fällt es erst
 mitten im Gespräch auf.
 
-**Vor dem ersten echten Einsatz:**
+## 3. Rauchtest
 
-```bash
-npm run smoke
-```
-
-Führt ein kurzes Gespräch gegen die Persona "Dachdecker, ausgelastet" und
-bewertet es. Drei Dinge sind dabei zu prüfen:
+`npm run smoke` führt zwei Gespräche mit echter KI und fällt selbst ein Urteil.
+Es braucht keine Datenbank, nur den Key in `.dev.vars`. Worauf es achtet:
 
 1. Fällt der verdeckte Zustand über die Züge? Wenn nicht, ist die Simulation zu
    nett und das Training wertlos.
-2. Steht jedes Feedback-Zitat wörtlich im Transkript? Das Skript prüft es und
-   warnt.
+2. Steht jedes Feedback-Zitat wörtlich im Transkript?
 3. Beendet die Figur das Gespräch, wenn Interesse und Geduld fallen?
-
-## 3. Zugangscode
-
-`APP_ACCESS_CODE` setzen. Im Browser landet nur der SHA-256-Hash, nicht der
-Code. Leerer Wert schaltet den Schutz ab, was nur lokal sinnvoll ist.
 
 ## 4. Auf dem Handy
 
@@ -87,34 +72,13 @@ Nutzer wäre alles andere unverhältnismäßig.
 Die Spracheingabe funktioniert in Chrome auf Android. Das ist derselbe Weg wie
 am Desktop.
 
-## 5. Deployment
+## 5. Wissensbasis und Schema ändern
 
-**Noch nicht durchgeführt.** Der Build läuft, das Deployment selbst steht aus.
+Wissensbasis: YAML in `knowledge/` bearbeiten, `python3 knowledge/validate.py`,
+`npm run seed`. Bei Cloudflare spielt sie das nächste `npm run deploy` ein.
+Nutzerdaten bleiben unangetastet.
 
-**Wichtig zur Arbeitsteilung:** Supabase hostet die Datenbank, nicht die App.
-Next.js braucht einen eigenen Host. Beides zusammen ist der übliche Aufbau.
-
-Vorschlag Vercel:
-1. Repository verbinden, Branch wählen
-2. Function Region auf `fra1` (Frankfurt) stellen
-3. `DATABASE_URL`, `GEMINI_API_KEY`, `APP_ACCESS_CODE` und `CRON_SECRET` als Umgebungsvariablen
-4. Deployen, danach einmal `npm run seed` gegen dieselbe Datenbank
-
-Beide Modellrouten stehen auf 60 Sekunden Laufzeit. Das reicht, weil die
-Bewertung nicht mehr in der Anfrage wartet, sondern als Auftrag im Hintergrund
-läuft (E40). `vercel.json` setzt das bereits, zusammen mit dem täglichen
-Aufbewahrungslauf um 4 Uhr.
-
-## 5a. Aufbewahrungsfrist
-
-`CRON_SECRET` setzen, einen langen Zufallswert (`openssl rand -hex 32`). Vercel
-schickt ihn täglich an `/api/cron/prune`, und der Endpunkt löscht
-den Wortlaut aller Gespräche, die vor mehr als `RETENTION_DAYS` Tagen begonnen
-haben, Standard 90.
-
-Ohne `CRON_SECRET` läuft die App weiter, aber die Frist ist dann wieder ein
-Knopf unter `/daten` und keine Frist. Bewertungen, Kalibrierung und Fortschritt
-bleiben in jedem Fall erhalten.
+Schema: `src/db/schema.ts` anpassen, `npm run db:generate`, `npm run seed`.
 
 ## 6. Spracheingabe
 
@@ -143,16 +107,15 @@ trainierte Fähigkeit (E44).
 
 ## 7. Datenschutz, offene Punkte
 
-- **Supabase ist eine US-Gesellschaft.** Die Region Frankfurt löst die Frage
-  des Speicherorts, nicht die des Zugriffs: ein US-Unternehmen kann unter dem
-  CLOUD Act zur Herausgabe verpflichtet werden, auch für Daten in Frankfurt.
-  Für diese App mit Dating-Reflexionen und Geschäftskontakten ist das eine
-  bewusste Abwägung. Alternativen wären ein europäischer Postgres-Anbieter oder
-  eine eigene Instanz.
+- **Cloudflare ist eine US-Gesellschaft.** Die Datenbank wird mit Speicherort EU
+  angelegt. Das löst die Frage des Ortes, nicht die des Zugriffs: ein
+  US-Unternehmen kann unter dem CLOUD Act zur Herausgabe verpflichtet werden.
+  Gerechnet wird im nächstgelegenen Rechenzentrum, für die App selbst ist
+  Westeuropa als Wunschort angegeben, nicht garantiert.
 - **Die AVV-Lage beim AI-Anbieter hängt an der Abrechnungsstufe.** Bei Google
   Gemini dürfen auf der kostenlosen Stufe Eingaben zur Produktverbesserung
   verwendet werden, auf der kostenpflichtigen nicht. Gesprächsinhalte und
-  Reflexionen gehen dorthin, deshalb ist Paid Tier Pflicht, nicht Empfehlung
+  Reflexionen gehen dorthin, deshalb wird für echte Inhalte Paid Tier empfohlen
   (E37). Die Entscheidung liegt beim Nutzer als Verantwortlichem.
 - **Gebaut:** Export als JSON, automatische Löschung von Rohtranskripten nach
   Frist (E43), zusätzlich ein Knopf dafür, und vollständiges Löschen aller
@@ -166,13 +129,19 @@ trainierte Fähigkeit (E44).
 
 ```bash
 npx tsc --noEmit
-npm test                      # 182 Unit-Tests
+npm test
 python3 knowledge/validate.py
 npm run build
-
-npm start &                   # ohne API-Key, dann:
-npm run e2e                   # 29 Browsertests
-
-AI_PROVIDER=fake npm start &  # dann:
-npm run e2e:gespraech         # 12 Tests, der ganze Gesprächsweg
+npm run e2e:zugang            # startet eigene Server
 ```
+
+Die beiden großen Browsersuiten brauchen einen laufenden Server und verschiedene
+Einstellungen in `.dev.vars`, jeweils mit `OHNE_ZUGANGSCODE=1`:
+
+| Suite | `.dev.vars` | Server |
+|---|---|---|
+| `npm run e2e` | `AI_PROVIDER=gemini`, kein Key | `npm start` |
+| `npm run e2e:gespraech` | `AI_PROVIDER=fake` | `npm start` |
+
+Für alle wird Chromium gebraucht: `npx playwright install chromium`. Sie räumen
+ihre Testdaten am Ende ab.

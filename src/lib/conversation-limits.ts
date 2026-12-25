@@ -50,8 +50,8 @@ export function checkMessage(
 }
 
 /**
- * So lange kann eine Antwort der Figur noch unterwegs sein. Entspricht der
- * hoechsten Laufzeit eines Zuges (maxDuration der Route).
+ * So lange kann eine Antwort der Figur noch unterwegs sein. Etwas mehr als die
+ * längste Wartezeit auf das Modell (TURN_TIMEOUT_MS).
  */
 export const REPLY_TIMEOUT_MS = 60 * 1000;
 

@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 import { provider } from "./providers";
-import { evaluationTimeoutMs, type Usage } from "./providers/types";
+import { EVALUATION_TIMEOUT_MS, type Usage } from "./providers/types";
 import { evaluationSystem, transcriptForEvaluation } from "./prompts";
 import { computeMetrics, type Turn } from "./metrics";
 
@@ -260,7 +260,7 @@ export async function evaluateSession(
   let calls = 0;
   // Eine Frist für beide Aufrufe. Läuft sie in der Nachfrage ab, gilt, was der
   // erste Aufruf belegt hat.
-  const signal = AbortSignal.timeout(evaluationTimeoutMs());
+  const signal = AbortSignal.timeout(EVALUATION_TIMEOUT_MS);
 
   const ask = (prompt: string) => {
     calls += 1;

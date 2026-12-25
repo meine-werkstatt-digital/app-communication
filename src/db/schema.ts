@@ -3,35 +3,27 @@
  * Zwei Bereiche: kuratierte Wissensbasis und Nutzerdaten.
  * Siehe docs/08-datenmodell.md.
  */
-import {
-  boolean,
-  integer,
-  jsonb,
-  pgTable,
-  real,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-/**
- * Zeitpunkt des Eintrags, gesetzt von der App und nicht von der Datenbank.
- *
- * Die Spalten tragen keine Zeitzone und werden als UTC gelesen. Eine Datenbank
- * auf deutscher Zeit schriebe mit now() aber deutsche Zeit hinein, und alles
- * läge ein bis zwei Stunden daneben (E57).
- */
+// SQLite kennt weder JSON noch Wahrheitswerte noch Zeitpunkte als eigenen Typ.
+// JSON steht als Text, Wahrheitswerte als 0 oder 1, Zeitpunkte als
+// Millisekunden seit 1970 in UTC. Eine Zeitzone kann damit nicht verrutschen (E57).
+const json = (name: string) => text(name, { mode: "json" });
+const boolean = (name: string) => integer(name, { mode: "boolean" });
+const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
+
+/** Zeitpunkt des Eintrags, gesetzt von der App und nicht von der Datenbank. */
 const jetzt = (name: string) =>
   timestamp(name)
     .notNull()
-    .defaultNow()
     .$defaultFn(() => new Date());
 
 /* ---------------------------------- Wissensbasis ---------------------------------- */
 
-export const sources = pgTable("sources", {
+export const sources = sqliteTable("sources", {
   id: text("id").primaryKey(),
   title: text("title").notNull(),
-  authors: jsonb("authors").$type<string[]>(),
+  authors: json("authors").$type<string[]>(),
   year: integer("year"),
   publication: text("publication"),
   type: text("type"),
@@ -41,67 +33,67 @@ export const sources = pgTable("sources", {
   notes: text("notes"),
 });
 
-export const principles = pgTable("principles", {
+export const principles = sqliteTable("principles", {
   id: text("id").primaryKey(),
   statement: text("statement").notNull(),
   domain: text("domain"),
   evidence: text("evidence").notNull(),
-  sourceIds: jsonb("source_ids").$type<string[]>().default([]),
+  sourceIds: json("source_ids").$type<string[]>().default([]),
   isMyth: boolean("is_myth").notNull().default(false),
   counterStatement: text("counter_statement"),
   note: text("note"),
 });
 
-export const skills = pgTable("skills", {
+export const skills = sqliteTable("skills", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   layer: text("layer").notNull(),
   description: text("description"),
   whyItMatters: text("why_it_matters"),
-  dependsOn: jsonb("depends_on").$type<string[]>().default([]),
-  principleIds: jsonb("principle_ids").$type<string[]>().default([]),
-  trainedBy: jsonb("trained_by").$type<string[]>().default([]),
+  dependsOn: json("depends_on").$type<string[]>().default([]),
+  principleIds: json("principle_ids").$type<string[]>().default([]),
+  trainedBy: json("trained_by").$type<string[]>().default([]),
   isMachineMeasurable: boolean("is_machine_measurable").notNull().default(false),
   mvpScored: boolean("mvp_scored").notNull().default(false),
-  levels: jsonb("levels").$type<Record<string, string>>(),
-  commonMistakes: jsonb("common_mistakes").$type<string[]>().default([]),
-  positiveIndicators: jsonb("positive_indicators").$type<string[]>().default([]),
-  negativeIndicators: jsonb("negative_indicators").$type<string[]>().default([]),
+  levels: json("levels").$type<Record<string, string>>(),
+  commonMistakes: json("common_mistakes").$type<string[]>().default([]),
+  positiveIndicators: json("positive_indicators").$type<string[]>().default([]),
+  negativeIndicators: json("negative_indicators").$type<string[]>().default([]),
   note: text("note"),
 });
 
-export const personas = pgTable("personas", {
+export const personas = sqliteTable("personas", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   role: text("role"),
   shortDescription: text("short_description").notNull(),
   /** Verdeckter Startzustand, 0 bis 10 pro Dimension. */
-  initialState: jsonb("initial_state").$type<PersonaState>().notNull(),
-  stateDynamics: jsonb("state_dynamics").$type<string[]>().default([]),
+  initialState: json("initial_state").$type<PersonaState>().notNull(),
+  stateDynamics: json("state_dynamics").$type<string[]>().default([]),
   /** Faellt interest oder patience darunter, beendet die Figur das Gespräch. */
   exitThreshold: integer("exit_threshold").notNull().default(2),
-  trainsSkills: jsonb("trains_skills").$type<string[]>().default([]),
-  typicalLines: jsonb("typical_lines").$type<string[]>().default([]),
+  trainsSkills: json("trains_skills").$type<string[]>().default([]),
+  typicalLines: json("typical_lines").$type<string[]>().default([]),
   isAssumption: boolean("is_assumption").notNull().default(false),
   assumptionNote: text("assumption_note"),
   trainingNote: text("training_note"),
 });
 
-export const scenarios = pgTable("scenarios", {
+export const scenarios = sqliteTable("scenarios", {
   id: text("id").primaryKey(),
   world: text("world").notNull(),
   title: text("title").notNull(),
   situation: text("situation").notNull(),
   goal: text("goal").notNull(),
-  targetSkills: jsonb("target_skills").$type<string[]>().notNull(),
-  personaIds: jsonb("persona_ids").$type<string[]>().notNull(),
+  targetSkills: json("target_skills").$type<string[]>().notNull(),
+  personaIds: json("persona_ids").$type<string[]>().notNull(),
   hasBusinessGoal: boolean("has_business_goal").notNull(),
   isWinnable: boolean("is_winnable").notNull(),
   difficulty: integer("difficulty").notNull(),
   trainingNote: text("training_note"),
 });
 
-export const evaluationCriteria = pgTable("evaluation_criteria", {
+export const evaluationCriteria = sqliteTable("evaluation_criteria", {
   id: text("id").primaryKey(),
   skillId: text("skill_id").notNull(),
   principleId: text("principle_id").notNull(),
@@ -113,22 +105,22 @@ export const evaluationCriteria = pgTable("evaluation_criteria", {
   note: text("note"),
 });
 
-export const missionTemplates = pgTable("mission_templates", {
+export const missionTemplates = sqliteTable("mission_templates", {
   id: text("id").primaryKey(),
   level: integer("level").notNull(),
   title: text("title").notNull(),
-  skillIds: jsonb("skill_ids").$type<string[]>().notNull(),
+  skillIds: json("skill_ids").$type<string[]>().notNull(),
   template: text("template").notNull(),
   successCriterion: text("success_criterion").notNull(),
-  predictionPrompts: jsonb("prediction_prompts").$type<string[]>().notNull(),
+  predictionPrompts: json("prediction_prompts").$type<string[]>().notNull(),
   note: text("note"),
 });
 
-export const warmups = pgTable("warmups", {
+export const warmups = sqliteTable("warmups", {
   id: text("id").primaryKey(),
   title: text("title").notNull(),
   durationSeconds: integer("duration_seconds").notNull(),
-  skillIds: jsonb("skill_ids").$type<string[]>().notNull(),
+  skillIds: json("skill_ids").$type<string[]>().notNull(),
   principleId: text("principle_id").notNull(),
   instruction: text("instruction").notNull(),
   why: text("why").notNull(),
@@ -136,12 +128,12 @@ export const warmups = pgTable("warmups", {
 
 /* ---------------------------------- Nutzerdaten ---------------------------------- */
 
-export const userSessions = pgTable("user_sessions", {
+export const userSessions = sqliteTable("user_sessions", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().default("me"),
   scenarioId: text("scenario_id").notNull(),
   personaId: text("persona_id").notNull(),
-  targetSkillIds: jsonb("target_skill_ids").$type<string[]>().notNull(),
+  targetSkillIds: json("target_skill_ids").$type<string[]>().notNull(),
   startedAt: jetzt("started_at"),
   endedAt: timestamp("ended_at"),
   /** user | persona_exit | limit | timeout (Wortlaut nach der Frist gelöscht) */
@@ -155,7 +147,7 @@ export const userSessions = pgTable("user_sessions", {
   replayOldText: text("replay_old_text"),
 });
 
-export const sessionTurns = pgTable("session_turns", {
+export const sessionTurns = sqliteTable("session_turns", {
   id: text("id").primaryKey(),
   sessionId: text("session_id").notNull(),
   turnIndex: integer("turn_index").notNull(),
@@ -164,7 +156,7 @@ export const sessionTurns = pgTable("session_turns", {
   /** Ab Tag 1 vorhanden, damit Voice später kein Umbau ist (E1). */
   modality: text("modality").notNull().default("text"),
   responseTimeMs: integer("response_time_ms"),
-  personaState: jsonb("persona_state").$type<PersonaState>(),
+  personaState: json("persona_state").$type<PersonaState>(),
   /** Gesetzt, wenn dieser Zug ein Replay eines früheren Zugs ist. */
   isReplayOf: text("is_replay_of"),
   /**
@@ -175,9 +167,12 @@ export const sessionTurns = pgTable("session_turns", {
   inputTokens: integer("input_tokens"),
   outputTokens: integer("output_tokens"),
   createdAt: jetzt("created_at"),
-});
+}, (t) => [
+  // Zwei Geräte gleichzeitig: jede Stelle im Gespräch gibt es genau einmal (E59).
+  uniqueIndex("session_turns_stelle").on(t.sessionId, t.turnIndex),
+]);
 
-export const evaluations = pgTable("evaluations", {
+export const evaluations = sqliteTable("evaluations", {
   id: text("id").primaryKey(),
   sessionId: text("session_id").notNull(),
   skillId: text("skill_id").notNull(),
@@ -195,7 +190,7 @@ export const evaluations = pgTable("evaluations", {
   /** Index des Nutzerzugs, ab dem ein Replay sinnvoll ist. */
   replayFromTurn: integer("replay_from_turn"),
   createdAt: jetzt("created_at"),
-});
+}, (t) => [index("evaluations_session").on(t.sessionId)]);
 
 /**
  * Auftrag fuer eine Bewertung.
@@ -207,7 +202,7 @@ export const evaluations = pgTable("evaluations", {
  *
  * Jetzt haelt diese Tabelle den Stand, und die Seite fragt ihn ab.
  */
-export const evaluationJobs = pgTable("evaluation_jobs", {
+export const evaluationJobs = sqliteTable("evaluation_jobs", {
   id: text("id").primaryKey(),
   sessionId: text("session_id").notNull(),
   /** running | done | failed */
@@ -222,9 +217,9 @@ export const evaluationJobs = pgTable("evaluation_jobs", {
   outputTokens: integer("output_tokens"),
   startedAt: jetzt("started_at"),
   finishedAt: timestamp("finished_at"),
-});
+}, (t) => [index("evaluation_jobs_session").on(t.sessionId)]);
 
-export const missions = pgTable("missions", {
+export const missions = sqliteTable("missions", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().default("me"),
   templateId: text("template_id"),
@@ -232,13 +227,13 @@ export const missions = pgTable("missions", {
   trigger: text("trigger").notNull(),
   location: text("location").notNull(),
   action: text("action").notNull(),
-  skillIds: jsonb("skill_ids").$type<string[]>().default([]),
+  skillIds: json("skill_ids").$type<string[]>().default([]),
   dueAt: timestamp("due_at"),
   status: text("status").notNull().default("open"), // open | done | skipped
   createdAt: jetzt("created_at"),
 });
 
-export const missionCalibrations = pgTable("mission_calibrations", {
+export const missionCalibrations = sqliteTable("mission_calibrations", {
   id: text("id").primaryKey(),
   missionId: text("mission_id").notNull(),
   predictedRejectionPct: integer("predicted_rejection_pct"),
@@ -248,9 +243,9 @@ export const missionCalibrations = pgTable("mission_calibrations", {
   actualDiscomfort: integer("actual_discomfort"),
   fearMaterialized: boolean("fear_materialized"),
   resolvedAt: timestamp("resolved_at"),
-});
+}, (t) => [index("mission_calibrations_mission").on(t.missionId)]);
 
-export const reflections = pgTable("reflections", {
+export const reflections = sqliteTable("reflections", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().default("me"),
   occurredAt: jetzt("occurred_at"),
@@ -271,7 +266,7 @@ export const reflections = pgTable("reflections", {
  * Anstehende Veranstaltung. Der Kern des Event Preparation Mode: die App weiss,
  * was ansteht, und richtet Vorschläge und Missionen darauf aus.
  */
-export const events = pgTable("events", {
+export const events = sqliteTable("events", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().default("me"),
   title: text("title").notNull(),
@@ -282,17 +277,6 @@ export const events = pgTable("events", {
   /** Freitext zur Veranstaltung und zum Teilnehmerkreis. Keine Namen. */
   audience: text("audience"),
   createdAt: jetzt("created_at"),
-});
-
-export const skillProgress = pgTable("skill_progress", {
-  id: text("id").primaryKey(),
-  userId: text("user_id").notNull().default("me"),
-  skillId: text("skill_id").notNull(),
-  dataPoints: integer("data_points").notNull().default(0),
-  estimate: real("estimate"),
-  /** insufficient ist ein gueltiger und häufiger Zustand. */
-  confidence: text("confidence").notNull().default("insufficient"),
-  updatedAt: jetzt("updated_at"),
 });
 
 /* ---------------------------------- Typen ---------------------------------- */

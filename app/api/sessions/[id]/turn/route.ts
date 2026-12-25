@@ -1,18 +1,14 @@
-import { asc, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
+import { after } from "next/server";
 import { db, schema } from "@/db";
+import { zeileWenn } from "@/db/bedingt";
 import { hasApiKey, keyName } from "@/engine/providers";
 import { ownsSession } from "@/lib/access-control";
 import { checkMessage, decideTurn, remainingNotice, replyPending } from "@/lib/conversation-limits";
-import { jobState, userMessage } from "@/lib/evaluation-job";
+import { latestJobIs, readSession, turnCountIs, userMessage } from "@/lib/evaluation-job";
 import { runTurn } from "@/engine/simulation";
 import { id as newId } from "@/lib/id";
-import { withSessionLock } from "@/lib/session-lock";
 import type { PersonaState } from "@/db/schema";
-
-/**
- * Ein Zug ist kurz. 60 Sekunden reichen und passen in jeden Hosting-Tarif (E40).
- */
-export const maxDuration = 60;
 
 /** Laenger offen gelassen ist keine Antwortzeit mehr, sondern eine Pause. */
 const MAX_RESPONSE_MS = 60 * 60 * 1000;
@@ -68,13 +64,9 @@ export async function POST(
   ]);
   if (!scenario || !persona) return new Response("Szenario oder Persona fehlt", { status: 500 });
 
-  // Prüfen und Speichern am Stück, sonst kommen zwei Geräte gleichzeitig durch.
-  const accepted = await withSessionLock(sessionId, async (tx, current) => {
+  const annehmen = async () => {
+    const { session: current, turns, lastJob, job } = await readSession(sessionId);
     if (!current) return new Response("Session unbekannt", { status: 404 });
-    const turns = await tx.query.sessionTurns.findMany({
-      where: eq(schema.sessionTurns.sessionId, sessionId),
-      orderBy: asc(schema.sessionTurns.turnIndex),
-    });
 
     // Obergrenze pruefen, bevor irgendetwas geschrieben oder bezahlt wird (E45).
     const gate = decideTurn(
@@ -84,7 +76,7 @@ export async function POST(
     if (!gate.allow) return new Response(gate.reason, { status: 409 });
 
     // Sonst wuerde die Bewertung ein Gespraech beenden, das schon weiter ist.
-    if ((await jobState(sessionId, tx)).status === "running") {
+    if (job.status === "running") {
       return new Response("Das Gespräch wird gerade ausgewertet.", { status: 409 });
     }
 
@@ -100,19 +92,38 @@ export async function POST(
     }
 
     const userTurnId = newId("trn");
-    await tx.insert(schema.sessionTurns).values({
-      id: userTurnId,
-      sessionId,
-      turnIndex: turns.length,
-      speaker: "user",
-      content: message,
-      modality: body?.modality === "voice" ? "voice" : "text",
-      responseTimeMs,
-    });
-    return { turns, gate, userTurnId };
-  });
+    const created = await database
+      .insert(schema.sessionTurns)
+      .select(
+        zeileWenn(
+          schema.sessionTurns,
+          {
+            id: userTurnId,
+            sessionId,
+            turnIndex: turns.length,
+            speaker: "user",
+            content: message,
+            modality: body?.modality === "voice" ? "voice" : "text",
+            responseTimeMs,
+          },
+          sql`${turnCountIs(sessionId, turns.length)}
+            and ${latestJobIs(sessionId, lastJob?.id ?? null)}
+            and exists (select 1 from ${schema.userSessions}
+              where ${schema.userSessions.id} = ${sessionId} and ${schema.userSessions.endedAt} is null)`,
+        ),
+      )
+      .returning({ id: schema.sessionTurns.id });
+    return created.length ? { turns, gate, userTurnId } : null;
+  };
+
+  // Kommt zwischen Prüfen und Speichern ein zweites Gerät dazwischen, schreibt
+  // die Anweisung nichts. Dann noch einmal prüfen, und der Grund steht da (E79).
+  let accepted: Awaited<ReturnType<typeof annehmen>> = null;
+  for (let versuch = 0; versuch < 3 && !accepted; versuch++) accepted = await annehmen();
+  if (!accepted) return new Response("Das Gespräch ist auf dem Server schon weiter.", { status: 412 });
   if (accepted instanceof Response) return accepted;
   const { turns, gate, userTurnId } = accepted;
+
   const nextIndex = turns.length;
 
   const lastState: PersonaState =
@@ -124,59 +135,56 @@ export async function POST(
   ];
 
   const encoder = new TextEncoder();
-  const stream = new ReadableStream({
-    async start(controller) {
-      // Bricht die Verbindung ab, wirft enqueue. Die Antwort ist dann trotzdem
-      // bezahlt und soll gespeichert werden, also laeuft der Zug zu Ende.
-      const send = (text: string) => {
-        try {
-          controller.enqueue(encoder.encode(text));
-        } catch {
-          // Der Browser ist weg.
-        }
-      };
-      let saved = false;
+  const spielen = async (controller: ReadableStreamDefaultController) => {
+    // Bricht die Verbindung ab, wirft enqueue. Die Antwort ist dann trotzdem
+    // bezahlt und soll gespeichert werden, also laeuft der Zug zu Ende.
+    const send = (text: string) => {
       try {
-        const result = await runTurn(
-          {
-            personaName: persona.name,
-            personaRole: persona.role,
-            personaDescription: persona.shortDescription,
-            stateDynamics: persona.stateDynamics ?? [],
-            typicalLines: persona.typicalLines ?? [],
-            scenarioTitle: scenario.title,
-            scenarioSituation: scenario.situation,
-            isWinnable: scenario.isWinnable,
-            exitThreshold: persona.exitThreshold,
-            initialState: persona.initialState,
-            state: lastState,
-          },
-          history,
-          send,
-        );
+        controller.enqueue(encoder.encode(text));
+      } catch {
+        // Der Browser ist weg.
+      }
+    };
+    let saved = false;
+    try {
+      const result = await runTurn(
+        {
+          personaName: persona.name,
+          personaRole: persona.role,
+          personaDescription: persona.shortDescription,
+          stateDynamics: persona.stateDynamics ?? [],
+          typicalLines: persona.typicalLines ?? [],
+          scenarioTitle: scenario.title,
+          scenarioSituation: scenario.situation,
+          isWinnable: scenario.isWinnable,
+          exitThreshold: persona.exitThreshold,
+          initialState: persona.initialState,
+          state: lastState,
+        },
+        history,
+        send,
+      );
 
-        if (!result.reply.trim() && !result.endsConversation) {
-          throw new Error("Es kam keine Antwort an.");
-        }
+      if (!result.reply.trim() && !result.endsConversation) {
+        throw new Error("Es kam keine Antwort an.");
+      }
 
-        // Der Grund steht mit im Datensatz: die Figur ist gegangen, oder die
-        // Hoechstlaenge ist erreicht. Letzteres heisst, der Nutzer ist in der zur
-        // Verfuegung stehenden Zeit nicht zum Punkt gekommen (E45).
-        const endedBy = result.endsConversation ? "persona_exit" : gate.lastTurn ? "limit" : null;
+      // Der Grund steht mit im Datensatz: die Figur ist gegangen, oder die
+      // Hoechstlaenge ist erreicht. Letzteres heisst, der Nutzer ist in der zur
+      // Verfuegung stehenden Zeit nicht zum Punkt gekommen (E45).
+      const endedBy = result.endsConversation ? "persona_exit" : gate.lastTurn ? "limit" : null;
 
-        await withSessionLock(sessionId, async (tx) => {
-          // Inzwischen gelöscht oder neu gespielt: dann gehört die Antwort zu
-          // nichts mehr und darf nicht wieder auftauchen (E59).
-          const [own] = await tx
-            .select({ id: schema.sessionTurns.id })
-            .from(schema.sessionTurns)
-            .where(eq(schema.sessionTurns.id, userTurnId));
-          if (!own) return;
-
-          // Eine leere Antwort waere ein Zug ohne Inhalt: er wuerde das Transkript
-          // verfaelschen und die Kennzahlen mitzaehlen. Lieber gar keinen Zug.
-          if (result.reply.trim().length > 0) {
-            await tx.insert(schema.sessionTurns).values({
+      // Inzwischen gelöscht oder neu gespielt: dann gehört die Antwort zu
+      // nichts mehr und darf nicht wieder auftauchen (E59).
+      const beitragSteht = sql`exists (select 1 from ${schema.sessionTurns}
+        where ${schema.sessionTurns.id} = ${userTurnId})`;
+      await database.batch([
+        // Eine leere Antwort waere ein Zug ohne Inhalt: er wuerde das Transkript
+        // verfaelschen und die Kennzahlen mitzaehlen. Lieber gar keinen Zug.
+        database.insert(schema.sessionTurns).select(
+          zeileWenn(
+            schema.sessionTurns,
+            {
               id: newId("trn"),
               sessionId,
               turnIndex: nextIndex + 1,
@@ -185,48 +193,58 @@ export async function POST(
               personaState: result.state,
               inputTokens: result.usage.input,
               outputTokens: result.usage.output,
-            });
-          }
-          if (endedBy) {
-            await tx
-              .update(schema.userSessions)
-              .set({ endedAt: new Date(), endedBy })
-              .where(eq(schema.userSessions.id, sessionId));
-          }
-        });
-        saved = true;
+            },
+            sql`${beitragSteht} and ${result.reply.trim().length > 0 ? 1 : 0} = 1`,
+          ),
+        ),
+        ...(endedBy
+          ? [
+              database
+                .update(schema.userSessions)
+                .set({ endedAt: new Date(), endedBy })
+                .where(and(eq(schema.userSessions.id, sessionId), beitragSteht)),
+            ]
+          : []),
+      ]);
+      saved = true;
 
-        if (process.env.LOG_TOKENS) {
-          console.log(
-            `[tokens] zug ${nextIndex + 1}: ein=${result.usage.input ?? "?"} aus=${result.usage.output ?? "?"}`,
-          );
-        }
-
-        if (endedBy) {
-          send("\n\n[[ENDE]]");
-        } else {
-          const hinweis = remainingNotice(gate.remaining);
-          if (hinweis) send(`\n\n[[HINWEIS]] ${hinweis}`);
-        }
-      } catch (error) {
-        console.error(`[zug] Session ${sessionId}, Zug ${nextIndex}:`, error);
-        // Ohne Antwort gehoert auch der eigene Beitrag nicht ins Transkript. Der
-        // Browser stellt ihn zurueck ins Feld, zum erneuten Senden.
-        if (!saved) {
-          await database
-            .delete(schema.sessionTurns)
-            .where(eq(schema.sessionTurns.id, userTurnId))
-            .catch(() => {});
-        }
-        // userMessage entfernt, was nicht in den Browser gehoert.
-        send(`\n\n[[FEHLER]] ${userMessage(error, "antwort")}`);
-      } finally {
-        try {
-          controller.close();
-        } catch {
-          // Schon geschlossen, weil der Browser weg ist.
-        }
+      if (process.env.LOG_TOKENS) {
+        console.log(
+          `[tokens] zug ${nextIndex + 1}: ein=${result.usage.input ?? "?"} aus=${result.usage.output ?? "?"}`,
+        );
       }
+
+      if (endedBy) {
+        send("\n\n[[ENDE]]");
+      } else {
+        const hinweis = remainingNotice(gate.remaining);
+        if (hinweis) send(`\n\n[[HINWEIS]] ${hinweis}`);
+      }
+    } catch (error) {
+      console.error(`[zug] Session ${sessionId}, Zug ${nextIndex}:`, error);
+      // Ohne Antwort gehoert auch der eigene Beitrag nicht ins Transkript. Der
+      // Browser stellt ihn zurueck ins Feld, zum erneuten Senden.
+      if (!saved) {
+        await database
+          .delete(schema.sessionTurns)
+          .where(eq(schema.sessionTurns.id, userTurnId))
+          .catch(() => {});
+      }
+      // userMessage entfernt, was nicht in den Browser gehoert.
+      send(`\n\n[[FEHLER]] ${userMessage(error, "antwort")}`);
+    } finally {
+      try {
+        controller.close();
+      } catch {
+        // Schon geschlossen, weil der Browser weg ist.
+      }
+    }
+  };
+
+  const stream = new ReadableStream({
+    start(controller) {
+      // Ohne `after` beendet Cloudflare die Arbeit, sobald der Browser weg ist.
+      after(spielen(controller));
     },
   });
 

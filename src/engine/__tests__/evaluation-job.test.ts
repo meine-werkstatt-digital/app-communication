@@ -131,6 +131,7 @@ describe("userMessage bei einem Datenbankfehler", () => {
     for (const error of [
       new DrizzleQueryError("insert into session_turns", werte, new Error("ECONNREFUSED")),
       new Error(`Failed query: insert into session_turns\nparams: ${werte}`),
+      new Error("D1_ERROR: UNIQUE constraint failed: insert mood 429: SQLITE_CONSTRAINT"),
     ]) {
       const text = userMessage(error, "antwort");
       expect(text).toMatch(/Datenbank/);

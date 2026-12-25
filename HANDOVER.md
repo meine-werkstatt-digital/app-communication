@@ -1,306 +1,169 @@
-# Übergabe an den Entwickler
+# Kostenlos online bringen
 
-Alles, was zum Deployment gebraucht wird. Stand: die App ist fertig gebaut und
-getestet, das Deployment selbst steht noch aus.
+Die App läuft komplett auf Cloudflare: Hosting und Datenbank zusammen, **0 EUR**
+im kostenlosen Tarif. Kein Supabase, kein Vercel, kein Docker.
 
----
-
-## Das Wichtigste zuerst
-
-**Supabase hostet die Datenbank, nicht die Anwendung.**
-
-Das ist die häufigste Fehlannahme bei diesem Aufbau. Supabase liefert Postgres,
-Auth und Storage. Diese App ist eine Next.js-Anwendung mit Server-Logik und
-braucht zusätzlich einen eigenen Host.
-
-```
-Supabase   ->  Postgres, Region Frankfurt
-Vercel     ->  die Next.js-Anwendung
-             (oder ein Container auf Railway, Fly, Coolify, Hetzner)
-```
-
-Die App nutzt von Supabase ausschließlich Postgres über eine normale
-Verbindungszeichenfolge. Kein Supabase-SDK, kein Supabase-Auth, keine
-Row-Level-Security-Policies. Der Anbieter ist damit jederzeit austauschbar.
+Stand 25.12.2026: gebaut und in Cloudflares Laufzeit auf dem eigenen Rechner
+getestet. Auf einem echten Cloudflare-Konto ist sie noch nicht gelaufen.
 
 ---
 
-## Was gebraucht wird
+## Was kostet was
 
-| | |
+| Baustein | Kosten |
 |---|---|
-| Node | 22 oder neuer |
-| Datenbank | Postgres 16, Region Frankfurt |
-| AI | Google-Gemini-Key (Alternative: Anthropic) |
-| Host | Vercel oder ein Container-Host |
+| Hosting (Cloudflare Workers) | 0 EUR |
+| Datenbank (Cloudflare D1, in der EU) | 0 EUR |
+| Missionen, Kalibrierung, Reflexion, Event-Vorbereitung | 0 EUR, laufen ohne KI |
+| Gespräche und Feedback mit echter KI | brauchen einen API-Key, siehe unten |
+
+Die Grenzen des kostenlosen Tarifs liegen weit über dem, was ein Nutzer
+braucht: 100.000 Aufrufe am Tag, 5 GB Speicher. Wird eine Grenze erreicht,
+hört die App bis zum nächsten Tag auf, statt Geld zu kosten. Tarife ändern
+sich, bitte vor dem Start einmal auf der Cloudflare-Seite nachsehen.
 
 ---
 
-## Schritt 1: Datenbank
+## In 3 Minuten online
 
-Supabase-Projekt anlegen, **Region Europe (Frankfurt), eu-central-1**.
+Einmal vorher: [Node.js](https://nodejs.org) Version 22 installieren, ein
+kostenloses Cloudflare-Konto anlegen (die E-Mail-Adresse dort bestätigen) und
+dieses Projekt herunterladen. Dann im Terminal, im Ordner des Projekts:
 
-Dann unter `Project Settings` → `Database` → `Connection string`. Dort stehen
-drei Varianten, und die Wahl ist nicht beliebig:
-
-| Variante | Port | Wofür |
-|---|---|---|
-| **Transaction pooler** | 6543 | die laufende App auf Vercel oder anderen serverlosen Hosts |
-| **Session pooler** | 5432 | die laufende App auf einem Server mit fester Laufzeit, **und für `npm run seed`** |
-| **Direct connection** | 5432 | nur über IPv6 erreichbar, außer der IPv4-Zusatz ist gebucht |
-
-**Falle, die schon eingebaut abgefangen ist:** Der Transaction Pooler verträgt
-keine Prepared Statements. Wer das nicht abschaltet, bekommt sporadische Fehler,
-die erst unter Last auftreten. Die App erkennt den Pooler an der URL und schaltet
-sie automatisch ab, siehe `src/lib/connection.ts`.
-
-**Falle, die nicht abgefangen werden kann:** `npm run seed` legt Tabellen an.
-Das geht über den Transaction Pooler nicht zuverlässig. Zum Einspielen bitte den
-**Session Pooler oder die direkte Verbindung** verwenden, danach für den Betrieb
-auf den Transaction Pooler wechseln.
-
----
-
-## Schritt 2: Schema und Inhalte einspielen
-
-Lokal, einmalig, mit der Session-Pooler-URL:
+**1. Installieren**
 
 ```bash
-git clone <repo> && cd app-communication
 npm ci
-cp .env.example .env      # DATABASE_URL eintragen
-npm run seed
 ```
 
-Das legt über den Drizzle-Migrator alle Tabellen an und spielt die Wissensbasis
-aus `knowledge/` ein: 26 Szenarien in zwei Welten, 21 Skills, 17 Personas,
-19 Missionsvorlagen, 10 Aufwärmübungen, 25 Quellen, 28 Prinzipien.
-
-Der Befehl ist idempotent. Ein zweiter Lauf überschreibt die Wissensbasis und
-lässt Nutzerdaten unangetastet.
-
-Prüfen:
+**2. Bei Cloudflare anmelden** (öffnet den Browser, dort auf "Allow")
 
 ```bash
-npm run check
+npx wrangler login
 ```
 
-Gibt in Klartext aus, was steht und was fehlt.
+**3. Veröffentlichen**
+
+```bash
+npm run deploy
+```
+
+Das legt die Datenbank an, spielt die Inhalte ein und veröffentlicht die App.
+Zwischendurch fragt es höchstens zwei Dinge:
+
+- beim allerersten Mal einen Namen für deine Adresse bei `workers.dev`
+- deinen **Zugangscode**. Denk dir einen aus, mindestens 16 Zeichen. Beim
+  Tippen sieht man nichts oder nur Sterne.
+
+Die Adresse steht am Ende von Schritt 4 der Ausgabe. Aufrufen, Code eingeben,
+fertig. Ohne Code bleibt die App geschlossen.
+
+Danach hat sich eine Zeile in `wrangler.jsonc` geändert: die Kennung deiner
+Datenbank. Sie ist kein Geheimnis und gehört mit ins Repository.
+
+**4. Auf das Handy** (Android): Adresse in Chrome öffnen, im Menü "App
+installieren".
 
 ---
 
-## Schritt 3: Umgebungsvariablen
+## Echte KI-Antworten einschalten
 
-| Variable | Pflicht | Wirkung wenn leer |
+Ohne Key laufen alle Teile ohne KI. Gespräche und Feedback sagen dann, dass der
+Key fehlt.
+
+Key in Google AI Studio anlegen, am besten in einem eigenen Projekt, dann:
+
+```bash
+npx wrangler secret put GEMINI_API_KEY
+```
+
+Der Key liegt damit verschlüsselt bei Cloudflare, nicht im Code. **Die
+Entscheidung davor triffst du:**
+
+| | Gemini Free Tier | Gemini Paid Tier |
 |---|---|---|
-| `DATABASE_URL` | ja | App startet nicht |
-| `GEMINI_API_KEY` | ja | Missionen, Kalibrierung, Reflexion und Veranstaltungsvorbereitung laufen. Simulation und Feedback melden verständlich, dass der Key fehlt |
-| `APP_ACCESS_CODE` | ja | **die App wäre öffentlich erreichbar** |
-| `AI_PROVIDER` | nein | `gemini`, wenn ein Gemini-Key da ist |
-| `MODEL_SIMULATION` | nein | Standard des Anbieters |
-| `MODEL_EVALUATION` | nein | Standard des Anbieters |
-| `CRON_SECRET` | empfohlen | Die Aufbewahrungsfrist läuft nicht automatisch, nur auf Knopfdruck unter `/daten` |
-| `RETENTION_DAYS` | nein | 90 Tage |
+| Kosten | 0 EUR | nach Verbrauch |
+| Deine Texte | **Google darf sie zur Verbesserung seiner Produkte verwenden, auch mit Prüfung durch Menschen** | laut Google nicht dafür verwendet |
+| Passt für | Ausprobieren mit erfundenen Inhalten | echte Gespräche, Dating, Kundenkontakte |
 
-Für Anthropic statt Gemini: `AI_PROVIDER=anthropic` und `ANTHROPIC_API_KEY`
-setzen. Sonst ändert sich nichts, beide laufen über dieselbe Schnittstelle in
-`src/engine/providers/`. Details in `GEMINI-UMSTELLUNG.md`.
+Meine Empfehlung: mit Free Tier testen, für echte persönliche Inhalte auf Paid
+Tier wechseln und dort ein Budget mit Benachrichtigung einstellen. Am Code
+ändert sich nichts. Die Angaben zu Google sind nicht neu geprüft, maßgeblich
+sind die aktuellen Bedingungen von Google. Für die EU können Sonderregeln gelten.
 
-Zum Zugangscode: im Browser landet nur sein SHA-256-Hash, nicht der Code selbst.
-Vergleich in konstanter Zeit. Das ist kein Ersatz für eine Authentifizierung,
-sondern ein Riegel für eine Einzelnutzer-App.
+Stattdessen Anthropic: `AI_PROVIDER` auf `anthropic` und `ANTHROPIC_API_KEY`
+setzen, beides mit `npx wrangler secret put`.
 
----
+Nur ansehen, ohne Key: `AI_PROVIDER` auf `fake` setzen. Dann antwortet die Figur
+mit festen Testsätzen, und die App sagt das auch. Zurück mit
+`npx wrangler secret delete AI_PROVIDER`.
 
-## Schritt 4a: Deployment auf Vercel
-
-1. Repository verbinden, Branch `claude/communication-skills-app-d6739w`
-2. Die drei Pflicht-Umgebungsvariablen setzen
-3. Deployen
-
-`vercel.json` liegt bereit: Region `fra1` (Frankfurt), 60 Sekunden Laufzeit für
-beide Modellrouten, und der tägliche Aufbewahrungslauf um 4 Uhr.
-
-Zu den 60 Sekunden: die Bewertung wartet nicht mehr in der Anfrage, sie läuft
-als Auftrag im Hintergrund und die Seite fragt den Stand ab (E40). Deshalb
-reicht jetzt die Laufzeit, die auch kleine Tarife erlauben. Vorher waren 300
-Sekunden nötig.
-
-Für den Betrieb auf Vercel die **Transaction-Pooler-URL** eintragen.
-
-## Schritt 4b: Deployment als Container
-
-`Dockerfile` liegt bereit, dreistufig, Endabbild auf Node 22 Alpine mit
-unprivilegiertem Benutzer.
+### Vor dem ersten ernsthaften Training
 
 ```bash
-docker build -t kommunikationstraining .
-docker run -p 3000:3000 \
-  -e DATABASE_URL=... \
-  -e GEMINI_API_KEY=... \
-  -e APP_ACCESS_CODE=... \
-  kommunikationstraining
+cp .dev.vars.example .dev.vars
 ```
 
-Der Build braucht keine Datenbank, alle Seiten sind dynamisch. Für diesen Weg
-die **Session-Pooler-URL** verwenden, der Prozess läuft dauerhaft.
-
-Der eigenständige Server unter `.next/standalone/server.js` ist getestet und
-startet ohne weitere Abhängigkeiten.
-
----
-
-## Schritt 5: Nach dem Deployment prüfen
-
-**Health-Endpunkt.** Anmelden, dann `/api/health` aufrufen. Liefert in einem
-Aufruf: Datenbankverbindung mit Antwortzeit und erkannter Verbindungsart, Stand
-der Wissensbasis, ob der API-Key da ist, ob der Zugangsschutz aktiv ist. Status
-200 wenn alles steht, sonst 503. Zugangsdaten stehen nicht drin, die
-Datenbank-URL ist gekürzt.
-
-**Rauchtest.** Einmalig, kostet ein paar Cent API-Nutzung:
+In `.dev.vars` bei `AI_PROVIDER` den Wert `gemini` und bei `GEMINI_API_KEY` den
+Key eintragen, dann:
 
 ```bash
 npm run smoke
 ```
 
-Führt ein kurzes Gespräch gegen eine Persona, zeigt nach jedem Zug den verdeckten
-Zustand der Figur, bewertet das Gespräch und prüft, ob jeder Feedback-Beleg
-wörtlich im Transkript steht.
-
-**Das ist der wichtigste Test des ganzen Projekts,** weil er als Einziger die
-beiden Modellpfade anfasst. Drei Dinge sind dabei zu beobachten:
-
-1. Fällt der verdeckte Zustand über die Züge? Wenn Interesse und Geduld nicht
-   sinken, ist die Simulation zu nett und das Training wertlos.
-2. Steht jedes Zitat wörtlich im Transkript? Das Skript prüft es und warnt.
-3. Beendet die Figur das Gespräch, wenn sie soll?
+Der Test spielt ein gutes und ein schlechtes Gespräch gegen dieselbe Figur und
+sagt am Ende BESTANDEN oder NICHT BESTANDEN. **Er ist das Go/No-Go für das
+Produkt:** nur er zeigt, ob die Figur wirklich ungeduldig wird. Er ist noch nie
+mit einem echten Key gelaufen.
 
 ---
 
-## Schritt 6: Als App auf dem Handy
+## Danach
 
-Zielgerät ist **Android**. Die App in Chrome aufrufen, im Menü auf
-"App installieren" oder "Zum Startbildschirm hinzufügen".
+**Update einspielen:** neuen Stand holen, `npm ci`, dann noch einmal
+`npm run deploy`. Deine Daten bleiben.
 
-Danach liegt sie als Symbol auf dem Startbildschirm, startet ohne Browserleiste
-und hat beim langen Antippen Verknüpfungen zu Training, Mission und Reflexion.
-
-Voraussetzung ist HTTPS, also eine echte Adresse. Vorhanden sind: Manifest mit
-Vollbildmodus, Icons in 192 und 512 Pixeln plus maskierbare Fassung (ohne die
-schneidet Android das Symbol zu), Service Worker und eine verständliche Seite
-statt des Browser-Dinosauriers bei fehlender Verbindung.
-
-Kein App Store, keine native Hülle, keine zweite Codebasis.
-
----
-
-## Betrieb
-
-**Wissensbasis ändern:** Die YAML-Dateien in `knowledge/` bearbeiten, dann
+**Prüfen, ob alles steht:**
 
 ```bash
-python3 knowledge/validate.py   # prüft alle Querverweise und Regeln
-npm run seed                    # spielt ein
+npm run preflight
 ```
 
-IDs in den YAML-Dateien sind ASCII und dürfen sich nie ändern, sie werden
-referenziert. Inhalte sind Deutsch mit echten Umlauten.
+In der App selbst zeigt `/api/health` nach der Anmeldung Datenbank,
+Wissensbasis, KI und Zugangsschutz.
 
-**Schema ändern:** `src/db/schema.ts` anpassen, dann `npm run db:generate`,
-dann `npm run seed`. Der Migrator führt Buch, was schon angewandt wurde.
+**Zugangscode ändern:** `npx wrangler secret put APP_ACCESS_CODE`. Alle Geräte
+müssen ihn danach neu eingeben.
 
-**Vor jedem Commit:**
-
-```bash
-npx tsc --noEmit
-npm test                        # 182 Unit-Tests
-python3 knowledge/validate.py
-npm run build
-
-# Server ohne API-Key starten, dann:
-npm run e2e                     # 29 Browsertests
-
-# Server mit AI_PROVIDER=fake starten, dann:
-npm run e2e:gespraech           # 12 Tests, der ganze Gesprächsweg
-```
-
-Die beiden Browsersuiten brauchen verschiedene Server. `e2e` prüft unter
-anderem, dass ein fehlender Key verständlich gemeldet wird. `e2e:gespraech`
-braucht einen Anbieter, der antwortet, ruft dabei aber kein Modell auf und
-kostet nichts (E42). Beide räumen ihre Testdaten am Ende ab.
-
-Für beide wird Chromium gebraucht: `npx playwright install chromium`.
+**Daten sichern oder löschen:** in der App unter Daten. Gesprächsverläufe werden
+nach 90 Tagen automatisch gelöscht, Bewertungen bleiben.
 
 ---
 
-## Was der Code ist
+## Wenn etwas nicht geht
 
-```
-app/                 Seiten und API-Routen (Next.js 16, App Router)
-src/db/              Schema und Verbindung (Drizzle, Postgres)
-src/engine/          Simulation, Bewertung, Kennzahlen, Prompts
-src/lib/             Server Actions, Auswahllogik, Auswertungen
-knowledge/           Kuratierte Wissensbasis als YAML
-docs/                Produktvision, Research, Entscheidungen, Architektur
-tests/e2e.mjs        Browserdurchlauf ohne Modell
-tests/e2e-gespraech.mjs  Der Gesprächsweg, mit AI_PROVIDER=fake
-scripts/             seed, check, smoke
-```
-
-Drei Modellaufrufe, klar getrennt:
-
-| Aufruf | Wann | Besonderheit |
-|---|---|---|
-| Simulation | pro Gesprächszug, gestreamt | Die Figur führt einen verdeckten Zustand mit, der fallen kann und das Gespräch beenden darf |
-| Bewertung | einmal am Ende, auf Knopfdruck | Läuft als Auftrag im Hintergrund, die Seite fragt den Stand ab (E40). Strukturierte Ausgabe gegen ein Zod-Schema. Das wörtliche Belegzitat ist Pflichtfeld auf Schemaebene und wird zusätzlich gegen das Transkript geprüft |
-| Coach | noch nicht gebaut | |
-
-Vier Kennzahlen werden ohne Modell aus dem Transkript gerechnet:
-Anschlussfragen, Boomerasking, Redeanteil, Selbstoffenbarung. Szenarienvorschlag
-und Veranstaltungsvorbereitung laufen ebenfalls ohne API.
-
-Abhängigkeiten: Next, React, Drizzle, postgres, Google-GenAI-SDK, Anthropic SDK,
-yaml, zod. Kein
-UI-Framework, kein LangChain, kein Supabase-SDK.
-
----
-
-## Was offen ist
-
-Ehrlich, damit niemand überrascht wird:
-
-1. **Simulation und Bewertung sind nie gegen die echte API gelaufen.** In der
-   Entwicklungsumgebung gab es keinen Key. `npm run smoke` holt das nach, siehe
-   Schritt 5. Das ist das größte verbleibende Risiko.
-2. **Die AVV-Lage beim AI-Anbieter ist ungeprüft.** Gesprächsinhalte und
-   Reflexionen gehen dorthin. Vor dem Produktivbetrieb zu klären.
-3. **Supabase ist eine US-Gesellschaft.** Die Region Frankfurt löst die Frage des
-   Speicherorts, nicht die des Zugriffs. Für eine App mit Dating-Reflexionen und
-   Geschäftskontakten ist das eine bewusste Abwägung.
-4. **Der kostenlose Supabase-Tarif pausiert Projekte nach sieben Tagen ohne
-   Zugriff.** Bei täglicher Nutzung unkritisch, nach einer Urlaubswoche nicht.
-5. **Automatische Löschung nach Frist ist ein Knopf, kein Zeitplan.** Unter
-   `/daten` liegen Export, Löschung alter Gesprächsverläufe und vollständiges
-   Löschen, alles manuell ausgelöst.
-6. **Server Actions prüfen keine Eigentümerschaft an Datensätzen.** Bei einem
-   Nutzer unkritisch, vor jeder Mehrbenutzernutzung nachzuholen.
-7. **Acht von siebzehn Personas beruhen auf Annahmen** über den
-   Handwerksmarkt, nicht auf Recherche. Sie tragen `assumption: true` in
-   `knowledge/personas.yaml`.
-
----
-
-## Wo was nachzulesen ist
-
-| Datei | Inhalt |
+| Meldung | Lösung |
 |---|---|
-| `CLAUDE.md` | Kurzfassung plus die acht Regeln, die nicht verhandelbar sind |
-| `docs/01-entscheidungen.md` | 32 Entscheidungen mit Begründung und verworfenen Alternativen |
-| `docs/07-architektur.md` | Aufbau und AI-Architektur |
-| `docs/08-datenmodell.md` | Schema mit Begründung je Feld |
-| `docs/12-betrieb.md` | Betrieb, Datenschutz, Prüfliste |
+| "Noch ein Schritt" im Browser | Zugangscode fehlt: `npx wrangler secret put APP_ACCESS_CODE` |
+| "Nicht bei Cloudflare angemeldet" | `npx wrangler login` |
+| Deploy bricht ab | Grund steht in der letzten Zeile. Beheben und `npm run deploy` wiederholen, das ist gefahrlos |
+| Seite lädt nicht, Fehler 1101 oder 1102 | `npx wrangler tail` starten, Seite neu laden, die Ausgabe zeigt die Ursache |
 
-Wer etwas ändert, das gegen eine der Regeln in `CLAUDE.md` verstößt, sollte
-vorher `docs/01-entscheidungen.md` lesen. Die Regeln sind nicht Geschmackssache,
-sie stammen aus der Evidenzlage in `docs/04-evidence-map.md`.
+---
+
+## Was noch offen ist
+
+1. **Kein Lauf auf einem echten Cloudflare-Konto.** Getestet ist mit derselben
+   Laufzeit auf dem eigenen Rechner. Dort gelten aber keine Tarifgrenzen. Die
+   wichtigste ist die Rechenzeit je Aufruf. Die App ist darauf ausgelegt (E80),
+   nachgewiesen ist es erst nach dem ersten Deployment.
+2. **Echte KI ist ungetestet**, siehe `npm run smoke`.
+3. **Cloudflare und Google sind US-Unternehmen.** Die Datenbank wird mit
+   Speicherort EU angelegt. Das regelt den Speicherort, nicht den rechtlichen
+   Zugriff. Die Verträge zur Auftragsverarbeitung sind nicht geprüft.
+4. **Daten aus einer früheren Supabase-Datenbank werden nicht übernommen.**
+5. **Acht von siebzehn Figuren beruhen auf Annahmen** und warten auf deine
+   Bestätigung, siehe `MEINE-TODOS.md`.
+
+Technik und Betrieb im Detail: `docs/12-betrieb.md`. Warum so gebaut:
+`docs/01-entscheidungen.md`, E78 bis E81.

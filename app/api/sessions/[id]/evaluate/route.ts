@@ -6,14 +6,11 @@ import { ownsSession } from "@/lib/access-control";
 /**
  * Die Bewertung wird angenommen, nicht abgewartet.
  *
- * POST nimmt den Auftrag an und antwortet sofort. Die Arbeit laeuft danach in
- * `after`, also nachdem die Antwort raus ist. GET liefert den Stand.
- *
- * Damit haengt die Seite nicht mehr minutenlang, und die Funktionslaufzeit muss
- * nicht mehr auf 300 Sekunden stehen (E40).
+ * POST nimmt den Auftrag an und antwortet sofort mit dem Stand, hält die
+ * Verbindung aber offen, bis die Bewertung steht. Solange sie offen ist,
+ * arbeitet Cloudflare ohne Zeitgrenze weiter. Schließt der Nutzer die Seite,
+ * bleibt nur noch eine kurze Frist (E80). GET liefert den Stand.
  */
-export const maxDuration = 60;
-
 export async function POST(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -38,11 +35,38 @@ export async function POST(
     return Response.json({ error: started.error }, { status: started.status });
   }
 
-  if (!started.alreadyRunning) {
-    after(() => runEvaluation(sessionId, started.jobId));
-  }
+  const running = JSON.stringify({ status: "running" });
+  const headers = { "content-type": "application/json", "cache-control": "no-store" };
+  if (started.alreadyRunning) return new Response(running, { status: 202, headers });
 
-  return Response.json({ status: "running" }, { status: 202 });
+  const done = runEvaluation(sessionId, started.jobId);
+  after(done);
+
+  const encoder = new TextEncoder();
+  let puls: ReturnType<typeof setInterval>;
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(encoder.encode(running));
+      // Leerzeichen, damit unterwegs niemand die stille Verbindung schließt.
+      puls = setInterval(() => {
+        try {
+          controller.enqueue(encoder.encode(" "));
+        } catch {
+          clearInterval(puls);
+        }
+      }, 10_000);
+      void done.then(() => {
+        clearInterval(puls);
+        try {
+          controller.close();
+        } catch {
+          // Der Browser ist schon weg.
+        }
+      });
+    },
+    cancel: () => clearInterval(puls),
+  });
+  return new Response(stream, { status: 202, headers });
 }
 
 /** Stand des Auftrags. Die Seite fragt das im Sekundentakt ab. */

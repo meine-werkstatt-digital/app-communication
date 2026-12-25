@@ -5,33 +5,28 @@ gebraucht wird.
 
 ---
 
-## Heute noch, damit morgen deployt werden kann
+## Zuerst
 
-### 1. Google-Projekt und Key, 30 Minuten
+### 1. App online bringen, 3 Minuten
 
-- [ ] **Neues Projekt** in Google AI Studio anlegen. Nicht nur einen zweiten
-      Key im bestehenden Projekt: sonst teilt sich die App das Ratenlimit mit
-      deiner n8n-Automatisierung, und eine Lastspitze dort erzeugt Fehler
-      mitten im Gesprächstraining.
-- [ ] **Cloud Billing aktivieren.** Unter Settings, Plan information. Danach
-      muss dort **Paid Tier** stehen.
-- [ ] **Budget mit Benachrichtigung**, etwa 20 Euro im Monat.
-- [ ] **Key anlegen**, Name `kommunikationstraining-prod`, eingeschränkt auf
-      die Generative Language API.
-- [ ] **Zugangscode ausdenken**, mindestens 16 Zeichen.
+- [ ] Die drei Befehle aus `HANDOVER.md` ausführen. Kostet nichts.
+- [ ] Zugangscode ausdenken, mindestens 16 Zeichen.
+- [ ] Kurz durchklicken. Auf einem echten Cloudflare-Konto ist die App noch nie
+      gelaufen, das ist der erste Test.
 
-Zum Paid Tier: das ist kein Sparpunkt. Auf der kostenlosen Stufe darf Google
-eingereichte Inhalte zur Produktverbesserung verwenden, einschließlich
-menschlicher Prüfung. Die App speichert Dating-Reflexionen und
-Geschäftskontakte. Ohne Paid Tier ist sie nicht betreibbar.
+### 2. Über die KI entscheiden
 
-### 2. An den Entwickler geben
-
-- [ ] Den Key und den Zugangscode, nicht per Chat oder Mail. Falls doch,
-      danach rotieren.
-- [ ] Die Datei `HANDOVER-DEV.md`. Sie ist auf dem Stand nach allen Änderungen.
-- [ ] Den Hinweis: **erst `npm run preflight`, dann `npm run smoke`.** Der
-      zweite ist das Go/No-Go und kostet ein paar Cent.
+- [ ] **Free Tier oder Paid Tier bei Google.** Kostenlos heißt: Google darf deine
+      Texte zur Produktverbesserung verwenden, auch mit Prüfung durch Menschen.
+      Die App speichert Dating-Reflexionen und Geschäftskontakte. Zum
+      Ausprobieren mit erfundenen Inhalten reicht Free Tier, für echte Inhalte
+      empfehle ich Paid Tier.
+- [ ] **Neues Projekt** in Google AI Studio anlegen, nicht nur einen zweiten Key
+      im bestehenden. Sonst teilt sich die App das Ratenlimit mit deiner
+      n8n-Automatisierung.
+- [ ] Bei Paid Tier ein **Budget mit Benachrichtigung** einstellen.
+- [ ] Key hinterlegen und **`npm run smoke`** laufen lassen, beides steht in
+      `HANDOVER.md`. Der Test ist das Go/No-Go.
 
 ---
 
@@ -113,10 +108,9 @@ verschiedenen Lösungen.
 - [ ] **Sechs von acht Trainingswelten fehlen.** Vorhanden sind Networking
       Business und Dating Social, also genau die beiden, die du zuerst wolltest.
       Smalltalk stand bei dir an dritter Stelle.
-- [ ] **Supabase ist eine US-Gesellschaft.** Die Region Frankfurt löst die Frage
-      des Speicherorts, nicht die des Zugriffs. Der Code läuft gegen jedes
-      Standard-Postgres, ein Wechsel zu einem europäischen Anbieter ist
-      jederzeit möglich. Ob dir das wichtig ist, ist deine Entscheidung.
+- [ ] **Cloudflare ist eine US-Gesellschaft.** Der Speicherort EU löst die Frage
+      des Ortes, nicht die des Zugriffs. Ob dir das wichtig ist, ist deine
+      Entscheidung.
 - [ ] **Es gibt einen Export, aber keinen Weg zurück.** Wenn du deine Daten
       jemals umziehen willst, brauchst du das. Bei täglichem Gebrauch auf einem
       Gerät ist es vertretbar, dass es fehlt.

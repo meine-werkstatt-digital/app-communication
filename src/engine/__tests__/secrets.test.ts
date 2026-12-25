@@ -1,35 +1,11 @@
 /**
  * Tests fuer den Vergleich von Geheimnissen.
  *
- * Der Zugangscode und CRON_SECRET haengen daran. Beide sind das Einzige, was
- * zwischen den persoenlichen Daten und dem offenen Netz steht.
+ * Der Zugangscode haengt daran. Er ist das Einzige, was zwischen den
+ * persoenlichen Daten und dem offenen Netz steht.
  */
 import { describe, expect, it } from "vitest";
-import { accessToken, constantTimeEqual, matchesCode, secretsMatch } from "@/lib/access";
-
-describe("secretsMatch", () => {
-  it("erkennt zwei gleiche Geheimnisse", async () => {
-    expect(await secretsMatch("langes-geheimnis-123", "langes-geheimnis-123")).toBe(true);
-  });
-
-  it("weist ein falsches Geheimnis ab", async () => {
-    expect(await secretsMatch("falsch", "richtig")).toBe(false);
-  });
-
-  it("weist ein Geheimnis mit anderer Laenge ab, ohne das zu verraten", async () => {
-    // Beide Seiten werden gehasht, der Vergleich laeuft immer ueber 64 Zeichen.
-    // Ein frueher Ausstieg wegen Laengenunterschied gibt es damit nicht.
-    expect(await secretsMatch("kurz", "sehr viel laenger als kurz")).toBe(false);
-  });
-
-  it("unterscheidet Gross- und Kleinschreibung", async () => {
-    expect(await secretsMatch("Geheim", "geheim")).toBe(false);
-  });
-
-  it("weist ein leeres Geheimnis gegen ein echtes ab", async () => {
-    expect(await secretsMatch("", "echtes-geheimnis")).toBe(false);
-  });
-});
+import { accessToken, constantTimeEqual, matchesCode } from "@/lib/access";
 
 describe("accessToken", () => {
   it("gibt den Code nicht preis", async () => {
@@ -52,8 +28,13 @@ describe("matchesCode", () => {
     expect(await matchesCode("abc123", "abc123")).toBe(true);
   });
 
-  it("passt nicht bei falschem Code", async () => {
-    expect(await matchesCode("abc124", "abc123")).toBe(false);
+  it.each([
+    ["ein falsches Zeichen", "abc124"],
+    ["andere Länge", "abc"],
+    ["andere Schreibweise", "ABC123"],
+    ["leer", ""],
+  ])("passt nicht: %s", async (_fall, code) => {
+    expect(await matchesCode(code, "abc123")).toBe(false);
   });
 });
 

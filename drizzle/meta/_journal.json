@@ -1,54 +1,12 @@
 {
   "version": "7",
-  "dialect": "postgresql",
+  "dialect": "sqlite",
   "entries": [
     {
       "idx": 0,
-      "version": "7",
-      "when": 1788796224611,
-      "tag": "0000_worried_jazinda",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1788806984503,
-      "tag": "0001_clean_payback",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1788894960707,
-      "tag": "0002_little_human_torch",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1789503897115,
-      "tag": "0003_closed_peter_parker",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1789506385028,
-      "tag": "0004_light_boomerang",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1798051593444,
-      "tag": "0005_hesitant_ken_ellis",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1798057667528,
-      "tag": "0006_outgoing_jackpot",
+      "version": "6",
+      "when": 1798178155482,
+      "tag": "0000_anfang",
       "breakpoints": true
     }
   ]

@@ -1,3 +1,6 @@
+> **Veraltet seit 25.12.2026.** Beschreibt den Stand mit Supabase und Vercel. Beides
+> gibt es nicht mehr (E78). Gültig ist [`HANDOVER.md`](HANDOVER.md).
+
 # Deployment morgen: was du tust, was dein Entwickler tut
 
 Für dich geschrieben, nicht für den Entwickler. Sein Dokument ist

@@ -1,10 +1,9 @@
 "use server";
 
-import { and, asc, desc, eq, gte, inArray, isNull, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
-import { rebuildSkillProgress } from "./evaluation-job";
 import { daysUntil } from "./eventprep";
 import { klartext, zuLang } from "./eingabe";
 import { entryId, id } from "./id";
@@ -17,7 +16,6 @@ import {
   assertOwnSession,
   USER,
 } from "./access-control";
-import { withSessionLock } from "./session-lock";
 
 /* ------------------------------- Missionen ------------------------------- */
 
@@ -39,8 +37,9 @@ export async function createMission(formData: FormData) {
   const missionId = entryId("mis", formData);
 
   // Zusammen oder gar nicht: eine Mission ohne Vorhersage liesse sich nie auflösen.
-  await database.transaction(async (tx) => {
-    const created = await tx
+  // War der erste Versuch schon angekommen, ändert der zweite nichts.
+  await database.batch([
+    database
       .insert(schema.missions)
       .values({
         id: missionId,
@@ -51,18 +50,18 @@ export async function createMission(formData: FormData) {
         action,
         skillIds: JSON.parse((formData.get("skillIds") as string) || "[]"),
       })
-      .onConflictDoNothing()
-      .returning({ id: schema.missions.id });
-    // Schon beim ersten Versuch angekommen.
-    if (!created.length) return;
-    await tx.insert(schema.missionCalibrations).values({
-      id: id("cal"),
-      missionId,
-      predictedRejectionPct: numberOrNull(formData.get("predictedRejectionPct")),
-      predictedDiscomfort: numberOrNull(formData.get("predictedDiscomfort")),
-      predictedFear: klartext(formData.get("predictedFear")) || null,
-    });
-  });
+      .onConflictDoNothing(),
+    database
+      .insert(schema.missionCalibrations)
+      .values({
+        id: `cal_${missionId}`,
+        missionId,
+        predictedRejectionPct: numberOrNull(formData.get("predictedRejectionPct")),
+        predictedDiscomfort: numberOrNull(formData.get("predictedDiscomfort")),
+        predictedFear: klartext(formData.get("predictedFear")) || null,
+      })
+      .onConflictDoNothing(),
+  ]);
 
   revalidatePath("/missions");
   revalidatePath("/");
@@ -87,9 +86,9 @@ export async function resolveMission(formData: FormData) {
       ? null
       : answer === "ja";
 
-  await database.transaction(async (tx) => {
-    await tx.update(schema.missions).set({ status }).where(eq(schema.missions.id, missionId));
-    await tx
+  await database.batch([
+    database.update(schema.missions).set({ status }).where(eq(schema.missions.id, missionId)),
+    database
       .update(schema.missionCalibrations)
       .set({
         actualOutcome: klartext(formData.get("actualOutcome")) || null,
@@ -97,8 +96,8 @@ export async function resolveMission(formData: FormData) {
         fearMaterialized,
         resolvedAt: new Date(),
       })
-      .where(eq(schema.missionCalibrations.missionId, missionId));
-  });
+      .where(eq(schema.missionCalibrations.missionId, missionId)),
+  ]);
 
   revalidatePath("/missions");
   revalidatePath("/");
@@ -112,17 +111,19 @@ export async function resolveMission(formData: FormData) {
  */
 export async function deleteMission(formData: FormData) {
   const missionId = String(formData.get("missionId"));
-  await db().transaction(async (tx) => {
-    const own = await tx
-      .select({ id: schema.missions.id })
-      .from(schema.missions)
-      .where(and(eq(schema.missions.id, missionId), eq(schema.missions.userId, USER)));
-    if (!own.length) return;
-    await tx
+  const database = db();
+  const own = and(eq(schema.missions.id, missionId), eq(schema.missions.userId, USER));
+  await database.batch([
+    database
       .delete(schema.missionCalibrations)
-      .where(eq(schema.missionCalibrations.missionId, missionId));
-    await tx.delete(schema.missions).where(eq(schema.missions.id, missionId));
-  });
+      .where(
+        inArray(
+          schema.missionCalibrations.missionId,
+          database.select({ id: schema.missions.id }).from(schema.missions).where(own),
+        ),
+      ),
+    database.delete(schema.missions).where(own),
+  ]);
   revalidatePath("/missions");
   revalidatePath("/");
 }
@@ -262,25 +263,27 @@ export async function startReplay(formData: FormData) {
   const fromTurn = Number(formData.get("fromTurn"));
   await assertOwnSession(sessionId);
 
-  const replaced = await withSessionLock(sessionId, async (tx) => {
-    const turns = await tx.query.sessionTurns.findMany({
-      where: eq(schema.sessionTurns.sessionId, sessionId),
-    });
+  const database = db();
+  const [old] = await database
+    .select({ id: schema.sessionTurns.id, content: schema.sessionTurns.content })
+    .from(schema.sessionTurns)
+    .where(
+      and(
+        eq(schema.sessionTurns.sessionId, sessionId),
+        eq(schema.sessionTurns.turnIndex, fromTurn),
+        eq(schema.sessionTurns.speaker, "user"),
+      ),
+    );
+  // Fehlt die Stelle, ist der Wortlaut nach der Frist gelöscht oder der Knopf
+  // zweimal getroffen. Dann nichts verwerfen, sonst wäre die Bewertung weg.
+  if (!old) redirect(`/train/${sessionId}`);
 
-    // Fehlt die Stelle, ist der Wortlaut nach der Frist gelöscht oder der Knopf
-    // zweimal getroffen. Dann nichts verwerfen, sonst wäre die Bewertung weg.
-    const old = turns.find((t) => t.turnIndex === fromTurn && t.speaker === "user");
-    if (!old) return false;
-
-    await tx
-      .delete(schema.sessionTurns)
-      .where(
-        and(
-          eq(schema.sessionTurns.sessionId, sessionId),
-          gte(schema.sessionTurns.turnIndex, fromTurn),
-        ),
-      );
-    await tx
+  // Jeder Schritt gilt nur, solange genau dieser Beitrag noch dasteht. Er geht
+  // als Letztes, deshalb verwirft ein zweites Gerät danach nichts Neues (E79).
+  const stelleSteht = sql`(select count(*) from ${schema.sessionTurns}
+    where ${schema.sessionTurns.id} = ${old.id}) = 1`;
+  await database.batch([
+    database
       .update(schema.userSessions)
       .set({
         endedAt: null,
@@ -288,17 +291,25 @@ export async function startReplay(formData: FormData) {
         replayFromTurn: fromTurn,
         replayOldText: old.content,
       })
-      .where(eq(schema.userSessions.id, sessionId));
-
-    await tx.delete(schema.evaluations).where(eq(schema.evaluations.sessionId, sessionId));
+      .where(and(eq(schema.userSessions.id, sessionId), stelleSteht)),
+    database
+      .delete(schema.evaluations)
+      .where(and(eq(schema.evaluations.sessionId, sessionId), stelleSteht)),
     // Auch den Auftragsstand wegraeumen, sonst meldet die Feedbackseite nach dem
     // Replay "schon bewertet", obwohl die Befunde gerade geloescht wurden.
-    await tx.delete(schema.evaluationJobs).where(eq(schema.evaluationJobs.sessionId, sessionId));
-    // Die verworfene Bewertung darf im Fortschritt nicht weiterzaehlen.
-    await rebuildSkillProgress(tx);
-    return true;
-  });
-  if (!replaced) redirect(`/train/${sessionId}`);
+    database
+      .delete(schema.evaluationJobs)
+      .where(and(eq(schema.evaluationJobs.sessionId, sessionId), stelleSteht)),
+    database
+      .delete(schema.sessionTurns)
+      .where(
+        and(
+          eq(schema.sessionTurns.sessionId, sessionId),
+          gte(schema.sessionTurns.turnIndex, fromTurn),
+          stelleSteht,
+        ),
+      ),
+  ]);
 
   redirect(`/train/${sessionId}?replayFrom=${fromTurn}`);
 }
@@ -317,50 +328,31 @@ export async function deleteAllUserData(formData: FormData) {
   if (word !== "LOESCHEN") {
     throw new Error('Zum Löschen bitte LOESCHEN eintippen.');
   }
-  await db().transaction(async (tx) => {
-    // Reihenfolge zaehlt: abhaengige Zeilen zuerst, sonst bleiben Waisen stehen.
-    // Tabellen mit userId werden auf den Nutzer eingeschraenkt, die uebrigen
-    // haengen ueber ihre Session oder Mission an ihm.
-    const sessions = await tx
-      .select({ id: schema.userSessions.id })
-      .from(schema.userSessions)
-      .where(eq(schema.userSessions.userId, USER))
-      // Eine laufende Antwort oder Auswertung wartet und findet dann nichts mehr
-      // vor. Sonst stünde ihr Text nach dem Löschen wieder da (E59).
-      .for("update");
-    const missions = await tx
-      .select({ id: schema.missions.id })
-      .from(schema.missions)
-      .where(eq(schema.missions.userId, USER));
+  const database = db();
+  const sessions = database
+    .select({ id: schema.userSessions.id })
+    .from(schema.userSessions)
+    .where(eq(schema.userSessions.userId, USER));
+  const missions = database
+    .select({ id: schema.missions.id })
+    .from(schema.missions)
+    .where(eq(schema.missions.userId, USER));
 
-    const sessionIds = sessions.map((s) => s.id);
-    const missionIds = missions.map((m) => m.id);
-
-    if (missionIds.length) {
-      await tx
-        .delete(schema.missionCalibrations)
-        .where(inArray(schema.missionCalibrations.missionId, missionIds));
-    }
-    if (sessionIds.length) {
-      await tx
-        .delete(schema.evaluations)
-        .where(inArray(schema.evaluations.sessionId, sessionIds));
-      await tx
-        .delete(schema.evaluationJobs)
-        .where(inArray(schema.evaluationJobs.sessionId, sessionIds));
-      await tx
-        .delete(schema.sessionTurns)
-        .where(inArray(schema.sessionTurns.sessionId, sessionIds));
-    }
-
-    await tx.delete(schema.missions).where(eq(schema.missions.userId, USER));
-    await tx.delete(schema.userSessions).where(eq(schema.userSessions.userId, USER));
-    await tx.delete(schema.reflections).where(eq(schema.reflections.userId, USER));
-    await tx.delete(schema.events).where(eq(schema.events.userId, USER));
-    // Der Fortschritt haengt an der Faehigkeit, nicht am Nutzer. Bei einem Nutzer
-    // ist er vollstaendig seiner.
-    await tx.delete(schema.skillProgress);
-  });
+  // Alles oder nichts. Reihenfolge zaehlt: abhaengige Zeilen zuerst, sonst
+  // bleiben Waisen stehen. Eine laufende Antwort oder Auswertung findet danach
+  // ihren Beitrag oder Auftrag nicht mehr und schreibt nichts zurück (E59).
+  await database.batch([
+    database
+      .delete(schema.missionCalibrations)
+      .where(inArray(schema.missionCalibrations.missionId, missions)),
+    database.delete(schema.evaluations).where(inArray(schema.evaluations.sessionId, sessions)),
+    database.delete(schema.evaluationJobs).where(inArray(schema.evaluationJobs.sessionId, sessions)),
+    database.delete(schema.sessionTurns).where(inArray(schema.sessionTurns.sessionId, sessions)),
+    database.delete(schema.missions).where(eq(schema.missions.userId, USER)),
+    database.delete(schema.userSessions).where(eq(schema.userSessions.userId, USER)),
+    database.delete(schema.reflections).where(eq(schema.reflections.userId, USER)),
+    database.delete(schema.events).where(eq(schema.events.userId, USER)),
+  ]);
 
   revalidatePath("/");
   revalidatePath("/daten");

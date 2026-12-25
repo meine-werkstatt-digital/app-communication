@@ -5,7 +5,7 @@ import { describe, describeRejection, isApproach, summarise } from "@/lib/calibr
 import { upcomingEvents } from "@/lib/actions";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
 import { endedByLabel, minutesLabel } from "@/lib/labels";
-import { describeBasis, describeProgress, type Confidence } from "@/lib/progress";
+import { describeBasis, describeProgress, progressFromEvaluations } from "@/lib/progress";
 import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
 import { practised, strongestGrowth, todaysLever } from "@/lib/radar";
 import { datum, datumUhrzeit } from "@/lib/zeit";
@@ -23,7 +23,6 @@ export default async function Today() {
     allMissions,
     calibrations,
     sessions,
-    progress,
     skills,
     evaluations,
     warmups,
@@ -37,7 +36,6 @@ export default async function Today() {
       .select()
       .from(schema.userSessions)
       .orderBy(desc(schema.userSessions.startedAt)),
-    database.select().from(schema.skillProgress),
     database.select().from(schema.skills),
     database.select().from(schema.evaluations),
     database.select().from(schema.warmups).orderBy(asc(schema.warmups.id)),
@@ -61,6 +59,7 @@ export default async function Today() {
 
   const missions = allMissions.filter((m) => m.status === "open");
   const [event] = await upcomingEvents();
+  const progress = progressFromEvaluations(evaluations);
   const spoken = new Set(turns.map((t) => t.sessionId));
   // Nur geöffnet ist nicht geübt: ohne eigenen Beitrag zählt ein Gespräch nirgends.
   const talks = practised(sessions, spoken);
@@ -130,11 +129,11 @@ export default async function Today() {
       const stand = {
         dataPoints: p.dataPoints,
         estimate: p.estimate,
-        confidence: p.confidence as Confidence,
+        confidence: p.confidence,
       };
       const shown = p.confidence !== "insufficient" && p.estimate !== null;
       return {
-        id: p.id,
+        id: p.skillId,
         basis: describeBasis(name, stand),
         value: shown ? describeProgress(name, stand) : null,
       };
@@ -152,8 +151,14 @@ export default async function Today() {
 
       {!isFake() && !hasApiKey() && (
         <div className="notice">
-          Kein <code>{keyName()}</code> gesetzt. Missionen, Kalibrierung und Reflexion
-          funktionieren. Simulation und Feedback nicht.
+          <p>
+            Kein <code>{keyName()}</code> gesetzt. Missionen, Kalibrierung und Reflexion
+            funktionieren. Simulation und Feedback nicht.
+          </p>
+          <p style={{ margin: 0 }}>
+            Im Projektordner nachholen: <code>npx wrangler secret put {keyName()}</code>. Auf dem
+            eigenen Rechner steht der Key in <code>.dev.vars</code>.
+          </p>
         </div>
       )}
 
