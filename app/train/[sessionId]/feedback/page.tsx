@@ -56,6 +56,14 @@ export default async function FeedbackPage({
   const skillName = (id: string) => skills.find((s) => s.id === id)?.name ?? id;
   const userTurns = metrics.userTurnCount;
 
+  // Oben beim Start stehen alle Fähigkeiten. Wozu hier nichts steht, muss
+  // dastehen, sonst sieht Schweigen wie "alles gut" aus (Regel 3).
+  const names = (list: typeof skills) => list.map((s) => s.name).join(", ");
+  const notScored = skills.filter((s) => !s.mvpScored && !findings.some((f) => f.skillId === s.id));
+  const withoutFinding = skills.filter(
+    (s) => s.mvpScored && !findings.some((f) => f.skillId === s.id),
+  );
+
   // Gesprochene Beiträge liefern zusätzlich Tempo und Füllwörter. Bei getippten
   // Beiträgen wäre beides bedeutungslos.
   const spokenTurns = turns.filter((t) => t.speaker === "user" && t.modality === "voice");
@@ -180,6 +188,17 @@ export default async function FeedbackPage({
             </details>
           </div>
         ))
+      )}
+
+      {findings.length > 0 && withoutFinding.length > 0 && (
+        <p className="muted">
+          Ohne belegten Befund: {names(withoutFinding)}. Das ist weder Lob noch Kritik.
+        </p>
+      )}
+      {evaluation.status === "done" && notScored.length > 0 && (
+        <p className="muted">
+          Geübt, aber nicht bewertet: {names(notScored)}. Dafür gibt es noch kein Kriterium.
+        </p>
       )}
 
       {turns.length > 0 && <details className="card measured">

@@ -13,7 +13,7 @@
 import { DrizzleQueryError, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { ZodError } from "zod";
 import { db, schema } from "@/db";
-import { evaluateSession } from "@/engine/evaluation";
+import { evaluateSession, evaluationContext } from "@/engine/evaluation";
 import { replyPending } from "@/lib/conversation-limits";
 import { id as newId } from "@/lib/id";
 import { progressFromEvaluations } from "@/lib/progress";
@@ -165,8 +165,9 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
     });
     if (!session) throw new Error("Session unbekannt.");
 
-    const [scenario, turns, targetSkills, criteria] = await Promise.all([
+    const [scenario, persona, turns, targetSkills, criteria] = await Promise.all([
       database.query.scenarios.findFirst({ where: eq(schema.scenarios.id, session.scenarioId) }),
+      database.query.personas.findFirst({ where: eq(schema.personas.id, session.personaId) }),
       database.query.sessionTurns.findMany({
         where: eq(schema.sessionTurns.sessionId, sessionId),
         orderBy: asc(schema.sessionTurns.turnIndex),
@@ -179,29 +180,13 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
     if (!scenario) throw new Error("Szenario fehlt.");
 
     const { findings, usage, calls } = await evaluateSession(
-      {
-        scenarioGoal: scenario.goal,
-        scenarioSituation: scenario.situation,
-        scenarioNote: scenario.trainingNote,
-        isWinnable: scenario.isWinnable,
-        world: scenario.world,
-        targetSkills: targetSkills.map((s) => ({
-          id: s.id,
-          name: s.name,
-          description: s.description,
-          commonMistakes: s.commonMistakes ?? [],
-          principleIds: s.principleIds ?? [],
-        })),
-        criteria: criteria.map((c) => ({
-          skillId: c.skillId,
-          principleId: c.principleId,
-          question: c.question,
-          positiveExample: c.positiveExample,
-          negativeExample: c.negativeExample,
-          note: c.note,
-        })),
-        personaEnded: session.endedBy === "persona_exit",
-      },
+      evaluationContext(
+        scenario,
+        persona?.trainingNote ?? null,
+        targetSkills,
+        criteria,
+        session.endedBy === "persona_exit",
+      ),
       turns.map((t) => ({ speaker: t.speaker as "user" | "persona", content: t.content })),
     );
 

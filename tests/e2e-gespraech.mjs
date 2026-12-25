@@ -670,6 +670,29 @@ await step("Zurück und Vor zeigen den heutigen Stand, nicht den gemerkten", asy
   }
 });
 
+await step("Was nicht bewertet wird, steht im Feedback und bekommt keinen Befund", async () => {
+  const p = await browser.newPage();
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.locator('form:has(input[value="sc_gruppe_dazustossen"]) button').first().click();
+    await p.waitForURL("**/train/ses_*");
+    const url = p.url();
+    const api = `${BASE}/api/sessions/${url.split("/train/")[1]}`;
+    for (const message of ["Guten Abend, darf ich kurz zuhören?", "Wie sind Sie darauf gekommen?"]) {
+      await (await fetch(`${api}/turn`, { method: "POST", body: JSON.stringify({ message }) })).text();
+    }
+    await p.goto(`${url}/feedback`, { waitUntil: "networkidle" });
+    await p.getByRole("button", { name: "Gespräch auswerten" }).click();
+    await p.locator(".quote").first().waitFor();
+    const befunde = await p.locator(".card:has(.quote) h3").allTextContents();
+    if (befunde.join() !== "Einstieg") throw new Error(`Befunde zu: ${befunde.join(", ")}`);
+    const text = await p.getByText("Geübt, aber nicht bewertet").innerText();
+    if (!/Ambiguitätstoleranz/.test(text) || !/Rahmen lesen/.test(text)) throw new Error(text);
+  } finally {
+    await p.close();
+  }
+});
+
 await step("Mehrere Auswertungen gleichzeitig: jedes Gespräch zählt genau einmal", async () => {
   const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
   try {

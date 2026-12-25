@@ -95,6 +95,20 @@
   positive_example: "Ganz schön voll hier. Waren Sie letztes Jahr auch da?"
   negative_example: "Darf ich Sie mal kurz stören?"
 
+- id: ec_question_depth
+  skill_id: M3
+  principle_id: P3
+  measurable: model
+  question: >
+    Haben die Fragen zum Erzählen eingeladen und sind sie im Lauf des Gesprächs
+    persönlicher geworden, oder blieb es bei Faktenfragen und mehreren Fragen
+    in einem Beitrag?
+  positive_example: "Was hat Sie damals gereizt, den Betrieb zu übernehmen?"
+  negative_example: "Seit wann gibt es den Betrieb? Und wie viele Leute sind Sie?"
+  note: >
+    Belegt ist nur, dass tiefere Gespräche besser laufen als erwartet. Ab wann
+    eine persönliche Frage zu früh kommt, ist nicht belegt.
+
 - id: ec_business_transition
   skill_id: B1
   principle_id: P11

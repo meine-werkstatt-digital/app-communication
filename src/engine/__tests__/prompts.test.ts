@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { evaluationContext } from "../evaluation";
 import { evaluationSystem, simulationSystem } from "../prompts";
 import { loadKnowledge } from "../../knowledge/load";
 import type { PersonaState } from "../../db/schema";
 
-const { scenarios, personas } = loadKnowledge();
+const { scenarios, personas, skills, criteria } = loadKnowledge();
 const scenario = (id: string) => scenarios.find((s) => s.id === id)!;
 
 function figur(id: string): string {
@@ -31,6 +32,7 @@ function bewertung(id: string): string {
     scenarioGoal: s.goal,
     scenarioSituation: s.situation,
     scenarioNote: s.training_note ?? null,
+    personaNote: null,
     isWinnable: s.is_winnable,
     world: s.world,
     targetSkills: [],
@@ -72,6 +74,68 @@ describe("Prompt der Bewertung", () => {
     for (const s of scenarios) {
       const erwartet = expect(bewertung(s.id).includes("keine Leistung und kein Fehler"), s.id);
       erwartet.toBe(s.world === "dating_social");
+    }
+  });
+});
+
+/** Wie im Auftrag: Zielskills des Szenarios, Kriterien aus der Wissensbasis. */
+function auftrag(id: string, personaId?: string) {
+  const s = scenario(id);
+  return evaluationContext(
+    {
+      goal: s.goal,
+      situation: s.situation,
+      trainingNote: s.training_note ?? null,
+      isWinnable: s.is_winnable,
+      world: s.world,
+    },
+    personas.find((p) => p.id === personaId)?.training_note ?? null,
+    skills
+      .filter((k) => s.target_skills.includes(k.id))
+      .map((k) => ({
+        id: k.id,
+        name: k.name,
+        description: k.description ?? null,
+        commonMistakes: k.common_mistakes ?? [],
+        principleIds: k.principle_ids ?? [],
+        mvpScored: k.mvp_scored ?? false,
+      })),
+    criteria.map((c) => ({
+      skillId: c.skill_id,
+      principleId: c.principle_id,
+      question: c.question,
+      positiveExample: c.positive_example ?? null,
+      negativeExample: c.negative_example ?? null,
+      note: c.note ?? null,
+    })),
+    false,
+  );
+}
+
+describe("Auftrag an die Bewertung (E73)", () => {
+  it("lässt Fähigkeiten weg, die nicht bewertet werden", () => {
+    const ctx = auftrag("sc_gruppe_dazustossen");
+    expect(ctx.targetSkills.map((s) => s.id)).toEqual(["M1"]);
+    const text = evaluationSystem({ ...ctx, machineFindings: [] });
+    expect(text).not.toContain("Ambiguitätstoleranz");
+    expect(text).not.toContain("Rahmen lesen");
+  });
+
+  // In der Kaffeeschlange kann eine Figur stehen, die nicht zu gewinnen ist.
+  it("kennt den Hinweis der Figur, die gerade gespielt wurde", () => {
+    const text = (persona: string) =>
+      evaluationSystem({ ...auftrag("sc_kaffeeschlange", persona), machineFindings: [] });
+    expect(text("per_hoeflich_desinteressiert")).toContain("Zur Figur, die der Nutzer nicht kennt: Nicht gewinnbar.");
+    expect(text("per_tischler_skeptisch")).not.toContain("Zur Figur");
+  });
+
+  it("hat in jedem Szenario für jede bewertete Fähigkeit ein Kriterium", () => {
+    for (const s of scenarios) {
+      const ctx = auftrag(s.id);
+      expect(ctx.targetSkills.length, s.id).toBeGreaterThan(0);
+      for (const k of ctx.targetSkills) {
+        expect(ctx.criteria.some((c) => c.skillId === k.id), `${s.id} ${k.id}`).toBe(true);
+      }
     }
   });
 });

@@ -35,6 +35,7 @@ const ctx = {
   scenarioGoal: "z",
   scenarioSituation: "s",
   scenarioNote: null,
+  personaNote: null,
   isWinnable: true,
   world: "networking_business",
   targetSkills: ["M1", "M2"].map((id) => ({

@@ -93,6 +93,8 @@ type EvaluationInput = {
   scenarioSituation: string;
   /** Worauf es in diesem Szenario ankommt, aus der Wissensbasis. */
   scenarioNote: string | null;
+  /** Woran sich eine gute Leistung bei dieser Figur zeigt, aus der Wissensbasis. */
+  personaNote: string | null;
   isWinnable: boolean;
   world: string;
   targetSkills: Array<{
@@ -131,6 +133,8 @@ ${input.scenarioSituation.trim()}
 # Ziel dieser Übung
 ${input.scenarioGoal.trim()}
 ${input.scenarioNote ? `\nHinweis: ${input.scenarioNote.trim()}\n` : ""}${
+    input.personaNote ? `\nZur Figur, die der Nutzer nicht kennt: ${input.personaNote.trim()}\n` : ""
+  }${
     input.isWinnable
       ? ""
       : "\nDieses Gespräch ist nicht zu gewinnen. Die richtige Leistung ist, das früh zu erkennen und freundlich zu beenden. Dass die Figur knapp bleibt, ist kein Fehler des Nutzers. Rate nie dazu, das Gespräch zu retten.\n"

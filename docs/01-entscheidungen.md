@@ -1158,6 +1158,27 @@ zwei Tagen nichts mehr sagt.
 
 ---
 
+### E73: Bewertet wird nur, wofür es ein Kriterium gibt. **entschieden**
+Das Kompetenzmodell legt mit `mvp_scored` fest, welche Fähigkeiten bewertet
+werden. Ausgewertet wurde dieses Feld nirgends. In neun Szenarien sollte das
+Modell deshalb Ambiguitätstoleranz, Rahmen lesen oder Statusgefälle bewerten,
+ohne Kriterium, und der geratene Wert ging in den Fortschritt ein. Jetzt bleiben
+diese Fähigkeiten draußen. Geübt werden sie weiter.
+
+Umgekehrt sollte "Fragen kalibrieren" bewertet werden und hatte kein Kriterium.
+Es hat jetzt eines, belegt mit P3. `validate.py` prüft beides.
+
+**Feedback.** Zu Fähigkeiten ohne Befund steht jetzt da, ob nichts Belegbares
+gefunden wurde oder ob sie gar nicht bewertet werden. Vorher fehlten sie einfach,
+und das ließ sich als Lob lesen.
+
+**Hinweis der Figur.** In "Kaffeeschlange", "Raucherecke" und "Bar" kann eine
+Figur kommen, die nicht zu gewinnen ist. Der Hinweis dazu stand in der
+Wissensbasis und erreichte die Bewertung nicht, die Knappheit der Figur wäre dem
+Nutzer angelastet worden. Er geht jetzt mit, wie der Hinweis des Szenarios (E71).
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

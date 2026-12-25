@@ -30,6 +30,7 @@ export type EvaluationContext = {
   scenarioGoal: string;
   scenarioSituation: string;
   scenarioNote: string | null;
+  personaNote: string | null;
   isWinnable: boolean;
   world: string;
   targetSkills: Array<{
@@ -49,6 +50,60 @@ export type EvaluationContext = {
   }>;
   personaEnded: boolean;
 };
+
+/**
+ * Stellt zusammen, was die Bewertung braucht. Fähigkeiten ohne `mvpScored`
+ * bleiben draußen: für sie gibt es kein Kriterium, das Modell würde raten (E73).
+ */
+export function evaluationContext(
+  scenario: {
+    goal: string;
+    situation: string;
+    trainingNote: string | null;
+    isWinnable: boolean;
+    world: string;
+  },
+  personaNote: string | null,
+  skills: Array<{
+    id: string;
+    name: string;
+    description: string | null;
+    commonMistakes: string[] | null;
+    principleIds: string[] | null;
+    mvpScored: boolean;
+  }>,
+  criteria: EvaluationContext["criteria"],
+  personaEnded: boolean,
+): EvaluationContext {
+  const scored = skills.filter((s) => s.mvpScored);
+  const ids = new Set(scored.map((s) => s.id));
+  return {
+    scenarioGoal: scenario.goal,
+    scenarioSituation: scenario.situation,
+    scenarioNote: scenario.trainingNote,
+    personaNote,
+    isWinnable: scenario.isWinnable,
+    world: scenario.world,
+    targetSkills: scored.map((s) => ({
+      id: s.id,
+      name: s.name,
+      description: s.description,
+      commonMistakes: s.commonMistakes ?? [],
+      principleIds: s.principleIds ?? [],
+    })),
+    criteria: criteria
+      .filter((c) => ids.has(c.skillId))
+      .map(({ skillId, principleId, question, positiveExample, negativeExample, note }) => ({
+        skillId,
+        principleId,
+        question,
+        positiveExample,
+        negativeExample,
+        note,
+      })),
+    personaEnded,
+  };
+}
 
 /**
  * Übersetzt die maschinellen Metriken in Sätze, die dem Modell als
