@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { accessToken, matchesCode } from "@/lib/access";
+import { accessToken, matchesCode, returnPath } from "@/lib/access";
 
 const YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
@@ -17,9 +17,12 @@ export async function POST(request: Request) {
   // Handytastaturen hängen beim Vervollständigen gern ein Leerzeichen an.
   const code = String(form.get("code") ?? "").trim();
   const expected = process.env.APP_ACCESS_CODE;
+  const back = returnPath(form.get("weiter"));
+  const again = (fehler: string) =>
+    goTo(`/login?${new URLSearchParams({ fehler, ...(back === "/" ? {} : { weiter: back }) })}`);
 
   if (!expected || !(await matchesCode(code, expected.trim()))) {
-    return goTo("/login?fehler=1");
+    return again("1");
   }
 
   // Ohne https verwirft der Browser das Cookie, und die Anmeldeseite käme
@@ -28,10 +31,10 @@ export async function POST(request: Request) {
   const secure = process.env.NODE_ENV === "production";
   const origin = request.headers.get("origin") ?? "";
   if (secure && /^http:\/\/(?!(?:localhost|127\.0\.0\.1|\[::1\])(?::|$))/.test(origin)) {
-    return goTo("/login?fehler=https");
+    return again("https");
   }
 
-  const response = goTo("/");
+  const response = goTo(back);
   // Im Cookie steht der Hash, nicht der Code selbst.
   response.cookies.set("access", await accessToken(expected), {
     httpOnly: true,

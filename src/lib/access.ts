@@ -47,3 +47,18 @@ export function constantTimeEqual(a: string, b: string): boolean {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
+
+/**
+ * Wohin nach der Anmeldung: zurück auf die Seite, die gerade offen war (E77).
+ *
+ * Der Wert steht in der Adresse und kann von jedem stammen. Deshalb nur Seiten
+ * dieser App, sonst führte ein präparierter Link nach der Anmeldung woandershin.
+ */
+export function returnPath(raw: unknown): string {
+  if (typeof raw !== "string" || !raw.startsWith("/")) return "/";
+  const base = "http://app.invalid";
+  const url = URL.canParse(raw, base) ? new URL(raw, base) : null;
+  if (url?.origin !== base || /^\/(?:\/|login|api\/)/.test(url.pathname)) return "/";
+  url.searchParams.delete("_rsc");
+  return url.pathname + url.search;
+}

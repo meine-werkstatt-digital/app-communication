@@ -33,6 +33,9 @@ export function RunEvaluation({
     const res = await fetch(`/api/sessions/${sessionId}/evaluate`, { cache: "no-store" }).catch(
       () => null,
     );
+    // Anmeldung abgelaufen oder Gespräch gelöscht: Nachfragen hilft nicht mehr,
+    // der Zähler liefe endlos. Neu laden zeigt, was los ist (E77).
+    if (res?.status === 401 || res?.status === 404) window.location.reload();
     if (!res?.ok) return;
     const data = (await res.json()) as { status: State; error: string | null; count: number | null };
 

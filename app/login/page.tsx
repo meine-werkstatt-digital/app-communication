@@ -1,9 +1,11 @@
+import { returnPath } from "@/lib/access";
+
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ fehler?: string }>;
+  searchParams: Promise<{ fehler?: string; weiter?: string }>;
 }) {
-  const { fehler } = await searchParams;
+  const { fehler, weiter } = await searchParams;
   return (
     <main>
       <h2>Zugang</h2>
@@ -16,6 +18,7 @@ export default async function LoginPage({
       )}
       <div className="card">
         <form method="post" action="/api/login">
+          <input type="hidden" name="weiter" value={returnPath(weiter)} />
           <label htmlFor="code">Zugangscode</label>
           <input id="code" name="code" type="password" autoComplete="current-password" autoFocus required />
           <p style={{ marginTop: 16 }}>

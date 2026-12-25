@@ -173,7 +173,8 @@ export function Chat({
     // An den Anfang des letzten Beitrags, nicht ans Ende des Verlaufs. Sonst
     // liegt die Antwort auf einem quer gehaltenen Handy oder über einer offenen
     // Tastatur schon außerhalb des Bildes (E74).
-    log.current?.lastElementChild?.scrollIntoView({ behavior: "smooth" });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    log.current?.lastElementChild?.scrollIntoView({ behavior: still ? "auto" : "smooth" });
   }, [turns.length, streaming]);
 
   const send = useCallback(async () => {

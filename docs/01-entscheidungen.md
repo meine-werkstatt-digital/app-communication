@@ -1236,6 +1236,21 @@ Vorher stand dort nichts.
 
 ---
 
+### E77: Nach der Anmeldung zurück an dieselbe Stelle. **entschieden**
+Läuft der Zugang mitten im Gespräch ab, fordert die App zum Neuladen auf. Danach
+landete man auf der Startseite und musste das Gespräch suchen. Jetzt führt die
+Anmeldung zurück auf die Seite, die offen war, angefangener Text steht wieder im
+Feld. Erlaubt sind nur Seiten dieser App (`returnPath` in `src/lib/access.ts`),
+sonst ließe sich der Link für fremde Ziele missbrauchen.
+
+**Auswertung.** Lief der Zugang während der Auswertung ab, zählte "Wird ausgewertet"
+endlos weiter. Jetzt lädt die Seite neu.
+
+**Bewegung.** Wer im Gerät weniger Bewegung einstellt, bekommt im Gespräch kein weiches
+Rollen mehr.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

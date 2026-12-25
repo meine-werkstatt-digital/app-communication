@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { accessToken, constantTimeEqual, secretsMatch } from "@/lib/access";
+import { accessToken, constantTimeEqual, returnPath, secretsMatch } from "@/lib/access";
 
 /**
  * Einfacher Zugangsschutz für eine Einzelnutzer-App.
@@ -62,7 +62,8 @@ export async function proxy(request: NextRequest) {
 
   const url = request.nextUrl.clone();
   url.pathname = "/login";
-  url.search = "";
+  const back = request.method === "GET" ? returnPath(pathname + request.nextUrl.search) : "/";
+  url.search = back === "/" ? "" : new URLSearchParams({ weiter: back }).toString();
   return NextResponse.redirect(url);
 }
 

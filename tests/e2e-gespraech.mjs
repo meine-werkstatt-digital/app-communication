@@ -796,6 +796,45 @@ await step("Vorlesen: Zuhören zählt nicht als Antwortzeit, das Mikrofon hört 
   }
 });
 
+await step("Anmeldung läuft während der Auswertung ab: neu laden statt endlos zählen", async () => {
+  const kontext = await browser.newContext({ reducedMotion: "reduce" });
+  await kontext.addInitScript(() => {
+    window.gerollt = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (optionen) {
+      window.gerollt.push(optionen?.behavior);
+      return original.call(this, optionen);
+    };
+  });
+  const p = await kontext.newPage();
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+    await p.waitForURL("**/train/ses_*");
+    for (const text of ["Voll hier heute.", "Was machen Sie beruflich?"]) {
+      await p.fill("#beitrag", text);
+      await p.getByRole("button", { name: "Senden" }).click();
+      await p.locator("#beitrag:enabled").waitFor();
+    }
+    if (await p.evaluate(() => window.gerollt.includes("smooth"))) {
+      throw new Error("Weiches Rollen trotz reduzierter Bewegung");
+    }
+
+    await p.route("**/evaluate", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 202, json: { status: "running" } })
+        : route.fulfill({ status: 401, body: "Der Zugang ist abgelaufen." }),
+    );
+    await p.goto(`${p.url()}/feedback`, { waitUntil: "networkidle" });
+    const geladen = p.waitForEvent("load", { timeout: 8000 });
+    await p.getByRole("button", { name: "Gespräch auswerten" }).click();
+    await p.getByText("Wird ausgewertet").waitFor();
+    await geladen;
+  } finally {
+    await kontext.close();
+  }
+});
+
 await step("Mehrere Auswertungen gleichzeitig: jedes Gespräch zählt genau einmal", async () => {
   const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
   try {

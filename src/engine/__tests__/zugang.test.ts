@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import { existsSync } from "node:fs";
 import { POST as login } from "../../../app/api/login/route";
 import manifest from "../../../app/manifest";
+import { returnPath } from "../../lib/access";
 import { proxy } from "../../../proxy";
 
 const CODE = "nur-ein-testcode";
@@ -32,17 +33,28 @@ describe("Middleware mit Zugangscode", () => {
     }
   });
 
+  it("merkt sich die Seite für die Zeit nach der Anmeldung", async () => {
+    const ziel = async (path: string) => {
+      const res = await get(path);
+      return new URL(res.headers.get("location") ?? "").searchParams.get("weiter");
+    };
+    expect(await ziel("/train/ses_x/feedback")).toBe("/train/ses_x/feedback");
+    expect(await ziel("/missions?vorlage=mi_1&ort=Halle%202")).toBe("/missions?vorlage=mi_1&ort=Halle+2");
+    expect(await ziel("/")).toBeNull();
+    expect(await ziel("/api/export")).toBeNull();
+  });
+
   it("antwortet dem Chat mit einem Status statt mit der Anmeldeseite", async () => {
     expect((await get("/api/sessions/ses_x/turn")).status).toBe(401);
   });
 });
 
 describe("Anmeldung", () => {
-  const send = (code: string) =>
+  const send = (code: string, weiter?: string) =>
     login(
       new Request("http://localhost:3000/api/login", {
         method: "POST",
-        body: new URLSearchParams({ code }),
+        body: new URLSearchParams({ code, ...(weiter ? { weiter } : {}) }),
       }),
     );
 
@@ -59,5 +71,21 @@ describe("Anmeldung", () => {
     const no = await send("falsch");
     expect(no.headers.get("location")).toBe("/login?fehler=1");
     expect(no.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("führt zurück auf die offene Seite, auch nach einem Fehlversuch", async () => {
+    expect((await send(CODE, "/train/ses_x")).headers.get("location")).toBe("/train/ses_x");
+    expect((await send("falsch", "/train/ses_x")).headers.get("location")).toBe(
+      "/login?fehler=1&weiter=%2Ftrain%2Fses_x",
+    );
+  });
+
+  it("führt nie auf eine fremde Adresse", () => {
+    for (const raw of [
+      "https://boese.example", "//boese.example", "/\\boese.example", "/\t/boese.example",
+      "/.//boese.example", "/x/..//boese.example", "javascript:alert(1)", "/login", "/api/export", "", null,
+    ]) {
+      expect(returnPath(raw), String(raw)).toBe("/");
+    }
   });
 });
