@@ -1160,7 +1160,7 @@ zwei Tagen nichts mehr sagt.
 
 ### E73: Bewertet wird nur, wofür es ein Kriterium gibt. **entschieden**
 Das Kompetenzmodell legt mit `mvp_scored` fest, welche Fähigkeiten bewertet
-werden. Ausgewertet wurde dieses Feld nirgends. In neun Szenarien sollte das
+werden. Ausgewertet wurde dieses Feld nirgends. In acht Szenarien sollte das
 Modell deshalb Ambiguitätstoleranz, Rahmen lesen oder Statusgefälle bewerten,
 ohne Kriterium, und der geratene Wert ging in den Fortschritt ein. Jetzt bleiben
 diese Fähigkeiten draußen. Geübt werden sie weiter.
