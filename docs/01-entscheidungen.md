@@ -1121,6 +1121,24 @@ längsten zurückliegt, noch nie gespielte zuerst, bei Gleichstand das leichtest
 
 ---
 
+### E71: Figur und Bewertung wissen, was im Szenario gemeint ist. **entschieden**
+**Figur.** Die Situationen sprechen den Nutzer an: "Du hast einen konkreten
+Vorschlag gemacht." Genau so ging der Text an die Figur, die sich damit selbst
+gemeint fühlen musste. Jetzt steht davor, dass "du" dort der Nutzer ist. Kommt in
+der Situation etwas von der Figur vor, etwa "Schicken Sie mir mal was", bringt sie
+es selbst ins Gespräch. Den Titel bekommt sie mit, weil der Satz oft nur dort steht.
+
+**Bewertung.** Der Hinweis des Szenarios ("ein zweiter Versuch zählt als Fehler")
+stand in der Wissensbasis und kam nie bei der Bewertung an, ebenso wenig, dass
+ein Gespräch nicht zu gewinnen ist. Beides geht jetzt mit. In der Welt
+dating_social steht ausdrücklich dabei, dass Interesse oder Zusage der Figur
+nicht bewertet werden (Regel 8).
+
+Geprüft ist, dass der Text beim Anbieter ankommt. Ob ein echtes Modell sich daran
+hält, zeigt erst ein Lauf mit Key.
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

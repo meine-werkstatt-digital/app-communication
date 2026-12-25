@@ -129,6 +129,7 @@ async function main() {
           personaDescription: persona!.shortDescription,
           stateDynamics: persona!.stateDynamics ?? [],
           typicalLines: persona!.typicalLines ?? [],
+          scenarioTitle: scenario!.title,
           scenarioSituation: scenario!.situation,
           isWinnable: scenario!.isWinnable,
           exitThreshold: persona!.exitThreshold,
@@ -190,6 +191,9 @@ async function main() {
     {
       scenarioGoal: scenario.goal,
       scenarioSituation: scenario.situation,
+      scenarioNote: scenario.trainingNote,
+      isWinnable: scenario.isWinnable,
+      world: scenario.world,
       targetSkills: targets.map((s) => ({
         id: s.id,
         name: s.name,

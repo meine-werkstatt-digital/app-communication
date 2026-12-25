@@ -7,14 +7,18 @@
  */
 export const ZEITZONE = "Europe/Berlin";
 
+// Einmal gebaut statt je Datum: das Bauen ist der teure Teil, und die Startseite
+// vergleicht jedes Gespräch mit heute.
+const KALENDERTAG = new Intl.DateTimeFormat("en-US", {
+  timeZone: ZEITZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 /** Der Kalendertag in deutscher Zeit, als JJJJ-MM-TT. */
 export function tag(date: Date): string {
-  const teile = new Intl.DateTimeFormat("en-US", {
-    timeZone: ZEITZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+  const teile = KALENDERTAG.formatToParts(date);
   const teil = (type: string) => teile.find((t) => t.type === type)?.value ?? "";
   return `${teil("year")}-${teil("month")}-${teil("day")}`;
 }

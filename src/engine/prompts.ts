@@ -13,6 +13,8 @@ type SimulationInput = {
   personaDescription: string;
   stateDynamics: string[];
   typicalLines: string[];
+  /** Nennt bei manchen Szenarien den Satz, auf den die Situation nur anspielt. */
+  scenarioTitle: string;
   scenarioSituation: string;
   isWinnable: boolean;
   exitThreshold: number;
@@ -53,7 +55,12 @@ ${input.personaName}${input.personaRole ? `, ${input.personaRole}` : ""}
 ${input.personaDescription}
 
 # Situation
-${input.scenarioSituation}
+So steht sie beim Nutzer, aus seiner Sicht. "Du" ist dort der Nutzer. Du bist die Person, der er begegnet:
+
+Titel: ${input.scenarioTitle}
+"${input.scenarioSituation.trim()}"
+
+Kommt darin etwas von deiner Seite vor, zum Beispiel ein Satz, eine Frage, ein Vorschlag oder eine Grenze, dann bring es selbst ins Gespräch, spätestens in deiner zweiten Antwort. Sag nie, dass du die Beschreibung kennst.
 
 # Wie du reagierst
 ${input.stateDynamics.map((d) => `- ${d}`).join("\n")}
@@ -84,6 +91,10 @@ ${JSON.stringify(input.state)}`;
 type EvaluationInput = {
   scenarioGoal: string;
   scenarioSituation: string;
+  /** Worauf es in diesem Szenario ankommt, aus der Wissensbasis. */
+  scenarioNote: string | null;
+  isWinnable: boolean;
+  world: string;
   targetSkills: Array<{
     id: string;
     name: string;
@@ -114,11 +125,20 @@ export function evaluationSystem(input: EvaluationInput): string {
   return `Du bist ein Kommunikationstrainer. Du bewertest ein Übungsgespräch.
 
 # Situation
-${input.scenarioSituation}
+"Du" ist hier der Nutzer.
+${input.scenarioSituation.trim()}
 
 # Ziel dieser Übung
-${input.scenarioGoal}
-
+${input.scenarioGoal.trim()}
+${input.scenarioNote ? `\nHinweis: ${input.scenarioNote.trim()}\n` : ""}${
+    input.isWinnable
+      ? ""
+      : "\nDieses Gespräch ist nicht zu gewinnen. Die richtige Leistung ist, das früh zu erkennen und freundlich zu beenden. Dass die Figur knapp bleibt, ist kein Fehler des Nutzers. Rate nie dazu, das Gespräch zu retten.\n"
+  }${
+    input.world === "dating_social"
+      ? "\nOb die Figur Interesse zeigt oder zusagt, ist keine Leistung und kein Fehler des Nutzers. Bewerte es nicht. Es zählen Klarheit, ob ein Nein leicht möglich war, und der Umgang mit einem Nein.\n"
+      : ""
+  }
 # Zu bewertende Fähigkeiten
 ${input.targetSkills
   .map(
@@ -133,10 +153,10 @@ ${input.targetSkills
 ${input.criteria
   .map(
     (c) =>
-      `- [${c.skillId} / ${c.principleId}] ${c.question}${
-        c.positiveExample ? `\n  Gut: "${c.positiveExample}"` : ""
-      }${c.negativeExample ? `\n  Schlecht: "${c.negativeExample}"` : ""}${
-        c.note ? `\n  Hinweis: ${c.note}` : ""
+      `- [${c.skillId} / ${c.principleId}] ${c.question.trim()}${
+        c.positiveExample ? `\n  Gut: ${c.positiveExample.trim()}` : ""
+      }${c.negativeExample ? `\n  Schlecht: ${c.negativeExample.trim()}` : ""}${
+        c.note ? `\n  Hinweis: ${c.note.trim()}` : ""
       }`,
   )
   .join("\n")}

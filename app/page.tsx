@@ -45,13 +45,23 @@ export default async function Today() {
       .select()
       .from(schema.scenarios)
       .orderBy(asc(schema.scenarios.difficulty), asc(schema.scenarios.id)),
-    database.select().from(schema.sessionTurns),
+    // Nur die eigenen Beiträge und nur diese Spalten. Der ganze Wortlaut samt
+    // Figurenzustand wären nach drei Monaten bei jedem Aufruf mehrere Megabyte.
+    database
+      .select({
+        sessionId: schema.sessionTurns.sessionId,
+        turnIndex: schema.sessionTurns.turnIndex,
+        speaker: schema.sessionTurns.speaker,
+        content: schema.sessionTurns.content,
+      })
+      .from(schema.sessionTurns)
+      .where(eq(schema.sessionTurns.speaker, "user")),
     database.select().from(schema.evaluationJobs),
   ]);
 
   const missions = allMissions.filter((m) => m.status === "open");
   const [event] = await upcomingEvents();
-  const spoken = new Set(turns.filter((t) => t.speaker === "user").map((t) => t.sessionId));
+  const spoken = new Set(turns.map((t) => t.sessionId));
   // Nur geöffnet ist nicht geübt: ohne eigenen Beitrag zählt ein Gespräch nirgends.
   const talks = practised(sessions, spoken);
   const evaluated = new Set([
@@ -60,7 +70,7 @@ export default async function Today() {
   ]);
   // Unter der Mindestzahl an Beiträgen gäbe es dort nichts auszuwerten.
   const ownTurns = (id: string) =>
-    turns.filter((t) => t.sessionId === id && t.speaker === "user").length;
+    turns.filter((t) => t.sessionId === id).length;
   const toEvaluate = talks.find((s) => !evaluated.has(s.id) && ownTurns(s.id) >= MIN_USER_TURNS);
 
   const now = new Date();

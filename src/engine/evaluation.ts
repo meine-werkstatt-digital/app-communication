@@ -29,6 +29,9 @@ export type Finding = z.infer<typeof FindingSchema>;
 export type EvaluationContext = {
   scenarioGoal: string;
   scenarioSituation: string;
+  scenarioNote: string | null;
+  isWinnable: boolean;
+  world: string;
   targetSkills: Array<{
     id: string;
     name: string;

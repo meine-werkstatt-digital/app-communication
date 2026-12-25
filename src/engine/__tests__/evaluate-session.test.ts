@@ -34,6 +34,9 @@ const finding = (over: Partial<Finding> = {}): Finding => ({
 const ctx = {
   scenarioGoal: "z",
   scenarioSituation: "s",
+  scenarioNote: null,
+  isWinnable: true,
+  world: "networking_business",
   targetSkills: ["M1", "M2"].map((id) => ({
     id,
     name: id,

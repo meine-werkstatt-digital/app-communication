@@ -20,6 +20,7 @@ export type SimulationContext = {
   personaDescription: string;
   stateDynamics: string[];
   typicalLines: string[];
+  scenarioTitle: string;
   scenarioSituation: string;
   isWinnable: boolean;
   exitThreshold: number;

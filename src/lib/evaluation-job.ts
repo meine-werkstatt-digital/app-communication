@@ -182,6 +182,9 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
       {
         scenarioGoal: scenario.goal,
         scenarioSituation: scenario.situation,
+        scenarioNote: scenario.trainingNote,
+        isWinnable: scenario.isWinnable,
+        world: scenario.world,
         targetSkills: targetSkills.map((s) => ({
           id: s.id,
           name: s.name,

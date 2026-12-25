@@ -145,6 +145,7 @@ export async function POST(
             personaDescription: persona.shortDescription,
             stateDynamics: persona.stateDynamics ?? [],
             typicalLines: persona.typicalLines ?? [],
+            scenarioTitle: scenario.title,
             scenarioSituation: scenario.situation,
             isWinnable: scenario.isWinnable,
             exitThreshold: persona.exitThreshold,

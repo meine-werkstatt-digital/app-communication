@@ -188,7 +188,7 @@ danach aussieht.
 
 ```bash
 npx tsc --noEmit
-npm test                        # 388 Unit-Tests
+npm test                        # 393 Unit-Tests
 python3 knowledge/validate.py
 npm run build
 

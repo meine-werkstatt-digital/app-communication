@@ -26,6 +26,7 @@ function kontext(f: Figur): SimulationContext {
     personaDescription: "",
     stateDynamics: [],
     typicalLines: [],
+    scenarioTitle: "",
     scenarioSituation: "",
     isWinnable: true,
     exitThreshold: f.exit_threshold ?? 2,
