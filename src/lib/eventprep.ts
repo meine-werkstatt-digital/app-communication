@@ -41,7 +41,7 @@ const AUDIENCE_RULES: Array<{ label: string; pattern: RegExp; skills: string[] }
   },
   { label: "Verbände und Innungen", pattern: /innung|obermeister|verband|kammer|kreishandwerker/i, skills: ["B3", "B4"] },
   { label: "Du kennst dort niemanden", pattern: /niemand|zum ersten mal|erstmals|unbekannt/i, skills: ["M1", "Z2"] },
-  { label: "Bekannte Kontakte", pattern: /bestandskund|wiedersehen|kennen mich|bekannte/i, skills: ["B4", "M7"] },
+  { label: "Bekannte Kontakte", pattern: /bestandskund|wiedersehen|kennen mich|\bbekannte/i, skills: ["B4", "M7"] },
   { label: "Aussteller und Stände", pattern: /aussteller|messestand|zulieferer/i, skills: ["M2", "B1"] },
 ];
 

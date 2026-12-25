@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { describeComparison } from "@/lib/calibration";
 import { datum } from "@/lib/zeit";
 import { CreateMissionForm, ResolveMissionForm } from "./forms";
+import { Missionssatz } from "./satz";
 
 export const dynamic = "force-dynamic";
 
@@ -71,10 +72,7 @@ export default async function MissionsPage({
       {open.length === 0 && <p className="empty">Nichts offen.</p>}
       {open.map((m) => (
         <div className="card" key={m.id}>
-          <p>
-            <strong>Wenn</strong> {m.trigger} <strong>bei</strong> {m.location},{" "}
-            <strong>dann</strong> {m.action}
-          </p>
+          <Missionssatz trigger={m.trigger} location={m.location} action={m.action} />
           <ResolveMissionForm
             missionId={m.id}
             predictedFear={calibrations.find((c) => c.missionId === m.id)?.predictedFear ?? null}

@@ -6,7 +6,7 @@
  * gegen Selbsttäuschung robuster als jeder Score
  * (docs/06-trainingsmethodik.md).
  */
-import { dezimal } from "./labels";
+import { anzahl, dezimal } from "./labels";
 
 export type CalibrationRow = {
   predictedRejectionPct: number | null;
@@ -21,10 +21,15 @@ export type CalibrationSummary = {
   resolved: number;
   /** Mittlere Überschätzung der Unannehmlichkeit. Positiv heisst: schlimmer erwartet als erlebt. */
   discomfortGap: number | null;
+  /** Missionen, auf denen dieser Mittelwert beruht. */
+  gapCount: number;
   /** Anteil der Fälle, in denen die konkrete Befürchtung eingetreten ist. */
   fearRate: number | null;
+  /** Missionen mit vorhergesagter und aufgelöster Befürchtung. */
+  fearCount: number;
   /** Mittlere vorhergesagte Ablehnungswahrscheinlichkeit in Prozent. */
   avgPredictedRejection: number | null;
+  rejectionCount: number;
   /** Reicht die Datenlage für eine Aussage? */
   confidence: "insufficient" | "low" | "medium";
 };
@@ -66,8 +71,15 @@ export function summarise(rows: CalibrationRow[]): CalibrationSummary {
     .map((r) => r.predictedRejectionPct)
     .filter((v): v is number => v !== null);
 
+  // Nicht jede Mission hat beide Angaben. Ob es für eine Aussage reicht,
+  // entscheidet deshalb jede Angabe für sich (E69).
+  const basis = Math.max(gaps.length, fears.length);
+
   return {
     resolved: resolved.length,
+    gapCount: gaps.length,
+    fearCount: fears.length,
+    rejectionCount: rejections.length,
     discomfortGap: gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : null,
     fearRate: fears.length
       ? fears.filter((r) => r.fearMaterialized).length / fears.length
@@ -76,9 +88,9 @@ export function summarise(rows: CalibrationRow[]): CalibrationSummary {
       ? rejections.reduce((a, b) => a + b, 0) / rejections.length
       : null,
     confidence:
-      resolved.length >= MIN_FOR_MEDIUM
+      basis >= MIN_FOR_MEDIUM
         ? "medium"
-        : resolved.length >= MIN_FOR_LOW
+        : basis >= MIN_FOR_LOW
           ? "low"
           : "insufficient",
   };
@@ -90,29 +102,29 @@ export function summarise(rows: CalibrationRow[]): CalibrationSummary {
  */
 export function describe(s: CalibrationSummary): string {
   if (s.confidence === "insufficient") {
-    return `Für eine Aussage über deine Kalibrierung reichen ${s.resolved === 1 ? "1 aufgelöste Mission" : `${s.resolved} aufgelöste Missionen`} mit Vorhersage nicht. Ab ${MIN_FOR_LOW} sage ich etwas dazu.`;
+    return s.resolved < MIN_FOR_LOW
+      ? `Für eine Aussage über deine Kalibrierung reichen ${anzahl(s.resolved, "aufgelöste Mission", "aufgelöste Missionen")} mit Vorhersage nicht. Ab ${MIN_FOR_LOW} sage ich etwas dazu.`
+      : `${s.resolved} Missionen sind aufgelöst, aber keine Angabe liegt oft genug vor. Ab ${MIN_FOR_LOW} Missionen mit derselben Vorhersage sage ich etwas dazu.`;
   }
 
+  const basis = (n: number) =>
+    ` Basis: ${n} Missionen${n < MIN_FOR_MEDIUM ? ", wenig belastbar" : ""}.`;
   const parts: string[] = [];
-  if (s.discomfortGap !== null) {
+  if (s.discomfortGap !== null && s.gapCount >= MIN_FOR_LOW) {
     const gap = dezimal(Math.abs(s.discomfortGap));
     parts.push(
-      s.discomfortGap > 0.5
+      (s.discomfortGap > 0.5
         ? `Du erwartest es im Schnitt um ${gap} Punkte unangenehmer, als es dann ist.`
         : s.discomfortGap < -0.5
           ? `Es ist im Schnitt um ${gap} Punkte unangenehmer, als du erwartest.`
-          : "Deine Einschätzung der Unannehmlichkeit trifft es ungefähr.",
+          : "Deine Einschätzung der Unannehmlichkeit trifft es ungefähr.") + basis(s.gapCount),
     );
   }
-  if (s.fearRate !== null) {
+  if (s.fearRate !== null && s.fearCount >= MIN_FOR_LOW) {
     parts.push(
-      `Deine konkrete Befürchtung ist in ${Math.round(s.fearRate * 100)} Prozent der Fälle eingetreten.`,
+      `Deine konkrete Befürchtung ist in ${Math.round(s.fearRate * 100)} Prozent der Fälle eingetreten.` +
+        basis(s.fearCount),
     );
   }
-  parts.push(
-    s.confidence === "low"
-      ? `Basis: ${s.resolved} Missionen, wenig belastbar.`
-      : `Basis: ${s.resolved} Missionen.`,
-  );
   return parts.join(" ");
 }

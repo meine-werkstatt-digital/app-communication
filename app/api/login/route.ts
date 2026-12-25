@@ -14,10 +14,11 @@ function goTo(path: string): NextResponse {
 
 export async function POST(request: Request) {
   const form = await request.formData();
-  const code = String(form.get("code") ?? "");
+  // Handytastaturen hängen beim Vervollständigen gern ein Leerzeichen an.
+  const code = String(form.get("code") ?? "").trim();
   const expected = process.env.APP_ACCESS_CODE;
 
-  if (!expected || !(await matchesCode(code, expected))) {
+  if (!expected || !(await matchesCode(code, expected.trim()))) {
     return goTo("/login?fehler=1");
   }
 

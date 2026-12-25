@@ -1090,6 +1090,20 @@ Verbrauch, nicht die nur geöffneten.
 
 ---
 
+### E69: Jede Aussage der Kalibrierung trägt ihre eigene Datenbasis. **entschieden**
+Nicht jede Mission hat eine Befürchtung und eine Unannehmlichkeit. Bisher reichte
+eine einzige Befürchtung unter acht Missionen für "in 100 Prozent der Fälle
+eingetreten. Basis: 8 Missionen". Jetzt zählt jede Angabe für sich: unter drei
+Fällen steht sie nicht da, sonst nennt sie ihre eigene Basis (Regel 3).
+
+**Replay-Stelle.** Zeigt das Modell auf einen falschen Beitrag, gilt der, aus dem
+das Zitat stammt. Vorher fiel der Replay-Knopf weg.
+
+**Kontaktdaten.** Telefonnummern mit Klammern oder Punkt und Profile bei LinkedIn
+und Xing werden wie E-Mail-Adressen abgelehnt (Regel 5).
+
+---
+
 ## Noch nicht behandelt
 
 - Wahl des konkreten Tech-Stacks (Hypothese in `docs/07-architektur.md`)

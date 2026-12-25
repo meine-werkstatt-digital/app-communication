@@ -5,6 +5,9 @@ import { OHNE_NAMEN } from "@/lib/rolle";
 import { tag } from "@/lib/zeit";
 import { DeleteForm, NOT_BLANK, SaveForm } from "../save-form";
 
+/** Ohne Grenze nimmt das Datumsfeld auch sechsstellige Jahre an, ein Tippfehler genügt. */
+const LETZTER_TAG = "2099-12-31";
+
 export function CreateEventForm() {
   return (
     <SaveForm
@@ -19,7 +22,7 @@ export function CreateEventForm() {
       <div className="row">
         <div>
           <label htmlFor="eventDate">Wann</label>
-          <input id="eventDate" name="eventDate" type="date" min={tag(new Date())} required />
+          <input id="eventDate" name="eventDate" type="date" min={tag(new Date())} max={LETZTER_TAG} required />
         </div>
         <div>
           <label htmlFor="type">Art</label>

@@ -48,8 +48,12 @@ export default async function ReflectPage() {
 
   const gaps = resolved
     .filter((r) => r.readInterestEstimate !== null && r.readInterestActual !== null)
-    .map((r) => Math.abs((r.readInterestEstimate as number) - (r.readInterestActual as number)));
-  const avgGap = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : null;
+    .map((r) => (r.readInterestEstimate as number) - (r.readInterestActual as number));
+  const mean = (values: number[]) =>
+    values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+  const avgGap = mean(gaps.map(Math.abs));
+  /** Positiv heißt: höher geschätzt, als es war. */
+  const lean = mean(gaps) ?? 0;
 
   return (
     <main>
@@ -88,7 +92,7 @@ export default async function ReflectPage() {
         ) : (
           <p>
             Deine Einschätzung des Interesses liegt im Schnitt {dezimal(avgGap)} Punkte
-            daneben. Basis: {gaps.length} Fälle{gaps.length < 8 ? ", wenig belastbar" : ""}.
+            daneben{lean > 0.5 ? ", eher zu hoch" : lean < -0.5 ? ", eher zu niedrig" : ""}. Basis: {gaps.length} Fälle{gaps.length < 8 ? ", wenig belastbar" : ""}.
           </p>
         )}
       </div>

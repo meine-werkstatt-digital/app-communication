@@ -124,7 +124,11 @@ export default async function EventPage() {
             </p>
             <form action={startSession}>
               <input type="hidden" name="scenarioId" value={full.id} />
-              <button className={index === 0 ? undefined : "secondary"} type="submit">
+              <button
+                className={index === 0 ? undefined : "secondary"}
+                type="submit"
+                aria-label={`Starten: ${full.title}`}
+              >
                 Starten
               </button>
             </form>

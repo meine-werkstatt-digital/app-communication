@@ -156,4 +156,9 @@ describe("Missionen in der Vorbereitung", () => {
     expect(ids(dating).every(isDatingMission)).toBe(true);
     expect(ids(business).some(isDatingMission)).toBe(false);
   });
+
+  it("hält unbekannte Leute nicht für Bekannte", () => {
+    expect(readAudience("Lauter unbekannte Leute").labels).toEqual(["Du kennst dort niemanden"]);
+    expect(readAudience("Viele Bekannte von früher").labels).toEqual(["Bekannte Kontakte"]);
+  });
 });

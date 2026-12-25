@@ -105,4 +105,19 @@ describe("findeNamen", () => {
       expect(findeNamen(text), text).toBe(null);
     }
   });
+
+  it("erkennt Telefonnummern in jeder üblichen Schreibweise und Profile", () => {
+    for (const text of [
+      "(0171) 1234567",
+      "+49 (0)171 1234567",
+      "0171.1234567",
+      "0171 / 123 45 67",
+      "https://www.linkedin.com/in/muster-beispiel",
+    ]) {
+      expect(findeNamen(text, true), text).not.toBeNull();
+    }
+    for (const text of ["Am 01.02.2027 um 08:00", "Halle 003, Stand 120", "0 bis 100 Leute (oder 200)"]) {
+      expect(findeNamen(text, true), text).toBeNull();
+    }
+  });
 });

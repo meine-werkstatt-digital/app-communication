@@ -75,3 +75,29 @@ describe("Missionen ohne Vorhersage", () => {
     );
   });
 });
+
+describe("Datenbasis je Aussage", () => {
+  it("verallgemeinert eine einzelne Befürchtung nicht über acht Missionen", () => {
+    const text = describeSummary(
+      summarise([row(7, 4, true), ...Array.from({ length: 7 }, () => row(7, 4, null))]),
+    );
+    expect(text).toContain("unangenehmer, als es dann ist. Basis: 8 Missionen.");
+    expect(text).not.toContain("Befürchtung");
+  });
+
+  it("nennt bei jeder Aussage ihre eigene Basis", () => {
+    const text = describeSummary(
+      summarise([
+        ...Array.from({ length: 3 }, () => row(7, 4, false)),
+        ...Array.from({ length: 5 }, () => row(7, 4, null)),
+      ]),
+    );
+    expect(text).toContain("0 Prozent der Fälle eingetreten. Basis: 3 Missionen, wenig belastbar.");
+  });
+
+  it("sagt, was fehlt, wenn keine Angabe oft genug vorliegt", () => {
+    const s = summarise([row(7, 4, null), row(7, 4, null), row(null, null, true)]);
+    expect(s.confidence).toBe("insufficient");
+    expect(describeSummary(s)).toContain("keine Angabe liegt oft genug vor");
+  });
+});

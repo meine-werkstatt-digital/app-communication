@@ -86,8 +86,16 @@ describe("Replay-Punkt", () => {
 
   it("bleibt nur, wenn er auf einen eigenen Beitrag zeigt", () => {
     expect(withValidReplay(finding(0), turns).replay_from_turn).toBe(0);
-    expect(withValidReplay(finding(1), turns).replay_from_turn).toBeNull();
-    expect(withValidReplay(finding(9), turns).replay_from_turn).toBeNull();
-    expect(withValidReplay(finding(-1), turns).replay_from_turn).toBeNull();
+    expect(withValidReplay(finding(null), turns).replay_from_turn).toBeNull();
+    for (const i of [1, 9, -1]) {
+      const ohneBeleg = { ...finding(i), quote: "nie gesagt" };
+      expect(withValidReplay(ohneBeleg, turns).replay_from_turn).toBeNull();
+    }
+  });
+
+  it("folgt dem Zitat, wenn das Modell sich verzählt", () => {
+    for (const i of [1, 9, -1]) {
+      expect(withValidReplay(finding(i), turns).replay_from_turn).toBe(0);
+    }
   });
 });

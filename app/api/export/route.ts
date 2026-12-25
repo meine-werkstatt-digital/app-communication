@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { USER } from "@/lib/access-control";
 import { tag } from "@/lib/zeit";
@@ -31,12 +31,13 @@ export async function GET() {
   const sessionIds = sessions.map((s) => s.id);
   const missionIds = missions.map((m) => m.id);
 
-  const [turns, evaluations, calibrations] = await Promise.all([
+  const [turns, evaluations, calibrations, evaluationJobs] = await Promise.all([
     sessionIds.length
       ? database
           .select()
           .from(schema.sessionTurns)
           .where(inArray(schema.sessionTurns.sessionId, sessionIds))
+          .orderBy(asc(schema.sessionTurns.sessionId), asc(schema.sessionTurns.turnIndex))
       : Promise.resolve([]),
     sessionIds.length
       ? database
@@ -50,6 +51,12 @@ export async function GET() {
           .from(schema.missionCalibrations)
           .where(inArray(schema.missionCalibrations.missionId, missionIds))
       : Promise.resolve([]),
+    sessionIds.length
+      ? database
+          .select()
+          .from(schema.evaluationJobs)
+          .where(inArray(schema.evaluationJobs.sessionId, sessionIds))
+      : Promise.resolve([]),
   ]);
 
   const payload = {
@@ -59,6 +66,7 @@ export async function GET() {
     sessions,
     turns,
     evaluations,
+    evaluationJobs,
     missions,
     calibrations,
     reflections,

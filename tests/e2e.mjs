@@ -176,6 +176,14 @@ await step("Mission mit Vorhersage anlegen", async () => {
   }
 });
 
+await step("Mission steht als ganzer Satz da", async () => {
+  for (const pfad of ["/missions", "/"]) {
+    await page.goto(`${BASE}${pfad}`, { waitUntil: "networkidle" });
+    await page.getByText("Wenn ich morgen die Messehalle betrete").first().waitFor();
+  }
+  await page.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
+});
+
 await step("Mission auflösen schreibt die Realität", async () => {
   await page.fill('input[name="actualOutcome"]', "Sie hat gelacht, wir haben 10 Minuten geredet");
   await page.fill('input[name="actualDiscomfort"]', "3");
@@ -369,6 +377,10 @@ await step("Weitere Veranstaltungen bleiben sichtbar, vergangene werden abgelehn
   await page.fill("#eventDate", "2020-01-01");
   if (await page.$eval("#eventDate", (el) => el.checkValidity())) {
     throw new Error("Vergangenes Datum wird angenommen");
+  }
+  await page.fill("#eventDate", "12027-03-15");
+  if (await page.$eval("#eventDate", (el) => el.checkValidity())) {
+    throw new Error("Fünfstelliges Jahr wird angenommen");
   }
 });
 

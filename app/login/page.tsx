@@ -17,7 +17,7 @@ export default async function LoginPage({
       <div className="card">
         <form method="post" action="/api/login">
           <label htmlFor="code">Zugangscode</label>
-          <input id="code" name="code" type="password" autoFocus required />
+          <input id="code" name="code" type="password" autoComplete="current-password" autoFocus required />
           <p style={{ marginTop: 16 }}>
             <button type="submit">Öffnen</button>
           </p>

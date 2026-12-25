@@ -130,11 +130,13 @@ export function quoteIsGenuine(quote: string, turns: Turn[]): boolean {
 /**
  * Ein Replay-Punkt muss auf einen Beitrag des Nutzers zeigen. Alles andere
  * ergaebe einen Knopf, der nichts verwirft oder mitten in der Antwort schneidet.
+ * Verzählt sich das Modell, gilt der Beitrag, aus dem das Zitat stammt.
  */
 export function withValidReplay(finding: Finding, turns: Turn[]): Finding {
   const i = finding.replay_from_turn;
   if (i === null || turns[i]?.speaker === "user") return finding;
-  return { ...finding, replay_from_turn: null };
+  const quoted = turns.findIndex((t) => quoteIsGenuine(finding.quote, [t]));
+  return { ...finding, replay_from_turn: quoted === -1 ? null : quoted };
 }
 
 /** "63 Prozent", "7 von 10", "Note 3". */

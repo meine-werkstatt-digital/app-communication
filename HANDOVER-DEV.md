@@ -188,12 +188,12 @@ danach aussieht.
 
 ```bash
 npx tsc --noEmit
-npm test                        # 373 Unit-Tests
+npm test                        # 380 Unit-Tests
 python3 knowledge/validate.py
 npm run build
 
 npm start &                     # ohne API-Key
-npm run e2e                     # 55 Browsertests
+npm run e2e                     # 56 Browsertests
 
 AI_PROVIDER=fake npm start &
 npm run e2e:gespraech           # 39 Tests, der ganze Gesprächsweg

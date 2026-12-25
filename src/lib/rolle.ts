@@ -20,8 +20,9 @@ const GENANNT =
 /** "J. Muster". Nur im Rollenfeld: in Sätzen wäre "Halle B. Danach" dasselbe Muster. */
 const KUERZEL = /(?<![\p{L}.]\s?)\p{Lu}\.\s?(?<name>\p{Lu}\p{Ll}{2,})/u;
 
-/** E-Mail-Adresse oder Telefonnummer. */
-const KONTAKT = /[\w.+-]+@[\w-]+\.\w{2,}|(?<!\d)(?:\+\d{2}|00\d{2}|0\d{2,5})[\s/-]?\d[\d\s/-]{4,}\d/;
+/** E-Mail-Adresse, persönliches Profil oder Telefonnummer. */
+const KONTAKT =
+  /[\w.+-]+@[\w-]+\.\w{2,}|(?:linkedin\.com\/in|xing\.com\/profile)\/[\w%-]+|(?<!\d)(?:\+\d{2}|00\d{2}|0\d{2,5})[\s/.-]*\d[\d\s/-]{4,}\d/i;
 
 /** "die Frau Interesse gezeigt hat": nach diesen Wörtern ist "Frau" meist keine Anrede. */
 const ARTIKEL = /^(?:als|die|der|dem|den|eine[rmn]?|ein|diese[rmn]?|jede[rmn]?|keine[rmn]?|meine[rmn]?|seine[rmn]?|ihre[rmn]?)$/i;
@@ -107,7 +108,8 @@ const istName = (wort: string) =>
 export function findeNamen(eingabe: string, freitext = false): string | null {
   // Manche Tastaturen liefern "ü" als zwei Zeichen.
   const text = eingabe.normalize("NFC");
-  const kontakt = text.match(KONTAKT);
+  // "(0171) 123" und "+49 (0)171 123" sind dieselbe Nummer ohne Klammern.
+  const kontakt = text.replace(/\(0\)/g, "").replace(/[()]/g, " ").match(KONTAKT);
   if (kontakt) return kontakt[0];
   for (const { groups } of text.matchAll(ANREDE)) {
     const name = groups?.name ?? "";

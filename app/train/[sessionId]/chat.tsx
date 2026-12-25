@@ -386,7 +386,7 @@ export function Chat({
             placeholder={
               voice
                 ? "Sprich. Was erkannt wird, erscheint hier."
-                : "Deine Antwort. Löschen ist bewusst deaktiviert, so wie im echten Gespräch."
+                : "Deine Antwort. Löschen ist bewusst deaktiviert."
             }
             disabled={busy || listening}
             readOnly={voice}

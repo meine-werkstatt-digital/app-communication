@@ -4,13 +4,14 @@ import { hasApiKey, isFake, keyName } from "@/engine/providers";
 import { describe, summarise } from "@/lib/calibration";
 import { upcomingEvents } from "@/lib/actions";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
-import { endedByLabel, minutesLabel } from "@/lib/labels";
+import { anzahl, endedByLabel, minutesLabel } from "@/lib/labels";
 import { describeBasis, describeProgress, type Confidence } from "@/lib/progress";
 import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
 import { practised, strongestGrowth, todaysLever } from "@/lib/radar";
 import { datum, datumUhrzeit } from "@/lib/zeit";
 import { MIN_USER_TURNS } from "@/lib/evaluation-job";
 import { ResolveMissionForm } from "./missions/forms";
+import { Missionssatz } from "./missions/satz";
 import { Radar } from "./radar";
 
 export const dynamic = "force-dynamic";
@@ -209,7 +210,8 @@ export default async function Today() {
             Du sagst im Schnitt {Math.round(summary.avgPredictedRejection)} Prozent
             Ablehnungswahrscheinlichkeit voraus. In der Forschung führten 87 Prozent der
             Gesprächsversuche mit Fremden bereits bei der ersten angesprochenen Person zu
-            einem Gespräch.
+            einem Gespräch. Basis für deinen Wert:{" "}
+            {anzahl(summary.rejectionCount, "Mission", "Missionen")}.
           </p>
         )}
       </div>
@@ -222,10 +224,7 @@ export default async function Today() {
       )}
       {dueForResolution.map((m) => (
         <div className="card" key={m.id}>
-          <p>
-            <strong>Wenn</strong> {m.trigger} <strong>bei</strong> {m.location},{" "}
-            <strong>dann</strong> {m.action}
-          </p>
+          <Missionssatz trigger={m.trigger} location={m.location} action={m.action} />
           <ResolveMissionForm
             missionId={m.id}
             predictedFear={calibrations.find((c) => c.missionId === m.id)?.predictedFear ?? null}

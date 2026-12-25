@@ -28,3 +28,20 @@ export function minutesLabel(seconds: number): string {
   const minutes = Math.round(seconds / 60) || 1;
   return minutes === 1 ? "1 Minute" : `${minutes} Minuten`;
 }
+
+/**
+ * Setzt die drei Felder zu einem Satz zusammen. Das Formular gibt "Wenn ich",
+ * "bei" und "dann" schon vor. Wer sie trotzdem mittippt, liest sie nicht doppelt.
+ */
+export function missionssatz(m: { trigger: string; location: string; action: string }) {
+  const wenn = /^wenn\s/i.test(m.trigger)
+    ? m.trigger.replace(/^wenn\s+/i, "")
+    : `ich ${m.trigger.replace(/^ich\s+/i, "")}`;
+  const [, vorwort, rest] =
+    m.location.match(/^(beim?|auf|in|im|am|an|vor|zu[mr]?)\s+(.+)$/is) ?? [];
+  return {
+    wenn,
+    bei: vorwort ? { wort: vorwort.toLowerCase(), ort: rest } : { wort: "bei", ort: m.location },
+    dann: m.action.replace(/^dann\s+/i, ""),
+  };
+}
