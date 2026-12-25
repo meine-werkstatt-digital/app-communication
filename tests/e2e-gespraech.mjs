@@ -666,11 +666,13 @@ await step("Zurück und Vor zeigen den heutigen Stand, nicht den gemerkten", asy
       await p.locator(".bubble.persona").nth(i).waitFor();
     }
     await p.locator("#beitrag:enabled").waitFor();
-    // Die App lädt danach selbst neu. Ein Klick mitten hinein bricht das ab.
+    // Die App lädt danach selbst neu. Ein Klick mitten hinein bricht das ab, und
+    // vor der fertigen Seite holt Next den Stand selbst, ohne neu zu laden.
     const blaettern = async (richtung) => {
       const geladen = p.waitForEvent("load");
       await p[richtung]();
       await geladen;
+      await p.waitForLoadState("networkidle");
     };
     await blaettern("goBack");
     if (!p.url().endsWith("/train")) throw new Error(p.url());

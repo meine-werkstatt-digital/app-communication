@@ -8,6 +8,8 @@
 export const HANDYS = [
   { width: 390, height: 844 },
   { width: 360, height: 800 },
+  // Das schmalste, was noch vorkommt, und zugleich 400 Prozent Zoom am Rechner.
+  { width: 320, height: 640 },
 ];
 
 const FOKUSSIERBAR =
