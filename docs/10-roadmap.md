@@ -35,7 +35,8 @@ Umgesetzt in `knowledge/`, geprüft durch `knowledge/validate.py`:
 **Offener Vorbehalt:** 7 der 10 Personas beruhen auf Annahmen über den
 deutschen Handwerksmarkt, nicht auf Recherche. Sie sind im YAML einzeln als
 `assumption: true` markiert und vom Nutzer zu prüfen, bevor auf ihrer Basis
-trainiert wird.
+trainiert wird. **Erledigt:** Inzwischen sind es acht, alle am 25.12.2026
+freigegeben (E87).
 
 ---
 

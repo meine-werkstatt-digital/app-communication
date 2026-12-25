@@ -37,7 +37,8 @@ assumption: true
 assumption_note: worauf die Annahme beruht und was sie widerlegen würde
 ```
 
-Diese Einträge sind vom Nutzer zu prüfen. Sie sind nicht belegt.
+Diese Einträge sind nicht belegt. Neue sind vom Nutzer zu prüfen. Die acht
+bestehenden Figuren hat er am 25.12.2026 freigegeben (E87).
 
 ## Bearbeitung
 

@@ -400,7 +400,7 @@ erkannten Text und der gemessenen Dauer. Kein Audio wird gespeichert. Für
 gutes Sprechtempo gibt es keinen belegten Richtwert, deshalb nennt die App
 keinen: sie zeigt die Zahl und sagt dazu, dass sie keinen Zielwert hat.
 
-**Wo Spracherkennung fehlt** (Firefox, Safari), bleibt die Texteingabe, ohne
+**Wo Spracherkennung fehlt** (Firefox; zu Safari siehe E86), bleibt die Texteingabe, ohne
 Fehlermeldung und ohne Hinweis auf etwas Fehlendes.
 
 ---
@@ -1410,6 +1410,42 @@ roher HTML-Text im Gespräch. Jetzt steht dort ein Satz.
 
 **Auswertung.** Kommt die Nachfrage mehrmals nicht durch, steht das da, statt dass nur der
 Zähler läuft.
+
+---
+
+### E86: iPhone und Safari sind mitgedacht, aber nicht auf dem Gerät geprüft. **entschieden**
+E32 ging von Android aus. Geprüft wurde jetzt zusätzlich mit WebKitGTK 2.52, derselben
+Engine wie in Safari, und an ihrem Quelltext. Drei Fehler kamen heraus:
+
+**Mikrofon abgelehnt.** Das Textfeld blieb gesperrt, und es ging weder Sprechen noch
+Tippen. Jetzt schaltet die Seite auf Tippen um und sagt, warum. Verweigert der Browser
+den Start ganz, kommt eine Meldung. Vorher passierte sichtbar nichts.
+
+**Vorlesen.** WebKit bleibt auf dem iPhone stumm, bis einmal direkt nach einem Tipp
+gesprochen wurde. Die Antwort der Figur kommt aber später. Der Schalter sagt deshalb
+sofort "Vorlesen ist an".
+
+**Zurück und Vor.** WebKit holte die eingefrorene Seite aus dem Speicher, ohne die neuen
+Beiträge, in acht von acht Versuchen. Ergänzt E67. Über https nimmt WebKit unsere Seiten
+laut Quelltext davon aus, verlassen will sich die App darauf nicht.
+
+**Höhe und Tastatur.** `100dvh` braucht nur die Offline-Seite. Alle anderen Seiten rollen
+ganz normal und haben keine feste Höhe, die eine Tastatur zerdrücken könnte.
+
+**Grenze:** Die Bildschirmtastatur, die Rückfrage zum Mikrofon und das Vorlesen auf einem
+echten iPhone sind ungeprüft. Während die Figur antwortet, ist das Feld gesperrt. Das
+Handy klappt die Tastatur dann vermutlich ein, und man tippt für den nächsten Satz
+einmal neu ins Feld.
+
+---
+
+### E87: Die acht angenommenen Figuren sind freigegeben. **entschieden, 25.12.2026**
+Der Nutzer hat alle acht Figuren mit `assumption: true` ausdrücklich freigegeben, ohne
+Änderungen. Damit ist der Vorbehalt aus der Roadmap erledigt.
+
+**Die Markierung bleibt.** Freigegeben heißt: Damit darf trainiert werden. Belegt sind die
+Figuren dadurch nicht. Die Seite zum Durchgehen bleibt als Ort für das, was im Training
+auffällt.
 
 ---
 

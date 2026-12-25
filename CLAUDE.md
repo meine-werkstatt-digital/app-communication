@@ -13,7 +13,7 @@ Business Transition und Discovery, später Dating und Social.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 85 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 87 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
@@ -80,7 +80,7 @@ src/lib/zeit.ts            Datum und Uhrzeit, immer deutsche Zeit (E51)
 src/lib/rolle.ts           Erkennt Namen, wo nur eine Rolle stehen darf
 src/lib/entwurf.ts         Angefangene Texte überstehen Neuladen (E55)
 src/lib/eingabe.ts         Steuerzeichen und Höchstlänge von Feldern (E63, E65)
-app/zurueck.tsx            Zurück und Vor zeigen den heutigen Stand (E67)
+app/zurueck.tsx            Zurück und Vor zeigen den heutigen Stand (E67, E86)
 app/save-form.tsx          Alle Eingabeformulare: nichts geht verloren (E54)
 knowledge/*.yaml           Wissensbasis, mit validate.py geprüft
 knowledge/scenarios-*.yaml Eine Datei je Trainingswelt
@@ -138,8 +138,11 @@ Nach jeder Änderung an `knowledge/*.yaml`: `npm run seed`.
   nicht mit Bedeutung. Wer mit anderen Worten auf dasselbe eingeht, wird nicht
   erkannt. Ein Treffer ist aussagekräftig, ein Nicht-Treffer nicht zwingend ein
   Fehler.
-- 8 von 17 Personas beruhen auf Annahmen über den Handwerksmarkt. Sie tragen
-  `assumption: true` und sind vom Nutzer noch nicht bestätigt.
+- 8 von 17 Personas beruhen auf Annahmen über den Handwerksmarkt. Der Nutzer hat
+  sie am 25.12.2026 freigegeben (E87). `assumption: true` bleibt, denn belegt sind
+  sie dadurch nicht.
+- iOS ist nie auf einem echten Gerät geprüft, nur mit WebKitGTK auf dem Rechner
+  (E86). Das findet Fehler der Engine, nicht die der iPhone-Tastatur.
 - Eigentümerschaft wird geprüft (`src/lib/access-control.ts`), aber gegen eine
   Konstante, nicht gegen eine Anmeldung. Für einen zweiten Nutzer muss `USER`
   aus der Sitzung kommen. Das ist die einzige Stelle, die dafür zu ändern ist.

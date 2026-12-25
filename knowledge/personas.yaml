@@ -1,7 +1,8 @@
 # Gesprächsfiguren für die Welt networking_business.
 #
-# ACHTUNG: Alle Personas beruhen auf Annahmen über den deutschen
-# Handwerksmarkt, nicht auf Recherche. Sie sind vom Nutzer zu prüfen.
+# ACHTUNG: Personas mit `assumption: true` beruhen auf Annahmen, nicht auf
+# Recherche. Der Nutzer hat alle acht am 25.12.2026 freigegeben (E87). Die
+# Markierung bleibt, denn eine Freigabe ist kein Beleg.
 # Siehe docs/11-nutzerprofil.md.
 #
 # initial_state: 0 bis 10. Der Zustand ist verdeckt und ändert sich pro Zug.

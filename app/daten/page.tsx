@@ -63,9 +63,12 @@ export default async function DataPage() {
         </p>
       </div>
 
-      <h2>Trainingsfiguren prüfen</h2>
+      <h2>Trainingsfiguren</h2>
       <div className="card">
-        <p>Manche Figuren beruhen auf Annahmen. Etwa 15 Minuten zum Durchgehen.</p>
+        <p>
+          Manche Figuren beruhen auf Annahmen. Du hast sie freigegeben. Kommt dir im Training
+          eine falsch vor, notiere es hier.
+        </p>
         <a className="button secondary" href="/personas">
           Figuren durchgehen
         </a>

@@ -62,10 +62,10 @@ fertig. Ohne Code bleibt die App geschlossen.
 Danach hat sich eine Zeile in `wrangler.jsonc` geändert: die Kennung deiner
 Datenbank. Sie ist kein Geheimnis und gehört mit ins Repository.
 
-**4. Auf das Handy** (Android): Adresse in Chrome öffnen, im Menü "App
-installieren".
+**4. Auf das Handy:** Android: Adresse in Chrome öffnen, im Menü "App
+installieren". iPhone: in Safari öffnen, "Teilen", dann "Zum Home-Bildschirm".
 
-### Nach dem ersten Mal, 5 Minuten
+### Nach dem ersten Mal, 10 Minuten
 
 Hier zeigt sich, was sich vorher nicht prüfen ließ. Der Reihe nach, bei einem
 Fehler hilft die Tabelle unten:
@@ -77,7 +77,17 @@ Fehler hilft die Tabelle unten:
 4. An die Adresse `/api/health` anhängen. Datenbank, Wissensbasis und
    Zugangsschutz müssen auf `"ok":true` stehen. Ohne API-Key steht oben
    trotzdem `"ok":false`, das ist richtig so.
-5. Am nächsten Tag im Cloudflare-Dashboard beim Worker unter Logs nach
+5. Auf dem Handy, dafür muss die KI antworten (nächster Abschnitt, zum Ansehen
+   reicht `fake`):
+   - Einen Satz senden. Antwort, Feld und "Senden" müssen über der Tastatur
+     erreichbar sein.
+   - "Die Figur vorlesen lassen" antippen. Du hörst sofort "Vorlesen ist an".
+     Fehlt der Schalter, hat das Handy keine deutsche Stimme.
+   - "Sprechen statt tippen" antippen und das Mikrofon einmal ablehnen. Die App
+     muss dann von selbst auf Tippen umschalten.
+   - Mitten im Gespräch in eine andere App wechseln und zurück. Kein Satz darf
+     fehlen oder doppelt sein.
+6. Am nächsten Tag im Cloudflare-Dashboard beim Worker unter Logs nach
    `[aufbewahrung]` suchen. Steht es da, läuft die tägliche Löschung.
 
 ---
@@ -196,8 +206,12 @@ nach 90 Tagen automatisch gelöscht, Bewertungen bleiben.
 5. **Die Adresse ist öffentlich, nur der Inhalt nicht.** Wer sie kennt, kann das
    tägliche Kontingent von Cloudflare leer rufen. Dann steht die App bis zum
    nächsten Tag. Kosten entstehen nicht, Daten sieht niemand.
-6. **Acht von siebzehn Figuren beruhen auf Annahmen** und warten auf deine
-   Bestätigung, siehe `MEINE-TODOS.md`.
+6. **iPhone und Safari sind nur mit der Safari-Engine auf dem Rechner geprüft,**
+   nicht auf einem echten Gerät. Tastatur, Mikrofon und Vorlesen dort bitte einmal
+   selbst ausprobieren, siehe "Nach dem ersten Mal".
+
+Erledigt: Die acht Figuren, die auf Annahmen beruhen, hast du am 25.12.2026
+freigegeben.
 
 Technik und Betrieb im Detail: `docs/12-betrieb.md`. Warum so gebaut:
-`docs/01-entscheidungen.md`, E78 bis E85.
+`docs/01-entscheidungen.md`, E78 bis E87.
