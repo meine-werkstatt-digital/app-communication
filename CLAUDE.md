@@ -61,6 +61,7 @@ src/db/bedingt.ts          Prüfen und Schreiben in einer Anweisung (E59, E79)
 worker.ts                  Einstieg auf Cloudflare: Zugang, App, Zeitplan (E78)
 wrangler.jsonc             Was bei Cloudflare laeuft
 scripts/deploy.ts          Das ganze Deployment, ein Befehl
+scripts/check-regeln.mjs   Lint-Katalog L1 L2 L4 L5 L8, ohne neue Abhaengigkeit
 src/lib/conversation-limits.ts  Wie lang ein Gespraech sein darf
 src/lib/smoke-verdict.ts   Das Urteil des Rauchtests
 src/lib/usage.ts           Tokenverbrauch zusammenrechnen
@@ -87,6 +88,7 @@ knowledge/scenarios-*.yaml Eine Datei je Trainingswelt
 ```bash
 npx tsc --noEmit
 npm test
+npm run check:regeln
 python3 knowledge/validate.py
 npm run build
 npm run e2e:zugang

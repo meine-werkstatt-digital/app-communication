@@ -12,6 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "seed": "tsx scripts/seed.ts",
     "check": "tsx --env-file-if-exists=.dev.vars scripts/check-env.ts",
+    "check:regeln": "node scripts/check-regeln.mjs",
     "preflight": "tsx scripts/preflight.ts",
     "smoke": "tsx --env-file-if-exists=.dev.vars scripts/smoke.ts",
     "e2e": "node tests/e2e.mjs",

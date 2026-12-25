@@ -56,6 +56,7 @@ das Feedback melden dann verständlich, dass der Key fehlt.
 | `npm run deploy` | Zu Cloudflare bringen, beim ersten Mal und bei jedem Update |
 | `npm run seed` | Tabellen anlegen und Wissensbasis einspielen (`-- --remote`: bei Cloudflare) |
 | `npm run check` | Konfiguration prüfen und in Klartext ausgeben |
+| `npm run check:regeln` | Lint-Katalog: Secrets, Kundendaten, Gedankenstriche, Platzhalter, Audit |
 | `npm run typecheck` | TypeScript prüfen |
 | `npm test` | Unit-Tests (Metriken, Kalibrierung, Streamfilter) |
 | `npm run e2e` | Browserdurchlauf gegen einen laufenden Server ohne Key |
