@@ -652,32 +652,49 @@ await step("Zwei Geräte gleichzeitig: ein Beitrag, eine Auswertung, kein Satz v
   }
 });
 
+/** Neues Gespräch in einem eigenen Fenster. */
+async function neuesGespraech(p) {
+  await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+  await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
+  await p.waitForURL("**/train/ses_*");
+  await p.locator("#beitrag:enabled").waitFor();
+}
+
+/** Ein Beitrag an der Seite vorbei, wie von einem anderen Gerät. */
+const vonAnderswo = async (p, message) =>
+  (await fetch(`${BASE}/api/sessions/${new URL(p.url()).pathname.split("/")[2]}/turn`, {
+    method: "POST",
+    body: JSON.stringify({ message }),
+  })).text();
+
 await step("Zurück und Vor zeigen den heutigen Stand, nicht den gemerkten", async () => {
   const p = await browser.newPage();
+  // Die App lädt nach dem Blättern selbst neu, je nach Moment aber auch nicht.
+  // Gewartet wird deshalb nur auf das, was der Nutzer am Ende sieht.
+  const blaettern = async (richtung, pfad, auswahl, anzahl) => {
+    // Läuft gerade ein Neuladen, reißt der Aufruf ab. Dann noch einmal.
+    while (!(await p.evaluate((r) => setTimeout(() => history[r]()), richtung).then(() => true, () => false)));
+    await p
+      .waitForFunction(
+        ([ziel, was, wieviele]) =>
+          new RegExp(ziel).test(location.pathname) &&
+          document.querySelector("main") &&
+          document.querySelectorAll(was).length === wieviele,
+        [pfad, auswahl, anzahl],
+        { timeout: 10000 },
+      )
+      .catch(() => {
+        throw new Error(`Nach ${richtung} nicht ${anzahl} mal ${auswahl} auf ${p.url()}`);
+      });
+  };
   try {
-    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
-    await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
-    await p.waitForURL("**/train/ses_*");
+    await neuesGespraech(p);
     const url = p.url();
-    for (const [i, text] of ["Voll hier heute.", "Was machen Sie beruflich?"].entries()) {
-      await p.locator("#beitrag:enabled").waitFor();
-      await p.fill("#beitrag", text);
-      await p.getByRole("button", { name: "Senden" }).click();
-      await p.locator(".bubble.persona").nth(i).waitFor();
-    }
-    await p.locator("#beitrag:enabled").waitFor();
-    // Die App lädt danach selbst neu. Ein Klick mitten hinein bricht das ab, und
-    // vor der fertigen Seite holt Next den Stand selbst, ohne neu zu laden.
-    const blaettern = async (richtung) => {
-      const geladen = p.waitForEvent("load");
-      await p[richtung]();
-      await geladen;
-      await p.waitForLoadState("networkidle");
-    };
-    await blaettern("goBack");
-    if (!p.url().endsWith("/train")) throw new Error(p.url());
-    await blaettern("goForward");
-    await p.locator(".bubble.persona").nth(1).waitFor({ timeout: 5000 });
+    await vonAnderswo(p, "Voll hier heute.");
+    await vonAnderswo(p, "Was machen Sie beruflich?");
+    // Ohne Pause dazwischen, auch mitten in das Neuladen hinein.
+    await blaettern("back", "/train$", ".bubble", 0);
+    await blaettern("forward", "/train/ses_", ".bubble", 4);
 
     await p.goto(`${url}/feedback`, { waitUntil: "networkidle" });
     await p.getByRole("button", { name: "Gespräch auswerten" }).click();
@@ -686,9 +703,141 @@ await step("Zurück und Vor zeigen den heutigen Stand, nicht den gemerkten", asy
     await p.getByRole("button", { name: "neu spielen" }).first().click();
     await p.waitForURL("**/train/ses_*?replayFrom=*");
     await p.getByText("1 Neu sagen").waitFor();
-    await blaettern("goBack");
-    if (!p.url().endsWith("/feedback")) throw new Error(p.url());
-    if (await p.locator(".quote").count()) throw new Error("Alte Bewertung steht noch da");
+    // Die ersetzte Bewertung darf nicht mehr dastehen.
+    await blaettern("back", "/feedback$", ".quote", 0);
+  } finally {
+    await p.close();
+  }
+});
+
+await step("Safari: Die eingefrorene Seite aus dem Speicher lädt den heutigen Stand", async () => {
+  // Chromium friert Seiten mit no-store nicht ein. In echtem WebKit lief es genau
+  // so ab: Seite wieder da, kein popstate, aber pageshow mit persisted (E86).
+  const p = await browser.newPage();
+  try {
+    await neuesGespraech(p);
+    await vonAnderswo(p, "Voll hier heute.");
+    const zeige = (persisted) =>
+      p.evaluate((x) => {
+        setTimeout(() => dispatchEvent(new PageTransitionEvent("pageshow", { persisted: x })));
+      }, persisted);
+    await p.fill("#beitrag", "Halber Satz");
+    await zeige(true);
+    await p.locator(".bubble.persona").waitFor({ timeout: 8000 });
+    await p.locator("#beitrag:enabled").waitFor();
+    if ((await p.locator(".bubble").count()) !== 2) throw new Error("Nicht der heutige Stand");
+  } finally {
+    await p.close();
+  }
+});
+
+await step("Neu geladen mitten im Senden: der Satz ist genau einmal da", async () => {
+  // Das Handy verwirft Seiten im Hintergrund und lädt sie beim Zurückkommen neu.
+  await Promise.all(
+    [0, 20, 60, 150, 400].map(async (ms) => {
+      const p = await browser.newPage();
+      try {
+        await neuesGespraech(p);
+        await p.fill("#beitrag", "Voll hier heute.");
+        await p.getByRole("button", { name: "Senden" }).click();
+        await p.waitForTimeout(ms);
+        await p.reload();
+        // Entweder angekommen und beantwortet, oder wieder im Feld.
+        await p
+          .waitForFunction(
+            () => {
+              const feld = document.querySelector("#beitrag:enabled");
+              const eigene = document.querySelectorAll(".bubble.user").length;
+              const figur = document.querySelectorAll(".bubble.persona:not([aria-hidden])").length;
+              if (!feld) return false;
+              return feld.value ? eigene + figur === 0 : eigene === 1 && figur === 1;
+            },
+            null,
+            { timeout: 12000 },
+          )
+          .catch(async () => {
+            throw new Error(`Nach ${ms} ms: ${await p.locator(".bubble").count()} Beiträge, Feld "${await p.inputValue("#beitrag")}"`);
+          });
+      } finally {
+        await p.close();
+      }
+    }),
+  );
+});
+
+await step("Mikrofon abgelehnt oder nicht da: die App schaltet auf Tippen um", async () => {
+  const p = await browser.newPage();
+  await p.addInitScript(() => {
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      start() {
+        if (window.grund === "wirft") throw new DOMException("Kein Dienst", "UnknownError");
+        // Ohne `end`, so macht es WebKit bei verbotenem Mikrofon.
+        setTimeout(() => this.onerror?.({ error: window.grund }), 10);
+      }
+      stop() {}
+      abort() {}
+    };
+  });
+  try {
+    await neuesGespraech(p);
+    const versuch = async (grund, meldung) => {
+      await p.evaluate((g) => (window.grund = g), grund);
+      await p.getByLabel("Sprechen statt tippen").check();
+      await p.getByRole("button", { name: "Sprechen", exact: true }).click();
+      await p.getByRole("alert").filter({ hasText: meldung }).waitFor({ timeout: 3000 });
+    };
+    for (const [grund, meldung] of [
+      ["not-allowed", "Mikrofon wurde abgelehnt"],
+      ["service-not-allowed", "erlaubt die Spracherkennung hier nicht"],
+      ["audio-capture", "kein Mikrofon gefunden"],
+    ]) {
+      await versuch(grund, meldung);
+      if (await p.getByLabel("Sprechen statt tippen").isChecked()) throw new Error(`${grund}: Sprechen noch an`);
+      if (!(await p.locator("#beitrag").isEditable())) throw new Error(`${grund}: Feld gesperrt`);
+    }
+    // Hier kann ein zweiter Versuch helfen, der Knopf muss dafür wieder frei sein.
+    await versuch("wirft", "Spracherkennung ist ausgefallen");
+    await p.getByRole("button", { name: "Sprechen", exact: true }).waitFor({ timeout: 2000 });
+
+    await p.getByLabel("Sprechen statt tippen").uncheck();
+    await p.fill("#beitrag", "Dann eben getippt.");
+    await p.getByRole("button", { name: "Senden" }).click();
+    await p.locator(".bubble.persona:not([aria-hidden])").waitFor();
+  } finally {
+    await p.close();
+  }
+});
+
+await step("iPhone: Vorlesen wird mit dem Tipp auf den Schalter freigegeben", async () => {
+  // So macht es WebKit auf dem iPhone: Bis einmal direkt nach einem Tipp
+  // gesprochen wurde, bleibt jeder Aufruf ohne Fehler stumm.
+  const p = await browser.newPage();
+  await p.addInitScript(() => {
+    window.gesprochen = [];
+    let frei = false;
+    const stimme = {
+      speaking: false,
+      pending: false,
+      getVoices: () => [{ lang: "de-DE", localService: true, name: "Anna" }],
+      cancel() {},
+      speak(u) {
+        if (window.tippt) frei = true;
+        if (frei) window.gesprochen.push(u.text);
+      },
+    };
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+    Object.defineProperty(window, "speechSynthesis", { value: stimme });
+    addEventListener("click", () => { window.tippt = true; setTimeout(() => (window.tippt = false)); }, true);
+  });
+  try {
+    await neuesGespraech(p);
+    await p.getByLabel("Die Figur vorlesen lassen").check();
+    await p.fill("#beitrag", "Voll hier heute.");
+    await p.getByRole("button", { name: "Senden" }).click();
+    await p.locator(".bubble.persona:not([aria-hidden])").waitFor();
+    await p.locator("#beitrag:enabled").waitFor();
+    const gesprochen = await p.evaluate(() => window.gesprochen);
+    if (gesprochen.length !== 2) throw new Error(`Gesprochen: ${JSON.stringify(gesprochen)}`);
   } finally {
     await p.close();
   }
@@ -744,6 +893,13 @@ await step("Die Antwort bleibt im Bild, auch quer oder über der Tastatur", asyn
         .catch(() => {
           throw new Error(`Antwort nicht im Bild bei ${viewport.width}x${viewport.height}`);
         });
+      // Beim Antippen rollt der Browser das Feld ins Bild. Senden muss dann
+      // darunter mit hineinpassen, sonst verdeckt es die Tastatur.
+      const hoehe = await p.evaluate(() => {
+        const senden = [...document.querySelectorAll("button")].find((b) => b.innerText === "Senden");
+        return senden.getBoundingClientRect().bottom - document.querySelector("#beitrag").getBoundingClientRect().top;
+      });
+      if (hoehe > viewport.height * 0.6) throw new Error(`Feld bis Senden: ${hoehe} px bei ${viewport.width}x${viewport.height}`);
     } finally {
       await p.close();
     }

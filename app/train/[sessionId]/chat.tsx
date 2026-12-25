@@ -344,6 +344,12 @@ export function Chat({
         setError(message);
         setListening(false);
       },
+      onUnavailable: (message) => {
+        // Sonst bliebe das Feld gesperrt, und es ginge weder Sprechen noch Tippen.
+        setError(message);
+        setListening(false);
+        setVoice(false);
+      },
       onEnd: () => setListening(false),
     });
     setListening(listener.current !== null);
@@ -466,7 +472,10 @@ export function Chat({
                   checked={readAloud}
                   onChange={(e) => {
                     setReadAloud(e.target.checked);
-                    if (!e.target.checked) stopSpeaking();
+                    // Das iPhone liest nur vor, wenn einmal direkt nach einem Tipp
+                    // gesprochen wurde. Die Antworten kommen später (E86).
+                    if (e.target.checked) speak("Vorlesen ist an.");
+                    else stopSpeaking();
                   }}
                 />
                 Die Figur vorlesen lassen

@@ -96,8 +96,9 @@ Schema: `src/db/schema.ts` anpassen, `npm run db:generate`, `npm run seed`.
 
 Im Gespräch lässt sich auf "Sprechen statt tippen" umschalten. Das läuft über
 die Web Speech API des Browsers, ohne zusätzlichen Dienst und ohne Kosten. Es
-funktioniert in Chrome und Edge, in Firefox und Safari nicht. Dort bleibt die
-Texteingabe.
+funktioniert in Chrome und Edge, in Firefox nicht. Safari bietet sie an, auf einem
+echten Gerät ist sie dort ungetestet. Fehlt sie oder wird das Mikrofon abgelehnt,
+bleibt die Texteingabe.
 
 **Wichtig:** Chrome schickt die Aufnahme zur Erkennung an einen Dienst des
 Browserherstellers. Für eine App mit persönlichen Gesprächen ist das eine

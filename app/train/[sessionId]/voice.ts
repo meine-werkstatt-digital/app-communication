@@ -6,8 +6,8 @@ import { joinTranscripts } from "@/lib/speech";
  * Spracheingabe über die Web Speech API des Browsers.
  *
  * Kein zusätzlicher Dienst, kein API-Key, keine Abhängigkeit. Läuft in
- * Chrome und Edge, in anderen Browsern nicht. Wo sie fehlt, bleibt die
- * Texteingabe, und der Nutzer bekommt einen verständlichen Hinweis.
+ * Chrome und Edge. Safari bietet sie auch an, dort ist sie ungetestet. Wo sie
+ * fehlt, bleibt die Texteingabe.
  *
  * DATENSCHUTZ: Chrome schickt das Audio zur Erkennung an einen Dienst des
  * Browserherstellers. Für diese App ist das relevant, weil sie persönliche
@@ -47,13 +47,22 @@ export function speechSupported(): boolean {
   return constructor() !== null;
 }
 
-const SPEECH_ERRORS: Record<string, string> = {
-  "not-allowed": "Zugriff auf das Mikrofon wurde abgelehnt.",
-  "service-not-allowed": "Dieser Browser erlaubt die Spracherkennung hier nicht. Schalte auf Tippen um.",
-  "no-speech": "Es war nichts zu hören. Tippe noch einmal auf Sprechen.",
-  "audio-capture": "Es wurde kein Mikrofon gefunden.",
-  network: "Die Spracherkennung braucht Netz und ist gerade nicht erreichbar.",
+/** Hier hilft kein zweiter Versuch. Die Seite schaltet auf Tippen um (E86). */
+const NO_MICROPHONE: Record<string, string> = {
+  "not-allowed":
+    "Zugriff auf das Mikrofon wurde abgelehnt. Du kannst jetzt tippen. Zum Sprechen erlaube das Mikrofon in den Einstellungen des Browsers.",
+  "service-not-allowed": "Dieser Browser erlaubt die Spracherkennung hier nicht. Du kannst jetzt tippen.",
+  "audio-capture": "Es wurde kein Mikrofon gefunden. Du kannst jetzt tippen.",
 };
+
+const SPEECH_ERRORS: Record<string, string> = {
+  "no-speech": "Es war nichts zu hören. Tippe noch einmal auf Sprechen.",
+  network:
+    "Die Spracherkennung braucht Netz und ist gerade nicht erreichbar. Schalte auf Tippen um oder versuche es noch einmal.",
+};
+
+const SPEECH_FAILED =
+  "Die Spracherkennung ist ausgefallen. Schalte auf Tippen um oder versuche es noch einmal.";
 
 export type Listener = {
   /** Beendet die Aufnahme, das letzte Ergebnis kommt noch an. */
@@ -65,11 +74,12 @@ export type Listener = {
 /**
  * Startet die Erkennung. `onText` bekommt den bisher erkannten Text, jeweils
  * vollständig, nicht als Stück. Das ist einfacher zu handhaben und die Menge
- * ist klein.
+ * ist klein. `onUnavailable` heißt: Sprechen geht hier gerade gar nicht.
  */
 export function listen(options: {
   onText: (text: string) => void;
   onError: (message: string) => void;
+  onUnavailable: (message: string) => void;
   onEnd: () => void;
 }): Listener | null {
   const Ctor = constructor();
@@ -88,15 +98,20 @@ export function listen(options: {
   recognition.onerror = (event) => {
     // Selbst abgebrochen, zum Beispiel beim Wechsel in eine andere App.
     if (event.error === "aborted") return;
-    options.onError(
-      SPEECH_ERRORS[event.error] ??
-        "Die Spracherkennung ist ausgefallen. Schalte auf Tippen um oder versuche es noch einmal.",
-    );
+    const gone = NO_MICROPHONE[event.error];
+    if (gone) options.onUnavailable(gone);
+    else options.onError(SPEECH_ERRORS[event.error] ?? SPEECH_FAILED);
   };
 
   recognition.onend = () => options.onEnd();
 
-  recognition.start();
+  try {
+    recognition.start();
+  } catch {
+    // Der Browser darf hier werfen, etwa ohne Verbindung zu seinem Erkennungsdienst.
+    options.onError(SPEECH_FAILED);
+    return null;
+  }
   return {
     stop: () => recognition.stop(),
     cancel: () => {
