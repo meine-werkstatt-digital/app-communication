@@ -58,9 +58,11 @@ das Feedback melden dann verständlich, dass der Key fehlt.
 | `npm run check` | Konfiguration prüfen und in Klartext ausgeben |
 | `npm run typecheck` | TypeScript prüfen |
 | `npm test` | Unit-Tests (Metriken, Kalibrierung, Streamfilter) |
+| `npm run e2e:alle` | Alle vier Browsersuiten, startet eigene Server (nach `seed` und `build`) |
 | `npm run e2e` | Browserdurchlauf gegen einen laufenden Server ohne Key |
 | `npm run e2e:gespraech` | Der ganze Gesprächsweg gegen einen Server mit Fake-KI |
 | `npm run e2e:zugang` | Zugangsschutz, startet eigene Server |
+| `npm run e2e:betrieb` | Tagesgrenze und Störungen, startet eigene Server |
 | `npm run preflight` | Startklar-Prüfung vor dem Livegang |
 | `npm run smoke` | Ein echtes Gespräch gegen die API, braucht einen Key |
 | `npm run db:generate` | Migration aus dem Schema erzeugen |
@@ -69,9 +71,9 @@ das Feedback melden dann verständlich, dass der Key fehlt.
 Die Wissensbasis umfasst zwei Trainingswelten: Networking und Business sowie
 Dating und Social.
 
-Für `npm run e2e` muss ein Server laufen und Chromium installiert sein
-(`npx playwright install chromium`). Die Basis-URL lässt sich über
-`E2E_BASE_URL` setzen.
+Die Browsertests brauchen Chromium (`npx playwright install chromium`). Für
+`npm run e2e` und `npm run e2e:gespraech` einzeln muss ein Server laufen, die
+Basis-URL lässt sich über `E2E_BASE_URL` setzen.
 
 ## Auf dem Handy
 

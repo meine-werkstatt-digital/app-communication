@@ -1339,6 +1339,80 @@ niemand aufrufen kann. `CRON_SECRET` entfällt.
 
 ---
 
+### E82: Der Zugang hält auch dem Durchprobieren stand. **entschieden**
+Bisher ließen sich am laufenden Worker beliebig viele Codes probieren, 200 in gut zwei
+Sekunden. Jetzt gilt dreierlei:
+
+**Mindestens 16 Zeichen.** Das stand schon in der Anleitung, geprüft hat es niemand.
+Mit einem kürzeren Code bleibt die App geschlossen und sagt, warum. Das ist der
+eigentliche Schutz.
+
+**Eine Bremse:** zehn verschiedene Fehlversuche je Anschluss in 15 Minuten. Gezählt wird
+auch, wer das Cookie ausrechnet, statt sich anzumelden: Es ist ein Hash des Codes, und
+der Rechenweg steht offen im Repository. Vertippen am Rechner sperrt das angemeldete
+Handy im selben Netz nicht. **Grenze:** Die Zählung liegt im Arbeitsspeicher. Cloudflare
+kann mehrere Kopien betreiben oder eine neu starten, dann beginnt sie dort von vorn.
+
+**Ohne Anmeldung nur lesen.** `/login` nahm vorher auch Server Actions und beliebig große
+Anfragen entgegen. Ausgeführt hat die App solche Aktionen im Test nicht, aber das war ein
+Verhalten von Next, keine eigene Regel.
+
+Dazu Inhaltsregeln für den Browser (CSP): Die Seiten laden nichts von fremden Servern und
+schicken nichts dorthin.
+
+---
+
+### E83: Störungen kosten weder Text noch Geld, und verraten nichts. **entschieden**
+**Serverlog.** Lehnte die Datenbank einen Eintrag ab, stand der ganze Wortlaut im Log,
+bei Cloudflare also außerhalb der Datenbank und außerhalb der Löschfrist. Drizzle
+schreibt bei einer einzelnen Anweisung alle Werte in die Fehlermeldung, bei einem `batch`
+nicht. Deshalb läuft alles, was Wortlaut speichert, als `batch`. Ein Browsertest liest
+das Log mit.
+
+**Bezahlte Ergebnisse** werden bei einem Aussetzer der Datenbank bis zu dreimal
+gespeichert (`src/db/nochmal.ts`). Die Kennungen stehen vorher fest, ein zweiter Versuch
+legt deshalb nichts doppelt an.
+
+**Neustart der App.** Bei jedem Deployment startet Cloudflare das Durable Object neu.
+Lesen wird dann wiederholt, Schreiben nicht: ob es schon gewirkt hat, ist offen. Statt der
+englischen Fehlerseite steht dort ein Satz mit einem Knopf.
+
+**Grenze:** Der Neustart ist nur mit einer Attrappe geprüft, lokal lässt er sich nicht
+auslösen.
+
+---
+
+### E84: Höchstens 200 Anfragen an die KI am Tag. **entschieden**
+Ein Gespräch war begrenzt (E45), die Zahl der Gespräche nicht. Ein Fehler in einer
+Schleife oder ein weitergegebener Code hätte unbegrenzt kosten können. Jetzt zählt eine
+kleine Tabelle mit, in derselben Anweisung wie der Beitrag. Verstellbar mit
+`KI_ANFRAGEN_PRO_TAG`, abschalten geht nicht.
+
+**Die Zahl ist eine Setzung:** rund neun Gespräche in voller Länge samt Auswertung. Stößt
+der Nutzer an, ist sie falsch. Eine Auswertung zählt als eine Anfrage, auch wenn sie
+einmal nachfragt.
+
+**Verworfen: aus den Gesprächen zählen.** Ein Replay verwirft Beiträge, bezahlt sind sie
+trotzdem.
+
+---
+
+### E85: Warten ist sichtbar und endet. **entschieden**
+**Starten.** Der Knopf zeigt "Wird gestartet …" und nimmt keinen zweiten Tipp an.
+
+**Gespräch.** Nach 12 Sekunden sagt die Seite, dass es länger dauert. Nach 75 Sekunden
+lädt sie neu, und der Satz steht entweder im Verlauf oder wieder im Feld. Vorher hing sie
+endlos, wenn die Verbindung unterwegs still verschwand. Der Server hat dann längst
+aufgegeben (50 Sekunden, E64).
+
+**Fremde Fehlerseiten,** etwa bei erreichter Tagesgrenze von Cloudflare, erschienen als
+roher HTML-Text im Gespräch. Jetzt steht dort ein Satz.
+
+**Auswertung.** Kommt die Nachfrage mehrmals nicht durch, steht das da, statt dass nur der
+Zähler läuft.
+
+---
+
 ## Noch nicht behandelt
 
 - Datenschutzarchitektur im Detail

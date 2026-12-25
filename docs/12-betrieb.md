@@ -6,7 +6,7 @@ passiert.
 ## 1. Was bei Cloudflare läuft
 
 ```
-Browser -> worker.ts           Zugangscode prüfen (E81)
+Browser -> worker.ts           Zugangscode prüfen, Raten bremsen (E81, E82)
         -> Durable Object App  die Next-App (E80)
         -> D1                  Datenbank, Speicherort EU
 Zeitplan, täglich 03:17 UTC -> alte Gesprächsverläufe löschen (E43)
@@ -18,18 +18,19 @@ veröffentlicht. Beliebig oft wiederholbar.
 
 Tarifgrenzen, mit denen gerechnet wurde (aus dem Gedächtnis, Stand 2026, bitte
 bei Cloudflare nachsehen): 100.000 Aufrufe am Tag, Worker gepackt höchstens
-3 MiB (die App hat rund 1,8), D1 mit 5 GB und 100.000 geschriebenen Zeilen am Tag.
+3 MiB (die App hat rund 1,8, `npm run preflight` misst nach), D1 mit 5 GB und 100.000 geschriebenen Zeilen am Tag.
 
 ## 2. Einstellungen
 
 | Name | Pflicht | Wirkung wenn leer |
 |---|---|---|
-| `APP_ACCESS_CODE` | ja | die App bleibt geschlossen |
+| `APP_ACCESS_CODE` | ja, mindestens 16 Zeichen | die App bleibt geschlossen |
 | `GEMINI_API_KEY` | für KI | Gespräche und Feedback melden, dass der Key fehlt. Alles andere läuft |
 | `AI_PROVIDER` | nein | entscheidet nach vorhandenem Key. `fake` ist der Testbetrieb |
 | `ANTHROPIC_API_KEY` | nur mit `AI_PROVIDER=anthropic` | |
 | `MODEL_SIMULATION`, `MODEL_EVALUATION` | nein | Standard des Anbieters |
 | `RETENTION_DAYS` | nein | 90 Tage |
+| `KI_ANFRAGEN_PRO_TAG` | nein | 200, mit `fake` keine Grenze (E84) |
 
 Bei Cloudflare mit `npx wrangler secret put NAME`, lokal in `.dev.vars`. Nicht in
 `.env`-Dateien: deren Inhalt landet beim Build im Worker. `npm run preflight`
@@ -38,6 +39,17 @@ bricht dann ab.
 `npm run check` prüft den eigenen Rechner und schlägt die Modellnamen beim
 Anbieter nach. Modelle werden abgeschaltet, und ohne diese Prüfung fällt es erst
 mitten im Gespräch auf.
+
+### Grenzen und Zeitlimits
+
+| Was | Wert | Danach |
+|---|---|---|
+| Falsche Zugangscodes je Anschluss | 10 in 15 Minuten | gesperrt, angemeldete Geräte laufen weiter |
+| Eigene Beiträge je Gespräch | 20 | Gespräch endet (E45) |
+| Anfragen an die KI je Tag | 200 | Schluss bis zum nächsten Tag (E84) |
+| Warten auf eine Antwort der Figur | 50 s auf dem Server, 75 s im Browser | Meldung, Text bleibt im Feld |
+| Bewertung samt Nachfrage | 2 Minuten | Meldung, neu starten möglich (E80) |
+| Modellliste für `/api/health` | 10 s | als nicht abrufbar gemeldet |
 
 ## 3. Rauchtest
 
@@ -131,17 +143,21 @@ trainierte Fähigkeit (E44).
 npx tsc --noEmit
 npm test
 python3 knowledge/validate.py
-npm run build
-npm run e2e:zugang            # startet eigene Server
+npm run seed && npm run build
+npm run e2e:alle              # rund 75 Sekunden, startet eigene Server
 ```
 
-Die beiden großen Browsersuiten brauchen einen laufenden Server und verschiedene
-Einstellungen in `.dev.vars`, jeweils mit `OHNE_ZUGANGSCODE=1`:
+`e2e:alle` führt vier Browsersuiten gleichzeitig aus, jede gegen den gebauten
+Worker in Cloudflares Laufzeit und mit eigener Datenbank. `.dev.vars` und deine
+lokalen Daten bleiben unberührt, ein Key ist nicht nötig.
 
-| Suite | `.dev.vars` | Server |
+| Suite | prüft | einzeln |
 |---|---|---|
-| `npm run e2e` | `AI_PROVIDER=gemini`, kein Key | `npm start` |
-| `npm run e2e:gespraech` | `AI_PROVIDER=fake` | `npm start` |
+| `tests/e2e.mjs` | Oberfläche, Formulare, Handy, Meldung bei fehlendem Key | `npm run e2e`, Server mit `AI_PROVIDER=gemini` ohne Key |
+| `tests/e2e-gespraech.mjs` | Gespräch bis Feedback | `npm run e2e:gespraech`, Server mit `AI_PROVIDER=fake` |
+| `tests/e2e-zugang.mjs` | Zugangsschutz | `npm run e2e:zugang` |
+| `tests/e2e-betrieb.mjs` | Tagesgrenze, Störungen, Serverlog | `npm run e2e:betrieb` |
 
-Für alle wird Chromium gebraucht: `npx playwright install chromium`. Sie räumen
-ihre Testdaten am Ende ab.
+Für die ersten beiden einzeln muss der Server laufen (`npm start`, in `.dev.vars`
+`OHNE_ZUGANGSCODE=1`). Für alle wird Chromium gebraucht:
+`npx playwright install chromium`.
