@@ -21,14 +21,12 @@
     "e2e:alle": "node tests/alle.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.124.0",
     "@google/genai": "^2.22.0",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "yaml": "^2.6.0",
-    "zod": "^4.5.4"
+    "yaml": "^2.6.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",

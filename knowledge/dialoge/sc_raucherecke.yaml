@@ -1,0 +1,173 @@
+scenario: sc_raucherecke
+dialogs:
+
+  - persona: per_hoeflich_desinteressiert
+    steps:
+      a:
+        scene: Vor dem Eingang, kühle Luft. Zwei Meter neben dir steht jemand mit verschränkten Armen und schaut auf den Parkplatz.
+        skill: M1
+        principle: P4
+        tip: Ein kurzer Satz über das, was ihr beide erlebt, genügt als Anfang.
+        options:
+          - id: a1
+            effect: strong
+            text: Endlich Luft. Drinnen waren es gefühlt dreißig Grad.
+            reply: „Ja, war stickig.“ Ein kurzer Blick, ein halbes Lächeln, dann wieder der Parkplatz.
+            why: Leicht, wahr und ohne Forderung. Die Person kann antworten oder auch nicht.
+            next: b
+          - id: a2
+            effect: ok
+            text: Hallo, machen Sie auch gerade Pause?
+            reply: „Ja.“ Ein Nicken.
+            why: Freundlich, aber die Antwort liegt schon auf der Hand. Da bleibt kaum etwas zum Anknüpfen.
+            next: b
+          - id: a3
+            effect: weak
+            text: Sie sehen aus, als hätten Sie schon genug für heute. Schlechte Laune?
+            reply: „Nein.“ Die Arme bleiben verschränkt. „Ich wollte nur kurz raus.“
+            why: Du deutest das Gesicht eines Fremden und sprichst es aus. Damit muss die Person sich erst einmal rechtfertigen.
+            next: b
+      b:
+        scene: Die Antwort war knapp. Es entsteht eine Pause.
+        skill: Z2
+        principle: P17
+        tip: Halte eine Pause aus, bevor du sie mit Fragen füllst.
+        options:
+          - id: b1
+            effect: strong
+            text: Du lässt drei Sekunden Stille und fragst dann, „Gehen Sie nachher noch in den Praxisteil?“
+            reply: „Mal sehen. Eher nicht.“ Die Person schaut auf die Uhr. Es kommt keine Frage zurück.
+            why: Du hältst die Pause aus und machst ein leichtes Angebot. Nun weißt du mehr, ohne gedrängt zu haben.
+            next: c
+          - id: b2
+            effect: weak
+            text: Woher kommen Sie? Sind Sie mit dem Auto da? Parken ist hier ja auch so eine Sache, finden Sie nicht?
+            reply: „Aus der Nähe.“ Die Person geht einen halben Schritt zur Tür.
+            why: Drei Sätze in die Stille, weil sie sich unangenehm anfühlt. Für dein Gegenüber fühlt sich genau das unangenehm an.
+            next: c
+          - id: b3
+            effect: ok
+            text: Na ja. Schön ruhig hier draußen.
+            reply: „Stimmt.“ Beide schaut ihr auf den Parkplatz.
+            why: Kein Druck, das passt. Es klärt aber nicht, ob die Person überhaupt reden möchte.
+            next: c
+      c:
+        skill: M7
+        principle: P9
+        tip: Kommt keine Gegenfrage, verabschiede dich, solange es noch angenehm ist.
+        options:
+          - id: c1
+            effect: strong
+            text: Ich gehe wieder rein. Genießen Sie die Ruhe noch.
+            reply: „Mache ich. Danke.“ Die Schultern sinken ein Stück, das Lächeln ist jetzt echt.
+            why: Knappe Antworten, der Blick zur Uhr, keine Gegenfrage. Du ziehst den richtigen Schluss und gehst freundlich.
+            end: user
+          - id: c2
+            effect: ok
+            text: Gut, ich will dann nicht weiter stören. Tut mir leid.
+            reply: „Kein Problem.“ Ein höfliches Nicken.
+            why: Der Zeitpunkt stimmt. Entschuldigen musst du dich nicht, ein netter Satz an der frischen Luft ist keine Störung.
+            end: user
+          - id: c3
+            effect: break
+            text: Ich bin übrigens Unternehmer. Vielleicht haben wir ja gemeinsame Themen, was machen Sie denn beruflich?
+            reply: „Entschuldigung, ich muss wieder rein.“ Die Person ist weg, bevor du antworten kannst.
+            why: Die Zeichen standen auf Ende. Noch ein Anlauf mit einem neuen Thema zwingt die Person zur Flucht.
+            end: persona
+
+  - persona: per_dachdecker_ausgelastet
+    steps:
+      a:
+        scene: Draußen vor dem Eingang. Neben dir beendet ein Mann Anfang 40 gerade ein Telefonat und seufzt.
+        skill: M1
+        principle: P4
+        tip: Reagiere auf das, was gerade passiert ist, statt auf ein vorbereitetes Thema zu warten.
+        options:
+          - id: a1
+            effect: strong
+            text: Das klang nach einem dieser Tage. Baustelle?
+            reply: „Drei Baustellen.“ Er grinst schief. „Und auf jeder ruft gerade einer an, weil der Kran steht.“
+            why: Du reagierst auf den Moment, kurz und mit Mitgefühl. Eine Ein-Wort-Frage macht es ihm leicht.
+            next: b
+          - id: a2
+            effect: ok
+            text: Schön hier draußen. Sind Sie auch bei der Veranstaltung?
+            reply: „Ja, zwischen zwei Anrufen. Der Kran steht.“ Er hält das Handy hoch. „Dachdecker, da hat man nie Pause.“
+            why: Der Anfang ist nett, aber die Antwort war klar. Den Seufzer von eben hast du übergangen.
+            next: b
+          - id: a3
+            effect: weak
+            text: Entschuldigung, ich habe gerade mitgehört. Da scheint ja einiges schiefzulaufen bei Ihnen.
+            reply: Er schaut dich an. „Läuft schon. Nur der Kran nicht. Dachdecker, da ist immer was.“ Das Handy bleibt in der Hand.
+            why: Zuhören zugeben und gleich urteilen, das ist viel auf einmal. Er stellt klar, dass bei ihm alles im Griff ist.
+            next: b
+      b:
+        skill: Z2
+        principle: P17
+        tip: Bleib offen, auch wenn jemand abgelenkt wirkt, und lass das Tempo bei ihm.
+        options:
+          - id: b1
+            effect: strong
+            text: Dann schnaufen Sie erst mal durch, ich halte hier die Stellung.
+            reply: Er lacht und steckt das Handy ein. „Danke. Ist das erste Mal heute, dass jemand nichts von mir will.“
+            why: Du hältst aus, dass er mit dem Kopf woanders ist, und verlangst nichts. Genau deshalb wird er offen.
+            next: c
+          - id: b2
+            effect: ok
+            text: Ist das immer so, oder nur heute?
+            reply: „Seit zwei Jahren.“ Er schaut kurz aufs Display und steckt es dann weg. „Man gewöhnt sich dran.“
+            why: Eine gute Anschlussfrage. Er war aber noch halb am Telefon, ein Moment Luft hätte ihm gutgetan.
+            next: c
+          - id: b3
+            effect: break
+            text: Da könnte ich Ihnen helfen. Wir bringen Betrieben Ordnung rein und auf Wunsch auch mehr Aufträge.
+            reply: „Mehr Aufträge?“ Er schüttelt den Kopf und wählt schon die nächste Nummer. „Das Letzte, was ich brauche. Nichts für ungut.“
+            why: Er steht unter Strom, und du bietest ihm mehr davon an. Mehr Aufträge sind für ihn gerade eine Drohung.
+            end: persona
+      c:
+        skill: M1
+        principle: P4
+        tip: Führe den gemeinsamen Moment mit einer Frage weiter, die nichts verkauft.
+        options:
+          - id: c1
+            effect: strong
+            text: Und trotzdem stehen Sie heute hier. Was hat Sie hergelockt?
+            reply: „Meine Frau.“ Er lacht. „Sie sagt, ich soll mal einen Tag nicht aufs Dach. Und ich will wissen, wie andere an Leute kommen.“
+            why: Du greifst den Widerspruch auf, freundlich und neugierig. Damit seid ihr bei dem, was ihn wirklich beschäftigt.
+            next: d
+          - id: c2
+            effect: weak
+            text: Und wie viele Leute haben Sie, was für Dächer machen Sie, und in welcher Region sind Sie unterwegs?
+            reply: „Fünfzehn, zu wenig. Alles. Umkreis fünfzig Kilometer.“ Sein Handy vibriert wieder.
+            why: Drei Fragen am Stück klingen nach Formular. Seine Aufmerksamkeit geht zurück zum Telefon.
+            next: d
+          - id: c3
+            effect: ok
+            text: Mir geht es ähnlich, mein Telefon hat heute auch noch nicht stillgestanden.
+            reply: „Dann wissen Sie ja, wie das ist.“ Er nickt dir zu. „Eigentlich bin ich hier, um zu hören, wie andere an Leute kommen.“
+            why: Das verbindet und ist ehrlich. Eine Frage dazu hätte das Gespräch schneller zu ihm zurückgebracht.
+            next: d
+      d:
+        scene: Drinnen klingelt es zum nächsten Block.
+        skill: Z2
+        principle: P17
+        tip: Lass ein offenes Ende zu und mach ein kleines, unverbindliches Angebot.
+        options:
+          - id: d1
+            effect: strong
+            text: Um Personal geht es gleich in Saal zwei. Ich gehe hin, kommen Sie mit?
+            reply: „Saal zwei? Stand das im Programm?“ Er hält dir die Tür auf. „Dann erzählen Sie mir unterwegs, was Sie eigentlich machen.“
+            why: Ein kleines Angebot, das zu seinem Thema passt und leicht abzulehnen ist. Aus Zufall ist ein Gespräch geworden.
+            end: user
+          - id: d2
+            effect: ok
+            text: Dann viel Glück mit dem Kran. Vielleicht sieht man sich drinnen.
+            reply: „Danke, kann ich brauchen.“ Er hebt die Hand und geht hinein.
+            why: Ein warmer Abschluss mit Bezug auf sein Problem. Ob ihr euch wiederseht, bleibt dem Zufall überlassen.
+            end: user
+          - id: d3
+            effect: weak
+            text: Schade, gerade wo es interessant wurde. Können Sie nicht noch kurz bleiben?
+            reply: „Ich will nichts verpassen.“ Er ist schon halb in der Tür. „Aber war nett.“
+            why: Er möchte hinein, und du hältst ihn fest. Mitgehen wäre einfacher gewesen, als ihn zu bremsen.
+            end: user

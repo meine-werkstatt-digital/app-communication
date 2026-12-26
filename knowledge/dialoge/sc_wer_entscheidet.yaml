@@ -1,0 +1,196 @@
+scenario: sc_wer_entscheidet
+dialogs:
+
+  - persona: per_bueroleitung_schmerz
+    steps:
+      a:
+        scene: Ihr sprecht seit einer Viertelstunde. Sie leitet das Büro im Familienbetrieb und hat gerade geschildert, wie die Zettel der Monteure bei ihr landen.
+        line: „Das klingt gut, was Sie da machen. So was könnten wir gebrauchen!“
+        skill: B2
+        principle: P18
+        tip: Lass dich von Zustimmung nicht bremsen und frag nach dem Alltag dahinter.
+        options:
+          - id: a1
+            effect: strong
+            text: Was wäre das Erste, das Sie dann abends nicht mehr machen müssten?
+            reply: „Das Hinterhertelefonieren.“ Sie muss nicht nachdenken. „Letzte Woche habe ich vier Stunden damit verbracht, Zettel zu entziffern.“
+            why: Du bleibst bei ihr und fragst nach dem Nutzen. Jetzt habt ihr etwas Greifbares statt nur Begeisterung.
+            next: b
+          - id: a2
+            effect: weak
+            text: Super, dann machen wir doch gleich einen Termin! Wann können wir starten?
+            reply: „Ja, also, bestimmt bald.“ Sie lächelt etwas zu schnell. „Ich müsste da erst mal schauen. Bei uns liegen ja immer noch die ganzen Zettel.“
+            why: Du nimmst Freundlichkeit für eine Zusage. Ihr Ausweichen zeigt, dass du etwas noch nicht weißt.
+            next: b
+          - id: a3
+            effect: ok
+            text: Das freut mich. Was davon ist für Sie denn am interessantesten?
+            reply: „Dass die Zettel weg sind.“ Sie lacht. „Ich entziffere die jeden Abend.“
+            why: Eine freundliche Frage, die sie leicht beantwortet. Sie dreht sich aber um dein Angebot und nicht um ihren Tag.
+            next: b
+      b:
+        skill: W3
+        principle: P11
+        tip: Frag, wie im Betrieb entschieden wird, nicht ob dein Gegenüber entscheiden darf.
+        options:
+          - id: b1
+            effect: strong
+            text: Wenn bei Ihnen etwas Neues ins Büro kommt, wie läuft das normalerweise ab?
+            reply: Sie zögert kurz. „Ich suche es aus, und mein Mann muss dann noch überzeugt werden.“ Sie lächelt. „Das ist der schwierigere Teil.“
+            why: Du fragst nach dem Ablauf und nicht nach ihrer Befugnis. So kann sie es sagen, ohne sich klein zu fühlen.
+            next: c
+          - id: b2
+            effect: break
+            text: Dürfen Sie das denn überhaupt entscheiden, oder muss ich da mit dem Chef sprechen?
+            reply: „Mit dem Chef.“ Ihr Lächeln ist weg. „Der ist übrigens mit mir verheiratet. Schönen Abend noch.“
+            why: Die Frage ist berechtigt, die Form nicht. Du machst aus der Person, die alles am Laufen hält, ein Vorzimmer.
+            end: persona
+          - id: b3
+            effect: ok
+            text: Wer müsste denn alles mit ins Boot?
+            reply: „Mein Mann.“ Sie rollt freundlich mit den Augen. „Der sagt bei Neuem erst mal Nein. Aus Prinzip.“
+            why: Direkt und trotzdem nett. Die Frage nach dem üblichen Ablauf hätte dir noch gezeigt, welche Rolle sie dabei spielt.
+            next: c
+      c:
+        skill: W3
+        principle: P11
+        tip: Mach die Person zur Verbündeten und frag sie nach ihrem Wissen.
+        options:
+          - id: c1
+            effect: strong
+            text: Sie kennen ihn am besten. Was müsste er hören, damit er sagt, das schauen wir uns an?
+            reply: „Dass die Monteure pünktlich Feierabend haben.“ Sie ist sofort bei der Sache. „Büro interessiert ihn nicht. Aber seine Leute, da ist er ganz anders.“
+            why: Du nimmst sie als Expertin ernst. Sie gibt dir das eine Argument, das bei ihm wirklich zählt.
+            next: d
+          - id: c2
+            effect: weak
+            text: Dann erkläre ich ihm das am besten selbst, das geht schneller. Können Sie mir seine Nummer geben?
+            reply: „Die Büronummer, ja.“ Sie schreibt sie auf. „Da gehe allerdings ich ran.“
+            why: Du gehst an ihr vorbei, obwohl sie auf deiner Seite steht. Ohne sie wird es schwerer, nicht leichter.
+            next: d
+          - id: c3
+            effect: ok
+            text: Soll ich Ihnen etwas zusammenschreiben, das Sie ihm zeigen können?
+            reply: „Das wäre nett.“ Sie überlegt. „Aber er liest nichts, was länger ist als ein Bierdeckel.“
+            why: Du unterstützt sie, das ist gut. Was ihren Mann überzeugt, weißt du damit noch nicht.
+            next: d
+      d:
+        skill: B4
+        principle: P20
+        tip: Schlag einen nächsten Schritt vor, bei dem beide am Tisch sitzen.
+        options:
+          - id: d1
+            effect: strong
+            text: Wie wäre es, wenn wir uns zu dritt zusammensetzen, zwanzig Minuten bei Ihnen im Büro? Sie zeigen den Zettelstapel, und ich sage nur etwas dazu, wenn er fragt.
+            reply: „Das machen wir.“ Sie holt den Kalender heraus. „Donnerstag um vier, da kommt er sowieso zum Kaffee.“
+            why: Konkret, mit Ort, Dauer und Anlass, und sie führt das Gespräch. So wird aus netter Zustimmung ein echter Schritt.
+            end: user
+          - id: d2
+            effect: weak
+            text: Dann sprechen Sie doch einfach mal mit ihm, und wenn er einverstanden ist, melden Sie sich bei mir.
+            reply: „Mache ich.“ Sie nickt freundlich. Ihr wisst beide, dass das im Alltag untergeht.
+            why: Du überlässt ihr den schwierigsten Teil allein. Ohne Termin und ohne Hilfe wird daraus selten etwas.
+            end: user
+          - id: d3
+            effect: ok
+            text: Darf ich Sie nächste Woche anrufen, um zu hören, was er dazu sagt?
+            reply: „Gern, vormittags ist es am besten.“ Sie notiert sich etwas.
+            why: Du bleibst am Ball und nimmst ihr etwas Druck. Er sitzt aber immer noch nicht mit am Tisch.
+            end: user
+
+  - persona: per_nachfolger_offen
+    steps:
+      a:
+        scene: Du redest seit zwanzig Minuten mit dem Juniorchef einer Tischlerei. Er versteht jedes Beispiel sofort und hat selbst drei genannt.
+        line: „Genau so etwas brauchen wir. Von mir aus könnten wir morgen anfangen!“
+        skill: B2
+        principle: P18
+        tip: Frag bei großer Begeisterung nach dem konkreten Problem, das gelöst werden soll.
+        options:
+          - id: a1
+            effect: strong
+            text: Morgen gleich! Was würde bei Ihnen denn passieren, wenn alles noch ein Jahr so weiterläuft?
+            reply: Er wird ruhiger. „Dann kündigt unsere Bürokraft. Die sagt das jede Woche.“ Eine Pause. „Und sie meint es ernst.“
+            why: Du bremst freundlich und fragst nach der Folge. Hinter der Begeisterung steckt ein echter Grund, und den kennst du jetzt.
+            next: b
+          - id: a2
+            effect: ok
+            text: Das freut mich. Womit würden Sie denn anfangen?
+            reply: „Mit den Angeboten!“ Er zählt gleich noch zwei andere Sachen auf. „Unsere Bürokraft wäre so froh.“
+            why: Du hältst den Schwung. Warum es wichtig ist, bleibt offen, und Begeisterung allein trägt nicht lange.
+            next: b
+          - id: a3
+            effect: weak
+            text: Perfekt, dann schicke ich Ihnen heute noch den Vertrag, und wir legen direkt nächste Woche los.
+            reply: „Äh, ja, also.“ Er lacht verlegen. „Schicken können Sie ihn. Unterschreiben, da müsste ich mal sehen.“
+            why: Du greifst nach einem Ja, das er vielleicht gar nicht geben kann. Damit bringst du ihn in Verlegenheit.
+            next: b
+      b:
+        skill: W3
+        principle: P11
+        tip: Frag offen, wer noch mitredet, und lass dabei jeden gut aussehen.
+        options:
+          - id: b1
+            effect: strong
+            text: Wer sollte bei so etwas noch mit am Tisch sitzen, damit es bei Ihnen auch wirklich läuft?
+            reply: „Mein Vater.“ Er kratzt sich am Kopf. „Der hat das letzte Wort. Das hätte ich vielleicht früher sagen sollen.“
+            why: Du fragst, was zum Gelingen nötig ist. So kann er den Vater erwähnen, ohne sein Gesicht zu verlieren.
+            next: c
+          - id: b2
+            effect: ok
+            text: Entscheiden Sie das allein?
+            reply: „Im Prinzip schon.“ Er schaut kurz weg. „Also, mein Vater müsste noch zustimmen.“
+            why: Klar und ohne Umweg. Die Frage prüft ihn aber, und die erste Antwort ist deshalb nur halb wahr.
+            next: c
+          - id: b3
+            effect: break
+            text: Lassen Sie mich raten, der Senior blockiert wieder alles. Den müssen wir irgendwie umgehen.
+            reply: „Umgehen?“ Er geht einen Schritt zurück. „Der Senior hat den Laden aufgebaut. So machen wir das nicht.“ Das Gespräch ist beendet.
+            why: Er darf sich über den Vater ärgern, aber er hält zu ihm. Mit deinem Vorschlag sollst du ihn hintergehen helfen, und das will er nicht.
+            end: persona
+      c:
+        skill: W3
+        principle: P11
+        tip: Frag nach dem guten Grund hinter der Skepsis des anderen.
+        options:
+          - id: c1
+            effect: strong
+            text: Worauf achtet er denn, wenn etwas Neues in den Betrieb kommt?
+            reply: „Dass es in drei Jahren noch funktioniert.“ Er denkt nach. „Und dass kein Kunde etwas davon merkt. Eigentlich ist das gar nicht dumm.“
+            why: Du nimmst den Vater ernst, und der Sohn tut es dir gleich. Aus dem Hindernis wird ein Maßstab.
+            next: d
+          - id: c2
+            effect: weak
+            text: Und wann übernehmen Sie dann endlich ganz?
+            reply: „Gute Frage.“ Er schaut in sein Glas. „Das würde ich auch gern wissen.“
+            why: Ein wunder Punkt, der nichts mit eurem Thema zu tun hat. Ihm hilft die Frage nicht, und dir auch nicht.
+            next: d
+          - id: c3
+            effect: ok
+            text: Was hat er denn beim letzten Mal gesagt?
+            reply: „Dass wir seit dreißig Jahren ohne auskommen.“ Er lächelt. „Und dass er erst sehen will, ob es hält.“
+            why: Du erfährst seine Haltung. Nach seinen Maßstäben zu fragen hätte dir gleich gezeigt, wie man ihn gewinnt.
+            next: d
+      d:
+        skill: B4
+        principle: P20
+        tip: Plane den nächsten Schritt so, dass die entscheidende Person ihn selbst prüfen kann.
+        options:
+          - id: d1
+            effect: strong
+            text: Dann komme ich in die Werkstatt, und Ihr Vater stellt mir die härtesten Fragen, die er hat. Eine halbe Stunde, nächste Woche?
+            reply: „Das gefällt ihm.“ Er grinst breit. „Mittwoch um sieben, da ist er am schärfsten.“
+            why: Du lädst den Vater ein, zu prüfen, statt ihn zu überreden. Tag, Ort und Dauer stehen auch fest.
+            end: user
+          - id: d2
+            effect: ok
+            text: Reden Sie in Ruhe mit ihm. Ich melde mich Ende nächster Woche bei Ihnen.
+            reply: „Gut.“ Er wirkt etwas unsicher. „Ich versuche es am Wochenende.“
+            why: Du hast einen Termin und lässt ihm Zeit. Den Vater muss er aber allein überzeugen, und das versucht er schon seit Jahren.
+            end: user
+          - id: d3
+            effect: weak
+            text: Wir können ja schon einmal klein anfangen, ohne dass er es gleich mitbekommt.
+            reply: „Ich weiß nicht.“ Er lacht unsicher. „Er bekommt alles mit.“
+            why: Heimlich anfangen heißt, dass es später Ärger gibt, und zwar für ihn. Vertrauen baust du so nicht auf.
+            end: user

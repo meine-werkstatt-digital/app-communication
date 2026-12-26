@@ -1,0 +1,197 @@
+scenario: sc_nachbartisch
+dialogs:
+
+  - persona: per_vielredner
+    steps:
+      a:
+        scene: Mittagessen, freie Platzwahl. Am Tisch sitzt ein Bauunternehmer vor einem vollen Teller und winkt dich schon heran.
+        line: „Setzen Sie sich, setzen Sie sich! Das Gulasch kann man essen. Ich war letzte Woche in einer Kantine, das glauben Sie nicht. Wir bauen da gerade eine Halle, achtzehn Meter Spannweite, und der Statiker ruft jeden Tag an.“
+        skill: M3
+        principle: P3
+        tip: Such dir aus einem langen Bericht eine Stelle aus und frag dort tiefer.
+        options:
+          - id: a1
+            effect: strong
+            text: Achtzehn Meter ohne Stütze. Was ist daran das, was Ihnen wirklich Kopfzerbrechen macht?
+            reply: Er hält mit der Gabel inne. „Ehrlich? Nicht die Statik. Dass ich niemanden habe, der so etwas noch leiten kann, wenn ich mal weg bin.“
+            why: Du hast aus dem Redeschwall eine Stelle gewählt und nach dem gefragt, was ihm wichtig ist. So kommt etwas Echtes statt der nächsten Anekdote.
+            next: b
+          - id: a2
+            effect: ok
+            text: Und, wie ist das so auf dem Bau zurzeit?
+            reply: „Ach, wo soll ich anfangen!“ Er erzählt von Lieferzeiten, Bürgermeistern und einem Bagger im Graben. Am Ende sagt er leiser, „Leute fehlen halt. Einer, der so eine Halle leiten kann.“
+            why: Für ihn ist jede offene Frage eine Einladung zum Vortrag. Es kommt etwas dabei heraus, aber du hast es nicht gelenkt.
+            next: b
+          - id: a3
+            effect: weak
+            text: Wie viele Mitarbeiter haben Sie, wie lange gibt es die Firma, und bauen Sie eigentlich nur Hallen?
+            reply: „Sechzig, seit 1988, und nein, alles. Schulen, Brücken, einmal ein Elefantenhaus.“ Er ist beim Elefantenhaus und findet nur mit Mühe zurück. „Mir fehlt bloß einer, der das alles mal leitet.“
+            why: Drei Sachfragen auf einmal ergeben eine Liste. Damit erfährst du viel über die Firma und nichts über den Menschen.
+            next: b
+      b:
+        skill: M2
+        principle: P1
+        tip: Wenn jemand etwas Persönliches sagt, bleib dort und wechsle nicht das Thema.
+        options:
+          - id: b1
+            effect: strong
+            text: Niemand, der es übernehmen kann. Wie lange schieben Sie das schon vor sich her?
+            reply: Er legt die Gabel weg. „Seit meinem sechzigsten. Meine Tochter könnte es. Ich habe sie nur nie gefragt.“
+            why: Du bist bei dem Satz geblieben, der ihm schwerfiel. Eine kurze, gezielte Frage bringt ihn auf den Punkt.
+            next: c
+          - id: b2
+            effect: weak
+            text: Ja, Fachkräftemangel, das hört man ja überall. Das ist wirklich ein großes Thema.
+            reply: „Genau, überall!“ Er ist sofort beim Arbeitsamt, beim Zoll und bei seinem Schwager. „Dabei hätte ich ja eine Tochter.“
+            why: Das Schlagwort macht aus seinem Problem ein allgemeines. Er folgt dir dorthin und redet wieder über alles.
+            next: c
+          - id: b3
+            effect: ok
+            text: Haben Sie denn schon einmal eine Anzeige geschaltet?
+            reply: „Zwei. Da kam nichts Brauchbares.“ Er zuckt mit den Schultern. „Meine Tochter könnte es. Aber die habe ich nie gefragt.“
+            why: Du bleibst beim Thema, bietest aber eine Lösung an, bevor du verstanden hast, worum es ihm geht.
+            next: c
+      c:
+        skill: M4
+        principle: P12
+        tip: Gib etwas Kurzes von dir preis, wenn dein Gegenüber es gerade getan hat.
+        options:
+          - id: c1
+            effect: strong
+            text: Das kenne ich. Ich habe auch einmal ein Jahr gebraucht, um eine Frage zu stellen, die dann in zwei Minuten beantwortet war.
+            reply: Er lacht laut. „Ein Jahr! Und, war es schlimm?“ Es ist seine erste Gegenfrage. „Vielleicht frage ich sie am Sonntag.“
+            why: Kurz, ehrlich und passend zu seinem Thema. Weil du etwas zeigst, interessiert er sich zum ersten Mal für dich.
+            next: d
+          - id: c2
+            effect: ok
+            text: Fragen Sie sie doch einfach. Mehr als Nein sagen kann sie nicht.
+            reply: „Sie haben leicht reden.“ Er grinst trotzdem. „Aber vielleicht haben Sie recht.“
+            why: Der Rat ist vernünftig, aber er kommt von oben. Von dir selbst weiß er immer noch nichts.
+            next: d
+          - id: c3
+            effect: weak
+            text: Bei mir war das ganz anders. Ich habe meine Firma allein aufgebaut, erst zu zweit im Keller, dann das erste Büro, dann der erste große Kunde, und heute sind wir ein richtiges Team.
+            reply: „Respekt.“ Er nimmt die Gabel wieder auf. „Im Keller haben wir auch mal gebaut, da stand das Wasser einen Meter hoch.“
+            why: Eigenes zu erzählen ist richtig, aber es muss an seines anschließen. So redet jeder von sich, und die Tochter ist vergessen.
+            next: d
+      d:
+        scene: Der Kaffee ist getrunken, er holt Luft für die nächste Geschichte.
+        skill: M3
+        principle: P3
+        tip: Eine persönliche Frage am Ende bleibt mehr in Erinnerung als eine nette Floskel.
+        options:
+          - id: d1
+            effect: strong
+            text: Bevor ich zum nächsten Vortrag gehe, eine Frage noch. Was würden Sie sich wünschen, das Ihre Tochter antwortet?
+            reply: Er schweigt, zum ersten Mal an diesem Mittag. „Dass sie sagt, warum fragst du erst jetzt.“ Er gibt dir die Hand. „Das war ein gutes Essen.“
+            why: Du kündigst dein Ende an und stellst eine letzte Frage, die zählt. Aus Tischgeplauder ist ein echtes Thema geworden.
+            end: user
+          - id: d2
+            effect: ok
+            text: Das war sehr unterhaltsam. Ich muss leider weiter, guten Appetit noch.
+            reply: „Schon? Ich wollte Ihnen noch vom Elefantenhaus erzählen!“ Er winkt gut gelaunt.
+            why: Bei einem Vielredner ist ein klares Ende eine Leistung. Zum eigentlichen Thema hast du aber nichts mehr gesagt.
+            end: user
+          - id: d3
+            effect: break
+            text: Du schaust auf dein Handy und nickst weiter, während er redet.
+            reply: Er merkt es nach zwei Sätzen. „Na, ich halte Sie auf.“ Er nimmt sein Tablett und steht auf.
+            why: Nicken ohne Zuhören merkt jeder. Ein klarer Satz zum Abschied wäre höflicher gewesen als dieses halbe Dabeisein.
+            end: persona
+
+  - persona: per_nachfolger_offen
+    steps:
+      a:
+        scene: Ein Mann Anfang 30 sitzt allein am Tisch und schaut dich freundlich an. Neben dem Teller liegt ein Zollstock.
+        skill: M2
+        principle: P1
+        tip: Greif auf, was dein Gegenüber dir zeigt oder sagt, statt mit Standardfragen zu beginnen.
+        options:
+          - id: a1
+            effect: strong
+            text: Mit Zollstock zum Mittagessen. Haben Sie hier etwas auszumessen?
+            reply: Er lacht. „Macht der Gewohnheit. Ich bin Tischler, im Betrieb von meinem Vater. Offiziell bin ich schon Juniorchef.“
+            why: Du greifst auf, was vor euch liegt, und es ist leicht. Er liefert dir gleich drei Dinge zum Anknüpfen.
+            next: b
+          - id: a2
+            effect: ok
+            text: Guten Appetit. Ist hier noch frei? Sind Sie auch zum ersten Mal da?
+            reply: „Klar, setzen Sie sich. Ja, zum ersten Mal. Mein Vater geht sonst. Offiziell bin ich ja schon Juniorchef.“
+            why: Höflich und solide. Den Zollstock vor deiner Nase hast du liegen lassen.
+            next: b
+          - id: a3
+            effect: weak
+            text: Hallo, ich bin Unternehmer und helfe Handwerksbetrieben. Und Sie?
+            reply: „Ah, ja, offiziell bin ich Juniorchef in einer Tischlerei. Was helfen Sie denn so?“ Er meint es ehrlich, wirkt aber vorsichtig.
+            why: Hier geht es um ein Mittagessen, nicht um dein Geschäft. Mit so einem Anfang sitzt er sofort einem Verkäufer gegenüber.
+            next: b
+      b:
+        skill: M3
+        principle: P3
+        tip: Frag nach dem, was dahintersteckt, statt nach Daten und Zahlen.
+        options:
+          - id: b1
+            effect: strong
+            text: Offiziell schon Chef. Und inoffiziell?
+            reply: Er schaut kurz auf seinen Teller. „Inoffiziell fragt jeder erst meinen Vater. Auch die Kunden. Auch ich manchmal.“
+            why: Zwei Wörter von ihm, eine kurze Frage von dir. Das kleine „offiziell“ war die Einladung, und du hast sie gehört.
+            next: c
+          - id: b2
+            effect: weak
+            text: Seit wann gibt es den Betrieb, und wie viele Leute arbeiten da?
+            reply: „Seit 1961, zwölf Leute.“ Er zählt es brav auf und wartet auf die nächste Frage.
+            why: Das sind Daten, die er jedem nennt. Für ein echtes Thema musst du nach Erleben fragen, nicht nach Zahlen.
+            next: c
+          - id: b3
+            effect: ok
+            text: Wollten Sie den Betrieb schon immer übernehmen?
+            reply: „Eigentlich ja.“ Er überlegt. „Nur habe ich mir das Übernehmen anders vorgestellt. Schneller vor allem.“
+            why: Eine persönliche Frage, das geht in die richtige Richtung. Näher an seinem Wort „offiziell“ wäre sie noch stärker gewesen.
+            next: c
+      c:
+        skill: M4
+        principle: P12
+        tip: Antworte auf etwas Persönliches mit einem eigenen kurzen Beispiel und gib dann das Wort zurück.
+        options:
+          - id: c1
+            effect: strong
+            text: Ich habe am Anfang auch bei jeder Entscheidung jemanden angerufen, nur um zu hören, dass es richtig ist. Wann haben Sie das letzte Mal nicht gefragt?
+            reply: „Bei der neuen Kantenanleimmaschine.“ Er strahlt. „Drei Wochen hat er nicht mit mir geredet. Jetzt benutzt er sie als Einziger.“
+            why: Ein ehrlicher Satz von dir, dann geht der Ball zurück. So wird aus Zuhören ein Gespräch auf Augenhöhe.
+            next: d
+          - id: c2
+            effect: break
+            text: Ehrlich gesagt klingt Ihr Vater nach einem typischen Bremser. Diese Generation muss man manchmal einfach umgehen.
+            reply: Sein Lächeln ist weg. „Mein Vater hat das alles aufgebaut.“ Er schaut auf die Uhr. „Ich muss mal rein, guten Appetit noch.“
+            why: Er darf über seinen Vater klagen, du nicht. Sobald du ihn abwertest, muss er ihn verteidigen.
+            end: persona
+          - id: c3
+            effect: ok
+            text: Das stelle ich mir schwierig vor.
+            reply: „Ist es auch.“ Er dreht den Zollstock in der Hand. „Aber manchmal setze ich mich durch.“
+            why: Verständnis zeigen ist gut. Von dir kommt aber nichts dazu, und die Pause muss er allein füllen.
+            next: d
+      d:
+        line: „Und bei Ihnen, haben Sie auch jemanden, der alles besser weiß?“
+        skill: M4
+        principle: P12
+        tip: Beantworte eine persönliche Frage ehrlich und kurz, dann bleibt es ein Gespräch.
+        options:
+          - id: d1
+            effect: strong
+            text: Meinen eigenen Kopf, leider. Der weiß es nachts um drei am besten. Was machen Sie, wenn Sie nicht abschalten können?
+            reply: „Dann gehe ich in die Werkstatt.“ Er schiebt dir das Brot herüber. „Wissen Sie was, erzählen Sie mal, wie Sie überhaupt angefangen haben.“
+            why: Ehrlich, mit einem Augenzwinkern, und dann zurück zu ihm. Beide erzählen, beide fragen.
+            end: user
+          - id: d2
+            effect: weak
+            text: Nein, eigentlich läuft bei mir alles ziemlich gut.
+            reply: „Ach so. Schön.“ Er nickt und isst weiter. Das Gespräch wird wieder förmlich.
+            why: Er hat dir etwas Ehrliches angeboten, und du machst zu. Nähe braucht beide Seiten.
+            end: user
+          - id: d3
+            effect: ok
+            text: Oh ja, meinen Steuerberater. Aber erzählen Sie ruhig weiter von der Werkstatt.
+            reply: Er lacht. „Steuerberater, die sind alle gleich.“ Dann erzählt er weiter, gern sogar.
+            why: Leicht und freundlich, aber du weichst aus. Er redet weiter, weiß danach aber wenig über dich.
+            end: user

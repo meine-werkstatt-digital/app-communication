@@ -3,6 +3,7 @@
  * Zwei Bereiche: kuratierte Wissensbasis und Nutzerdaten.
  * Siehe docs/08-datenmodell.md.
  */
+import type { DialogSteps } from "@/engine/dialog";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 // SQLite kennt weder JSON noch Wahrheitswerte noch Zeitpunkte als eigenen Typ.
@@ -126,6 +127,20 @@ export const warmups = sqliteTable("warmups", {
   why: text("why").notNull(),
 });
 
+/**
+ * Die vorbereiteten Gespräche mit Antwortvorschlägen, eines je Szenario und Figur
+ * (E89). Als ein Stück JSON, weil sie immer ganz gelesen werden.
+ */
+export const dialogs = sqliteTable("dialogs", {
+  /** Szenario und Figur, siehe `dialogId`. */
+  id: text("id").primaryKey(),
+  scenarioId: text("scenario_id").notNull(),
+  personaId: text("persona_id").notNull(),
+  steps: json("steps").$type<DialogSteps>().notNull(),
+});
+
+export const dialogId = (scenarioId: string, personaId: string) => `${scenarioId}:${personaId}`;
+
 /* ---------------------------------- Nutzerdaten ---------------------------------- */
 
 export const userSessions = sqliteTable("user_sessions", {
@@ -136,7 +151,10 @@ export const userSessions = sqliteTable("user_sessions", {
   targetSkillIds: json("target_skill_ids").$type<string[]>().notNull(),
   startedAt: jetzt("started_at"),
   endedAt: timestamp("ended_at"),
-  /** user | persona_exit | limit | timeout (Wortlaut nach der Frist gelöscht) */
+  /**
+   * user | persona_exit | timeout (Wortlaut nach der Frist gelöscht).
+   * In Gesprächen von vor E89 auch limit.
+   */
   endedBy: text("ended_by"),
   /** Beitragsindex des letzten Replays. Null: noch nie neu gespielt. */
   replayFromTurn: integer("replay_from_turn"),
@@ -151,9 +169,14 @@ export const sessionTurns = sqliteTable("session_turns", {
   id: text("id").primaryKey(),
   sessionId: text("session_id").notNull(),
   turnIndex: integer("turn_index").notNull(),
-  speaker: text("speaker").notNull(), // user | persona
+  speaker: text("speaker").notNull(), // user | persona | scene
   content: text("content").notNull(),
-  /** Ab Tag 1 vorhanden, damit Voice später kein Umbau ist (E1). */
+  /**
+   * Die gewählte Antwort im vorbereiteten Gespräch, nur bei eigenen Beiträgen.
+   * Null bei einem eigenen Beitrag heißt: freies Gespräch mit der KI, vor E89.
+   */
+  optionId: text("option_id"),
+  // Ab hier nur in freien Gesprächen von vor E89 gefüllt. Bleibt für deren Anzeige.
   modality: text("modality").notNull().default("text"),
   responseTimeMs: integer("response_time_ms"),
   personaState: json("persona_state").$type<PersonaState>(),
@@ -181,9 +204,10 @@ export const evaluations = sqliteTable("evaluations", {
   /** Pflichtfeld: ohne wörtlichen Beleg keine Feedback-Aussage (P8). */
   quote: text("quote").notNull(),
   nextStep: text("next_step").notNull(),
-  /** Ein konkreter Beispielsatz. Sichtbar erst nach eigenem Versuch (E11). */
+  /** Die stärkste Antwort an dieser Stelle, wenn eine schwächere gewählt war. */
   alternative: text("alternative"),
-  source: text("source").notNull(), // machine | model_judgment
+  /** kuratiert (E89). Vor E89 machine oder model_judgment. */
+  source: text("source").notNull(),
   confidence: text("confidence").notNull(), // low | medium | high
   /** Wird berechnet, erscheint aber nicht im sichtbaren Feedbacktext (E14). */
   score: real("score"),
@@ -193,14 +217,8 @@ export const evaluations = sqliteTable("evaluations", {
 }, (t) => [index("evaluations_session").on(t.sessionId)]);
 
 /**
- * Auftrag fuer eine Bewertung.
- *
- * Die Bewertung dauert je nach Modell und Gespraechslaenge zehn Sekunden bis
- * einige Minuten. Frueher hat der Browser darauf gewartet. Das war auf dem
- * Handy eine schlechte Erfahrung und hat ausserdem eine Funktionslaufzeit
- * erzwungen, die nur groessere Hosting-Tarife erlauben (E40).
- *
- * Jetzt haelt diese Tabelle den Stand, und die Seite fragt ihn ab.
+ * Auftrag für eine Bewertung durch die KI. Seit E89 kommt keiner mehr dazu, das
+ * Training wertet sich selbst aus. Die Tabelle bleibt für alte Gespräche.
  */
 export const evaluationJobs = sqliteTable("evaluation_jobs", {
   id: text("id").primaryKey(),
@@ -219,11 +237,21 @@ export const evaluationJobs = sqliteTable("evaluation_jobs", {
   finishedAt: timestamp("finished_at"),
 }, (t) => [index("evaluation_jobs_session").on(t.sessionId)]);
 
-/**
- * Wie viele Anfragen an die KI an einem Tag schon gestellt wurden (E84). Ein
- * Eintrag je Tag, ohne Inhalt. Aus den Gesprächen lässt sich das nicht zählen:
- * ein Replay verwirft Beiträge, bezahlt sind sie trotzdem.
- */
+/** Rückfragen an die KI zu einer Stelle im Gespräch, samt Antwort (E90). */
+export const rueckfragen = sqliteTable("rueckfragen", {
+  id: text("id").primaryKey(),
+  sessionId: text("session_id").notNull(),
+  /** Schritt im vorbereiteten Gespräch. */
+  stepId: text("step_id").notNull(),
+  question: text("question").notNull(),
+  answer: text("answer").notNull(),
+  /** Gemeldeter Verbrauch. Null heißt: der Anbieter hat nichts gemeldet (E46). */
+  inputTokens: integer("input_tokens"),
+  outputTokens: integer("output_tokens"),
+  createdAt: jetzt("created_at"),
+}, (t) => [index("rueckfragen_session").on(t.sessionId)]);
+
+/** Wie viele Anfragen an die KI an einem Tag schon gestellt wurden (E84). Ohne Inhalt. */
 export const kiAnfragen = sqliteTable("ki_anfragen", {
   /** Kalendertag in deutscher Zeit, JJJJ-MM-TT. */
   tag: text("tag").primaryKey(),
@@ -309,6 +337,7 @@ export type PersonaState = {
 export type Scenario = typeof scenarios.$inferSelect;
 export type Persona = typeof personas.$inferSelect;
 export type Skill = typeof skills.$inferSelect;
+export type Rueckfrage = typeof rueckfragen.$inferSelect;
 export type SessionTurn = typeof sessionTurns.$inferSelect;
 export type Evaluation = typeof evaluations.$inferSelect;
 export type Mission = typeof missions.$inferSelect;

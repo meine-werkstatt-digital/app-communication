@@ -4,12 +4,12 @@
  *   npm run build && npm start      (in .dev.vars kein API-Key)
  *   npm run e2e
  *
- * Prüft die Wege, die ohne API-Key funktionieren: Missionen, Kalibrierung,
- * Reflexion, Szenarienauswahl, Sessionstart. Die Simulation selbst braucht
- * einen Key und wird von scripts/smoke.ts geprüft.
+ * Prüft die Wege ohne API-Key: Missionen, Kalibrierung, Reflexion,
+ * Szenarienauswahl und das Training. Ohne Key fehlen nur die Rückfragen (E90).
  */
 import { chromium } from "playwright";
 import { pruefeAufHandy } from "./mobil.mjs";
+import { bisZumEnde, starte, zumFeedback } from "./training.mjs";
 
 /** Kalendertag in deutscher Zeit wie in der App (E51). In UTC wäre es nachts der Vortag. */
 const inTagen = (n) =>
@@ -516,7 +516,7 @@ await step("Export liefert JSON mit den eigenen Daten", async () => {
   const disposition = res.headers()["content-disposition"] ?? "";
   if (!disposition.includes("attachment")) throw new Error("Kein Download-Header");
   const body = await res.json();
-  for (const key of ["sessions", "turns", "missions", "reflections", "calibrations"]) {
+  for (const key of ["sessions", "turns", "rueckfragen", "missions", "reflections", "calibrations"]) {
     if (!(key in body)) throw new Error(`Feld ${key} fehlt im Export`);
   }
   if (!Array.isArray(body.reflections) || body.reflections.length === 0) {
@@ -583,42 +583,50 @@ await step("Offline-Seite kommt von selbst zurück, sobald der Server antwortet"
   }
 });
 
-await step("Session startet und zeigt das Gespräch", async () => {
-  await page.goto(`${BASE}/train`, { waitUntil: "networkidle" });
-  await page.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
-  await page.waitForURL("**/train/ses_*", { timeout: 15000 });
-  if (!(await page.getByPlaceholder(/Löschen ist bewusst deaktiviert/).isVisible())) {
-    throw new Error("Eingabefeld fehlt");
-  }
+await step("Ohne Key: Training läuft ganz durch, nur die Rückfrage erklärt, was fehlt", async () => {
+  const id = await starte(page, BASE);
+  await page.getByText("Rückfrage an die KI").click();
+  await page.locator(".rueckfrage").getByText("Dafür fehlt ein GEMINI_API_KEY").waitFor();
+  if (await page.locator("#frage").count()) throw new Error("Fragefeld ohne Key");
+  const res = await page.request.post(`${BASE}/api/sessions/${id}/rueckfrage`, {
+    data: { weg: [], gewaehlt: false, frage: "Was könnte ich hier sagen?" },
+  });
+  if (res.status() !== 503 || !/GEMINI_API_KEY/.test(await res.text())) throw new Error(`Status ${res.status()}`);
+  await bisZumEnde(page);
+  await zumFeedback(page);
+  if (!(await page.locator(".quote").count())) throw new Error("Kein Feedback");
 });
 
-await step("Getipptes lässt sich nicht zurücknehmen", async () => {
-  const feld = page.locator("textarea");
-  const satz = "Das bleibt so stehen";
-  await feld.pressSequentially(satz);
-  for (const tasten of [["Backspace"], ["Delete"], ["Control+A", "Control+X"], ["Control+A", "x"], ["Control+Z"]]) {
-    for (const taste of tasten) await page.keyboard.press(taste);
-    const jetzt = await feld.inputValue();
-    if (jetzt !== satz) throw new Error(`${tasten.join(", ")}: ${JSON.stringify(jetzt)}`);
-  }
-  await page.keyboard.type(" und geht weiter");
-  if ((await feld.inputValue()) !== `${satz} und geht weiter`) throw new Error("Weitertippen klappt nicht");
-  await page.reload({ waitUntil: "networkidle" });
-});
-
-await step("Ohne Netz: Text bleibt im Feld, Offline-Seite zeigt eine Übung", async () => {
+await step("Ohne Netz: das Gespräch läuft weiter und wird später nachgetragen", async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const handy = await context.newPage();
   try {
-    await handy.goto(page.url(), { waitUntil: "networkidle" });
+    const id = await starte(handy, BASE);
     await handy.evaluate(() => navigator.serviceWorker.ready);
-    await handy.fill("textarea", "Sind Sie zum ersten Mal hier?");
     await context.setOffline(true);
-    await handy.click('button:has-text("Senden")');
-    await handy.getByText("Keine Verbindung. Dein Text steht noch im Feld").waitFor();
-    if ((await handy.inputValue("textarea")) !== "Sind Sie zum ersten Mal hier?") throw new Error("Text ist weg");
-    if (await handy.locator(".bubble").count()) throw new Error("Nicht gesendeter Beitrag steht im Verlauf");
+    const gewaehlt = await bisZumEnde(handy, "ok", "strong");
+    await handy.getByText("Noch nicht gespeichert.").waitFor();
+    if (await handy.getByRole("link", { name: "Feedback ansehen" }).count()) {
+      throw new Error("Feedback angeboten, das es noch nicht gibt");
+    }
+    await context.setOffline(false);
+    await handy.getByText("Noch nicht gespeichert.").waitFor({ state: "detached" });
+    await zumFeedback(handy);
+    const { turns } = await (await handy.request.get(`${BASE}/api/export`)).json();
+    const eigene = turns.filter((t) => t.sessionId === id && t.speaker === "user").map((t) => t.content);
+    if (eigene.join("|") !== gewaehlt.map((o) => o.text).join("|")) throw new Error(`Gespeichert: ${eigene}`);
+  } finally {
+    await context.close();
+  }
+});
 
+await step("Offline-Seite zeigt eine Übung und wechselt sie", async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const handy = await context.newPage();
+  try {
+    await handy.goto(BASE, { waitUntil: "networkidle" });
+    await handy.evaluate(() => navigator.serviceWorker.ready);
+    await context.setOffline(true);
     await handy.goto(`${BASE}/missions`);
     const uebung = () => handy.locator(".uebung:visible h2").innerText();
     const erste = await uebung();
@@ -631,57 +639,8 @@ await step("Ohne Netz: Text bleibt im Feld, Offline-Seite zeigt eine Übung", as
   }
 });
 
-await step("Spracheingabe lässt sich umschalten und warnt vor der Übertragung", async () => {
-  // Es gibt zwei Schalter: Vorlesen und Sprechen statt tippen. Hier geht es um
-  // den zweiten, deshalb ueber die Beschriftung statt ueber den Typ.
-  const toggle = page.getByLabel("Sprechen statt tippen");
-  if ((await toggle.count()) === 0) {
-    // Browser ohne Spracherkennung: die App muss dann einfach beim Tippen bleiben.
-    if ((await page.locator("textarea").count()) !== 1) {
-      throw new Error("Ohne Spracherkennung fehlt die Texteingabe");
-    }
-    return;
-  }
-
-  const readOnly = () => page.locator("textarea").evaluate((el) => el.readOnly);
-  try {
-    await toggle.check();
-    const text = await page.textContent("main");
-    if (!text.includes("Browserherstellers")) {
-      throw new Error("Kein Hinweis auf die Übertragung der Aufnahme");
-    }
-    if ((await page.getByRole("button", { name: "Sprechen" }).count()) !== 1) {
-      throw new Error("Kein Aufnahmeknopf");
-    }
-    if (!(await readOnly())) {
-      throw new Error("Textfeld ist im Sprachmodus nicht gesperrt");
-    }
-  } finally {
-    // Immer zurückschalten, sonst scheitern die folgenden Schritte am
-    // gesperrten Textfeld statt an ihrer eigenen Sache.
-    await toggle.uncheck().catch(() => {});
-  }
-  if (await readOnly()) {
-    throw new Error("Textfeld bleibt nach dem Zurückschalten gesperrt");
-  }
-});
-
-await step("Sprachausgabe lässt sich umschalten und bleibt auf dem Gerät", async () => {
-  const vorlesen = page.getByLabel("Die Figur vorlesen lassen");
-  if ((await vorlesen.count()) === 0) {
-    // Browser ohne Sprachausgabe: der Schalter darf dann gar nicht erst da sein.
-    return;
-  }
-  await vorlesen.check();
-  const text = await page.textContent("main");
-  if (!text.includes("Läuft auf dem Gerät")) {
-    throw new Error("Kein Hinweis darauf, dass nichts übertragen wird");
-  }
-  if (!(await vorlesen.isChecked())) throw new Error("Schalter lässt sich nicht setzen");
-  await vorlesen.uncheck();
-});
-
 await step("Vorlesen nur mit einer Stimme auf dem Gerät", async () => {
+  await starte(page, BASE);
   const mitStimmen = async (stimmen) => {
     const p = await browser.newPage();
     await p.addInitScript((liste) => {
@@ -704,57 +663,6 @@ await step("Vorlesen nur mit einer Stimme auf dem Gerät", async () => {
   const beides = await mitStimmen([online, { lang: "de_DE", localService: true }]);
   if (!beides.schalter || !beides.text.includes("nichts wird übertragen")) {
     throw new Error("Vorlesen fehlt trotz Stimme auf dem Gerät");
-  }
-});
-
-await step("Aufnahme stoppen: Knopf und Mikrofon stimmen überein, kein Wort doppelt", async () => {
-  const p = await browser.newPage();
-  await p.addInitScript(() => {
-    window.offen = 0;
-    const stueck = (text) => Object.assign([{ transcript: text }], { isFinal: true });
-    window.SpeechRecognition = window.webkitSpeechRecognition = class {
-      start() {
-        window.offen += 1;
-        this.offen = true;
-        // Manche Browser liefern jedes Stück noch einmal samt Vorgänger.
-        setTimeout(() => this.onresult?.({ resultIndex: 0, results: [stueck("guten")] }), 20);
-      }
-      stop() {
-        setTimeout(() => {
-          this.onresult?.({ resultIndex: 1, results: [stueck("guten"), stueck("guten Tag")] });
-          this.ende();
-          this.onend?.();
-        }, 300);
-      }
-      abort() { this.ende(); }
-      ende() {
-        if (this.offen) window.offen -= 1;
-        this.offen = false;
-      }
-    };
-  });
-  try {
-    await p.goto(page.url(), { waitUntil: "networkidle" });
-    await p.getByLabel("Sprechen statt tippen").check();
-    const vorher = await p.inputValue("#beitrag");
-    const knopf = p.locator(".actions button").first();
-    const stand = async () => [await knopf.innerText(), await p.evaluate(() => window.offen)].join(" ");
-
-    await knopf.click();
-    await p.waitForTimeout(100);
-    await knopf.click();
-    if ((await stand()) !== "Aufnahme stoppen 1") throw new Error(`Beim Stoppen: ${await stand()}`);
-    await p.waitForTimeout(500);
-    if ((await stand()) !== "Sprechen 0") throw new Error(`Danach: ${await stand()}`);
-    const text = await p.inputValue("#beitrag");
-    if (text !== `${vorher} guten Tag`.trim()) throw new Error(`Feld enthält: ${text}`);
-
-    // Hastig dreimal getippt: danach darf keine Aufnahme übrig sein.
-    for (let i = 0; i < 3; i++) await knopf.click();
-    await p.waitForTimeout(500);
-    if ((await stand()) !== "Sprechen 0") throw new Error(`Nach drei Tipps: ${await stand()}`);
-  } finally {
-    await p.close();
   }
 });
 
@@ -811,56 +719,6 @@ await step("Beim Speichern weitergetippt: der neue Text bleibt", async () => {
   }
 });
 
-await step("Erneutes Sprechen hängt an statt zu überschreiben", async () => {
-  // Nachgebaute Spracherkennung: jeder Start liefert einen festen Satz.
-  const voicePage = await browser.newPage();
-  await voicePage.addInitScript(() => {
-    let n = 0;
-    window.SpeechRecognition = window.webkitSpeechRecognition = class {
-      start() {
-        const text = `Satz ${++n}.`;
-        setTimeout(() => {
-          this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal: true })] });
-          this.onend?.();
-        }, 50);
-      }
-      stop() {}
-      abort() {}
-    };
-  });
-  try {
-    await voicePage.goto(page.url(), { waitUntil: "networkidle" });
-    await voicePage.getByLabel("Sprechen statt tippen").check();
-    for (let i = 0; i < 2; i++) {
-      await voicePage.getByRole("button", { name: "Sprechen", exact: true }).click();
-      await voicePage.waitForTimeout(300);
-    }
-    const value = await voicePage.locator("textarea").inputValue();
-    if (value !== "Satz 1. Satz 2.") throw new Error(`Feld enthält: ${value}`);
-  } finally {
-    await voicePage.close();
-  }
-});
-
-await step("Fehlender API-Key wird verständlich gemeldet", async () => {
-  // Mit Key greift stattdessen smoke.ts. Welcher Anbieter laeuft, entscheidet
-  // die Umgebung, deshalb wird hier kein bestimmter Variablenname erwartet.
-  if (process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY) return;
-  // Ein Satz aus einem früheren Schritt steht noch im Feld und lässt sich
-  // absichtlich nicht überschreiben.
-  if (!(await page.inputValue("textarea"))) {
-    await page.fill("textarea", "Ganz schön voll hier. Waren Sie letztes Jahr auch da?");
-  }
-  const satz = await page.inputValue("textarea");
-  await page.click('button:has-text("Senden")');
-  await page.waitForTimeout(2500);
-  const text = await page.textContent("main");
-  if (!/API-Key|API_KEY/.test(text)) throw new Error("Kein verständlicher Hinweis");
-  if ((await page.inputValue("textarea")) !== satz) {
-    throw new Error("Abgelehnter Beitrag ist aus dem Feld verschwunden");
-  }
-});
-
 await step("Antwort verloren, noch einmal gespeichert: ein Eintrag, nicht zwei", async () => {
   const p = await browser.newPage();
   const anzahl = async (art, feld, wert) =>
@@ -902,25 +760,16 @@ await step("Antwort verloren, noch einmal gespeichert: ein Eintrag, nicht zwei",
   }
 });
 
-await step("Langsames Gerät: früh Getipptes und früh Gesendetes zählt", async () => {
+await step("Langsames Gerät: früh Gesendetes zählt", async () => {
   // Ohne Service Worker, sonst laufen die Skripte an der Verzögerung vorbei.
   const kontext = await browser.newContext({ serviceWorkers: "block" });
   const p = await kontext.newPage();
   p.on("pageerror", (e) => browserfehler.push(`langsam ${e.message.slice(0, 120)}`));
   try {
-    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
-    await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
-    await p.waitForURL("**/train/ses_*");
-    const gespraech = p.url();
     await p.route("**/*.js", async (route) => {
       await new Promise((r) => setTimeout(r, 1200));
       await route.continue().catch(() => {});
     });
-
-    await p.goto(gespraech, { waitUntil: "commit" });
-    await p.fill("#beitrag", "Früh getippt");
-    if (await p.locator('button:enabled:has-text("Senden")').count()) throw new Error("Test zu langsam");
-    await p.locator('button:enabled:has-text("Senden")').waitFor({ timeout: 10000 });
 
     await p.goto(`${BASE}/missions`, { waitUntil: "commit" });
     const vorlage = await p.locator("#template option").nth(1).getAttribute("value");
@@ -1039,7 +888,7 @@ await step("Löschen entfernt tatsächlich alle eigenen Daten", async () => {
   await page.waitForTimeout(1500);
 
   const after = await (await page.request.get(`${BASE}/api/export`)).json();
-  for (const key of ["sessions", "turns", "evaluations", "missions", "calibrations", "reflections", "progress", "events"]) {
+  for (const key of ["sessions", "turns", "evaluations", "rueckfragen", "missions", "calibrations", "reflections", "progress", "events"]) {
     if (after[key].length !== 0) throw new Error(`${key} nicht geleert: ${after[key].length}`);
   }
 

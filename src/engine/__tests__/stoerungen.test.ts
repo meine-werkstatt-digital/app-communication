@@ -2,12 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nochmal } from "../../db/nochmal";
 import { fehlertext } from "../../lib/fehlertext";
-import { anthropicProvider } from "../providers/anthropic";
 import { geminiProvider } from "../providers/gemini";
 
 beforeEach(() => void vi.spyOn(console, "error").mockImplementation(() => {}));
 afterEach(() => {
-  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -41,12 +39,7 @@ describe("Was der Nutzer bei einer Ablehnung liest", () => {
 });
 
 describe("Modellliste nachschlagen", () => {
-  it.each([
-    ["Gemini", geminiProvider],
-    ["Anthropic", anthropicProvider],
-  ])("%s: ein schweigender Anbieter hält /api/health nicht auf", async (_name, anbieter) => {
-    vi.stubEnv("GEMINI_API_KEY", "test");
-    vi.stubEnv("ANTHROPIC_API_KEY", "test");
+  it("ein schweigender Anbieter hält /api/health nicht auf", async () => {
     vi.stubGlobal("fetch", (_url: unknown, init?: RequestInit) =>
       new Promise((_, reject) =>
         init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))),
@@ -54,7 +47,7 @@ describe("Modellliste nachschlagen", () => {
     );
     const kurz = AbortSignal.timeout(30);
     vi.spyOn(AbortSignal, "timeout").mockReturnValue(kurz);
-    const ergebnis = await anbieter().verifyModels();
+    const ergebnis = await geminiProvider({ GEMINI_API_KEY: "test" }).verifyModels();
     expect(ergebnis.ok).toBe(false);
     expect(ergebnis.detail).toContain("nicht abrufbar");
   }, 3000);

@@ -1,7 +1,7 @@
 # Lokal starten
 
-Zum Ausprobieren auf dem eigenen Computer. Kostet nichts, braucht kein Konto.
-Die Figur antwortet dabei mit **festen Testsätzen**, nicht mit KI.
+Zum Ausprobieren auf dem eigenen Computer. Kostet nichts, braucht kein Konto und
+keinen Key: Das Training läuft komplett ohne KI.
 
 **1. [Node.js](https://nodejs.org) installieren**, Version 22 (mindestens 22.19).
 
@@ -31,10 +31,9 @@ Im Browser [http://localhost:3000](http://localhost:3000) öffnen. Beenden mit
 
 ---
 
-**Wenn etwas nicht geht:** `npm run check` sagt in Klartext, was fehlt. Der Punkt
-`AI_PROVIDER fake` ist beim Ausprobieren normal.
+**Wenn etwas nicht geht:** `npm run check` sagt in Klartext, was fehlt.
 
-**Echte KI:** in `.dev.vars` `AI_PROVIDER=gemini` und den `GEMINI_API_KEY`
-eintragen. Schritt für Schritt in `HANDOVER.md`, Teil B.
+**Rückfragen an die KI:** in `.dev.vars` den `GEMINI_API_KEY` eintragen. Woher er
+kommt, steht in `HANDOVER.md`, Teil B.
 
 **Ins Netz bringen:** `HANDOVER.md`, Teil A.

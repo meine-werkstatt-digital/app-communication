@@ -1,0 +1,195 @@
+scenario: sc_kaffeeschlange
+dialogs:
+
+  - persona: per_tischler_skeptisch
+    steps:
+      a:
+        scene: Vormittagspause, die Schlange ist lang. Vor dir steht ein Mann um die 55, Cordjacke, kräftige Hände. Er steckt gerade das Handy weg.
+        skill: M1
+        principle: P4
+        tip: Sprich zuerst aus, was ihr beide gerade seht oder hört.
+        options:
+          - id: a1
+            effect: strong
+            text: Bei der Schlange lohnt sich fast ein zweites Frühstück. Kommen Sie auch aus dem Vortrag über Nachwuchs?
+            reply: Er schmunzelt. „Ja. Viel Folie, wenig Werkstatt. Ich bin Tischler, bei uns lernt man das an der Hobelbank.“
+            why: Du nimmst, was ihr beide vor euch habt, und hängst eine leichte Frage an. Darauf kann er ohne Nachdenken antworten.
+            next: b
+          - id: a2
+            effect: ok
+            text: Guten Morgen. Und, was machen Sie so beruflich?
+            reply: „Tischler. Eigener Betrieb.“ Er schaut kurz nach vorn, wie weit es noch ist.
+            why: Freundlich und nicht falsch. Es klingt aber nach Fragebogen, weil nichts vorausgeht, was euch beide verbindet.
+            next: b
+          - id: a3
+            effect: weak
+            text: Entschuldigung, darf ich Sie kurz stören? Ich möchte mich gern ein bisschen vernetzen.
+            reply: „Hm. Vernetzen.“ Er hebt die Augenbrauen. „Ich möchte eigentlich nur einen Kaffee.“
+            why: Du entschuldigst dich, bevor etwas passiert ist, und nennst deine Absicht statt eines Themas. Das macht aus einer normalen Schlange eine Bitte.
+            next: r
+      r:
+        skill: M1
+        principle: P4
+        tip: Geht der erste Satz daneben, nimm ihn mit einem Lächeln zurück und bleib bei der Situation.
+        options:
+          - id: r1
+            effect: strong
+            text: Verständlich, ich auch. Ist Ihrer hier jedes Jahr so umkämpft?
+            reply: Jetzt lacht er doch. „Letztes Jahr war es schlimmer. Da stand ich eine halbe Stunde, mit Sägemehl am Ärmel, direkt aus der Werkstatt.“
+            why: Du gibst ihm recht und gehst ohne Rechtfertigung weiter. Damit ist der Fehlstart erledigt.
+            next: b
+          - id: r2
+            effect: weak
+            text: Tut mir leid, das war blöd formuliert. Ich mache das nicht so oft, wissen Sie.
+            reply: „Schon gut.“ Er nickt höflich. „Ich habe eine Tischlerei, da redet man auch nicht den ganzen Tag.“
+            why: Die lange Entschuldigung hält den Fehlstart am Leben. Er muss dich jetzt beruhigen, statt mit dir zu reden.
+            next: b
+          - id: r3
+            effect: break
+            text: Dabei lohnt sich das, ich habe schon vielen Betrieben geholfen. Haben Sie eine Karte?
+            reply: „Nein.“ Er dreht sich zum Tresen. „Schönen Tag noch.“
+            why: Er hat gerade gesagt, dass er nur Kaffee möchte. Du legst mit Werbung nach, und damit ist das Gespräch für ihn vorbei.
+            end: persona
+      b:
+        skill: M2
+        principle: P1
+        tip: Greif ein Wort aus der letzten Antwort auf und frag genau dort weiter.
+        options:
+          - id: b1
+            effect: strong
+            text: Direkt aus der Werkstatt. Woran arbeiten Sie denn gerade?
+            reply: Seine Miene hellt sich auf. „An einer Treppe aus Eiche, für ein Haus von 1890. Da ist keine Stufe wie die andere.“
+            why: Du bleibst bei seiner Welt und fragst nach etwas Konkretem. Über die eigene Arbeit erzählt er gern.
+            next: c
+          - id: b2
+            effect: ok
+            text: Ah, Tischler. Wie viele Leute haben Sie denn?
+            reply: „Acht.“ Er überlegt kurz. „Drei davon sitzen gerade an einer Treppe aus Eiche. Keine Stufe wie die andere.“
+            why: Die Frage passt zum Thema, führt aber nur zu einer Zahl. Dass er weitererzählt, war sein Verdienst, nicht deins.
+            next: c
+          - id: b3
+            effect: weak
+            text: Interessant. Ich komme ja eher aus der digitalen Ecke, da tut sich im Handwerk gerade unheimlich viel.
+            reply: „Digital.“ Er sagt es, als wäre es eine Krankheit. „Ich baue gerade eine Treppe aus Eiche, für ein Haus von 1890. Keine Stufe wie die andere. Die misst mir kein Computer aus.“
+            why: Er hat dir etwas angeboten, und du redest über dich. Das Wort „digital“ weckt bei ihm sofort Abwehr.
+            next: c
+      c:
+        skill: M2
+        principle: P1
+        tip: Bleib noch eine Frage länger beim selben Thema, bevor du wechselst.
+        options:
+          - id: c1
+            effect: strong
+            text: Keine Stufe wie die andere. Wie gehen Sie das an, wenn nichts gerade ist?
+            reply: „Schablonen, Stufe für Stufe. Das hat mir mein Großvater beigebracht.“ Er nimmt seinen Kaffee und bleibt neben dir stehen.
+            why: Die zweite Anschlussfrage zeigt, dass du zugehört hast. Er hätte jetzt gehen können und bleibt.
+            next: d
+          - id: c2
+            effect: weak
+            text: Schön. Und sonst, wie finden Sie die Veranstaltung bisher so?
+            reply: „Ganz in Ordnung. Mein Großvater wäre nach zehn Minuten gegangen.“ Er nimmt seinen Kaffee. Das Leuchten von eben ist weg.
+            why: Ihr wart bei dem Thema, für das er brennt. Der Wechsel wirft euch zurück auf Allgemeines.
+            next: d
+          - id: c3
+            effect: ok
+            text: Eiche ist wunderschön. Mein Schreibtisch ist auch aus Eiche, den habe ich seit dem Studium.
+            reply: „Mein Großvater hätte gesagt, unter vierzig Jahren zählt das nicht.“ Er nimmt seinen Kaffee und lehnt sich an den Stehtisch.
+            why: Etwas Eigenes beizusteuern ist gut. Seine Geschichte bleibt dabei aber liegen, eine Frage dazu hätte weiter getragen.
+            next: d
+      d:
+        scene: Ihr steht jetzt beide mit Kaffee am Stehtisch. In fünf Minuten geht es weiter.
+        skill: M2
+        principle: P1
+        tip: Verlängere das Gespräch mit dem Thema, das ihr schon habt.
+        options:
+          - id: d1
+            effect: strong
+            text: Das mit dem Großvater will ich noch hören. Stand der auch schon in derselben Werkstatt?
+            reply: „In derselben, am selben Platz.“ Er stellt seine Tasse ab. „Dritte Generation. Kommen Sie, wir setzen uns, drinnen dauert das noch.“
+            why: Du machst aus einem Nebensatz das nächste Thema. Damit trägt das Gespräch über die Schlange hinaus, und das war das Ziel.
+            end: user
+          - id: d2
+            effect: ok
+            text: War nett mit Ihnen. Vielleicht sieht man sich später noch mal.
+            reply: „Ja, bestimmt. Viel Spaß noch.“ Er hebt die Tasse und schlendert los.
+            why: Ein sauberer Abschluss. Das Gespräch hätte aber noch getragen, und ein Anlass für später fehlt.
+            end: user
+          - id: d3
+            effect: break
+            text: Apropos Werkstatt, wer schreibt bei Ihnen eigentlich die Angebote? Da könnte ich nämlich etwas für Sie tun.
+            reply: „Ach so.“ Er schaut in seine Tasse. „Darum ging es also.“ Dann hebt er die Hand und geht zurück in den Saal.
+            why: Eben ging es um die Treppe und den Großvater. Der Sprung zum Angebot lässt alles davor wie Taktik aussehen.
+            end: persona
+
+  - persona: per_hoeflich_desinteressiert
+    steps:
+      a:
+        scene: Vor dir steht jemand mit Blick aufs Handy, die Jacke noch an.
+        skill: M1
+        principle: P4
+        tip: Beginne mit einer Beobachtung und einer Frage, die man auch mit einem Wort beantworten darf.
+        options:
+          - id: a1
+            effect: strong
+            text: Eine Kaffeemaschine für den ganzen Saal, mutig. Sind Sie schon länger hier?
+            reply: Ein kurzes Lächeln. „Seit heute früh.“ Der Blick geht wieder aufs Handy.
+            why: Leicht, passend zur Lage und ohne Druck. Dass die Antwort knapp ist, liegt nicht an deinem Satz.
+            next: b
+          - id: a2
+            effect: ok
+            text: Hallo. Ganz schön was los hier, oder?
+            reply: „Ja, schon.“ Ein höfliches Nicken.
+            why: Als Einstieg in Ordnung. Es bleibt aber wenig, worauf man antworten könnte, außer mit Ja.
+            next: b
+          - id: a3
+            effect: weak
+            text: Na, wichtige Nachrichten? Sie schauen ja schon die ganze Zeit nur auf Ihr Handy.
+            reply: „Bitte?“ Die Person dreht das Handy ein Stück weg. „Arbeit.“
+            why: Du kommentierst, was die Person tut, statt die Situation. Das wirkt wie Beobachtetwerden.
+            next: b
+      b:
+        skill: M2
+        principle: P1
+        tip: Eine Anschlussfrage reicht, um zu merken, ob jemand reden möchte.
+        options:
+          - id: b1
+            effect: strong
+            text: Dann haben Sie ja schon etwas hinter sich. War etwas Gutes dabei?
+            reply: „Ging so.“ Der Blick wandert an dir vorbei zum Tresen. Keine Gegenfrage.
+            why: Du hast angeknüpft und eine ehrliche Chance gegeben. Mehr war nicht zu tun, die Antwort zeigt dir jetzt etwas.
+            next: c
+          - id: b2
+            effect: weak
+            text: Ich bin zum dritten Mal da. Vorletztes Jahr war es viel kleiner, da gab es noch Kuchen, und die Vorträge waren auch kürzer. Mein Favorit war damals der über Lehrlinge.
+            reply: „Aha.“ Die Person rückt in der Schlange auf und schaut nach vorn.
+            why: Auf eine knappe Antwort folgt bei dir ein langer Bericht. Wer ohnehin wenig reden möchte, macht dann ganz zu.
+            next: c
+          - id: b3
+            effect: ok
+            text: Und aus welcher Branche kommen Sie?
+            reply: „Verwaltung.“ Mehr kommt nicht.
+            why: Eine übliche Frage, aber ein Themenwechsel. An das eben Gesagte anzuknüpfen wäre natürlicher gewesen.
+            next: c
+      c:
+        skill: M7
+        principle: P9
+        tip: Nach zwei knappen Antworten ohne Gegenfrage darfst du freundlich beenden.
+        options:
+          - id: c1
+            effect: strong
+            text: Dann lasse ich Sie mal in Ruhe ankommen. Guten Kaffee und einen schönen Tag.
+            reply: „Danke, Ihnen auch.“ Zum ersten Mal schaut die Person dich richtig an und lächelt.
+            why: Du hast früh gemerkt, dass gerade kein Gespräch gewünscht ist, und gehst warm heraus. Besser kann dieses Gespräch nicht enden.
+            end: user
+          - id: c2
+            effect: ok
+            text: Du nickst freundlich und schaust selbst nach vorn, ohne noch etwas zu sagen.
+            reply: Die Person nickt zurück. Beide wartet ihr schweigend, es ist in Ordnung.
+            why: Kein Druck, das ist gut. Ein kurzer Satz zum Abschluss hätte es aber runder gemacht als ein stilles Ende.
+            end: user
+          - id: c3
+            effect: break
+            text: Verwaltung, spannend! Was genau machen Sie da, und kommen Sie hier aus der Gegend?
+            reply: „Ich muss kurz telefonieren.“ Die Person verlässt sogar die Schlange.
+            why: Zwei knappe Antworten waren ein deutliches Zeichen. Zwei weitere Fragen auf einmal machen Weggehen zum einzigen Ausweg.
+            end: persona

@@ -1,0 +1,197 @@
+scenario: sc_bni_einzelgespraech
+dialogs:
+
+  - persona: per_obermeister_status
+    steps:
+      a:
+        scene: Die Vorstellungsrunde ist vorbei. Du sitzt mit einem Obermeister am Tisch, Ende 50, aufmerksamer Blick, vor ihm drei fremde Visitenkarten.
+        line: „So. Zehn Minuten haben wir. Dann schießen Sie mal los.“
+        skill: B1
+        principle: P11
+        tip: Gib den Ball zurück und frag nach der Welt deines Gegenübers, bevor du von deiner erzählst.
+        options:
+          - id: a1
+            effect: strong
+            text: Die drei Karten haben vermutlich auch schon losgeschossen. Mich interessiert erst, was Ihre Betriebe gerade umtreibt.
+            reply: Er schiebt die Karten zur Seite. „Das fragt selten einer. Personal, natürlich. Und dass die Meister abends im Büro sitzen statt bei der Familie.“
+            why: Du zeigst, dass du seine Lage siehst, und fragst nach seinen Mitgliedern. Er ist hier Obermeister, kein Kunde.
+            next: b
+          - id: a2
+            effect: ok
+            text: Gern. Ich helfe Handwerksbetrieben, dass kein Angebot mehr liegen bleibt. Und wie ist das in Ihrem Betrieb?
+            reply: „In meinem?“ Er lehnt sich zurück. „Bei mir macht das seit zwanzig Jahren dieselbe Dame. Fragen Sie lieber, was bei den Mitgliedern los ist. Die sitzen abends im Büro.“
+            why: Verständlich und kurz. Du behandelst ihn aber wie einen Käufer, dabei ist er ein Zugang zu vielen Betrieben.
+            next: b
+          - id: a3
+            effect: weak
+            text: Sie kennen ja hier in der Region wirklich jeden, das ist beeindruckend. Genau so jemanden habe ich gesucht.
+            reply: „Das glaube ich Ihnen.“ Er lächelt dünn. „Mich sucht hier jeder zweite. Die Betriebe haben übrigens ganz andere Sorgen.“
+            why: Schmeichelei erkennt er sofort. Und du verrätst, dass es dir um seine Kontakte geht.
+            next: b
+      b:
+        skill: B2
+        principle: P18
+        tip: Frag nach den Folgen eines Problems, nicht nur nach dem Problem.
+        options:
+          - id: b1
+            effect: strong
+            text: Wenn der Meister abends im Büro sitzt, was bleibt dann erfahrungsgemäß als Erstes liegen?
+            reply: „Die Angebote.“ Er antwortet ohne zu zögern. „Der Kunde wartet drei Wochen und geht woandershin. Das höre ich in jeder Versammlung.“
+            why: Du fragst nach der Folge. Dadurch spricht er selbst aus, was der Zustand die Betriebe kostet.
+            next: c
+          - id: b2
+            effect: weak
+            text: Wie viele Mitglieder hat die Innung denn, welche Gewerke sind dabei, und seit wann sind Sie im Amt?
+            reply: „Achtundvierzig, Tischler und Zimmerer.“ Er schaut kurz auf die Uhr. „Steht auch auf unserer Seite.“
+            why: Das hättest du vorher nachlesen können. Sachfragen dieser Art kosten Zeit und bringen euch nicht weiter.
+            next: c
+          - id: b3
+            effect: ok
+            text: Haben die Betriebe schon etwas dagegen versucht?
+            reply: „Manche. Einer hat Software gekauft, einer seine Tochter eingestellt.“ Er wiegt den Kopf. „Die Angebote liegen trotzdem.“
+            why: Eine ordentliche Frage nach dem Stand. Was das Problem die Betriebe kostet, bleibt noch ungesagt.
+            next: c
+      c:
+        line: „Jetzt sind Sie dran. Was hätten unsere Mitglieder denn von Ihnen?“
+        skill: B2
+        principle: P18
+        tip: Antworte auf die Nutzenfrage mit einem Ergebnis und prüfe es gleich mit einer Rückfrage.
+        options:
+          - id: c1
+            effect: strong
+            text: Dass ein Angebot nach einer Woche nicht vergessen ist, sondern jemand nachfragt, ohne dass der Meister daran denken muss. Wäre das ein Thema, das bei Ihnen auf den Tisch gehört?
+            reply: „Das wäre eins.“ Er nimmt einen Stift. „Aber keine Werbung. Wenn, dann etwas, das die Leute am selben Abend gebrauchen können.“
+            why: Du nennst ein Ergebnis in seinen Worten und lässt ihn entscheiden, ob es passt. So bleibt er der Fachmann für seine Mitglieder.
+            next: d
+          - id: c2
+            effect: weak
+            text: Wir sind auf Automatisierung mit KI spezialisiert, eine komplette Plattform für Vertrieb, Kommunikation und Terminplanung, alles aus einer Hand.
+            reply: „Hm. Eine Plattform.“ Er legt den Stift wieder hin. „Das müssten Sie so sagen, dass es ein Zimmerer versteht.“
+            why: Du beschreibst Technik statt Nutzen. Er hat aber gefragt, was seine Mitglieder davon haben.
+            next: d
+          - id: c3
+            effect: break
+            text: Am besten wäre, Sie laden mich zur nächsten Versammlung ein und empfehlen mich. Dann stelle ich das allen einmal vor.
+            reply: „Ich empfehle niemanden, den ich zehn Minuten kenne.“ Er steht auf. „Schönen Tag noch.“
+            why: Seinen Namen gibt er für niemanden her, den er kaum kennt. So früh danach zu fragen kostet dich den Kontakt.
+            end: persona
+      d:
+        skill: B4
+        principle: P20
+        tip: Schlag einen kleinen nächsten Schritt vor, der zuerst den anderen nützt.
+        options:
+          - id: d1
+            effect: strong
+            text: Ich schreibe Ihnen eine Seite, wie ein Betrieb offene Angebote in zehn Minuten pro Woche nachfasst, ganz ohne Software. Ich schicke sie bis Freitag, und am Montag rufe ich kurz an. Sagen Sie mir dann, ob sie taugt?
+            reply: „Ohne Software, das gefällt mir.“ Er gibt dir seine Karte, diesmal eine eigene. „Montag nach zehn.“
+            why: Klein, konkret, mit Datum, und die Mitglieder haben sofort etwas davon. Er riskiert nichts mit einem Ja.
+            end: user
+          - id: d2
+            effect: ok
+            text: Dürfte ich Sie nächste Woche einmal anrufen, um das zu vertiefen?
+            reply: „Rufen Sie im Büro an, die schaut nach einem Termin.“ Freundlich, aber ohne Eile.
+            why: Es gibt einen nächsten Schritt, aber ohne Anlass. Was er davon hätte, muss er sich selbst denken.
+            end: user
+          - id: d3
+            effect: weak
+            text: Hier ist meine Karte. Melden Sie sich gern, wenn einer Ihrer Betriebe etwas braucht.
+            reply: „Mache ich.“ Die Karte landet auf dem Stapel mit den drei anderen.
+            why: Du gibst ihm die Arbeit und dir keine Chance. Eine Karte ohne Anlass ist die vierte von vielen.
+            end: user
+
+  - persona: per_shk_verbrannt
+    steps:
+      a:
+        scene: Nach der Runde sitzt du einem Mann Ende 40 gegenüber, Heizung und Sanitär, 25 Leute. In der Vorstellung hat er gesagt, seine Frau leite das Büro.
+        skill: B1
+        principle: P11
+        tip: Knüpfe an etwas an, das dein Gegenüber selbst gesagt hat.
+        options:
+          - id: a1
+            effect: strong
+            text: Sie haben vorhin Ihre Frau erwähnt, noch vor den Heizungen. Klingt, als hinge an ihr einiges.
+            reply: Er lächelt müde. „Alles hängt an ihr. Wir haben zwar ein System, aber am Ende macht es doch wieder sie.“
+            why: Du hast zugehört und greifst das auf, was ihm wichtig ist. So kommt ihr zum Betrieb, ohne dass du ihn hineinziehst.
+            next: b
+          - id: a2
+            effect: ok
+            text: 25 Leute, das ist ordentlich. Wer sind denn so Ihre typischen Kunden?
+            reply: „Einfamilienhäuser, ein paar Hausverwaltungen.“ Er rührt im Kaffee. „Das Büro ist der Engpass, nicht die Kunden.“
+            why: Für ein Empfehlungsgespräch eine sinnvolle Frage. Persönlicher und näher an ihm wäre der Satz über seine Frau gewesen.
+            next: b
+          - id: a3
+            effect: weak
+            text: Darf ich Ihnen kurz erzählen, was wir machen? Ich glaube, das passt perfekt zu einem Betrieb wie Ihrem.
+            reply: „Bitte.“ Er verschränkt die Arme. „Aber falls es Software ist, wir haben schon eine. Die benutzt nur keiner.“
+            why: Du kündigst einen Pitch an, bevor du irgendetwas über ihn weißt. Er geht in Deckung, denn das hat er schon erlebt.
+            next: b
+      b:
+        skill: B2
+        principle: P18
+        tip: Frag nach der Erfahrung, bevor du eine Meinung dazu hast.
+        options:
+          - id: b1
+            effect: strong
+            text: Woran hat es gelegen, dass das System nicht angekommen ist?
+            reply: „Die Monteure sollten abends alles eintippen.“ Er schüttelt den Kopf. „Nach neun Stunden im Heizungskeller. Hat keiner gefragt, ob die das wollen. Jetzt tippt meine Frau die Zettel ab.“
+            why: Eine offene Frage ohne Vorwurf. Er erzählt dir genau das, was der letzte Anbieter nie hören wollte.
+            next: c
+          - id: b2
+            effect: break
+            text: Dann haben Sie das falsche gekauft, und die Einführung war offenbar auch nicht gut gemacht. Mit unserem passiert das nicht.
+            reply: „Das hat meine Frau ausgesucht.“ Er trinkt aus. „Danke für das Gespräch.“
+            why: In einem Satz machst du die Entscheidung, die Einführung und seine Frau schlecht. Dazu ein Versprechen, das er kennt.
+            end: persona
+          - id: b3
+            effect: ok
+            text: Was macht Ihre Frau denn alles im Büro?
+            reply: „Fragen Sie lieber, was nicht.“ Er zählt auf. „Und die Zettel der Monteure abtippen. Eigentlich sollten die das im System machen.“
+            why: Du bekommst ein Bild vom Büro. Woran die Einführung gescheitert ist, weißt du damit noch nicht.
+            next: c
+      c:
+        skill: B2
+        principle: P18
+        tip: Sprich die Auswirkung an und lass dein Gegenüber sie selbst beziffern.
+        options:
+          - id: c1
+            effect: strong
+            text: Wenn Ihre Frau abends Zettel abtippt, was schafft sie dann nicht mehr?
+            reply: Er denkt nach. „Die Angebote raus. Und nachhaken sowieso nicht.“ Eine Pause. „Da geht uns bestimmt einiges durch die Lappen.“
+            why: Du verbindest das Ärgernis mit seinen Folgen. Dass Aufträge verloren gehen, sagt er selbst, du musst es nicht behaupten.
+            next: d
+          - id: c2
+            effect: weak
+            text: Das könnte man alles automatisieren. Die Zettel, die Angebote, die Erinnerungen, das läuft dann von allein.
+            reply: „Von allein.“ Er lächelt höflich. „Genau das stand damals auch im Prospekt.“
+            why: Eine Lösung, bevor der Schmerz ausgesprochen ist. Große Versprechen sind hier verbrannt.
+            next: d
+          - id: c3
+            effect: ok
+            text: Und wie lange sitzt sie da so am Abend?
+            reply: „Eine Stunde, oft zwei.“ Er seufzt. „Zum Nachhaken bei Angeboten kommt sie nicht mehr.“
+            why: Eine konkrete Frage mit konkreter Antwort. Die Folge für den Betrieb hat er dann zum Glück selbst genannt.
+            next: d
+      d:
+        scene: Am Nebentisch wird schon zusammengeräumt.
+        skill: B4
+        principle: P20
+        tip: Verbinde den nächsten Schritt mit einer Frage, die beide wirklich beantwortet haben wollen.
+        options:
+          - id: d1
+            effect: strong
+            text: Fragen Sie Ihre Frau doch, wie viele Angebote gerade offen sind. Ich rufe Sie Donnerstag an, und wenn die Zahl klein ist, reden wir nur darüber, wen ich Ihnen empfehlen kann.
+            reply: „Die Zahl will ich selbst wissen.“ Er tippt es ins Handy. „Donnerstag, aber nicht vor neun.“
+            why: Ein Tag, ein Anlass und ein ehrlicher Ausweg. Beide haben einen Grund, dass das Telefonat stattfindet.
+            end: user
+          - id: d2
+            effect: weak
+            text: Wir sollten unbedingt in Kontakt bleiben. Ich denke bei Heizungen auf jeden Fall an Sie.
+            reply: „Gleichfalls.“ Ihr tauscht Karten. Beide wisst ihr, dass wahrscheinlich nichts passiert.
+            why: Freundlich, aber ohne Tag und ohne Anlass. So versanden die meisten guten Gespräche.
+            end: user
+          - id: d3
+            effect: ok
+            text: Ich kenne zwei Hausverwaltungen, die gerade suchen. Soll ich Ihre Nummer weitergeben?
+            reply: „Sehr gern.“ Er gibt dir zwei Karten. „Da bin ich Ihnen was schuldig.“
+            why: Eine Empfehlung zuerst zu geben ist stark. Für dein eigenes Thema gibt es aber keinen nächsten Schritt.
+            end: user

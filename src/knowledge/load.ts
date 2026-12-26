@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
+import type { DialogSteps } from "../engine/dialog";
 
 const DIR = join(process.cwd(), "knowledge");
 
@@ -131,6 +132,21 @@ function loadScenarios(): Array<RawScenario & { world: string }> {
   });
 }
 
+export type RawDialog = { scenario: string; persona: string; steps: DialogSteps };
+
+/** Die vorbereiteten Gespräche: eine Datei je Szenario, darin eines je Figur. */
+function loadDialogs(): RawDialog[] {
+  return readdirSync(join(DIR, "dialoge"))
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .flatMap((file) => {
+      const data = read<{ scenario: string; dialogs: Array<Omit<RawDialog, "scenario">> }>(
+        join("dialoge", file),
+      );
+      return data.dialogs.map((d) => ({ ...d, scenario: data.scenario }));
+    });
+}
+
 export function loadKnowledge() {
   return {
     sources: read<RawSource[]>("sources.yaml"),
@@ -141,5 +157,6 @@ export function loadKnowledge() {
     criteria: read<RawCriterion[]>("evaluation-criteria.yaml"),
     missions: read<RawMission[]>("missions.yaml"),
     warmups: read<RawWarmup[]>("warmups.yaml"),
+    dialogs: loadDialogs(),
   };
 }

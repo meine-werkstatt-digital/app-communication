@@ -1,0 +1,76 @@
+scenario: sc_ds_absage_auf_vorschlag
+dialogs:
+
+  - persona: per_ds_freundlich_kein_interesse
+    steps:
+      a:
+        scene: Ihr habt euch kurz unterhalten. Du hast vorgeschlagen, am Sonntag zusammen spazieren zu gehen.
+        line: „Ach, Sonntag, das ist nett. Mal schauen, ich habe gerade viel um die Ohren.“
+        skill: W2
+        principle: P9
+        tip: Kläre höchstens einmal nach und mach das Nein dabei ausdrücklich leicht.
+        options:
+          - id: a1
+            effect: strong
+            text: Klingt eher nach Nein, und das ist völlig in Ordnung. Oder täusche ich mich?
+            reply: Eine kurze Pause. „Nein, du täuschst dich nicht.“ Die Person lächelt erleichtert. „Danke, dass du es so sagst.“
+            why: Du sprichst das Ausweichen freundlich aus und nimmst es der Person ab. Damit ist es für beide geklärt.
+            next: b
+          - id: a2
+            effect: ok
+            text: Kein Problem. Sonst vielleicht ein anderes Wochenende?
+            reply: „Ja, mal sehen.“ Die Person schaut zur Seite. „Ist gerade schwierig.“
+            why: Ein zweiter Termin ist als einziger Klärungsversuch erlaubt. Die Antwort ist wieder kein Ja, also war es ein Nein.
+            next: b
+          - id: a3
+            effect: weak
+            text: Super, dann melde ich mich am Samstag noch mal bei dir!
+            reply: „Äh, ja.“ Das Lächeln hält sich gerade so. „Aber wie gesagt, ist gerade viel.“
+            why: Du hörst nur das „nett“ und überhörst den Rest. Jetzt muss die Person die Absage am Samstag noch einmal formulieren.
+            next: b
+      b:
+        skill: W2
+        principle: P9
+        tip: Nimm die Absage an, ohne enttäuscht zu klingen und ohne neuen Vorschlag.
+        options:
+          - id: b1
+            effect: strong
+            text: Alles gut. Ich habe gern gefragt, und mehr muss daraus nicht werden.
+            reply: „Das ist lieb.“ Es klingt ehrlich. „War trotzdem schön, mit dir zu reden.“
+            why: Du stehst zu deiner Frage und lässt sie dann los. Kein Schmollen, kein Haken, das ist die beste Form von Annehmen.
+            next: c
+          - id: b2
+            effect: break
+            text: Nur eine Stunde, das schafft doch jeder. Du musst ja auch mal raus, und frische Luft tut dir gut.
+            reply: „Ich sagte doch, es passt nicht.“ Die Person greift nach ihrer Tasche. „Ich muss los.“
+            why: Der zweite Anlauf ist einer zu viel. Du verhandelst mit den Umständen, dabei war die Absage längst da.
+            end: persona
+          - id: b3
+            effect: weak
+            text: Schade. Das passiert mir irgendwie immer.
+            reply: „Das tut mir leid.“ Die Person weiß nicht, wohin mit den Händen. „Das ist nicht wegen dir.“
+            why: Deine Enttäuschung ist verständlich. Wenn du sie ihr hinlegst, muss sie dich aber trösten und fühlt sich schuldig.
+            next: c
+      c:
+        skill: M7
+        principle: P9
+        tip: Kehr mit einem normalen Satz zum Abend zurück.
+        options:
+          - id: c1
+            effect: strong
+            text: Ich gehe mal schauen, ob vom Nachtisch noch etwas da ist. Hab einen schönen Abend.
+            reply: „Du auch! Der Schokokuchen lohnt sich.“ Die Person winkt dir hinterher.
+            why: Der Abend geht einfach weiter, für beide. Du hängst ihn nicht an dieser einen Antwort auf.
+            end: user
+          - id: c2
+            effect: ok
+            text: Okay. Dann mach es gut.
+            reply: „Du auch.“ Ein freundliches Nicken.
+            why: Sauber und ohne Druck beendet. Ein Hauch mehr Wärme hätte gezeigt, dass wirklich alles gut ist.
+            end: user
+          - id: c3
+            effect: weak
+            text: Falls du es dir anders überlegst, du weißt ja, wo du mich findest. Ich bin da geduldig.
+            reply: „Mhm. Ja.“ Die Person sieht sich nach ihren Leuten um.
+            why: Es klingt großzügig, hält die Frage aber offen. Die Person hat geantwortet, mehr Geduld braucht es nicht.
+            end: user

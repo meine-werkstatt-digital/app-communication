@@ -4,7 +4,7 @@ import { grenzeProTag, STANDARD_PRO_TAG } from "../../lib/kontingent";
 describe("Tagesgrenze für die KI", () => {
   it("gilt von selbst, sobald eine echte KI läuft", () => {
     expect(grenzeProTag({}, false)).toBe(STANDARD_PRO_TAG);
-    expect(grenzeProTag({ KI_ANFRAGEN_PRO_TAG: "50" }, false)).toBe(50);
+    expect(grenzeProTag({ KI_ANFRAGEN_PRO_TAG: "7" }, false)).toBe(7);
   });
 
   it("lässt sich nicht durch einen Tippfehler abschalten", () => {

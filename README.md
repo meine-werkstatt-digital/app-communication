@@ -1,8 +1,8 @@
 # Communication Skills Training App
 
 Ein persönliches Trainingssystem für praktische Kommunikationsfähigkeiten.
-Kein Wissensvermittler, keine Quiz-App: ein Übungssystem mit Simulation,
-präzisem Feedback und Aufgaben in der echten Welt.
+Vorbereitete Gespräche mit Antworten zur Auswahl, sofortiges Feedback und Aufgaben
+in der echten Welt. Das Training läuft ohne KI, Gemini antwortet nur auf Rückfragen.
 
 ## Stand
 
@@ -15,12 +15,11 @@ präzisem Feedback und Aufgaben in der echten Welt.
 | 3. Kompetenzmodell | fertig |
 | 4. Knowledge Base Networking und Business | fertig |
 | 5. MVP | fertig |
-| 6. Über den MVP hinaus | Szenarienvorschlag, Fortschritt, Event-Modus, Datenverwaltung, Welt 2, Tagesablauf, Spracheingabe, Android-App |
+| 6. Über den MVP hinaus | Szenarienvorschlag, Fortschritt, Event-Modus, Datenverwaltung, Welt 2, Tagesablauf, App fürs Handy |
+| 7. Umbau auf vorbereitete Gespräche | fertig (E89, E90) |
 
-**Was fehlt:** Simulation und Bewertung sind nie gegen die echte API gelaufen,
-weil in der Entwicklungsumgebung kein API-Key vorhanden war. Beide Pfade sind
-über Unit-Tests abgedeckt, der erste echte Durchlauf steht aus. Dafür gibt es
-`npm run smoke`.
+**Was fehlt:** Rückfragen an die KI sind in der App nie mit einem echten Key gelaufen,
+in der Entwicklungsumgebung gab es keinen. Dafür gibt es `npm run smoke`.
 
 ## Online bringen
 
@@ -35,18 +34,13 @@ Braucht nur Node 22 (ab 22.19), kein Konto. Ohne Vorkenntnisse:
 
 ```bash
 npm ci
-cp .dev.vars.example .dev.vars   # Testbetrieb ohne KI voreingestellt
+cp .dev.vars.example .dev.vars   # läuft so, ohne Key
 npm run seed                     # legt die lokale Datenbank an
 npm run dev                      # http://localhost:3000
 ```
 
-Als AI-Anbieter ist Google Gemini vorgesehen (`AI_PROVIDER=gemini` und
-`GEMINI_API_KEY`). Anthropic geht über `AI_PROVIDER=anthropic` und
-`ANTHROPIC_API_KEY`, der Code spricht beide über dieselbe Schnittstelle
-(`src/engine/providers/`).
-
-Ohne API-Key laufen Missionen, Kalibrierung und Reflexion. Die Simulation und
-das Feedback melden dann verständlich, dass der Key fehlt.
+Mit `GEMINI_API_KEY` kommen die Rückfragen an die KI dazu. Das Modell ist
+`gemini-3.5-flash-lite`, ersetzbar mit `GEMINI_MODEL`. Ohne Key läuft alles andere.
 
 ## Befehle
 
@@ -58,14 +52,14 @@ das Feedback melden dann verständlich, dass der Key fehlt.
 | `npm run seed` | Tabellen anlegen und Wissensbasis einspielen (`-- --remote`: bei Cloudflare) |
 | `npm run check` | Konfiguration prüfen und in Klartext ausgeben |
 | `npm run typecheck` | TypeScript prüfen |
-| `npm test` | Unit-Tests (Metriken, Kalibrierung, Streamfilter) |
+| `npm test` | Unit-Tests, darunter jeder Weg durch jedes Gespräch |
 | `npm run e2e:alle` | Alle vier Browsersuiten, startet eigene Server (nach `seed` und `build`) |
 | `npm run e2e` | Browserdurchlauf gegen einen laufenden Server ohne Key |
-| `npm run e2e:gespraech` | Der ganze Gesprächsweg gegen einen Server mit Fake-KI |
+| `npm run e2e:gespraech` | Training bis Feedback gegen einen Server mit Fake-KI |
 | `npm run e2e:zugang` | Zugangsschutz, startet eigene Server |
 | `npm run e2e:betrieb` | Tagesgrenze und Störungen, startet eigene Server |
 | `npm run preflight` | Startklar-Prüfung vor dem Livegang |
-| `npm run smoke` | Ein echtes Gespräch gegen die API, braucht einen Key |
+| `npm run smoke` | Drei echte Rückfragen an Gemini, braucht einen Key |
 | `npm run db:generate` | Migration aus dem Schema erzeugen |
 | `python3 knowledge/validate.py` | Wissensbasis auf Konsistenz prüfen |
 
@@ -78,7 +72,8 @@ Basis-URL lässt sich über `E2E_BASE_URL` setzen.
 
 ## Auf dem Handy
 
-Installierbare Web-App für Android: aufrufen, im Chrome-Menü "App installieren".
+Installierbare Web-App: in Chrome im Menü "App installieren", in Safari über Teilen
+"Zum Home-Bildschirm".
 Danach liegt sie als Symbol auf dem Startbildschirm und startet ohne
 Browserleiste. Kein App Store, keine zweite Codebasis. Details in
 `docs/12-betrieb.md`.
@@ -95,35 +90,25 @@ app/                 Seiten und API-Routen (Next.js App Router)
   daten/             Export, Aufbewahrung, Löschung
 src/
   db/                Schema und Verbindung (Cloudflare D1)
-  engine/            Simulation, Bewertung, Metriken, Prompts
+  engine/            Gesprächslogik, Prompt für Rückfragen, Anbieter
   lib/               Server Actions, Kalibrierungsauswertung
-knowledge/           Kuratierte Wissensbasis als YAML
+knowledge/           Kuratierte Wissensbasis als YAML, Gespräche in dialoge/
 docs/                Produktvision, Research, Entscheidungen, Architektur
 tests/e2e.mjs        Browserdurchlauf
 scripts/             Deployment, Seed, Prüfungen, Rauchtest
 worker.ts            Einstieg auf Cloudflare: Zugangscode, App, Zeitplan
 ```
 
-### Drei Modellaufrufe, klar getrennt
+### Ein einziger Modellaufruf
 
-| Aufruf | Wann | Besonderheit |
-|---|---|---|
-| Simulation | pro Gesprächszug, gestreamt | Die Figur führt einen verdeckten Zustand mit, der fallen kann. Sinkt Interesse oder Geduld unter die Schwelle, beendet sie das Gespräch. |
-| Bewertung | einmal am Ende | Strukturierte Ausgabe. Bekommt bewusst nicht das Skill-Profil des Nutzers, damit sie nicht findet, was sie erwartet. |
-| Coach | später, alle paar Sessions | Noch nicht gebaut. |
+Die Rückfrage an die KI, und nur, wenn der Nutzer sie abschickt. Höchstens 50 am Tag.
 
 ### Was ohne Modell entschieden wird
 
-Zwei Dinge laufen bewusst als Regel, nicht über die API: welches Szenario als
+Alles außer Rückfragen: das Training samt Feedback, welches Szenario als
 Nächstes vorgeschlagen wird (offene Mission vor wiederholter Schwäche vor
 längstem Abstand) und welche Trainings vor einer Veranstaltung sinnvoll sind.
-Beides ist damit kostenlos, nachvollziehbar, testbar und funktioniert ohne Key.
-
-### Was maschinell gemessen wird, ohne Modell
-
-Anschlussfragenquote, Boomerasking, Redeanteil und Selbstoffenbarung werden aus
-dem Transkript gerechnet, nicht geschätzt. Diese Werte gehen als feststehende
-Tatsachen in die Bewertung ein, damit das Modell ihnen nicht widerspricht.
+Das ist kostenlos, nachvollziehbar, testbar und funktioniert ohne Key.
 
 ## Grundregeln des Projekts
 
@@ -148,8 +133,8 @@ Tatsachen in die Bewertung ein, damit das Modell ihnen nicht widerspricht.
 - Ein Zugangscode (`APP_ACCESS_CODE`) schützt die App. Ohne Code bleibt sie
   geschlossen. Nur lokal öffnet `OHNE_ZUGANGSCODE=1` sie.
 - Rohtranskripte werden nach 90 Tagen automatisch gelöscht.
-- Gesprächsinhalte gehen an den AI-Anbieter. Die AVV-Lage ist noch ungeprüft,
-  siehe `docs/01-entscheidungen.md`.
+- Nur abgeschickte Rückfragen samt vorbereitetem Verlauf gehen an Google. Die
+  AVV-Lage ist noch ungeprüft, siehe `docs/01-entscheidungen.md`.
 
 ## Sprachregelung
 

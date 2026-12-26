@@ -32,7 +32,7 @@ export async function GET() {
     .where(eq(schema.missions.userId, USER));
 
   // Als batch, damit alles denselben Stand zeigt.
-  const [sessions, turns, evaluations, evaluationJobs, missions, calibrations, reflections, events, kiAnfragen] =
+  const [sessions, turns, evaluations, evaluationJobs, missions, calibrations, reflections, events, rueckfragen, kiAnfragen] =
     await database.batch([
       database.select().from(schema.userSessions).where(eq(schema.userSessions.userId, USER)),
       database
@@ -55,6 +55,10 @@ export async function GET() {
         .where(inArray(schema.missionCalibrations.missionId, eigeneMissionen)),
       database.select().from(schema.reflections).where(eq(schema.reflections.userId, USER)),
       database.select().from(schema.events).where(eq(schema.events.userId, USER)),
+      database
+        .select()
+        .from(schema.rueckfragen)
+        .where(inArray(schema.rueckfragen.sessionId, eigeneGespraeche)),
       database.select().from(schema.kiAnfragen),
     ]);
 
@@ -71,6 +75,7 @@ export async function GET() {
     reflections,
     progress: progressFromEvaluations(evaluations),
     events,
+    rueckfragen,
     kiAnfragen,
   };
 

@@ -11,7 +11,7 @@ import { raeumeAuf, starteServer } from "./server.mjs";
 const CODE = "nur-ein-testcode-123";
 /** Darf bei keiner Störung im Serverlog auftauchen. */
 const PRIVAT = "Privatwortlaut";
-const GRENZE = 6;
+const GRENZE = 5;
 
 const results = [];
 let failures = 0;
@@ -39,6 +39,7 @@ const [server, zu, kurz] = await Promise.all([
 });
 process.env.E2E_STATE = server.stand;
 const { datenbank } = await import("./datenbank.mjs");
+const { bisZumEnde, starte, waehle, weiter } = await import("./training.mjs");
 
 const BASE = server.base;
 const browser = await chromium.launch(
@@ -59,16 +60,14 @@ const anmelden = async (p, code) => {
   await p.getByRole("button", { name: "Öffnen" }).click();
   await p.waitForLoadState("networkidle");
 };
-const gespraech = async (p) => {
-  await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
-  await p.locator('form:has(input[value="sc_kaffeeschlange"]) button').first().click();
-  await p.waitForURL("**/train/ses_*");
-  await p.waitForLoadState("networkidle");
+const frage = async (p, text) => {
+  if (!(await p.locator("#frage").isVisible())) await p.getByText("Rückfrage an die KI").click();
+  await p.fill("#frage", text);
+  await p.getByRole("button", { name: "Frage stellen" }).click();
 };
-const senden = async (p, text) => {
-  await p.fill("#beitrag", text);
-  await p.getByRole("button", { name: "Senden" }).click();
-};
+const ungespeichert = (p, text) =>
+  p.getByRole("status").filter({ hasText: "Noch nicht gespeichert." }).filter({ hasText: text }).waitFor({ timeout: 8000 });
+const gespeichert = (p) => p.getByText("Noch nicht gespeichert.").waitFor({ state: "detached" });
 const hinweis = (p, text) => p.getByRole("alert").filter({ hasText: text }).waitFor({ timeout: 8000 });
 
 await step("Anmeldung, geschlossene App und zu kurzer Code passen auf ein Handy", async () => {
@@ -110,16 +109,19 @@ await step("Doppeltipp auf Starten: ein Gespräch, mit sichtbarer Rückmeldung",
 });
 
 await step("Datenbank lehnt ab: verständliche Meldung, Text bleibt, nichts Privates im Serverlog", async () => {
-  await gespraech(page);
+  await starte(page, BASE);
   const sql = datenbank();
-  const tabellen = ["session_turns", "reflections", "events"];
+  const tabellen = ["session_turns", "rueckfragen", "reflections", "events"];
   try {
     for (const t of tabellen) {
       sql.run(`create trigger stoerung_${t} before insert on ${t} begin select raise(abort, 'Stoerung'); end`);
     }
-    await senden(page, `${PRIVAT} im Gespräch`);
+    await frage(page, `${PRIVAT} in der Frage`);
     await hinweis(page, "Die Datenbank hat nicht mitgespielt");
-    gleich(await page.inputValue("#beitrag"), `${PRIVAT} im Gespräch`, "Text im Feld");
+    gleich(await page.inputValue("#frage"), `${PRIVAT} in der Frage`, "Text im Feld");
+    await waehle(page, "strong");
+    await ungespeichert(page, "Die Datenbank hat nicht mitgespielt");
+    if (/Failed query|insert into/.test(await page.content())) throw new Error("Interna im Browser");
 
     const p = await kontext.newPage();
     await p.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
@@ -137,141 +139,126 @@ await step("Datenbank lehnt ab: verständliche Meldung, Text bleibt, nichts Priv
     for (const t of tabellen) sql.run(`drop trigger if exists stoerung_${t}`);
     sql.close();
   }
+  // Die Störung ist vorbei: Die Wahl ist noch da und lässt sich speichern.
+  await page.getByRole("button", { name: "Jetzt speichern" }).click();
+  await gespeichert(page);
+  await page.reload({ waitUntil: "networkidle" });
+  gleich(await page.locator(".bubble.user").count(), 1, "Eigene Antworten");
   const log = server.log();
   if (!log.includes("Stoerung")) throw new Error("Der Fehler steht gar nicht im Log");
   if (log.includes(PRIVAT)) throw new Error("Privater Wortlaut im Serverlog");
 });
 
-await step("Kurzer Aussetzer beim Speichern: die bezahlte Antwort geht nicht verloren", async () => {
-  await gespraech(page);
+await step("Kurzer Aussetzer beim Speichern: die Antwort der KI geht nicht verloren", async () => {
   const sql = datenbank();
   try {
-    sql.run(`create trigger aussetzer before insert on session_turns when new.speaker = 'persona'
-      begin select raise(abort, 'Aussetzer'); end`);
-    await senden(page, "Guten Tag.");
+    sql.run("create trigger aussetzer before insert on rueckfragen begin select raise(abort, 'Aussetzer'); end");
+    const vorher = server.log().split("Noch ein Versuch").length;
+    await frage(page, "Klingt das zu forsch?");
     // Nach dem ersten gescheiterten Versuch ist die Datenbank wieder da.
-    for (let i = 0; !server.log().includes("Noch ein Versuch"); i++) {
+    for (let i = 0; server.log().split("Noch ein Versuch").length === vorher; i++) {
       if (i > 200) throw new Error("Kein zweiter Versuch");
       await new Promise((r) => setTimeout(r, 25));
     }
     sql.run("drop trigger aussetzer");
-    await page.locator(".bubble.persona").waitFor({ timeout: 8000 });
-    await page.locator("#beitrag:enabled").waitFor();
-    await page.reload({ waitUntil: "networkidle" });
-    gleich(await page.locator(".bubble").count(), 2, "Beiträge nach dem Neuladen");
+    await page.locator(".ki-antwort").waitFor({ timeout: 8000 });
+    gleich(sql.all("select count(*) n from rueckfragen")[0].n, 1, "Gespeicherte Rückfragen");
   } finally {
     sql.run("drop trigger if exists aussetzer");
     sql.close();
   }
 });
 
-await step("Fehlerseite von Cloudflare: ein Satz statt HTML im Gespräch", async () => {
-  await page.route("**/turn", (route) =>
+await step("Fehlerseite von Cloudflare: ein Satz statt HTML, das Gespräch läuft weiter", async () => {
+  await starte(page, BASE);
+  await page.route("**/weg", (route) =>
     route.fulfill({ status: 429, contentType: "text/html", body: "<!DOCTYPE html><h1>Error 1027</h1>" }),
   );
-  try {
-    await senden(page, "Was machen Sie beruflich?");
-    await hinweis(page, "Tagesgrenze");
-    if ((await page.innerText("main")).includes("DOCTYPE")) throw new Error("HTML im Gespräch");
-    gleich(await page.inputValue("#beitrag"), "Was machen Sie beruflich?", "Text im Feld");
-  } finally {
-    await page.unroute("**/turn");
-  }
+  await waehle(page, "strong");
+  await ungespeichert(page, "Tagesgrenze");
+  if ((await page.innerText("main")).includes("DOCTYPE")) throw new Error("HTML im Gespräch");
+  await weiter(page);
+  await waehle(page, "strong");
+  await page.unroute("**/weg");
+  await page.getByRole("button", { name: "Jetzt speichern" }).click();
+  await gespeichert(page);
+  await page.reload({ waitUntil: "networkidle" });
+  gleich(await page.locator(".bubble.user").count(), 2, "Eigene Antworten");
 });
 
-await step("Server schweigt: Hinweis, dann von selbst neu laden, Text steht wieder da", async () => {
+await step("Server schweigt: die Seite sagt es und holt das Speichern nach", async () => {
   const p = await kontext.newPage();
   try {
-    await p.clock.install();
-    await p.goto(page.url(), { waitUntil: "networkidle" });
-    await p.route("**/turn", () => {});
-    await senden(p, "Hören Sie mich?");
-    await p.clock.runFor(13_000);
-    await p.getByText("Das dauert länger als sonst").waitFor({ timeout: 3000 });
-    const geladen = p.waitForEvent("load", { timeout: 8000 });
-    await p.clock.runFor(63_000);
-    await geladen;
-    await p.waitForFunction(() => document.querySelector("#beitrag")?.value === "Hören Sie mich?");
-    gleich(await p.locator(".bubble").count(), 2, "Beiträge");
+    // Dieselbe Wartezeit wie in der App, nur kürzer.
+    await p.addInitScript(() => {
+      const echt = AbortSignal.timeout.bind(AbortSignal);
+      AbortSignal.timeout = (ms) => echt(ms / 20);
+    });
+    await starte(p, BASE);
+    await p.route("**/weg", () => {});
+    await waehle(p, "strong");
+    await ungespeichert(p, "Keine Verbindung");
+    await p.unroute("**/weg");
+    await p.evaluate(() => dispatchEvent(new Event("online")));
+    await gespeichert(p);
   } finally {
     await p.close();
   }
 });
 
-await step("Zugang läuft mitten im Gespräch ab: Text überlebt, danach geht es hier weiter", async () => {
+await step("Zugang läuft mitten im Gespräch ab: die Wahl überlebt, danach geht es hier weiter", async () => {
   const adresse = page.url();
-  // Der Satz aus dem vorletzten Schritt steht noch im Feld, löschen geht hier nicht.
-  const satz = "Was machen Sie beruflich?";
-  gleich(await page.inputValue("#beitrag"), satz, "Text vorher");
   await kontext.clearCookies();
-  await page.getByRole("button", { name: "Senden" }).click();
-  await hinweis(page, "Der Zugang ist abgelaufen");
+  await waehle(page, "strong");
+  await ungespeichert(page, "Der Zugang ist abgelaufen");
   await page.reload({ waitUntil: "networkidle" });
   gleich(new URL(page.url()).pathname, "/login", "Nach dem Neuladen");
   await anmelden(page, CODE);
   gleich(page.url(), adresse, "Seite nach der Anmeldung");
-  await page.waitForFunction((s) => document.querySelector("#beitrag")?.value === s, satz);
+  gleich(await page.locator(".bubble.user").count(), 3, "Eigene Antworten");
+  await page.waitForTimeout(500);
+  const { turns } = await (await page.request.get(`${BASE}/api/export`)).json();
+  const id = new URL(adresse).pathname.split("/")[2];
+  gleich(turns.filter((t) => t.sessionId === id && t.speaker === "user").length, 3, "Gespeichert");
 });
 
-await step("Tagesgrenze: Gespräch und Auswertung hören auf, bevor etwas kostet", async () => {
+await step("Tagesgrenze: Rückfragen hören auf, bevor etwas kostet, das Training läuft weiter", async () => {
   const sql = datenbank();
+  const anzahl = () => sql.all("select anzahl from ki_anfragen")[0].anzahl;
   try {
-    const [{ anzahl }] = sql.all("select anzahl from ki_anfragen");
-    // Der abgelehnte und der abgebrochene Beitrag haben die KI nie erreicht.
-    gleich(anzahl, 1, "Bisher gezählt");
-    for (let i = anzahl; i < GRENZE; i++) {
-      if (await page.getByText("Das Gespräch ist beendet.").count()) await gespraech(page);
-      await senden(page, `Frage ${i}?`);
-      await page.waitForFunction(
-        () => !document.querySelector("#beitrag") || !document.querySelector("#beitrag").disabled,
-      );
-    }
-    gleich(sql.all("select anzahl from ki_anfragen")[0].anzahl, GRENZE, "Gezählt");
-    const vorher = sql.all("select count(*) n from session_turns")[0].n;
+    // Bisher eine abgelehnte und eine gespeicherte Rückfrage. Das Training zählt nicht.
+    gleich(anzahl(), 2, "Bisher gezählt");
+    await starte(page, BASE);
+    // Gleichzeitig gestellt, damit sich keine an der Grenze vorbeischiebt.
+    const id = new URL(page.url()).pathname.split("/")[2];
+    const antworten = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        page.request.post(`${BASE}/api/sessions/${id}/rueckfrage`, {
+          data: { weg: [], gewaehlt: false, frage: "Was könnte ich hier sagen?" },
+        }),
+      ),
+    );
+    gleich(antworten.filter((r) => r.status() === 200).length, GRENZE - 2, "Beantwortet");
+    gleich(antworten.filter((r) => r.status() === 429).length, 6 - (GRENZE - 2), "Abgelehnt");
+    gleich(anzahl(), GRENZE, "Gezählt");
 
-    // Ein Gespräch mit zwei Beiträgen, das sich auswerten ließe.
-    const [{ id }] = sql.all(`select session_id id from session_turns where speaker = 'user'
-      group by session_id having count(*) >= 2 limit 1`);
-    await gespraech(page);
-    await senden(page, "Noch einer.");
-    await hinweis(page, "Für heute sind 6 Anfragen an die KI erreicht");
-    gleich(await page.inputValue("#beitrag"), "Noch einer.", "Text im Feld");
-    await page.goto(`${BASE}/train/${id}/feedback`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Gespräch auswerten" }).click();
-    await hinweis(page, "Für heute sind 6 Anfragen an die KI erreicht");
-    gleich(sql.all("select count(*) n from session_turns")[0].n, vorher, "Beiträge");
-    gleich(sql.all("select count(*) n from evaluation_jobs")[0].n, 0, "Aufträge");
+    await frage(page, "Noch eine?");
+    await hinweis(page, `Für heute sind ${GRENZE}`);
+    gleich(await page.inputValue("#frage"), "Noch eine?", "Text im Feld");
+    await bisZumEnde(page);
+    await page.getByRole("link", { name: "Feedback ansehen" }).waitFor();
 
     await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
-    await page.getByText("Heute 6 von höchstens 6 Anfragen an die KI.").waitFor();
+    await page.getByText(`Heute ${GRENZE} von höchstens ${GRENZE} Rückfragen an die KI.`).waitFor();
 
     // Am nächsten Tag geht es weiter.
     sql.run("update ki_anfragen set tag = '2020-01-01'");
-    await page.goto(`${BASE}/train/${id}/feedback`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Gespräch auswerten" }).click();
-    await page.getByText("Als Nächstes").or(page.locator(".quote")).first().waitFor({ timeout: 10000 });
+    await starte(page, BASE);
+    await frage(page, "Und heute?");
+    await page.locator(".ki-antwort").waitFor();
   } finally {
     sql.close();
   }
-});
-
-await step("Auswertung ohne Verbindung: die Seite sagt es und fragt weiter", async () => {
-  await gespraech(page);
-  for (const text of ["Voll hier heute.", "Was machen Sie beruflich?"]) {
-    await senden(page, text);
-    await page.locator("#beitrag:enabled").waitFor();
-  }
-  await page.goto(`${page.url()}/feedback`, { waitUntil: "networkidle" });
-  await page.route("**/evaluate", (route) =>
-    route.request().method() === "POST"
-      ? route.fulfill({ status: 202, json: { status: "running" } })
-      : route.abort(),
-  );
-  await page.getByRole("button", { name: "Gespräch auswerten" }).click();
-  await page.getByText("Gerade keine Verbindung zur App").waitFor({ timeout: 12000 });
-  await page.unroute("**/evaluate");
-  // Der Auftrag kam nie an. Die Seite erfährt es, sobald sie wieder durchkommt.
-  await page.getByText("Gerade keine Verbindung zur App").waitFor({ state: "detached", timeout: 8000 });
 });
 
 await step("Zu viele falsche Codes: gesperrt, angemeldete Geräte arbeiten weiter", async () => {

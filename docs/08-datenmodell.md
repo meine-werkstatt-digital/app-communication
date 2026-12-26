@@ -21,6 +21,7 @@ subskills                         replays
 exercises                         missions
 scenarios                         mission_calibrations
 personas                          reflections
+dialogs (E89)                     rueckfragen (E90)
 evaluation_criteria               training_plans
 common_mistakes
 coaching_suggestions
@@ -216,6 +217,26 @@ Die App wertet die Differenz zwischen Einschätzung und Realität über Zeit aus
 `person_role` statt `person_name`: Das Formular erzwingt, dass keine
 personenbezogenen Daten Dritter gespeichert werden. Siehe
 `docs/07-architektur.md`.
+
+### dialogs (Wissensbasis, E89)
+```
+id                  scenario_id:persona_id
+scenario_id, persona_id
+steps               JSON: Schritte mit Antworten, Reaktion, Begründung, Ziel
+```
+
+### rueckfragen (E90)
+```
+id, session_id, step_id
+question            die Frage des Nutzers
+answer              die Antwort der KI
+input_tokens, output_tokens
+created_at
+```
+
+`session_turns.option_id` nennt die gewählte Antwort. Leer bei Beiträgen des Nutzers heißt:
+freies Gespräch von vor E89. Nur dafür gibt es noch `persona_state`, `modality`,
+`response_time_ms` und die Tabelle `evaluation_jobs`.
 
 ### ki_anfragen
 ```

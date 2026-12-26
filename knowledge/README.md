@@ -17,15 +17,40 @@ Einspielen. Bewusst akzeptiert.
 | `sources.yaml` | Quellen mit Evidenzstufe |
 | `principles.yaml` | P1 bis P20, die belegten Trainingsprinzipien |
 | `skills.yaml` | das Kompetenzmodell, maschinenlesbar |
-| `scenarios.yaml` | Trainingssituationen der Welt Networking und Business |
+| `scenarios-*.yaml` | Trainingssituationen, eine Datei je Welt |
+| `dialoge/*.yaml` | die vorbereiteten Gespräche, eine Datei je Szenario |
 | `personas.yaml` | Gesprächsfiguren mit verdecktem Zustand |
 | `evaluation-criteria.yaml` | woran eine Session bewertet wird |
 | `missions.yaml` | Vorlagen für Aufgaben in der echten Welt |
 
 ## Abdeckung
 
-Vollständig: Welt **networking_business**.
-Noch nicht: dating_social, sales, difficult, high_status als eigene Welten.
+Vollständig: **networking_business** und **dating_social**, jedes Szenario mit jeder
+seiner Figuren.
+
+## Ein Gespräch
+
+```yaml
+scenario: sc_kaffeeschlange
+dialogs:
+  - persona: per_tischler_skeptisch
+    steps:
+      a:                      # der erste Schritt ist der Anfang
+        scene: Was gerade zu sehen ist, freiwillig
+        line: Was die Figur sagt, freiwillig
+        skill: M1             # Fähigkeit, die hier geübt wird
+        principle: P4         # belegtes Prinzip dahinter
+        tip: Eine Regel für das echte Gespräch
+        options:              # drei bis vier Antworten
+          - id: a1
+            effect: strong    # strong, ok, weak oder break
+            text: Was du sagst
+            reply: Wie die Figur reagiert
+            why: Warum das so wirkt
+            next: b           # oder end: user / end: persona
+```
+
+`validate.py` prüft alle Regeln. Danach `npm run seed`.
 
 ## Kennzeichnung von Annahmen
 

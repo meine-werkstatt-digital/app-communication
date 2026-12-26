@@ -1,0 +1,196 @@
+scenario: sc_ds_party_kueche
+dialogs:
+
+  - persona: per_ds_offen_gespraechig
+    steps:
+      a:
+        scene: Volle Hausparty. In der Küche steht jemand am Tresen und versucht, eine Limo mit einem Feuerzeug zu öffnen.
+        skill: M1
+        principle: P4
+        tip: Nimm, was gerade vor euch passiert. Mehr Anlass braucht es nicht.
+        options:
+          - id: a1
+            effect: strong
+            text: Technik eins, Flasche null. Willst du den Öffner, oder ist das jetzt eine Frage der Ehre?
+            reply: Lachen. „Ehre, ganz klar.“ Der Deckel springt ab. „Na also! Woher kennst du die Leute hier?“
+            why: Du nimmst die Situation, wie sie ist, mit einem Augenzwinkern. Es braucht keinen Trick und kein Kompliment.
+            next: b
+          - id: a2
+            effect: ok
+            text: Hey, brauchst du Hilfe?
+            reply: „Geht schon, danke.“ Der Deckel springt ab. „Siehst du! Und, woher kennst du die Leute hier?“
+            why: Nett und passend. Es klingt etwas nach Service, die Leichtigkeit hat die andere Person mitgebracht.
+            next: b
+          - id: a3
+            effect: weak
+            text: Na, so allein hier? Jemand wie du steht doch sonst bestimmt nicht lange allein in der Küche herum.
+            reply: „Ich hole mir was zu trinken.“ Die Person zieht die Augenbrauen hoch. „Und du? Woher kennst du die Leute hier?“
+            why: Ein Spruch, den schon viele gehört haben. Er wirkt angestrengt und macht das Alleinstehen zum Thema.
+            next: b
+      b:
+        skill: M2
+        principle: P2
+        tip: Beantworte die Frage mit etwas Eigenem und gib dann zurück.
+        options:
+          - id: b1
+            effect: strong
+            text: Aus dem Volleyball. Meistens hole ich die Bälle. Und du, gehörst du zu den Sportlichen oder zu den Vernünftigen?
+            reply: „Vernünftig, bitte!“ Die Person lehnt sich an den Tresen. „Ich wohne unten drunter. Ich bin hier, damit ich nicht wegen des Lärms klingeln muss.“
+            why: Du erzählst etwas von dir, mit etwas Selbstironie, und fragst dann. So muss niemand die ganze Arbeit machen.
+            next: c
+          - id: b2
+            effect: ok
+            text: Vom Volleyball. Und du?
+            reply: „Ich wohne unten drunter.“ Ein Grinsen. „Also entweder mitfeiern oder nicht schlafen.“
+            why: Kurz und freundlich. Ein kleines Detail mehr hätte der Person etwas zum Anknüpfen gegeben.
+            next: c
+          - id: b3
+            effect: weak
+            text: Über Freunde. Was machst du beruflich, wohnst du hier in der Stadt, und bist du öfter auf solchen Partys unterwegs?
+            reply: „Oha, Bewerbungsgespräch?“ Es ist halb im Spaß. „Ich wohne unten drunter, das beantwortet hoffentlich zwei davon.“
+            why: Drei Fragen am Stück und nichts von dir. Aus einem Küchengespräch wird ein Verhör.
+            next: c
+      c:
+        skill: M2
+        principle: P1
+        tip: Bleib bei dem Detail, das dich wirklich neugierig macht.
+        options:
+          - id: c1
+            effect: strong
+            text: Du wohnst unten drunter! Dann kennst du ja die ganze Vorgeschichte. Was hört man da so?
+            reply: „Alles.“ Die Person stellt die Limo ab. „Letzte Woche hat hier jemand nachts um zwei einen Schrank aufgebaut. Mit Gesang.“ Ihr lacht beide.
+            why: Du greifst das schönste Detail auf und lädst zu einer Geschichte ein. Jetzt trägt das Gespräch sich selbst.
+            next: d
+          - id: c2
+            effect: ok
+            text: Praktisch, dann hast du es später nicht weit.
+            reply: „Eine Treppe.“ Die Person grinst. „Das ist mein ganzer Heimweg.“
+            why: Leicht und freundlich. Es fehlt etwas, worauf man weiterreden kann.
+            next: d
+          - id: c3
+            effect: break
+            text: Unten drunter, na dann weiß ich ja, wo ich heute Nacht klingeln kann.
+            reply: „Nee.“ Das Lächeln ist weg. „Das weißt du jetzt leider.“ Die Person geht zurück zu den anderen.
+            why: Aus einer netten Auskunft machst du eine Anspielung auf die Wohnung einer fremden Person. Das ist nicht frech, das ist unangenehm.
+            end: persona
+      d:
+        scene: Im Flur wird die Musik lauter. Die Küche füllt sich.
+        skill: M1
+        principle: P4
+        tip: Führ das Gespräch aus der Situation heraus, mit einem leichten Angebot.
+        options:
+          - id: d1
+            effect: strong
+            text: Hier wird es eng. Auf dem Balkon ist noch Platz, kommst du mit? Den Rest der Hausgeschichten will ich noch hören.
+            reply: „Balkon ist gut.“ Die Person nimmt die Limo. „Aber dann erzählst du, warum du die Bälle holen musst.“
+            why: Ein klares, kleines Angebot mit einem Anlass aus eurem Gespräch. Ja und Nein wären gleich leicht gewesen.
+            end: user
+          - id: d2
+            effect: ok
+            text: Ich glaube, wir stehen im Weg. War nett, viel Spaß noch!
+            reply: „Dir auch!“ Die Person hebt die Limo. „Und ruhig laut sein, ich bin ja hier.“
+            why: Ein guter, freundlicher Schluss. Das Gespräch lief, ein kleines Angebot hätte gepasst.
+            end: user
+          - id: d3
+            effect: weak
+            text: Und jetzt? Was machen wir zwei jetzt?
+            reply: „Wir zwei?“ Ein kurzes Lachen. „Ich hole mir erst mal Chips.“
+            why: Du schiebst die Entscheidung der Person zu und tust, als wäret ihr schon ein Team. Ein eigener Vorschlag ist leichter zu beantworten.
+            end: user
+
+  - persona: per_ds_zurueckhaltend
+    steps:
+      a:
+        scene: Volle Hausparty. In der Küche schenkt sich jemand Wasser ein, schaut zur Tür und bleibt dann doch stehen.
+        skill: M1
+        principle: P4
+        tip: Beginne ruhig und kurz, wenn jemand selbst ruhig ist.
+        options:
+          - id: a1
+            effect: strong
+            text: Die Küche ist der beste Ort auf jeder Party. Hier versteht man sich wenigstens.
+            reply: „Ja.“ Ein kleines Lächeln. „Drüben ist es laut.“
+            why: Ein ruhiger Satz, der zur Stimmung passt. Die Antwort ist kurz, und das ist völlig in Ordnung.
+            next: b
+          - id: a2
+            effect: weak
+            text: Hey! Warum stehst du denn hier so allein rum? Komm mit tanzen, drüben geht es richtig ab!
+            reply: „Nein, danke.“ Die Person hält das Glas mit beiden Händen. „Hier ist es ruhiger.“
+            why: Zu viel Tempo für jemanden, der gerade Ruhe sucht. Und „allein rumstehen“ klingt nach einem Fehler.
+            next: b
+          - id: a3
+            effect: ok
+            text: Hi. Kennst du hier viele?
+            reply: „Nicht so.“ Ein Schulterzucken. „Eigentlich nur eine.“
+            why: Freundlich und unkompliziert. Die Frage kann aber daran erinnern, dass man fast niemanden kennt.
+            next: b
+      b:
+        scene: Es wird kurz still. Die Person schaut ins Glas, bleibt aber stehen.
+        skill: M2
+        principle: P1
+        tip: Knappe Antworten am Anfang sind noch kein Nein. Bleib beim Thema und lass Zeit.
+        options:
+          - id: b1
+            effect: strong
+            text: Du lässt die Pause stehen, trinkst einen Schluck und sagst dann, „Ich brauche auf Partys immer eine halbe Stunde zum Ankommen.“
+            reply: „Nur eine halbe?“ Zum ersten Mal schaut die Person dich richtig an. „Ich bin seit einer Stunde hier.“
+            why: Du hältst die Stille aus und gibst etwas Kleines von dir preis. Das macht es leicht, auch ehrlich zu sein.
+            next: c
+          - id: b2
+            effect: break
+            text: Du bist ja nicht gerade gesprächig. Hab ich was Falsches gesagt?
+            reply: „Nein.“ Die Person stellt das Glas ab. „Ich suche mal meine Freundin.“
+            why: Du machst eine ruhige Art zum Vorwurf. Damit steigt genau der Druck, dem die Person hier ausweichen wollte.
+            end: persona
+          - id: b3
+            effect: ok
+            text: Was machst du denn sonst so, wenn du nicht auf Partys bist?
+            reply: „Lesen.“ Eine Pause. „Oder basteln. Ich bin seit einer Stunde hier und denke schon an mein Sofa.“
+            why: Ein neues Thema, aber mit ehrlichem Interesse. Etwas mehr Ruhe davor hätte gutgetan.
+            next: c
+      c:
+        skill: M2
+        principle: P1
+        tip: Frag in kleinen Schritten weiter, immer an der letzten Antwort entlang.
+        options:
+          - id: c1
+            effect: strong
+            text: Eine Stunde durchgehalten, das ist nicht schlecht. Was wäre jetzt, wenn du zu Hause wärst?
+            reply: „Ich würde an meinem Schiff bauen.“ Es kommt zögernd, dann schneller. „Ein Modell. Der Mast hat drei Wochen gedauert.“
+            why: Du nimmst die Stunde ernst und fragst sanft weiter. Dahinter steckt etwas, das der Person wirklich Freude macht.
+            next: d
+          - id: c2
+            effect: ok
+            text: Dann haben wir ja etwas gemeinsam. Ich bin auch eher der Sofatyp.
+            reply: „Sofa ist gut.“ Ein Lächeln. „Da baue ich dann an meinem Schiff. Ein Modell.“
+            why: Das verbindet. Mit einer Frage dazu hätte die Person nicht selbst den nächsten Schritt machen müssen.
+            next: d
+          - id: c3
+            effect: weak
+            text: Ach komm, eine Stunde ist doch nichts! Die Party geht noch bis drei, da musst du durch, und morgen ist ja Sonntag.
+            reply: „Mal sehen.“ Die Person schaut zur Tür. „Zu Hause wartet mein Modellschiff.“
+            why: Du redest das Gefühl klein und legst noch Energie obendrauf. Zuhören wäre hier leiser gewesen.
+            next: d
+      d:
+        skill: M1
+        principle: P5
+        tip: Zeig, dass dir das Gespräch gefällt, ohne etwas zu verlangen.
+        options:
+          - id: d1
+            effect: strong
+            text: Ein Modellschiff. Ich verstehe nichts davon, aber ich will jetzt wissen, wie man einen Mast baut. Wollen wir uns da drüben hinsetzen?
+            reply: „Das interessiert dich wirklich?“ Die Person nimmt ihr Glas. „Okay. Also, zuerst brauchst du Geduld.“
+            why: Ehrliche Neugier und ein ruhiger Platz. Du passt dich dem Tempo an, und das Gespräch wird länger statt lauter.
+            end: user
+          - id: d2
+            effect: ok
+            text: Das klingt schön. Ich gehe mal wieder rüber, aber es war nett, mit dir zu reden.
+            reply: „Fand ich auch.“ Es klingt fast überrascht. „Bis später vielleicht.“
+            why: Du sagst, dass es dir gefallen hat, und lässt Raum. Das Schiff hätte allerdings noch für zehn Minuten gereicht.
+            end: user
+          - id: d3
+            effect: weak
+            text: Ein Modellschiff, wie süß! Das muss ich gleich den anderen erzählen.
+            reply: „Bitte nicht.“ Die Person wird rot. „Ist nur ein Hobby.“
+            why: „Süß“ macht das Hobby klein, und die Bühne vor anderen will die Person bestimmt nicht. Behalte es für euch.
+            end: user

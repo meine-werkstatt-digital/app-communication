@@ -1,6 +1,7 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { hasApiKey, isFake, keyName } from "@/engine/providers";
+import { istAltesGespraech } from "@/engine/dialog";
+import { isFake } from "@/engine/providers";
 import { describe, describeRejection, isApproach, summarise } from "@/lib/calibration";
 import { upcomingEvents } from "@/lib/actions";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
@@ -9,7 +10,6 @@ import { describeBasis, describeProgress, progressFromEvaluations } from "@/lib/
 import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
 import { practised, strongestGrowth, todaysLever } from "@/lib/radar";
 import { datum, datumUhrzeit } from "@/lib/zeit";
-import { MIN_USER_TURNS } from "@/lib/evaluation-job";
 import { ResolveMissionForm } from "./missions/forms";
 import { Missionssatz } from "./missions/satz";
 import { Radar } from "./radar";
@@ -28,7 +28,6 @@ export default async function Today() {
     warmups,
     scenarios,
     turns,
-    jobs,
   ] = await Promise.all([
     database.select().from(schema.missions).orderBy(desc(schema.missions.createdAt)),
     database.select().from(schema.missionCalibrations),
@@ -43,18 +42,18 @@ export default async function Today() {
       .select()
       .from(schema.scenarios)
       .orderBy(asc(schema.scenarios.difficulty), asc(schema.scenarios.id)),
-    // Nur die eigenen Beiträge und nur diese Spalten. Der ganze Wortlaut samt
-    // Figurenzustand wären nach drei Monaten bei jedem Aufruf mehrere Megabyte.
+    // Nur die eigenen Beiträge und nur diese Spalten. Alles wäre nach drei Monaten bei
+    // jedem Aufruf sehr viel.
     database
       .select({
         sessionId: schema.sessionTurns.sessionId,
         turnIndex: schema.sessionTurns.turnIndex,
         speaker: schema.sessionTurns.speaker,
         content: schema.sessionTurns.content,
+        optionId: schema.sessionTurns.optionId,
       })
       .from(schema.sessionTurns)
       .where(eq(schema.sessionTurns.speaker, "user")),
-    database.select().from(schema.evaluationJobs),
   ]);
 
   const missions = allMissions.filter((m) => m.status === "open");
@@ -63,22 +62,24 @@ export default async function Today() {
   const spoken = new Set(turns.map((t) => t.sessionId));
   // Nur geöffnet ist nicht geübt: ohne eigenen Beitrag zählt ein Gespräch nirgends.
   const talks = practised(sessions, spoken);
-  const evaluated = new Set([
-    ...evaluations.map((e) => e.sessionId),
-    ...jobs.filter((j) => j.status === "done").map((j) => j.sessionId),
-  ]);
-  // Unter der Mindestzahl an Beiträgen gäbe es dort nichts auszuwerten.
-  const ownTurns = (id: string) =>
-    turns.filter((t) => t.sessionId === id).length;
-  const toEvaluate = talks.find((s) => !evaluated.has(s.id) && ownTurns(s.id) >= MIN_USER_TURNS);
+  const latest = talks[0];
+  const pageOf = (s: (typeof talks)[number]) => `/train/${s.id}${s.endedAt ? "/feedback" : ""}`;
+  // Freie Gespräche mit der KI von vor E89 lassen sich nur noch nachlesen.
+  const linkText = (s: (typeof talks)[number]) =>
+    s.endedAt
+      ? "Feedback ansehen"
+      : istAltesGespraech(turns.filter((t) => t.sessionId === s.id))
+        ? "Ansehen"
+        : "Fortsetzen";
 
   const now = new Date();
   const steps = dailyPlan({
     now,
     sessionStarts: talks.map((s) => new Date(s.startedAt)),
     evaluationTimes: evaluations.map((e) => new Date(e.createdAt)),
-    finishedJobTimes: jobs.flatMap((j) =>
-      j.status === "done" && j.finishedAt ? [new Date(j.finishedAt)] : [],
+    // Abgelaufener Wortlaut beendet ein Gespräch auch, ist aber keine Übung.
+    endedTimes: talks.flatMap((s) =>
+      s.endedAt && s.endedBy !== "timeout" ? [new Date(s.endedAt)] : [],
     ),
     missionTimes: allMissions.map((m) => new Date(m.createdAt)),
     unresolvedCalibrations: calibrations.filter((c) => c.resolvedAt === null).length,
@@ -88,7 +89,7 @@ export default async function Today() {
   const stepLink: Record<string, string> = {
     warmup: "#warmup",
     conversation: "/train",
-    feedback: toEvaluate ? `/train/${toEvaluate.id}/feedback` : "/train",
+    feedback: latest ? pageOf(latest) : "/train",
     mission: "/missions",
   };
 
@@ -98,8 +99,6 @@ export default async function Today() {
     openMissionSkillIds: missions.flatMap((m) => m.skillIds ?? []),
     sessions: talks,
     turns,
-    evaluatedSessionIds: evaluated,
-    minUserTurns: MIN_USER_TURNS,
   });
   const growth = strongestGrowth(evaluations);
   const grownIn =
@@ -143,22 +142,8 @@ export default async function Today() {
     <main>
       {isFake() && (
         <div className="notice">
-          <strong>Testbetrieb.</strong> <code>AI_PROVIDER=fake</code> ist gesetzt. Die Figur
-          antwortet mit festen Textbausteinen, das Feedback sagt nichts über dich aus. Für
-          echtes Training auf <code>gemini</code> umstellen.
-        </div>
-      )}
-
-      {!isFake() && !hasApiKey() && (
-        <div className="notice">
-          <p>
-            Kein <code>{keyName()}</code> gesetzt. Missionen, Kalibrierung und Reflexion
-            funktionieren. Simulation und Feedback nicht.
-          </p>
-          <p style={{ margin: 0 }}>
-            Im Projektordner nachholen: <code>npx wrangler secret put {keyName()}</code>. Auf dem
-            eigenen Rechner steht der Key in <code>.dev.vars</code>.
-          </p>
+          <strong>Testbetrieb.</strong> <code>AI_PROVIDER=fake</code> ist gesetzt. Das Training
+          läuft normal, nur Rückfragen an die KI bekommen eine feste Testantwort.
         </div>
       )}
 
@@ -254,7 +239,7 @@ export default async function Today() {
       <div className="card">
         {progress.length === 0 ? (
           <p className="muted">
-            Noch keine bewerteten Gespräche. Nach der ersten Auswertung steht hier, wie es
+            Noch keine bewerteten Gespräche. Nach dem ersten Gespräch steht hier, wie es
             um die einzelnen Fähigkeiten steht, und ab wann das belastbar ist.
           </p>
         ) : (
@@ -287,8 +272,8 @@ export default async function Today() {
               <p className="muted">
                 {datumUhrzeit(s.startedAt)} · {endedByLabel(s.endedBy)}
               </p>
-              <a className="tap" href={s.endedAt ? `/train/${s.id}/feedback` : `/train/${s.id}`}>
-                {s.endedAt ? "Feedback ansehen" : "Fortsetzen"}
+              <a className="tap" href={pageOf(s)}>
+                {linkText(s)}
               </a>
             </div>
           ))}
@@ -298,7 +283,7 @@ export default async function Today() {
               <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
                 {talks.slice(3).map((s) => (
                   <li key={s.id}>
-                    <a className="tap" href={s.endedAt ? `/train/${s.id}/feedback` : `/train/${s.id}`}>
+                    <a className="tap" href={pageOf(s)}>
                       {scenarios.find((c) => c.id === s.scenarioId)?.title ?? s.scenarioId},{" "}
                       {datum(s.startedAt)}
                     </a>

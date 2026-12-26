@@ -25,43 +25,36 @@ bei Cloudflare nachsehen): 100.000 Aufrufe am Tag, Worker gepackt höchstens
 | Name | Pflicht | Wirkung wenn leer |
 |---|---|---|
 | `APP_ACCESS_CODE` | ja, mindestens 16 Zeichen | die App bleibt geschlossen |
-| `GEMINI_API_KEY` | für KI | Gespräche und Feedback melden, dass der Key fehlt. Alles andere läuft |
-| `AI_PROVIDER` | nein | entscheidet nach vorhandenem Key. `fake` ist der Testbetrieb |
-| `ANTHROPIC_API_KEY` | nur mit `AI_PROVIDER=anthropic` | |
-| `MODEL_SIMULATION`, `MODEL_EVALUATION` | nein | Standard des Anbieters |
+| `GEMINI_API_KEY` | nein | Rückfragen an die KI fehlen. Alles andere läuft, auch das ganze Training |
+| `GEMINI_MODEL` | nein | `gemini-3.5-flash-lite` (E90) |
+| `AI_PROVIDER` | nein | Gemini. `fake` gibt feste Testantworten |
 | `RETENTION_DAYS` | nein | 90 Tage |
-| `KI_ANFRAGEN_PRO_TAG` | nein | 200, mit `fake` keine Grenze (E84) |
+| `KI_ANFRAGEN_PRO_TAG` | nein | 50, mit `fake` keine Grenze (E84) |
 
 Bei Cloudflare mit `npx wrangler secret put NAME`, lokal in `.dev.vars`. Nicht in
 `.env`-Dateien: deren Inhalt landet beim Build im Worker. `npm run preflight`
 bricht dann ab.
 
-`npm run check` prüft den eigenen Rechner und schlägt die Modellnamen beim
-Anbieter nach. Modelle werden abgeschaltet, und ohne diese Prüfung fällt es erst
-mitten im Gespräch auf.
+`npm run check` prüft den eigenen Rechner und schlägt das Modell beim Anbieter
+nach. Modelle werden abgeschaltet, und ohne diese Prüfung fällt es erst bei der
+nächsten Rückfrage auf.
 
 ### Grenzen und Zeitlimits
 
 | Was | Wert | Danach |
 |---|---|---|
 | Falsche Zugangscodes je Anschluss | 10 in 15 Minuten | gesperrt, angemeldete Geräte laufen weiter |
-| Eigene Beiträge je Gespräch | 20 | Gespräch endet (E45) |
-| Anfragen an die KI je Tag | 200 | Schluss bis zum nächsten Tag (E84) |
-| Warten auf eine Antwort der Figur | 50 s auf dem Server, 75 s im Browser | Meldung, Text bleibt im Feld |
-| Bewertung samt Nachfrage | 2 Minuten | Meldung, neu starten möglich (E80) |
+| Rückfragen an die KI je Tag | 50 | Schluss bis zum nächsten Tag (E84). Das Training läuft weiter |
+| Länge einer Rückfrage | 300 Zeichen | Meldung, Text bleibt im Feld |
+| Warten auf die KI | 30 s auf dem Server, 45 s im Browser | Meldung, Text bleibt im Feld |
+| Speichern einer Wahl | 20 s im Browser | Hinweis, wird von selbst nachgeholt |
 | Modellliste für `/api/health` | 10 s | als nicht abrufbar gemeldet |
 
 ## 3. Rauchtest
 
-`npm run smoke` führt zwei Gespräche mit echter KI und fällt selbst ein Urteil.
-Es braucht keine Datenbank, nur den Key in `.dev.vars`. Bremst der Anbieter einen
-kostenlosen Key, wartet es jeweils eine Minute, nach drei Versuchen meldet es KEIN
-URTEIL. Worauf es achtet:
-
-1. Fällt der verdeckte Zustand über die Züge? Wenn nicht, ist die Simulation zu
-   nett und das Training wertlos.
-2. Steht jedes Feedback-Zitat wörtlich im Transkript?
-3. Beendet die Figur das Gespräch, wenn Interesse und Geduld fallen?
+`npm run smoke` stellt mit dem Key aus `.dev.vars` drei Rückfragen und zeigt Antworten
+und Antwortzeit. Es braucht keine Datenbank. Lies die Antworten selbst: Passen sie zur
+Lage, sind sie kurz, und rät die KI nach einem Nein nicht zum Nachhaken?
 
 ## 4. Auf dem Handy
 
@@ -83,9 +76,6 @@ wenn die Verbindung fehlt.
 **Kein App Store, keine native Hülle, keine zweite Codebasis.** Für einen
 Nutzer wäre alles andere unverhältnismäßig.
 
-Die Spracheingabe funktioniert in Chrome auf Android. Das ist derselbe Weg wie
-am Desktop.
-
 ## 5. Wissensbasis und Schema ändern
 
 Wissensbasis: YAML in `knowledge/` bearbeiten, `python3 knowledge/validate.py`,
@@ -94,27 +84,12 @@ Nutzerdaten bleiben unangetastet.
 
 Schema: `src/db/schema.ts` anpassen, `npm run db:generate`, `npm run seed`.
 
-## 6. Spracheingabe
+## 6. Vorlesen
 
-Im Gespräch lässt sich auf "Sprechen statt tippen" umschalten. Das läuft über
-die Web Speech API des Browsers, ohne zusätzlichen Dienst und ohne Kosten. Es
-funktioniert in Chrome und Edge, in Firefox nicht. Safari bietet sie an, auf einem
-echten Gerät ist sie dort ungetestet. Fehlt sie oder wird das Mikrofon abgelehnt,
-bleibt die Texteingabe.
-
-**Wichtig:** Chrome schickt die Aufnahme zur Erkennung an einen Dienst des
-Browserherstellers. Für eine App mit persönlichen Gesprächen ist das eine
-bewusste Entscheidung. Die Funktion ist standardmäßig aus.
-
-Ausgewertet werden Sprechtempo und Füllwörter aus dem erkannten Text. Audio
-wird nirgends gespeichert.
-
-## 6a. Sprachausgabe
-
-Getrennt davon lässt sich die Figur vorlesen ("Die Figur vorlesen lassen").
-Auch das ist die Web Speech API, aber der Datenschutzfall ist ein anderer:
-vorgelesen wird nur mit Stimmen, die der Browser als lokal meldet, es verlässt
-nichts das Gerät. Gibt es keine deutsche, bietet die App das Vorlesen nicht an (E76). Deshalb steht an den beiden Schaltern ein unterschiedlicher Hinweis.
+Die Figur lässt sich vorlesen ("Die Figur vorlesen lassen"), über die Web Speech API des
+Browsers. Benutzt werden nur Stimmen auf dem Gerät, es wird nichts übertragen. Gibt es
+keine deutsche, bietet die App das Vorlesen nicht an (E76). Spracheingabe gibt es seit
+E89 nicht mehr.
 
 Fachlich ist es kein Komfortmerkmal. Wer mitliest, kann eine Antwort dreimal
 durchgehen. Wer zuhört, muss beim ersten Mal verstehen, und genau das ist die
@@ -129,9 +104,8 @@ trainierte Fähigkeit (E44).
   Westeuropa als Wunschort angegeben, nicht garantiert.
 - **Die AVV-Lage beim AI-Anbieter hängt an der Abrechnungsstufe.** Bei Google
   Gemini dürfen auf der kostenlosen Stufe Eingaben zur Produktverbesserung
-  verwendet werden, auf der kostenpflichtigen nicht. Gesprächsinhalte und
-  Reflexionen gehen dorthin, deshalb wird für echte Inhalte Paid Tier empfohlen
-  (E37). Die Entscheidung liegt beim Nutzer als Verantwortlichem.
+  verwendet werden, auf der kostenpflichtigen nicht. Dorthin gehen nur abgeschickte
+  Rückfragen samt vorbereitetem Verlauf, nie Reflexionen oder Missionen (E37, E90).
 - **Gebaut:** Export als JSON, automatische Löschung von Rohtranskripten nach
   Frist (E43), zusätzlich ein Knopf dafür, und vollständiges Löschen aller
   eigenen Daten. Alles unter `/daten`. Das Löschen verlangt ein getipptes
@@ -147,7 +121,7 @@ npx tsc --noEmit
 npm test
 python3 knowledge/validate.py
 npm run seed && npm run build
-npm run e2e:alle              # rund 75 Sekunden, startet eigene Server
+npm run e2e:alle              # rund eine Minute, startet eigene Server
 ```
 
 `e2e:alle` führt vier Browsersuiten gleichzeitig aus, jede gegen den gebauten
@@ -156,8 +130,8 @@ lokalen Daten bleiben unberührt, ein Key ist nicht nötig.
 
 | Suite | prüft | einzeln |
 |---|---|---|
-| `tests/e2e.mjs` | Oberfläche, Formulare, Handy, Meldung bei fehlendem Key | `npm run e2e`, Server mit `AI_PROVIDER=gemini` ohne Key |
-| `tests/e2e-gespraech.mjs` | Gespräch bis Feedback | `npm run e2e:gespraech`, Server mit `AI_PROVIDER=fake` |
+| `tests/e2e.mjs` | Oberfläche, Formulare, Handy, Training ohne Key und ohne Netz | `npm run e2e`, Server mit `AI_PROVIDER=gemini` ohne Key |
+| `tests/e2e-gespraech.mjs` | Training bis Feedback, Rückfragen, Replay, alle Gespräche einmal durch | `npm run e2e:gespraech`, Server mit `AI_PROVIDER=fake` |
 | `tests/e2e-zugang.mjs` | Zugangsschutz | `npm run e2e:zugang` |
 | `tests/e2e-betrieb.mjs` | Tagesgrenze, Störungen, Serverlog | `npm run e2e:betrieb` |
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeUsage, formatTokens, perSession, summarize } from "@/lib/usage";
+import { describeUsage, formatTokens, summarize } from "@/lib/usage";
 
 describe("summarize", () => {
   it("summiert gemeldete Werte", () => {
@@ -66,24 +66,5 @@ describe("describeUsage", () => {
       ]),
     );
     expect(text).toMatch(/1 weitere/);
-  });
-});
-
-describe("perSession", () => {
-  it("schweigt bei einem einzigen Gespraech", () => {
-    // Ein Mittelwert aus einem Gespraech ist kein Mittelwert.
-    expect(perSession(summarize([{ inputTokens: 100, outputTokens: 10 }]), 1)).toBeNull();
-  });
-
-  it("schweigt ohne gemessene Aufrufe", () => {
-    expect(perSession(summarize([]), 5)).toBeNull();
-  });
-
-  it("rechnet ab zwei Gespraechen", () => {
-    const s = summarize([
-      { inputTokens: 1000, outputTokens: 100 },
-      { inputTokens: 900, outputTokens: 100 },
-    ]);
-    expect(perSession(s, 2)).toMatch(/je Gespräch/);
   });
 });

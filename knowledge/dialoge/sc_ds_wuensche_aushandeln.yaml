@@ -1,0 +1,122 @@
+scenario: sc_ds_wuensche_aushandeln
+dialogs:
+
+  - persona: per_ds_direkt_kommunizierend
+    steps:
+      a:
+        scene: Ein Abend in einem Umfeld, in dem man Dinge offen anspricht. Ihr kennt euch seit einer Stunde, das Interesse ist gegenseitig ausgesprochen. Ihr sitzt etwas abseits.
+        line: „Sag einfach, was du möchtest. Dann weiß ich, woran ich bin.“
+        skill: D2
+        principle: P15
+        tip: Sprich zuerst deinen eigenen Wunsch aus, in einfachen Worten.
+        options:
+          - id: a1
+            effect: strong
+            text: Ich möchte den Abend gern mit dir weitermachen, nah beieinander, mit Küssen, wenn du das auch magst. Mehr möchte ich heute nicht. Und du?
+            reply: „Das ist mal eine Ansage.“ Die Person entspannt sich sichtbar. „Küssen gern. Und danke für das mit dem Mehr.“
+            why: Wunsch, Grenze und Rückfrage in drei Sätzen. Die Person muss nichts erraten und kann genauso klar antworten.
+            next: b
+          - id: a2
+            effect: weak
+            text: Ach, mal schauen, was sich so ergibt.
+            reply: „Hm.“ Die Person legt den Kopf schief. „Das heißt für mich, du weißt es nicht, oder du sagst es nicht. Was davon?“
+            why: Das klingt entspannt, schiebt die Verantwortung aber weg. In diesem Umfeld ist Andeuten nicht charmant, sondern unklar.
+            next: r
+          - id: a3
+            effect: ok
+            text: Ich würde dich gern küssen.
+            reply: „Gern.“ Ein Lächeln. „Und gibt es etwas, das du nicht möchtest?“
+            why: Klar und respektvoll gesagt. Die eigene Grenze und die Frage nach ihrer Sicht fehlen noch, sie muss sie erst holen.
+            next: b
+      r:
+        skill: D2
+        principle: P15
+        tip: Wenn du ausgewichen bist, hol es in einem Satz nach. Das nimmt dir niemand übel.
+        options:
+          - id: r1
+            effect: strong
+            text: Stimmt, das war ausgewichen. Ich möchte dich gern küssen und heute nicht mehr als das. Was möchtest du?
+            reply: „Siehst du, geht doch.“ Ein warmes Lachen. „Küssen gern. Und langsam bitte.“
+            why: Du gibst das Ausweichen zu und wirst klar. Es noch einmal richtig zu sagen, wirkt sicherer als jeder perfekte Satz.
+            next: b
+          - id: r2
+            effect: break
+            text: Das merkt man doch, was ich will. Muss man denn immer alles zerreden?
+            reply: „Für mich ja.“ Die Person steht auf. „Dann passt es nicht. Hab noch einen schönen Abend.“
+            why: Die Person hat gesagt, was sie braucht, und du machst dich darüber lustig. Ohne klare Worte ist hier Schluss.
+            end: persona
+          - id: r3
+            effect: ok
+            text: Ich weiß es noch nicht genau. Darf ich einen Moment überlegen?
+            reply: „Klar, nimm dir Zeit.“ Die Person lehnt sich zurück. „Ich sag dir schon mal meins. Küssen gern, aber langsam.“
+            why: Ehrlich nicht zu wissen ist besser als auszuweichen. Dein eigener Wunsch steht aber noch aus.
+            next: b
+      b:
+        skill: M4
+        principle: P12
+        tip: Sag etwas darüber, was dir guttut, nicht nur, was du willst.
+        options:
+          - id: b1
+            effect: strong
+            text: Mir hilft es, wenn wir zwischendurch kurz sagen, ob es noch passt. Ich bin am Anfang immer etwas nervös.
+            reply: „Ich auch, man sieht es mir nur nicht an.“ Die Person rückt ein Stück näher. „Kurz sagen ist gut. Machen wir so.“
+            why: Du zeigst etwas Persönliches, das für diesen Moment wichtig ist. Das macht es auch für die andere Person leichter.
+            next: c
+          - id: b2
+            effect: ok
+            text: Gut, dann sind wir uns einig.
+            reply: „Fürs Erste.“ Die Person nickt. „Wenn dir etwas nicht passt, sag es.“
+            why: Knapp und klar. Wie es dir dabei geht, bleibt offen, und so klingt es ein wenig nach Vertrag.
+            next: c
+          - id: b3
+            effect: weak
+            text: Ich habe da schon viel Erfahrung, keine Sorge. Bei mir hat sich wirklich noch nie jemand beschwert, eher im Gegenteil.
+            reply: „Das war nicht meine Frage.“ Die Person schmunzelt, aber der Ton ist kühler. „Mich interessiert, wie es dir geht.“
+            why: Du wirbst für dich, statt etwas von dir zu zeigen. Und dass sich niemand beschwert hat, beruhigt niemanden.
+            next: c
+      c:
+        skill: D2
+        principle: P15
+        tip: Frag ausdrücklich nach den Grenzen der anderen Person und wiederhole sie kurz.
+        options:
+          - id: c1
+            effect: strong
+            text: Gibt es etwas, das für dich heute nicht geht? Dann weiß ich es gleich.
+            reply: „Keine Fotos, und nicht in den Nacken fassen.“ Es kommt ohne Zögern. „Und du?“
+            why: Du fragst danach, bevor es wichtig wird. Eine klare Frage bekommt eine klare Antwort, und beide sind sicherer.
+            next: d
+          - id: c2
+            effect: ok
+            text: Du sagst mir Bescheid, wenn etwas nicht passt, ja?
+            reply: „Mache ich.“ Die Person überlegt. „Ich sag es lieber gleich. Keine Fotos, und nicht in den Nacken fassen.“
+            why: Gut gemeint und besser als nichts. Du verlässt dich aber darauf, dass die Person sich mittendrin meldet.
+            next: d
+          - id: c3
+            effect: weak
+            text: Und du bist ja wohl unkompliziert, oder?
+            reply: „Unkompliziert ist kein Wort, das ich mag.“ Die Person schaut dich gerade an. „Keine Fotos, und nicht in den Nacken fassen. Das ist ganz einfach.“
+            why: Die Frage gibt die gewünschte Antwort schon vor. Wer dann eine Grenze nennt, muss sich kompliziert fühlen.
+            next: d
+      d:
+        skill: D2
+        principle: P15
+        tip: Bestätige eine Grenze mit einem Satz, dann ist alles gesagt.
+        options:
+          - id: d1
+            effect: strong
+            text: Keine Fotos, Nacken ist tabu. Verstanden. Bei mir ist es, dass ich um eins nach Hause gehe, und zwar allein.
+            reply: „Um eins, allein. Verstanden.“ Die Person hält dir die Hand hin, halb im Spaß, halb im Ernst. „So mag ich das.“
+            why: Du wiederholst, was du gehört hast, und nennst deine eigene Grenze. Klarheit auf beiden Seiten, ganz ohne Schwere.
+            end: user
+          - id: d2
+            effect: ok
+            text: Alles klar, danke fürs Sagen.
+            reply: „Gern.“ Ein Lächeln. „Und bei dir? Na ja, sag es, wenn dir etwas einfällt.“
+            why: Kurz bestätigt, genau richtig. Deine eigenen Grenzen kennt die Person allerdings noch nicht.
+            end: user
+          - id: d3
+            effect: break
+            text: Nacken? Warum das denn? Das mögen doch eigentlich alle.
+            reply: „Ich nicht.“ Die Person steht auf. „Und ich erkläre so etwas nicht. Schönen Abend.“
+            why: Eine Grenze braucht keine Begründung. Wer nach dem Warum fragt, stellt sie schon zur Verhandlung.
+            end: persona
