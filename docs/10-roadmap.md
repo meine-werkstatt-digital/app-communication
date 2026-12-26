@@ -1,5 +1,7 @@
 # Roadmap
 
+> **Historisch.** Seit E89 läuft das Training ohne KI-Simulation.
+
 Reihenfolge, nicht Termine. Jede Stufe endet mit einer Entscheidung, nicht mit
 einem Datum.
 

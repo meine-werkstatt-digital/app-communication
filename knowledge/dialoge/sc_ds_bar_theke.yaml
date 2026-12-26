@@ -1,0 +1,173 @@
+scenario: sc_ds_bar_theke
+dialogs:
+
+  - persona: per_ds_offen_gespraechig
+    steps:
+      a:
+        scene: Du sitzt an der Theke. Neben dir setzt sich jemand hin, bestellt, und der Barkeeper verschwindet ohne ein Wort im Hinterzimmer.
+        skill: M1
+        principle: P4
+        tip: Sag etwas über den gemeinsamen Moment, nicht über das Aussehen.
+        options:
+          - id: a1
+            effect: strong
+            text: Das macht er bei jedem. Bei mir war er vor zehn Minuten auch einfach weg.
+            reply: „Und, hast du dein Getränk noch bekommen?“ Die Person dreht sich auf dem Hocker zu dir.
+            why: Ihr teilt eine kleine, komische Lage, und du sprichst sie aus. Das ist kein Anmachspruch, sondern einfach ein Satz unter Nachbarn.
+            next: b
+          - id: a2
+            effect: ok
+            text: Hi. Bist du öfter hier?
+            reply: „Ab und zu.“ Ein Lächeln. „Oft genug, um zu wissen, dass der gleich wiederkommt. Und du?“
+            why: Freundlich, aber sehr bekannt. Es klappt, weil die andere Person Lust zu reden hat.
+            next: b
+          - id: a3
+            effect: weak
+            text: Du bist mir gleich aufgefallen, als du reingekommen bist. Deine Augen sind echt der Wahnsinn.
+            reply: „Äh, danke.“ Die Person schaut kurz zur Tür. „Weißt du, ob der Barkeeper wiederkommt?“
+            why: Ein Kompliment zum Aussehen als erster Satz macht daraus sofort eine Anmache. Ihr hattet noch gar kein Gespräch.
+            next: b
+      b:
+        skill: Z2
+        principle: P17
+        tip: Bleib locker, auch wenn du nicht weißt, wohin das führt.
+        options:
+          - id: b1
+            effect: strong
+            text: Nach einer Ewigkeit, ja. Ich habe inzwischen die Getränkekarte auswendig gelernt. Frag mich etwas.
+            reply: „Okay. Das Teuerste?“ Die Person hält die Karte hoch und verdeckt sie sofort. „Nicht schummeln!“
+            why: Du bietest ein kleines Spiel an, ohne etwas zu wollen. Ob mehr daraus wird, darf offenbleiben.
+            next: c
+          - id: b2
+            effect: ok
+            text: Ja, hat geklappt. Der ist eigentlich ganz nett. Was hast du bestellt?
+            reply: „Eine Rhabarberschorle.“ Die Person schaut in die Karte. „Kreativ, ich weiß.“
+            why: Das Gespräch läuft ruhig weiter. Ein bisschen mehr von dir hätte es lebendiger gemacht.
+            next: c
+          - id: b3
+            effect: weak
+            text: Wartest du auf jemanden? Einen Freund vielleicht?
+            reply: „Auf mein Getränk.“ Die Person klappt die Karte auf. „Und du?“
+            why: Du hältst die Ungewissheit nicht aus und tastest den Beziehungsstand ab. Das ist sofort durchschaubar.
+            next: c
+      c:
+        skill: Z2
+        principle: P17
+        tip: Zeig Interesse, ohne dass daraus eine Erwartung wird.
+        options:
+          - id: c1
+            effect: strong
+            text: Ich bin hier, weil bei mir heute der Strom ausgefallen ist. Eigentlich wollte ich nur mein Handy laden. Und was hat dich hergetrieben?
+            reply: „Mein Bruder.“ Die Person verdreht lachend die Augen. „Er wollte mich treffen und hat dann abgesagt. Jetzt bleibe ich aus Prinzip.“
+            why: Etwas Kleines, Echtes von dir, dann eine offene Frage. Beide geben etwas, und niemand muss sich beweisen.
+            next: d
+          - id: c2
+            effect: break
+            text: Du hast so ein Lächeln, da muss man ja schwach werden. Gib zu, das machst du mit Absicht.
+            reply: „Ich lächle, weil ich höflich bin.“ Die Person nimmt ihr Getränk. „Ich setze mich mal rüber.“
+            why: Du deutest Freundlichkeit als Flirt und sagst der Person, was sie angeblich will. Höflichkeit ist aber keine Einladung.
+            end: persona
+          - id: c3
+            effect: ok
+            text: Und was machst du so, wenn du nicht an der Theke sitzt?
+            reply: „Ich unterrichte Musik.“ Eine Pause. „Heute hat mich mein Bruder versetzt, deshalb die Theke.“
+            why: Eine normale, freundliche Frage. Von dir weiß die Person bisher allerdings wenig.
+            next: d
+      d:
+        scene: Beide Getränke stehen jetzt da.
+        skill: M1
+        principle: P5
+        tip: Sag schlicht, dass du gern weiterreden würdest, und lass die Wahl.
+        options:
+          - id: d1
+            effect: strong
+            text: Dann stoßen wir auf deinen Bruder an, ohne ihn säßest du nicht hier. Bleibst du noch auf ein Glas, oder willst du deine Ruhe?
+            reply: „Auf meinen Bruder!“ Die Gläser klirren. „Ruhe habe ich zu Hause. Erzähl mal von dem Stromausfall.“
+            why: Leicht, mit Bezug auf eure Unterhaltung und mit einem echten Ausweg. Genau deshalb fühlt es sich nicht nach Anmache an.
+            end: user
+          - id: d2
+            effect: ok
+            text: Prost! Schön, dich kennenzulernen.
+            reply: „Gleichfalls.“ Die Person trinkt und schaut dich abwartend an.
+            why: Warm und schlicht. Jetzt wartet die Person auf etwas, und du hast noch nichts angeboten.
+            end: user
+          - id: d3
+            effect: weak
+            text: Die Runde geht auf mich, dafür musst du aber noch mindestens eine Stunde bleiben.
+            reply: „Muss ich das?“ Das Lachen ist etwas dünn. „Ich zahle lieber selbst.“
+            why: Auch im Scherz ist das ein Handel, Getränk gegen Zeit. Damit wird Weggehen unhöflich, und das spürt die Person.
+            end: user
+
+  - persona: per_ds_freundlich_kein_interesse
+    steps:
+      a:
+        scene: Du sitzt an der Theke. Jemand setzt sich neben dich, legt das Handy auf den Tresen und winkt dem Barkeeper.
+        skill: M1
+        principle: P4
+        tip: Ein leichter Satz zur Situation reicht, um zu sehen, ob jemand reden mag.
+        options:
+          - id: a1
+            effect: strong
+            text: Viel Glück. Ich winke seit fünf Minuten.
+            reply: „Oh je.“ Ein kurzes, höfliches Lächeln. Dann geht der Blick aufs Handy.
+            why: Leicht und ohne Absicht dahinter. Dass wenig zurückkommt, sagt nichts über deinen Satz.
+            next: b
+          - id: a2
+            effect: ok
+            text: Hallo. Ganz schön voll heute, oder?
+            reply: „Ja, stimmt.“ Die Person schaut in den Raum.
+            why: Freundlich und unverbindlich. Es gibt nur wenig, woran man anknüpfen könnte.
+            next: b
+          - id: a3
+            effect: weak
+            text: Was trinkst du? Ich lade dich ein.
+            reply: „Nein, danke, das passt schon.“ Die Person rückt den Hocker ein Stück weg.
+            why: Eine Einladung vor dem ersten Gespräch bringt die andere Person in Zugzwang. Sie muss gleich ablehnen.
+            next: b
+      b:
+        scene: Es kommt keine Gegenfrage. Die Person tippt eine Nachricht.
+        skill: Z2
+        principle: P17
+        tip: Ein einziger weiterer Versuch genügt, dann lies die Antwort und nicht deine Hoffnung.
+        options:
+          - id: b1
+            effect: strong
+            text: Du wartest, bis das Handy wieder liegt, und fragst dann, „Und, ein guter Abend bisher?“
+            reply: „Geht so.“ Die Person sieht an dir vorbei zur Tür. „Ich warte noch auf Leute.“
+            why: Eine kleine, höfliche Frage zum richtigen Zeitpunkt. Die Antwort ist eine Auskunft, aber keine Einladung.
+            next: c
+          - id: b2
+            effect: ok
+            text: Du sagst nichts und trinkst in Ruhe weiter.
+            reply: Ihr sitzt nebeneinander. Nach einer Weile sagt die Person, „Ich warte noch auf Leute.“
+            why: Du drängst nicht, das ist angenehm. Ob ein Gespräch möglich gewesen wäre, weißt du damit nicht.
+            next: c
+          - id: b3
+            effect: weak
+            text: Wem schreibst du denn da so eifrig? Muss ja wichtig sein.
+            reply: „Freunden.“ Das Handy wird umgedreht. „Die kommen gleich.“
+            why: Die Nachricht geht dich nichts an, auch im Scherz nicht. Die Person muss sich jetzt schützen.
+            next: c
+      c:
+        skill: M7
+        principle: P9
+        tip: Beende freundlich und bleib danach auch wirklich bei dir.
+        options:
+          - id: c1
+            effect: strong
+            text: Dann drücke ich die Daumen, dass sie vor dem Barkeeper kommen. Schönen Abend dir.
+            reply: Ein echtes Lachen. „Danke, dir auch!“
+            why: Ein leichter Satz, ein Wunsch, fertig. Du nimmst die Knappheit als Antwort, und alle fühlen sich wohl.
+            end: user
+          - id: c2
+            effect: ok
+            text: Okay. Dann noch viel Spaß.
+            reply: „Danke.“ Ein Nicken.
+            why: Klar und höflich beendet. Etwas wärmer wäre es mit einem Bezug auf das Warten gewesen.
+            end: user
+          - id: c3
+            effect: break
+            text: Bis die da sind, kann ich dir ja Gesellschaft leisten. Erzähl mal, was machst du so?
+            reply: „Ich warte lieber draußen.“ Die Person nimmt das Handy und geht.
+            why: Dreimal kam eine knappe Antwort, und du bleibst dran. Damit nimmst du der Person den Platz an der Theke weg.
+            end: persona

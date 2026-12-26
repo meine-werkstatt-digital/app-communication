@@ -2,7 +2,7 @@ import { db, schema } from "@/db";
 import { anfragenHeute, grenzeProTag } from "@/lib/kontingent";
 import { anzahl } from "@/lib/labels";
 import { describeRetention, expiredTurns, retentionDays } from "@/lib/retention";
-import { describeUsage, perSession, summarize } from "@/lib/usage";
+import { describeUsage, summarize } from "@/lib/usage";
 import { DeleteAllForm, PruneForm } from "./forms";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,9 @@ export const dynamic = "force-dynamic";
 export default async function DataPage() {
   const database = db();
   const grenze = grenzeProTag();
-  const [turns, sessions, reflections, missions, jobs, heute] = await Promise.all([
+  const verbrauch = (t: typeof schema.rueckfragen | typeof schema.evaluationJobs) =>
+    database.select({ inputTokens: t.inputTokens, outputTokens: t.outputTokens }).from(t);
+  const [turns, sessions, reflections, missions, rueckfragen, jobs, heute] = await Promise.all([
     // Ohne den Wortlaut: gezählt wird hier nur.
     database
       .select({
@@ -32,19 +34,21 @@ export default async function DataPage() {
     database.$count(schema.userSessions),
     database.$count(schema.reflections),
     database.$count(schema.missions),
-    database.select().from(schema.evaluationJobs),
+    verbrauch(schema.rueckfragen),
+    verbrauch(schema.evaluationJobs),
     anfragenHeute(),
   ]);
 
   const frist = retentionDays();
   const expired = expiredTurns(turns, frist);
 
-  // Verbrauch aus beiden Modellwegen: Gespraechszuege und Bewertungen.
-  const calls = [...turns.filter((t) => t.speaker === "persona"), ...jobs];
-  const usage = summarize(calls);
-  // Nur geöffnete Gespräche und solche mit gelöschtem Wortlaut haben keinen
-  // Verbrauch. Mitgezählt drückten sie den Schnitt.
-  const measured = new Set(calls.filter((c) => c.inputTokens !== null).map((c) => c.sessionId)).size;
+  // Rückfragen, dazu die freien Gespräche und Auswertungen von vor E89. Vorbereitete
+  // Beiträge der Figur kosten nichts und melden nichts, sie zählen nicht mit.
+  const usage = summarize([
+    ...rueckfragen,
+    ...turns.filter((t) => t.inputTokens !== null || t.outputTokens !== null),
+    ...jobs,
+  ]);
 
   return (
     <main>
@@ -52,6 +56,7 @@ export default async function DataPage() {
       <div className="card">
         <ul>
           <li>{anzahl(sessions, "Trainingsgespräch", "Trainingsgespräche")}</li>
+          <li>{anzahl(rueckfragen.length, "Rückfrage", "Rückfragen")} an die KI</li>
           <li>{anzahl(turns.length, "gespeicherter Beitrag", "gespeicherte Beiträge")}</li>
           <li>{anzahl(reflections, "Reflexion", "Reflexionen")} über reale Gespräche</li>
           <li>{anzahl(missions, "Mission", "Missionen")}</li>
@@ -88,21 +93,16 @@ export default async function DataPage() {
       <h2>Verbrauch</h2>
       <div className="card">
         <p>{describeUsage(usage)}</p>
-        {perSession(usage, measured) && (
-          <p>{perSession(usage, measured)}</p>
-        )}
         {grenze !== null && (
           <p>
-            Heute {heute} von höchstens {grenze} Anfragen an die KI. Darüber ist bis zum nächsten Tag
-            Schluss, damit keine Kosten unbemerkt auflaufen.
+            Heute {heute} von höchstens {grenze} Rückfragen an die KI. Darüber ist bis zum
+            nächsten Tag Schluss.
           </p>
         )}
         <p className="muted">
-          Bewusst ohne Eurobetrag. Preise ändern sich häufiger als diese App, und eine
-          veraltete Zahl hier wäre schlechter als keine, weil sie geglaubt würde. Die
-          Abrechnung steht in der Konsole deines AI-Anbieters. Zu beachten: bei jedem Zug
-          geht der ganze bisherige Verlauf mit, ein langes Gespräch kostet deshalb
-          überproportional mehr als ein kurzes.
+          Das Training selbst braucht keine KI. Verbrauch entsteht nur, wenn du eine Rückfrage
+          stellst. Was er kostet, steht in der Konsole deines KI-Anbieters. Hier steht bewusst
+          kein Betrag, weil Preise sich ändern.
         </p>
       </div>
 
@@ -119,7 +119,7 @@ export default async function DataPage() {
       <h2>Alles löschen</h2>
       <div className="card">
         <p>
-          Löscht Gespräche, Bewertungen, Missionen, Kalibrierungen, Reflexionen,
+          Löscht Gespräche, Rückfragen, Bewertungen, Missionen, Kalibrierungen, Reflexionen,
           Fortschritt und Veranstaltungen. Die Wissensbasis bleibt, sonst wäre die App
           danach leer statt zurückgesetzt.
         </p>

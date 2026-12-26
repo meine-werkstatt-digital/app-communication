@@ -1,0 +1,101 @@
+scenario: sc_ds_eigene_grenze
+dialogs:
+
+  - persona: per_ds_direkt_kommunizierend
+    steps:
+      a:
+        scene: Ihr versteht euch sehr gut. Es ist spät, die Bar leert sich.
+        line: „Ich hätte Lust, dass du noch mit zu mir kommst. Möchtest du?“
+        skill: D2
+        principle: P15
+        tip: Sag das Nein zur Sache zuerst und in einem Satz.
+        options:
+          - id: a1
+            effect: strong
+            text: Nein, das möchte ich heute nicht. Hier mit dir zu sitzen finde ich aber gerade richtig schön.
+            reply: „Okay, dann nicht. Danke, dass du es gleich sagst.“ Die Person winkt nach zwei Wasser. „Dann bleiben wir hier.“
+            why: Ein klares Nein zur Sache und ein ehrliches Ja zur Person. Beides stimmt, und nichts muss erraten werden.
+            next: b
+          - id: a2
+            effect: ok
+            text: Oh, eher nicht. Ich muss morgen früh raus, und mein Rücken macht auch gerade Probleme, und eigentlich bin ich auch ziemlich müde.
+            reply: „Ein Nein reicht mir.“ Es klingt freundlich. „Du musst mir keine Gründe aufzählen.“
+            why: Das Nein ist da, aber es versteckt sich hinter Ausreden. Drei Gründe klingen nach schlechtem Gewissen, das brauchst du nicht.
+            next: b
+          - id: a3
+            effect: weak
+            text: Hm, ja, vielleicht. Mal sehen, wie spät es wird.
+            reply: „Vielleicht ja oder vielleicht nein?“ Die Person wartet. „Ich frage lieber noch mal nach.“
+            why: Du willst nicht und sagst Vielleicht. Damit muss die andere Person rätseln, und du musst das Nein später doch noch sagen.
+            next: r
+      r:
+        skill: D2
+        principle: P15
+        tip: Aus einem Vielleicht darf jederzeit ein klares Nein werden.
+        options:
+          - id: r1
+            effect: strong
+            text: Danke fürs Nachfragen. Nein, ich möchte heute nicht mitkommen. Das Vielleicht war nur unbeholfen.
+            reply: „Alles gut, jetzt weiß ich es.“ Die Person lächelt. „Magst du noch ein Wasser?“
+            why: Du korrigierst dich in zwei Sätzen, und die Sache ist klar. Unbeholfen darf man sein, unklar bleiben muss man nicht.
+            next: b
+          - id: r2
+            effect: break
+            text: Du fragst ja ganz schön direkt. Findest du das nicht ein bisschen aufdringlich, nach nur einem Abend?
+            reply: „Ich habe gefragt, damit du Nein sagen kannst.“ Die Person legt Geld auf den Tresen. „Schade. Komm gut heim.“
+            why: Du wertest die Person ab, statt die Frage zu beantworten. Dabei hat sie dir das Nein so leicht wie möglich gemacht.
+            end: persona
+          - id: r3
+            effect: ok
+            text: Na ja, eher nein, glaube ich.
+            reply: „Dann nehme ich das als Nein.“ Die Person nickt. „Kein Problem. Noch ein Wasser?“
+            why: Es geht in die richtige Richtung. Das „eher“ und „glaube ich“ hat die Person für dich weggelassen.
+            next: b
+      b:
+        skill: M4
+        principle: P12
+        tip: Zeig etwas von dir, damit das Nein nicht wie eine Wand wirkt.
+        options:
+          - id: b1
+            effect: strong
+            text: Gern. Ich bin bei so etwas eher langsam. Dafür erzähle ich dir jetzt, warum ich nie wieder Karaoke singe.
+            reply: „Langsam ist in Ordnung.“ Die Person rückt den Hocker heran. „Und Karaoke will ich in allen Einzelheiten.“
+            why: Ein ehrlicher Satz über dich, dann geht es leicht weiter. So merkt die Person, dass sich das Nein nicht gegen sie richtet.
+            next: c
+          - id: b2
+            effect: ok
+            text: Ja, gern. Und, was machst du morgen so?
+            reply: „Ausschlafen.“ Die Person lehnt sich zurück. „Und du?“
+            why: Du machst normal weiter, das ist gut. Von dir kommt nach dem Nein aber wenig, und es wird ein bisschen förmlich.
+            next: c
+          - id: b3
+            effect: weak
+            text: Bestimmt findest du mich jetzt langweilig. Tut mir leid, ich bin da irgendwie komisch.
+            reply: „Nein, finde ich nicht.“ Eine kleine Falte auf der Stirn. „Aber hör auf, dich kleinzumachen.“
+            why: Du entschuldigst dich für eine völlig normale Grenze. Damit machst du dich kleiner, als du bist.
+            next: c
+      c:
+        scene: Eine halbe Stunde später macht die Bar das Licht heller.
+        line: „Ich gehe jetzt. Soll ich deine Nummer haben, oder war es das für dich?“
+        skill: D2
+        principle: P15
+        tip: Sag auch am Ende genau, was du möchtest und was nicht.
+        options:
+          - id: c1
+            effect: strong
+            text: Ja, ich möchte dich wiedersehen. Gern erst mal auf einen Kaffee, am Tag.
+            reply: „Kaffee, am Tag. Das ist klar.“ Die Person reicht dir das Handy. „Schreib rein.“
+            why: Ein deutliches Ja mit deinem Rahmen dazu. Wer so spricht, wird weder überredet noch missverstanden.
+            end: user
+          - id: c2
+            effect: ok
+            text: Ja, nimm sie gern.
+            reply: „Gut.“ Die Person tippt sie ein. „Dann melde ich mich.“
+            why: Ein klares Ja. Was du dir vorstellst, bleibt offen, und beim nächsten Mal geht das Klären von vorn los.
+            end: user
+          - id: c3
+            effect: weak
+            text: Wie du willst. Mir ist beides recht.
+            reply: „Mir aber nicht.“ Ein kurzes Lächeln. „Dann lassen wir es heute mal dabei.“
+            why: Du überlässt der Person deine eigene Entscheidung. Das ist keine Höflichkeit, sondern wieder ein Vielleicht.
+            end: user

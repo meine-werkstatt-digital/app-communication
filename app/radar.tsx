@@ -34,17 +34,10 @@ export function Radar({
               <p className="lead">{scenarioTitle(lever.scenarioId)}</p>
               <p className="muted">
                 {lever.next === "say"
-                  ? "Du hast ein Replay angefangen. Sag die Stelle neu."
-                  : "Neu gesagt, noch nicht ausgewertet. Jetzt auswerten und vergleichen."}
+                  ? "Du hast ein Replay angefangen. Antworte an der Stelle neu."
+                  : "Neu geantwortet, noch nicht zu Ende geführt. Dann kannst du vergleichen."}
               </p>
-              <a
-                className="button"
-                href={
-                  lever.next === "say"
-                    ? `/train/${lever.sessionId}`
-                    : `/train/${lever.sessionId}/feedback`
-                }
-              >
+              <a className="button" href={`/train/${lever.sessionId}`}>
                 Heute üben
               </a>
               <p className="muted">
@@ -99,8 +92,8 @@ export function Radar({
               Basis: {growth.conversations}{" "}
               {growth.conversations === 1 ? "bewertetes Gespräch" : "bewertete Gespräche"}
               {growth.state === "grown" ? " zu dieser Fähigkeit" : " je Fähigkeit höchstens"}, wenig
-              belastbar. Gerechnet aus deinen Bewertungen, ohne zusätzlichen Modellaufruf. Die
-              Bewertungen selbst sind Einschätzungen eines Modells.
+              belastbar. Gerechnet aus deinen gewählten Antworten nach festen Regeln, ohne KI.
+              Ältere freie Gespräche hat ein Modell eingeschätzt.
             </p>
           </details>
         </div>

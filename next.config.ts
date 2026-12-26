@@ -21,7 +21,7 @@ const CSP = [
 const config: NextConfig = {
   poweredByHeader: false,
   // Grundschutz: nicht in fremde Seiten einbettbar, Adressen von Gesprächen
-  // werden nicht an andere Seiten weitergegeben, Mikrofon nur für die App selbst.
+  // werden nicht an andere Seiten weitergegeben, das Mikrofon ist für alle gesperrt.
   async headers() {
     return [
       {
@@ -30,7 +30,7 @@ const config: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "same-origin" },
-          { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },
+          { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=()" },
           { key: "Strict-Transport-Security", value: "max-age=31536000" },
           // Der Entwicklungsserver braucht mehr Rechte, als hier erlaubt sind.
           ...(process.env.NODE_ENV === "production"

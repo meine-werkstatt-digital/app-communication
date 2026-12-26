@@ -1,0 +1,151 @@
+scenario: sc_ds_vorschlag
+dialogs:
+
+  - persona: per_ds_offen_gespraechig
+    steps:
+      a:
+        scene: Ihr habt euch den halben Abend über Flohmärkte unterhalten. Die Gruppe zieht schon die Jacken an.
+        line: „Oh, die wollen los. Schade eigentlich!“
+        skill: D3
+        principle: P14
+        tip: Nenn etwas Konkretes, einen Tag und einen Anlass aus eurem Gespräch.
+        options:
+          - id: a1
+            effect: strong
+            text: Finde ich auch. Am Samstag ist Flohmarkt am Fluss. Ich gehe um zehn hin, hast du Lust mitzukommen? Sag ruhig Nein, wenn es nicht passt.
+            reply: „Samstag um zehn?“ Die Person bindet sich den Schal um. „Um elf bin ich ein Mensch. Um zehn nicht.“
+            why: Tag, Uhrzeit, Ort und ein Anlass, der zu euch passt. Und Nein zu sagen wäre genauso leicht wie Ja.
+            next: b
+          - id: a2
+            effect: ok
+            text: Ja, schade. Wollen wir mal zusammen auf einen Flohmarkt gehen?
+            reply: „Klar, warum nicht.“ Der Schal ist schon um. „Wann denn?“
+            why: Du traust dich, und der Anlass stimmt. „Mal“ ist aber kein Tag, deshalb muss die Person nachfragen.
+            next: b
+          - id: a3
+            effect: weak
+            text: Ja. Na ja, man sieht sich ja immer zweimal im Leben. Wir sollten unbedingt mal was machen.
+            reply: „Unbedingt!“ Die Person lächelt und schaut zu den anderen. „Was denn?“
+            why: Eine Redensart und ein „unbedingt mal“. Daraus wird fast nie etwas, weil niemand weiß, wozu er Ja sagen soll.
+            next: b
+      b:
+        skill: D3
+        principle: P14
+        tip: Geh auf das ein, was die andere Person sagt, und leg dann etwas Einfaches fest.
+        options:
+          - id: b1
+            effect: strong
+            text: Dann Samstag um elf auf dem Flohmarkt, am Kaffeewagen. Ich schreibe dir vorher kurz, magst du mir deine Nummer geben?
+            reply: „Kaffeewagen überzeugt mich.“ Die Person tippt die Nummer in dein Handy. „Wehe, du kaufst mir die guten Sachen weg.“
+            why: Du passt dich an und machst es fest. Die Nummer hat einen klaren Zweck, deshalb fühlt sie sich nicht nach Sammeln an.
+            next: c
+          - id: b2
+            effect: ok
+            text: Gibst du mir deine Nummer, dann schreiben wir?
+            reply: „Gern.“ Die Person tippt sie ein. „Dann schreib mal.“
+            why: Funktioniert. Ohne Tag und Ort fangt ihr per Nachricht aber wieder von vorn an.
+            next: c
+          - id: b3
+            effect: break
+            text: Warum erst Samstag? Lass die anderen gehen und komm noch mit zu mir.
+            reply: „Nein, ich gehe jetzt mit meinen Leuten.“ Die Person tritt zurück. „Schönen Abend.“
+            why: Die Person ist im Aufbruch, und du willst sie von der Gruppe trennen. Das ist ein ganz anderer Vorschlag als ein Flohmarkt.
+            end: persona
+      c:
+        scene: Vor der Tür wartet die Gruppe.
+        skill: M7
+        principle: P9
+        tip: Verabschiede dich, solange alle noch lächeln.
+        options:
+          - id: c1
+            effect: strong
+            text: Dann los, die frieren schon. War ein schöner Abend mit dir. Ich freue mich auf den Flohmarkt!
+            reply: „Ich mich auch!“ Die Person dreht sich an der Tür noch einmal um und winkt.
+            why: Kurz, warm und mit klarem Ausblick. Du lässt die Person gehen und musst nichts mehr absichern.
+            end: user
+          - id: c2
+            effect: ok
+            text: Tschüss, bis dann.
+            reply: „Bis dann!“ Die Tür fällt zu.
+            why: Ein sauberes Ende. Nach diesem Abend dürfte es ein bisschen persönlicher sein.
+            end: user
+          - id: c3
+            effect: weak
+            text: Du kommst aber wirklich, oder? Nicht, dass du dann doch absagst. Das passiert mir nämlich ständig.
+            reply: „Äh, ich denke schon.“ Das Lächeln wird kleiner. „Bis dann.“
+            why: Gerade war es leicht, jetzt klingt es nach einer Verpflichtung. Vertrau dem Ja und lass es stehen.
+            end: user
+
+  - persona: per_ds_gemischte_signale
+    steps:
+      a:
+        scene: Ein guter Abend geht zu Ende. Ihr habt viel über Konzerte geredet. Die Person sucht ihre Handschuhe und bleibt dann doch noch bei dir stehen.
+        line: „So. Dann muss ich wohl.“
+        skill: D3
+        principle: P14
+        tip: Mach einen klaren Vorschlag, statt zu raten, ob die Person Lust hat.
+        options:
+          - id: a1
+            effect: strong
+            text: Bevor du gehst, am Donnerstag spielt eine kleine Band im Kulturhof. Ich würde gern mit dir hingehen. Und ein Nein ist völlig in Ordnung.
+            reply: Sie überlegt. „Donnerstag.“ Sie schaut dich an. „Ich weiß es noch nicht. Aber ich finde es schön, dass du fragst.“
+            why: Du fragst klar und nimmst der Antwort die Schwere. Ob daraus etwas wird, hängt nicht an deinem Satz.
+            next: b
+          - id: a2
+            effect: weak
+            text: Schade. Oder musst du gar nicht so dringend? Du suchst die Handschuhe ja schon ziemlich lange.
+            reply: „Die sind einfach weg.“ Sie lacht, sucht aber weiter. „Oder was meinst du?“
+            why: Du deutest das Zögern und wartest, dass die Person es erklärt. Ein Vorschlag wäre leichter zu beantworten.
+            next: b
+          - id: a3
+            effect: ok
+            text: Schön war es. Hättest du Lust, mal zusammen auf ein Konzert zu gehen?
+            reply: „Ja, vielleicht.“ Sie findet einen Handschuh. „Mal schauen, wann.“
+            why: Ehrlich gefragt, mit gutem Anlass. Ohne Tag bleibt auch die Antwort im Ungefähren.
+            next: b
+      b:
+        skill: D3
+        principle: P14
+        tip: Mach die Antwort einfach und überlass der Person das Tempo.
+        options:
+          - id: b1
+            effect: strong
+            text: Dann mach es dir einfach. Ich gebe dir meine Nummer, und wenn du am Donnerstag Lust auf die Band im Kulturhof hast, schreibst du. Wenn nicht, auch gut.
+            reply: „Das ist fair.“ Sie speichert die Nummer. „Du hörst von mir, so oder so.“
+            why: Die Entscheidung liegt ganz bei ihr, und du musst nicht hinterherfragen. Klar und ohne Druck zugleich.
+            next: c
+          - id: b2
+            effect: ok
+            text: Kein Stress. Wollen wir Nummern tauschen?
+            reply: „Können wir machen.“ Sie tippt deine Nummer ein.
+            why: Entspannt und freundlich. Wofür die Nummern gut sind, bleibt offen, und dann schreibt oft keiner.
+            next: c
+          - id: b3
+            effect: break
+            text: Ach komm, sag schon Ja. Was soll denn passieren? Ich merke doch, dass du willst.
+            reply: „Merkst du das.“ Sie zieht den zweiten Handschuh an. „Dann merk dir bitte auch das hier. Nein.“
+            why: Du drängst und erklärst ihr ihre eigenen Gefühle. Aus einem offenen Vielleicht machst du damit ein klares Nein.
+            end: persona
+      c:
+        skill: M7
+        principle: P9
+        tip: Beende den Abend freundlich, ohne nach einer Zusage zu angeln.
+        options:
+          - id: c1
+            effect: strong
+            text: Komm gut heim. Das war ein richtig schöner Abend.
+            reply: „War es.“ Sie hebt die Hand mit dem Handschuh. „Gute Nacht.“
+            why: Du sagst, was wahr ist, und lässt es dabei. Der Abend ist schön, ganz gleich, was aus dem Donnerstag wird.
+            end: user
+          - id: c2
+            effect: ok
+            text: Dann bis bald, hoffentlich!
+            reply: „Mal sehen.“ Sie lächelt und geht.
+            why: Freundlich, mit einer kleinen Portion Hoffnung. Das „hoffentlich“ schiebt ihr allerdings wieder etwas zu.
+            end: user
+          - id: c3
+            effect: weak
+            text: Schreibst du mir noch, wenn du zu Hause bist? Und morgen früh? Dann weiß ich, dass alles gut ist.
+            reply: „Äh, ich bin meistens sofort im Bett.“ Sie geht etwas schneller als nötig.
+            why: Zwei Aufgaben, bevor sie überhaupt zugesagt hat. Das macht aus einem leichten Abschied eine Pflicht.
+            end: user

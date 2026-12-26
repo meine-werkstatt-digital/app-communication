@@ -34,109 +34,46 @@ Abweichungen von der ursprünglichen Hypothese sind als solche gekennzeichnet.
 Zur AVV- und Datenlokalisierungslage beim AI-Anbieter: bei Google Gemini hängt
 sie an der Abrechnungsstufe des Projekts. Auf der kostenlosen Stufe dürfen
 Eingaben zur Produktverbesserung verwendet werden, auf der kostenpflichtigen
-nicht. Diese App speichert Dating-Reflexionen und Geschäftskontakte. Für echte
-Inhalte wird deshalb die kostenpflichtige Stufe empfohlen. Siehe E37.
+nicht. An Google gehen nur abgeschickte Rückfragen samt vorbereitetem Verlauf (E90), nie
+Reflexionen oder Missionen. Siehe E37.
 
 ---
 
-## AI-Architektur
+## Training und KI
 
-Ein Master-Prompt für alles funktioniert nicht. Vier getrennte Engines wären
-aber zu viel. Vorschlag: **drei Aufrufe mit klar getrennten Aufgaben.**
+### Das Training: ohne KI (E89)
 
-### 1. Simulation Call
-Läuft pro Gesprächszug, gestreamt.
-
-**Bekommt:** Persona-Definition, Szenario, verdeckten Zustand, Gesprächsverlauf
-**Gibt zurück:** die nächste Äußerung der Figur, plus eine verdeckte
-Zustandsaktualisierung.
-
-**Umsetzung:** Der Zustand reist in einem Block am Ende des Antworttexts mit,
-den der Server abschneidet, bevor der Text den Browser erreicht (E18). Der
-Filter in `src/engine/simulation.ts` hält genau so viele Zeichen zurück, wie
-ein angefangener Tag lang sein könnte. Getestet mit Chunkgrößen von 1 bis 64.
-
-Verdeckter Zustand pro Persona:
 ```
-openness            Offenheit
-mood                Stimmung
-talkativeness       Gesprächsbereitschaft
-dominance           Dominanz
-extraversion        Extraversion
-time_pressure       Zeitdruck
-interest            Interesse
-business_relevance  Business-Relevanz
-warmth              soziale Wärme
-skepticism          Skepsis
-patience            Geduld
+knowledge/dialoge/*.yaml -> npm run seed -> Tabelle dialogs
+Seite öffnen             -> der ganze Dialog liegt im Browser
+Antwort antippen         -> Reaktion und Feedback sofort, aus dem Dialog
+im Hintergrund           -> POST /api/sessions/<id>/weg mit dem ganzen Weg
 ```
 
-**Kritisch:** Der Zustand darf fallen. Unter einem Schwellwert beendet die Figur
-das Gespräch. Ohne das ist die Simulation eine Welt ohne Konsequenzen. Siehe
-`docs/06-trainingsmethodik.md`.
+Ein Weg ist die Liste der gewählten Antworten. Der Server prüft ihn gegen den Dialog,
+schreibt die fehlenden Beiträge und am Ende die Auswertung. Derselbe Weg zweimal ändert
+nichts, ein abweichender wird abgelehnt. So überstehen Wahlen ein Funkloch und ein
+zweites Gerät.
 
-### 2. Evaluation Call
-Einmal am Ende, kein Streaming.
+Alle Regeln stehen in `src/engine/dialog.ts` und laufen im Browser wie auf dem Server.
 
-**Bekommt:** den vollständigen Verlauf, die drei Zieldimensionen dieser Session,
-den Zustandsverlauf der Figur
-**Gibt zurück:** strukturierte Daten, keinen Fließtext. Pro Dimension:
-Beobachtung, wörtliches Beleg-Zitat aus dem Nutzertext, Prinzip-Referenz.
-Plus die Replay-Marker.
+### Die Rückfrage: der einzige Modellaufruf (E90)
 
-**Umsetzung:** Strukturierte Ausgabe gegen ein Zod-Schema. Das Zitat ist
-Pflichtfeld auf Schemaebene, eine Bewertung ohne Beleg kann also gar nicht
-entstehen. Startet nicht automatisch, sondern auf Knopfdruck (E21).
+`POST /api/sessions/<id>/rueckfrage` ruft Gemini auf, und nur nach einem Tipp des
+Nutzers. Vorher wird die Frage geprüft und gezählt. Die Antwort wird gespeichert und
+steht an der Stelle und im Feedback.
 
-**Bekommt ausdrücklich nicht:** das Skill-Profil und die Historie. Sonst neigt
-das Modell dazu, das zu finden, was es erwartet.
+Der Aufruf geht über `src/engine/providers/`: Gemini oder die Attrappe für Tests. Das
+Modell setzt `GEMINI_MODEL`.
 
-### 3. Coach Call
-Selten, etwa wöchentlich oder alle fünf Sessions.
+### Was es nicht mehr gibt
 
-**Bekommt:** aggregierte Evaluationen und Reflexionen über Zeit
-**Gibt zurück:** Muster, aktuelle Trainingspriorität, nächstes Szenario
+Simulation Call, Evaluation Call und die Messwerte aus dem Transkript sind mit E89
+entfallen, der Coach Call wurde nie gebaut.
 
-**Ausdrücklich erlaubte Ausgabe:** "Dafür reichen die Daten noch nicht."
-Muss im Prompt stehen und in der UI darstellbar sein, sonst entstehen erfundene
-Muster.
-
-### Was vor den Modellaufruf gehört
-
-Anschlussfragenquote, Boomerasking, Redeanteil und Selbstoffenbarung werden in
-`src/engine/metrics.ts` aus dem Transkript gerechnet, ohne Modell. Diese Werte
-gehen als feststehende Tatsachen in den Evaluation Call, mit der ausdrücklichen
-Anweisung, ihnen nicht zu widersprechen. Das nimmt dem Modell die Schätzung ab
-und macht die Bewertung reproduzierbar.
-
-Die Bezugserkennung nutzt einen leichten deutschen Stemmer plus eine
-Kompositumsregel. Ohne den Stemmer scheiterte sie an Beugung: "Angebot" und
-"Angebote" galten als verschiedene Wörter. Gemessen an 16 Fällen aus
-Handwerksgesprächen stieg die Trefferquote von deutlich unter der Hälfte auf
-alle 16.
-
-Bewusste Grenze: das ist Wortform, keine Bedeutung. Wer mit anderen Worten auf
-dasselbe eingeht, wird nicht erkannt. Ein Treffer ist deshalb aussagekräftig,
-ein Nicht-Treffer nicht zwingend ein Fehler. Das steht im Code und muss auch so
-kommuniziert werden.
-
-### Keine vierte Recommendation Engine
-Die Übungsauswahl ist eine Regel von etwa zwanzig Zeilen plus dem Coach Call.
+### Keine Recommendation Engine
+Die Übungsauswahl ist eine Regel von etwa zwanzig Zeilen.
 Siehe `docs/06-trainingsmethodik.md`.
-
----
-
-## Vorbereitung auf Voice
-
-Entscheidung E1: Text zuerst, Voice später. Damit Voice kein Umbau wird:
-
-- Jeder Gesprächszug speichert `modality` (`text` oder `voice`) und
-  `response_time_ms`
-- Die Simulation kennt bereits das Konzept Antwortzeit und kann es bewerten
-- Transkript bleibt die kanonische Repräsentation. Audio wäre ein zusätzlicher
-  Anhang, nicht ein anderer Datentyp
-
-Später möglich, ohne Schemaänderung: Sprechtempo, Pausen, Füllwörter.
 
 ---
 

@@ -15,7 +15,7 @@ export async function pruneExpired(days: number, database: Database = db()): Pro
     .where(lt(schema.sessionTurns.createdAt, cutoff));
 
   // Die Beiträge zuletzt: an ihnen erkennen die Schritte davor die Gespräche.
-  const [, , removed] = await database.batch([
+  const [, , , removed] = await database.batch([
     // Der gemerkte Satz aus einem Replay ist ebenfalls Wortlaut.
     database
       .update(schema.userSessions)
@@ -25,6 +25,8 @@ export async function pruneExpired(days: number, database: Database = db()): Pro
       .update(schema.userSessions)
       .set({ endedAt: new Date(), endedBy: "timeout" })
       .where(and(inArray(schema.userSessions.id, old), isNull(schema.userSessions.endedAt))),
+    // Auch eigene Fragen an die KI sind Wortlaut.
+    database.delete(schema.rueckfragen).where(lt(schema.rueckfragen.createdAt, cutoff)),
     database
       .delete(schema.sessionTurns)
       .where(inArray(schema.sessionTurns.sessionId, old))

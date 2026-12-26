@@ -42,7 +42,7 @@ await Promise.all([
         gleich(res.status, 503, pfad);
         if (!(await res.text()).includes("wrangler secret put APP_ACCESS_CODE")) throw new Error(pfad);
       }
-      gleich((await hole("/api/sessions/ses_x/turn", { method: "POST", body: "{}" })).status, 503, "Zug");
+      gleich((await hole("/api/sessions/ses_x/weg", { method: "POST", body: "{}" })).status, 503, "Weg");
     });
   }),
   mitServer(3212, { APP_ACCESS_CODE: CODE }, async (hole) => {
@@ -52,7 +52,9 @@ await Promise.all([
         gleich(res.status, 307, pfad);
         if (!res.headers.get("location").startsWith("/login")) throw new Error(pfad);
       }
-      gleich((await hole("/api/sessions/ses_x/evaluate")).status, 401, "Abfrage");
+      for (const route of ["weg", "rueckfrage"]) {
+        gleich((await hole(`/api/sessions/ses_x/${route}`, { method: "POST", body: "{}" })).status, 401, route);
+      }
       gleich((await hole("/daten", { method: "POST", body: "x" })).status, 307, "Server Action");
       gleich((await hole("/daten", { headers: { cookie: "access=falsch" } })).status, 307, "Falsches Cookie");
     });
@@ -89,7 +91,9 @@ await Promise.all([
       const health = await (await hole("/api/health", { headers: { cookie: cookie.split(";")[0] } })).json();
       gleich(health.checks.zugangsschutz.ok, true, "Zugangsschutz laut App");
       if (!/npm run seed/.test(health.checks.datenbank.problem)) throw new Error("Leere Datenbank wird nicht erklärt");
-      gleich(health.checks.ai.ok, false, "Fehlender Key wird gemeldet");
+      // Der Key ist freiwillig (E90). Fehlt er, steht es da, ist aber kein Fehler.
+      gleich(health.checks.ai.ok, true, "KI ohne Key");
+      if (!/GEMINI_API_KEY/.test(health.checks.ai.hinweis)) throw new Error("Fehlender Key wird nicht gemeldet");
     });
   }),
   mitServer(3213, { APP_ACCESS_CODE: CODE }, async (hole) => {

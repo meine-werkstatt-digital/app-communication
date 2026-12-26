@@ -7,7 +7,7 @@
  * fehlt und was zu tun ist. Für die laufende App bei Cloudflare beantwortet
  * /api/health dieselben Fragen.
  */
-import { hasApiKey, isFake, keyName, provider } from "../src/engine/providers";
+import { hasApiKey, isFake, provider } from "../src/engine/providers";
 import { codeProblem, MIN_CODE_LENGTH } from "../src/lib/access";
 import { retentionDays } from "../src/lib/retention";
 import { DATABASE, read } from "./wrangler";
@@ -42,23 +42,20 @@ async function main() {
 
   const ai = provider();
   add(!isFake(), "AI_PROVIDER", isFake()
-    ? "fake. Die App gibt Testantworten aus, keine echten. Für den Betrieb auf gemini stellen."
+    ? "fake. Rückfragen bekommen nur eine Testantwort. Für den Betrieb leer lassen."
     : ai.id);
 
   if (isFake()) {
     // Absichtlich kein weiterer Check: ohne echten Anbieter sagt keiner etwas aus.
   } else if (!hasApiKey()) {
-    add(
-      false,
-      keyName(),
-      "fehlt. Ohne ihn laufen Missionen und Reflexion, aber keine Simulation und kein Feedback.",
-    );
+    // Kein Fehler: Das Training braucht keine KI (E89).
+    add(true, "GEMINI_API_KEY", "nicht gesetzt. Das Training läuft, nur Rückfragen an die KI nicht.");
   } else {
-    add(true, keyName(), "gesetzt");
-    // Wirklich nachschlagen, nicht nur ausgeben. Modelle werden abgeschaltet,
-    // und das faellt sonst erst im Gespraech auf.
+    add(true, "GEMINI_API_KEY", "gesetzt");
+    // Wirklich nachschlagen, nicht nur ausgeben. Modelle werden abgeschaltet, und das
+    // fällt sonst erst bei der ersten Rückfrage auf.
     const models = await ai.verifyModels();
-    add(models.ok, "Modelle", models.detail);
+    add(models.ok, "GEMINI_MODEL", models.detail);
   }
 
   const problem = codeProblem(process.env.APP_ACCESS_CODE);

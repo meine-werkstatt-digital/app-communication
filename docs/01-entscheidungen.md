@@ -74,7 +74,7 @@ Selfpublishing ohne Quellenbasis gefunden, teilweise mit explizitem
 Manipulationsframing. Die Wissensbasis bleibt englischsprachig, die App bleibt
 deutschsprachig.
 
-### E11: Musteralternativen erst nach dem eigenen Replay-Versuch. **Default**
+### E11: Musteralternativen erst nach dem eigenen Replay-Versuch. **Default, ersetzt durch E89**
 Der ursprüngliche Wunsch war, nach wichtigen Momenten mehrere Antwortqualitäten
 zu zeigen ("solide, gut, sehr stark"). Risiko: Der Nutzer lernt Sätze auswendig.
 Der Replay ist die bessere Version derselben Idee, weil die Alternative selbst
@@ -1475,6 +1475,57 @@ Figur. Werte ändern sich meist um einen Punkt, bei groben Fehlern um zwei bis d
 
 **Grenze:** Die neuen Kanten sind Annahmen wie die Figuren selbst. Ob ein echtes Modell
 sie gut spielt, zeigt erst `npm run smoke`.
+
+---
+
+### E89: Das Training läuft über vorbereitete Gespräche, ohne KI. **entschieden, 26.12.2026**
+Auftrag des Nutzers, nach dem Vorbild seiner App flirt-coach. Statt eines freien Chats
+wählt man je Schritt zwischen drei bis vier Antworten und sieht sofort, wie die Figur
+reagiert, warum die Antwort wirkt und warum die anderen anders wirken.
+
+**Umfang.** 41 Gespräche mit 151 Schritten: jedes der 26 Szenarien mit jeder seiner
+Figuren, alle 17 Figuren kommen vor. Sie stehen in `knowledge/dialoge/`. `validate.py`
+prüft Verweise, Prinzipien, Ton und dass die beste Antwort nicht an der Länge zu erkennen
+ist. Ein Unit-Test geht jeden möglichen Weg durch.
+
+**Ohne Wartezeit.** Der ganze Dialog ist beim Öffnen da, jede Wahl wirkt sofort, auch ohne
+Netz. Gespeichert wird im Hintergrund.
+
+**Feedback ist jetzt eine Regel.** Je Fähigkeit zählt die schwächste Wahl, mit ihrem
+Wortlaut als Zitat. Die Sicherheit bleibt "niedrig": Ein Gespräch belegt wenig.
+
+**Ersetzt:** E11 (Alternativen erst nach dem eigenen Versuch) in seiner alten Form. Vor der
+Wahl sagt die App weiterhin nicht, welche Antwort die beste ist.
+
+**Weggefallen:** freier Chat, verdeckter Zustand, Bewertung durch ein Modell, gemessene
+Werte aus dem Transkript, Spracheingabe. Damit sind E18, E21, E40, E45, E53, E64 und E85
+für das Training überholt. Vorlesen bleibt. Alte Gespräche bleiben lesbar.
+
+**Preis.** Auswählen ist leichter als selbst formulieren, und nach einigen Durchgängen kennt
+man die Antworten. Die Seite bittet deshalb, die Wahl laut zu sprechen. Dass das Training
+auf echte Gespräche überträgt, ist nicht belegt, Missionen bleiben der Kern.
+
+---
+
+### E90: Die KI antwortet nur auf Rückfragen. **entschieden, 26.12.2026**
+Je Schritt gibt es "Rückfrage an die KI" mit fertigen Fragen und einem eigenen Feld. Nur
+ein Tipp darauf ruft Gemini auf. Der Prompt bekommt Lage, Verlauf, Antworten und das
+vorbereitete Feedback mit, damit die KI ihm nicht aus Versehen widerspricht.
+
+**Modell.** Standard ist `gemini-3.5-flash-lite`, nach einem Benchmark des Nutzers
+(0,8 Sekunden Antwortzeit). `gemini-3.8-flash` war dort überlastet. `GEMINI_MODEL` ersetzt
+den Namen ohne Änderung am Code. `MODEL_SIMULATION` und `MODEL_EVALUATION` gibt es nicht
+mehr.
+
+**0 EUR.** Der Key ist freiwillig, ohne ihn fehlt nur die Rückfrage. Höchstens 50 Rückfragen
+am Tag (E84, vorher 200), gezählt vor dem Aufruf.
+
+**Anthropic ist entfernt.** Dafür gab es keinen kostenlosen Weg, und zwei Abhängigkeiten
+fallen weg (`@anthropic-ai/sdk`, `zod`). Ändert E36.
+
+**Datenschutz.** Im kostenlosen Tarif darf Google die Texte verwenden (E37). Es gehen nur
+noch die Frage und der vorbereitete Verlauf dorthin. Namen in der Frage lehnt die App ab,
+soweit sie sie erkennt.
 
 ---
 

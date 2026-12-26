@@ -1,9 +1,9 @@
 /**
- * Wo steht die Replay-Lernschleife: neu sagen, neu auswerten, vergleichen.
+ * Wo steht die Replay-Lernschleife: neu antworten, zu Ende führen, vergleichen.
  *
- * Alles aus den Daten abgeleitet, ohne Modell.
+ * Alles aus den Daten abgeleitet.
  */
-export type ReplayStage = "say" | "evaluate" | "compare";
+export type ReplayStage = "say" | "finish" | "compare";
 
 type TurnLike = { turnIndex: number; speaker: string; content: string };
 
@@ -18,25 +18,9 @@ export function newAttempt(replayFromTurn: number | null, turns: TurnLike[]): st
 export function replayStage(
   replayFromTurn: number | null,
   turns: TurnLike[],
-  evaluated: boolean,
+  ended: boolean,
 ): ReplayStage | null {
   if (replayFromTurn === null) return null;
-  if (evaluated) return "compare";
-  return newAttempt(replayFromTurn, turns) === null ? "say" : "evaluate";
-}
-
-/**
- * Beispielsätze erst nach dem eigenen Versuch (E11): wer den Satz vorher sieht,
- * spricht ihn nach, statt ihn selbst zu bilden.
- *
- * Ausnahme: Hat die Bewertung nirgends eine Replay-Stelle, gibt es keinen
- * Versuch, den ein Beispiel vorwegnehmen könnte.
- */
-export function showAlternative(
-  replayFromTurn: number | null,
-  turns: TurnLike[],
-  findings: Array<{ replayFromTurn: number | null }>,
-): boolean {
-  if (newAttempt(replayFromTurn, turns) !== null) return true;
-  return findings.every((f) => f.replayFromTurn === null);
+  if (ended) return "compare";
+  return newAttempt(replayFromTurn, turns) === null ? "say" : "finish";
 }

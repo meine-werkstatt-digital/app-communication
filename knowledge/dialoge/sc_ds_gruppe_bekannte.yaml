@@ -1,0 +1,100 @@
+scenario: sc_ds_gruppe_bekannte
+dialogs:
+
+  - persona: per_ds_gruppe
+    steps:
+      a:
+        scene: Geburtstag einer Bekannten. Drei Leute diskutieren lachend, ob Ananas auf Pizza gehört. Eine Person redet laut und viel, eine hält dagegen, eine dritte im grünen Pullover hört still zu. Sie würdest du gern kennenlernen.
+        skill: Z2
+        principle: P17
+        tip: Geh hin, bevor du den perfekten Satz hast, und hör erst zu.
+        options:
+          - id: a1
+            effect: strong
+            text: Du stellst dich mit deinem Glas dazu, nickst in die Runde und hörst einen Moment zu.
+            reply: Die Person mit der lauten Stimme zeigt sofort auf dich. „Hier, neutraler Zeuge! Ananas, ja oder nein?“
+            why: Du brauchst keinen Auftritt. Wer zuhört, wird oft von selbst hineingezogen, so wie hier.
+            next: b
+          - id: a2
+            effect: ok
+            text: Hi, ich kenne hier nur die Gastgeberin. Darf ich mich zu euch retten?
+            reply: „Klar!“ Alle rücken. „Aber nur, wenn du die richtige Meinung hast. Ananas, ja oder nein?“
+            why: Ehrlich und sympathisch. Das Thema ist für einen Moment unterbrochen, aber die Runde fängt es auf.
+            next: b
+          - id: a3
+            effect: weak
+            text: Hallo zusammen! Worüber redet ihr, stellt ihr mich mal alle vor?
+            reply: Die Diskussion stockt. „Äh, wir reden über Pizza.“ Es folgt eine etwas steife Namensrunde. „Also, Ananas, ja oder nein?“
+            why: Du hältst das Gespräch an, damit es sich um dich dreht. Namen kommen später von allein.
+            next: b
+      b:
+        skill: M1
+        principle: P4
+        tip: Spiel beim laufenden Thema mit, statt es zu beenden.
+        options:
+          - id: b1
+            effect: strong
+            text: Ich sage nichts ohne meinen Anwalt. Aber ich habe schon Banane auf Pizza gesehen.
+            reply: Ein Aufschrei. „Banane?“ Alle reden durcheinander. Sogar die Person im grünen Pullover lacht laut.
+            why: Du machst mit und legst noch etwas obendrauf. Die ganze Gruppe hat etwas davon, nicht nur eine Person.
+            next: c
+          - id: b2
+            effect: ok
+            text: Ja, ganz klar, Ananas gehört drauf.
+            reply: „Endlich jemand mit Geschmack!“ Die eine Hälfte jubelt, die andere stöhnt.
+            why: Eine klare Meinung bringt Schwung. Mit etwas mehr Spiel hättest du alle auf deiner Seite gehabt.
+            next: c
+          - id: b3
+            effect: weak
+            text: Ach, das ist doch eine uralte Diskussion. Habt ihr eigentlich die neue Serie gesehen, von der alle reden?
+            reply: „Nee.“ Die laute Person wendet sich wieder der Gruppe zu. „Also, zurück zur Ananas.“
+            why: Du findest das Thema langweilig und sagst es auch noch. Damit stellst du dich neben die Runde statt hinein.
+            next: c
+      c:
+        scene: Die laute Person holt zum nächsten Vortrag aus. Die Person im grünen Pullover wollte gerade etwas sagen und lässt es wieder.
+        skill: W3
+        principle: P11
+        tip: Hol leise Leute mit einem kleinen Stichwort herein, ohne sie vorzuführen.
+        options:
+          - id: c1
+            effect: strong
+            text: Moment, da drüben gibt es noch eine Stimme. Du hast doch gerade etwas sagen wollen?
+            reply: Die Person im grünen Pullover grinst. „Ich habe mal in einer Pizzeria gearbeitet. Ich darf dazu gar nichts sagen.“ Alle wollen sofort mehr hören.
+            why: Du machst Platz, ohne jemanden bloßzustellen. Die ganze Runde wird wärmer, und ihr zwei habt ein Thema.
+            next: d
+          - id: c2
+            effect: break
+            text: Du drehst den anderen den Rücken zu und sagst leise, „Wollen wir zwei uns lieber allein unterhalten? Die sind ja etwas anstrengend.“
+            reply: „Das sind meine Freunde.“ Die Person im grünen Pullover geht einen Schritt zur Gruppe zurück. Das Gespräch läuft ohne dich weiter.
+            why: Du trennst jemanden von den eigenen Leuten und redest schlecht über sie. Die Gruppe hält zusammen, zu Recht.
+            end: persona
+          - id: c3
+            effect: ok
+            text: Wie habt ihr drei euch eigentlich kennengelernt?
+            reply: „In einer Pizzeria!“ Alle lachen. „Da haben wir zusammen gearbeitet“, sagt die Person im grünen Pullover.
+            why: Eine gute Frage für alle. Dass die stille Person antwortet, war etwas Glück.
+            next: d
+      d:
+        scene: Die Runde löst sich langsam auf, weil der Kuchen kommt.
+        skill: M1
+        principle: P5
+        tip: Knüpf mit einer Person an, ohne die anderen abzuhängen.
+        options:
+          - id: d1
+            effect: strong
+            text: Kuchen für alle, ich helfe tragen. Und du musst mir gleich noch sagen, was die schlimmste Pizza war, die du je gemacht hast.
+            reply: „Die mit der Banane ist nichts dagegen.“ Die Person im grünen Pullover läuft neben dir zum Tisch. „Mach dich auf etwas gefasst.“
+            why: Alle bekommen Kuchen, und nebenbei entsteht ein Gespräch zu zweit. Es ist ein Angebot, kein Abfangen.
+            end: user
+          - id: d2
+            effect: ok
+            text: Das war lustig mit euch. Ich hole mir auch ein Stück.
+            reply: „Bis gleich!“ Alle strömen zum Kuchen.
+            why: Du warst ein angenehmer Teil der Runde. An die Person, die dich interessiert, hast du aber nicht angeknüpft.
+            end: user
+          - id: d3
+            effect: weak
+            text: Endlich sind die anderen weg. Ich wollte die ganze Zeit eigentlich nur mit dir reden.
+            reply: „Oh.“ Ein unsicheres Lächeln. „Ich wollte auch Kuchen holen.“
+            why: Es soll ein Kompliment sein, aber es macht die Runde im Nachhinein zum Vorwand. Das kommt sehr plötzlich.
+            end: user

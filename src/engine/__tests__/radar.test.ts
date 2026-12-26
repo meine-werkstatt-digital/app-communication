@@ -27,6 +27,7 @@ function session(id: string, scenarioId = "leicht", extra: Partial<RadarSession>
     scenarioId,
     targetSkillIds: ["a"],
     startedAt: day(1),
+    endedAt: null,
     replayFromTurn: null,
     replayOldText: null,
     ...extra,
@@ -39,8 +40,6 @@ const base = {
   openMissionSkillIds: [],
   sessions: [] as RadarSession[],
   turns: [],
-  evaluatedSessionIds: new Set<string>(),
-  minUserTurns: 2,
 };
 
 const turn = (sessionId: string, turnIndex: number, speaker = "user") => ({
@@ -48,6 +47,7 @@ const turn = (sessionId: string, turnIndex: number, speaker = "user") => ({
   turnIndex,
   speaker,
   content: "x",
+  optionId: speaker === "user" ? "a1" : null,
 });
 
 describe("strongestGrowth", () => {
@@ -112,20 +112,23 @@ describe("todaysLever", () => {
     });
   });
 
-  it("schickt erst zur Auswertung, wenn neu gesagt und genug Beiträge da sind", () => {
+  it("sagt nach der neuen Antwort, dass noch das Ende fehlt", () => {
     const open = session("s1", "leicht", { replayFromTurn: 2, replayOldText: "alt" });
-    const nur = todaysLever({ ...base, sessions: [open], turns: [turn("s1", 2)] });
-    expect(nur).toMatchObject({ next: "say" });
-    const genug = todaysLever({ ...base, sessions: [open], turns: [turn("s1", 0), turn("s1", 2)] });
-    expect(genug).toMatchObject({ next: "evaluate" });
+    const lever = todaysLever({ ...base, sessions: [open], turns: [turn("s1", 0), turn("s1", 2)] });
+    expect(lever).toMatchObject({ kind: "replay", next: "finish" });
   });
 
-  it("ignoriert erledigte, gelöschte und alte Replays", () => {
+  it("schickt niemanden in ein freies Gespräch mit der KI zurück", () => {
+    const open = session("s1", "leicht", { replayFromTurn: 2, replayOldText: "alt" });
+    const frei = { ...turn("s1", 0), optionId: null };
+    expect(todaysLever({ ...base, sessions: [open], turns: [frei] })?.kind).toBe("start");
+  });
+
+  it("ignoriert beendete, gelöschte und alte Replays", () => {
     const open = session("alt", "leicht", { replayFromTurn: 2, replayOldText: "alt" });
     const done = todaysLever({
       ...base,
-      sessions: [open],
-      evaluatedSessionIds: new Set(["alt"]),
+      sessions: [{ ...open, endedAt: day(2) }],
     });
     expect(done?.kind).toBe("start");
     const pruned = todaysLever({ ...base, sessions: [{ ...open, replayOldText: null }] });

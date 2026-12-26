@@ -1,0 +1,174 @@
+scenario: sc_und_was_machen_sie
+dialogs:
+
+  - persona: per_tischler_skeptisch
+    steps:
+      a:
+        scene: Ihr habt euch zehn Minuten über alte Dielenböden unterhalten. Er ist Tischlermeister, acht Leute, guter Laune.
+        line: „Und was machen Sie so?“
+        skill: B3
+        principle: P16
+        tip: Beschreibe das Ergebnis für einen Betrieb, in Worten, die auch am Küchentisch funktionieren.
+        options:
+          - id: a1
+            effect: strong
+            text: Ich sorge dafür, dass in Handwerksbetrieben kein Angebot mehr liegen bleibt, nur weil keiner Zeit zum Nachfragen hatte.
+            reply: Er schaut dich an. „Liegen bleibt. Hm. Wie wollen Sie das denn machen?“
+            why: Ein Ergebnis, das er sofort vor Augen hat. Kein Produkt, kein Fachwort, und deshalb fragt er nach.
+            next: b
+          - id: a2
+            effect: ok
+            text: Ich arbeite mit Handwerksbetrieben zusammen, damit sie weniger im Büro sitzen.
+            reply: „Weniger Büro, das will jeder.“ Er nickt. „Und wie soll das gehen?“
+            why: Verständlich und auf seiner Seite. Es bleibt aber so allgemein, dass es auch ein Bürostuhlverkäufer sagen könnte.
+            next: b
+          - id: a3
+            effect: weak
+            text: Wir machen Prozessautomatisierung mit KI, speziell für das Handwerk, auf einer gemeinsamen Plattform für Kunden und Termine.
+            reply: „Ach. Software.“ Er trinkt einen Schluck. „Ich habe mein Auftragsbuch, da steht alles drin.“
+            why: Drei Begriffe, bei denen er abschaltet, noch bevor er weiß, was er davon hat. Jetzt verteidigt er sein Auftragsbuch.
+            next: r
+      r:
+        skill: B3
+        principle: P16
+        tip: Wenn ein Fachwort die Tür zugemacht hat, sag es noch einmal mit einem Beispiel aus dem Alltag.
+        options:
+          - id: r1
+            effect: strong
+            text: Das klang jetzt nach Prospekt. Einfacher gesagt, wenn ein Kunde sich nach zwei Wochen nicht meldet, fragt bei meinen Betrieben jemand nach. Bei den meisten fragt keiner.
+            reply: „Bei mir auch nicht.“ Er überlegt. „Wenn einer nicht will, will er nicht. Oder?“
+            why: Du nimmst den Fachsatz mit einem Lächeln zurück und zeigst eine Szene, die er kennt. Damit ist die Tür wieder offen.
+            next: b
+          - id: r2
+            effect: weak
+            text: So kompliziert ist das gar nicht, die KI übernimmt nur die Routineaufgaben. Das ist heute ganz normal.
+            reply: „Bei mir nicht.“ Er stellt das Glas ab. „Was für Aufgaben denn überhaupt?“
+            why: Dieselben Wörter, nur mit Beruhigung. Und „ganz normal“ heißt für ihn, dass er nicht normal ist.
+            next: b
+          - id: r3
+            effect: break
+            text: Ein Auftragsbuch ist aber riskant. Was machen Sie, wenn das einmal wegkommt?
+            reply: „In dreißig Jahren ist es noch nie weggekommen.“ Er sieht sich im Raum um. „Ich hole mir noch was zu trinken.“
+            why: Du greifst an, was er seit dreißig Jahren so macht. Danach geht es nur noch ums Rechthaben, und das Gespräch ist vorbei.
+            end: persona
+      b:
+        skill: B3
+        principle: P16
+        tip: Beantworte die Rückfrage mit einem einzigen Beispiel und halte dann an.
+        options:
+          - id: b1
+            effect: strong
+            text: Ein Beispiel. Ein Angebot geht am Montag raus, nach einer Woche fragt jemand freundlich nach, ob noch etwas offen ist. Der Chef muss daran nicht denken.
+            reply: Er dreht sein Glas. „Nachfragen. Das mache ich nie, ich warte. Ich will ja nicht betteln.“
+            why: Eine kleine Geschichte mit Anfang und Ende. Er kann sie auf seinen Betrieb übertragen, und das tut er auch sofort.
+            next: c
+          - id: b2
+            effect: ok
+            text: Wir schauen uns an, wo im Betrieb etwas hängen bleibt, und richten es so ein, dass es läuft.
+            reply: „Aha.“ Er wartet, ob noch etwas kommt. „Also ich schreibe meine Angebote abends, und dann warte ich.“
+            why: Kein falsches Wort, aber auch kein Bild. Den konkreten Teil hat er beigesteuert.
+            next: c
+          - id: b3
+            effect: weak
+            text: Das ist ein mehrstufiges System. Zuerst werden alle Kontakte erfasst, dann laufen automatische Nachrichten über verschiedene Kanäle, und am Ende gibt es eine Auswertung, die man auf dem Handy sieht.
+            reply: „So genau wollte ich es gar nicht wissen.“ Er lacht verlegen. „Ich schreibe abends mein Angebot, und dann warte ich.“
+            why: Er hat nach dem Wie gefragt, aber eine Gebrauchsanleitung wollte er nicht. Ein Beispiel hätte gereicht.
+            next: c
+      c:
+        skill: M2
+        principle: P1
+        tip: Sobald jemand von sich erzählt, hör auf zu erklären und frag weiter.
+        options:
+          - id: c1
+            effect: strong
+            text: Sie warten also. Wissen Sie, wie viele sich gar nicht mehr melden?
+            reply: Er schaut an die Decke und rechnet. „Gezählt habe ich das nie.“ Dann leiser, „Einige.“
+            why: Du lässt dein Thema los und bleibst bei seinem Satz. Jetzt denkt er über seinen Betrieb nach statt über deinen.
+            end: user
+          - id: c2
+            effect: ok
+            text: Das geht vielen so. Die meisten Meister, mit denen ich spreche, warten einfach ab.
+            reply: „Beruhigend.“ Er grinst. „Dann bin ich ja nicht der Einzige.“
+            why: Er fühlt sich nicht vorgeführt, das ist gut. Weiter führt es aber nicht, weil keine Frage kommt.
+            end: user
+          - id: c3
+            effect: break
+            text: Genau da setzen wir an! Wann passt es Ihnen denn für einen Termin, diese oder nächste Woche?
+            reply: „Langsam, langsam.“ Er hebt beide Hände. „Wir haben gerade über Dielen geredet. Einen schönen Abend.“
+            why: Er hat einen Finger gereicht, und du greifst nach dem Kalender. So wird aus Neugier Flucht.
+            end: persona
+
+  - persona: per_bauunternehmer_zeitdruck
+    steps:
+      a:
+        scene: Empfang am Abend. Ein Bauunternehmer, um die 50, vierzig Leute, hat dir kurz von seiner neuen Halle erzählt.
+        line: „Kurz gesagt, was machen Sie?“
+        skill: B3
+        principle: P16
+        tip: Sag in einem Satz, was sich für einen Betrieb ändert, und hör dann auf.
+        options:
+          - id: a1
+            effect: strong
+            text: Betriebe wie Ihrer schreiben jedes Jahr viele Angebote, auf die nie wieder jemand antwortet. Ich sorge dafür, dass keines davon vergessen wird.
+            reply: „Das kenne ich.“ Er bleibt stehen. „Und woher wollen Sie wissen, dass das bei uns so ist?“
+            why: Ein Satz Problem, ein Satz Ergebnis, fertig. Seine Rückfrage ist kritisch, aber sie ist eine Rückfrage.
+            next: b
+          - id: a2
+            effect: ok
+            text: Ich helfe Bauunternehmen, ihre Angebote besser nachzuverfolgen.
+            reply: „Nachverfolgen, gut.“ Er schaut dich an. „Haben wir das denn nötig?“
+            why: Kurz genug für ihn. Aber es klingt nach einer Tätigkeit, was am Ende herauskommt, muss er sich denken.
+            next: b
+          - id: a3
+            effect: weak
+            text: Also, das ist gar nicht so einfach zu erklären, im Grunde sind wir eine Art Agentur, aber auch ein bisschen Beratung, und wir machen auch viel mit Technik.
+            reply: „Eine Art Agentur.“ Er schaut auf die Uhr. „Und was hat mein Betrieb davon?“
+            why: Drei Relativierungen und kein Punkt. Auf ihn wirkt das, als wüsstest du es selbst nicht genau.
+            next: b
+      b:
+        skill: M2
+        principle: P1
+        tip: Beantworte eine kritische Frage mit einer ehrlichen Gegenfrage statt mit einer Behauptung.
+        options:
+          - id: b1
+            effect: strong
+            text: Weiß ich nicht. Wie viele Ihrer Angebote vom letzten Quartal haben noch keine Antwort?
+            reply: Er zieht eine Augenbraue hoch. „Das müsste ich fragen. Und dass ich es nicht weiß, gefällt mir nicht.“
+            why: Du behauptest nichts, was du nicht wissen kannst. Die Frage trifft, weil er sie selbst nicht beantworten kann.
+            next: c
+          - id: b2
+            effect: weak
+            text: Doch, ganz sicher. Studien zeigen, dass die meisten Betriebe da enorm viel Potenzial verschenken.
+            reply: „Studien.“ Er lächelt knapp. „Mein Betrieb steht in keiner Studie. Bei uns macht das der Kalkulator.“
+            why: Du weichst auf eine Behauptung aus, die du nicht belegen kannst. Er merkt so etwas schnell.
+            next: c
+          - id: b3
+            effect: ok
+            text: Wer kümmert sich bei Ihnen darum, wenn der Kunde sich nicht meldet?
+            reply: „Der Kalkulator.“ Er überlegt. „Theoretisch. Ob der das macht, müsste ich fragen.“
+            why: Eine sachliche, gute Frage. Eine nach der Zahl hätte ihn noch schneller zum Kern gebracht.
+            next: c
+      c:
+        scene: Hinter ihm winkt schon der nächste Gesprächspartner.
+        skill: B3
+        principle: P16
+        tip: Biete am Ende etwas Kleines an, das ein Ergebnis zeigt.
+        options:
+          - id: c1
+            effect: strong
+            text: Dann fragen Sie im Büro nach. Wenn die Zahl Sie ärgert, reden wir. Wenn nicht, haben Sie Ruhe vor mir.
+            reply: Er lacht. „Das ist mal ein Angebot.“ Er gibt dir seine Karte. „Rufen Sie mich Mittwoch an.“
+            why: Selbstbewusst, kurz und mit einem echten Ausweg. Er entscheidet anhand seiner eigenen Zahl.
+            end: user
+          - id: c2
+            effect: ok
+            text: Ich will Sie nicht aufhalten. Darf ich mich nächste Woche einmal melden?
+            reply: „Melden Sie sich.“ Er ist schon halb weg. „Im Büro weiß man Bescheid.“
+            why: Höflich und mit nächstem Schritt. Ein Grund, warum er sich an dich erinnern sollte, fehlt.
+            end: user
+          - id: c3
+            effect: break
+            text: Moment, ganz kurz noch. Ich habe Ihnen ja noch gar nicht erzählt, was unser System alles kann, da gibt es nämlich drei Bausteine.
+            reply: „Heute nicht mehr.“ Er dreht sich schon um. „Guten Abend.“
+            why: Er hat keine Zeit mehr, und du beginnst einen Vortrag. Das macht den guten Eindruck davor zunichte.
+            end: persona

@@ -1,0 +1,75 @@
+scenario: sc_ds_unklarheit_aufloesen
+dialogs:
+
+  - persona: per_ds_gemischte_signale
+    steps:
+      a:
+        scene: Ihr redet seit einer Weile. Die Person hat dir eben die Hand auf den Arm gelegt, danach zehn Minuten aufs Handy geschaut und jetzt fragt sie nach deinem Lieblingsfilm.
+        skill: W1
+        principle: P13
+        tip: Nimm dir vor zu fragen, statt Gesten zusammenzuzählen.
+        options:
+          - id: a1
+            effect: strong
+            text: Etwas mit schlechten Dialogen und guter Musik. Darf ich dich danach etwas ganz anderes fragen, ganz direkt?
+            reply: „Direkt klingt gut.“ Sie legt das Handy weg. „Frag.“
+            why: Du beantwortest die Frage und kündigst freundlich an, dass du klar sein willst. Das holt euch beide aus dem Raten heraus.
+            next: b
+          - id: a2
+            effect: weak
+            text: Du bringst mich ganz durcheinander. Erst berührst du mich, dann bist du am Handy. Was soll ich davon halten?
+            reply: „Das war nur mein Arm, glaube ich.“ Sie verschränkt die Arme. „Zählst du mit?“
+            why: Du legst eine Liste von Gesten vor und verlangst eine Erklärung. Dabei kann beides ganz ohne Bedeutung gewesen sein.
+            next: b
+          - id: a3
+            effect: ok
+            text: Oh, schwer zu sagen. Und deiner?
+            reply: „Irgendwas mit Pferden.“ Sie lacht. „Nein, wirklich.“ Dann schaut sie wieder in den Raum.
+            why: Das Gespräch läuft nett weiter. An der Unklarheit ändert sich nichts, und du grübelst weiter.
+            next: b
+      b:
+        skill: W1
+        principle: P13
+        tip: Frag nach dem, was die Person möchte, und sag dazu, dass jede Antwort passt.
+        options:
+          - id: b1
+            effect: strong
+            text: Ich kann nicht einschätzen, ob du das hier einfach nett findest oder ein bisschen mehr. Magst du es mir sagen? Beides ist in Ordnung.
+            reply: Sie überlegt wirklich. „Nett auf jeden Fall. Mehr, das weiß ich noch nicht. Aber ich finde es gut, dass du fragst.“
+            why: Eine echte Frage, ohne Vorwurf und ohne Falle. Du bekommst eine ehrliche Antwort, und mit der kannst du etwas anfangen.
+            next: c
+          - id: b2
+            effect: ok
+            text: Ich habe Lust, dich wiederzusehen. Wie ist das bei dir?
+            reply: „Hm.“ Sie dreht ihr Glas. „Vielleicht. Ich muss kurz darüber nachdenken.“
+            why: Klar und mutig, mit einer Rückfrage. Der Hinweis, dass auch ein Nein in Ordnung ist, hätte es leichter gemacht.
+            next: c
+          - id: b3
+            effect: weak
+            text: Meine Freunde sagen ja immer, wenn jemand so lange bleibt, dann will die Person etwas. Also, was meinst du?
+            reply: „Dass deine Freunde viel sagen.“ Sie lächelt knapp. „Ich bleibe, weil es gerade nett ist.“
+            why: Du versteckst dich hinter einer Theorie. Lange zu bleiben ist kein Beweis, und eine Frage war das auch nicht richtig.
+            next: c
+      c:
+        skill: D1
+        principle: P13
+        tip: Nimm auch ein „weiß noch nicht“ als vollständige Antwort.
+        options:
+          - id: c1
+            effect: strong
+            text: Danke, das reicht mir. Dann genießen wir den Abend, und wenn sich bei dir etwas klärt, sagst du es einfach.
+            reply: „Abgemacht.“ Sie wirkt gelöster als vorher. „Also, jetzt musst du mir aber erklären, was an schlechten Dialogen gut ist.“
+            why: Du nimmst die Antwort an, wie sie ist. Der Rahmen ist klar, und niemand muss sich beeilen.
+            end: user
+          - id: c2
+            effect: ok
+            text: Okay. Ich hole uns mal etwas zu trinken.
+            reply: „Gern.“ Sie lächelt dir nach.
+            why: Du nimmst es gelassen. Ein kurzer Satz, dass die Antwort in Ordnung war, hätte es runder gemacht.
+            end: user
+          - id: c3
+            effect: break
+            text: Also eher ja. Sonst hättest du ja gleich Nein gesagt.
+            reply: „Nein, eher ich weiß es nicht.“ Sie nimmt ihre Jacke. „Und jetzt weiß ich es doch. Schönen Abend.“
+            why: Du hast gefragt und hörst dann nur, was du hören möchtest. „Ich weiß nicht“ heißt genau das und nichts anderes.
+            end: persona

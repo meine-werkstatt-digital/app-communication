@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { checkMessage } from "@/lib/conversation-limits";
 import { klartext, MAX_FELD, zuLang } from "@/lib/eingabe";
 
 describe("klartext", () => {
@@ -14,11 +13,6 @@ describe("klartext", () => {
   it("macht aus fehlenden Werten einen leeren Text", () => {
     expect(klartext(null)).toBe("");
     expect(klartext(undefined)).toBe("");
-  });
-
-  it("gilt auch im Gespräch, ein Beitrag nur aus Steuerzeichen ist leer", () => {
-    expect(checkMessage("Guten\u0000 Tag")).toEqual({ ok: true, message: "Guten Tag" });
-    expect(checkMessage("\u0000").ok).toBe(false);
   });
 
   it("nennt bei zu langem Text die Grenze, statt still zu kürzen", () => {

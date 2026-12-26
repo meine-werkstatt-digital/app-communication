@@ -1,0 +1,122 @@
+scenario: sc_genug_arbeit
+dialogs:
+
+  - persona: per_dachdecker_ausgelastet
+    steps:
+      a:
+        scene: Du sprichst mit einem Dachdeckermeister, 15 Leute. Er hat gerade gefragt, was du machst, und du hast es in einem Satz gesagt.
+        line: „Klingt nett. Aber ganz ehrlich, wir haben genug Arbeit. Eher zu viel.“
+        skill: W2
+        principle: P9
+        tip: Gib dem Einwand erst recht, bevor du irgendetwas fragst.
+        options:
+          - id: a1
+            effect: strong
+            text: Das glaube ich Ihnen sofort. Dann wäre mehr Arbeit so ziemlich das Letzte, was Sie brauchen.
+            reply: Er schaut überrascht. „Genau. Das versteht sonst keiner von denen, die mich anrufen.“ Er entspannt sich.
+            why: Du nimmst den Satz ernst, statt ihn wegzureden. Weil er sich nicht wehren muss, kann er weiterreden.
+            next: b
+          - id: a2
+            effect: weak
+            text: Das sagen am Anfang viele. Aber die Auftragslage kann sich ja schnell ändern, und dann ist man froh, wenn man vorgesorgt hat.
+            reply: „Bis nächsten Sommer ändert sich da gar nichts.“ Er steckt die Hände in die Taschen. „Uns fehlen Leute, nicht Kunden.“
+            why: Du widersprichst seiner Wirklichkeit und malst eine Gefahr an die Wand. Das klingt nach Verkaufstraining.
+            next: r
+          - id: a3
+            effect: ok
+            text: Verstehe. Darf ich trotzdem kurz etwas fragen?
+            reply: „Kurz.“ Er schaut auf das Handy. „Aber wie gesagt, uns fehlen Leute, nicht Kunden.“
+            why: Höflich, und du fragst um Erlaubnis. Das „trotzdem“ verrät aber, dass du seinen Satz nur überspringen willst.
+            next: b
+      r:
+        skill: W2
+        principle: P9
+        tip: Merkst du, dass du dagegenredest, hör auf und gib ihm recht.
+        options:
+          - id: r1
+            effect: strong
+            text: Stimmt, das wissen Sie besser als ich. Leute, nicht Kunden. Was heißt das bei Ihnen gerade im Alltag?
+            reply: Er holt Luft. „Dass ich um sechs auf dem Dach stehe und um neun am Schreibtisch sitze.“ Er bleibt.
+            why: Du lässt das Argument fallen und wiederholst seinen Satz. Jetzt geht es um ihn und nicht mehr ums Gewinnen.
+            next: b
+          - id: r2
+            effect: break
+            text: Aber gerade wenn Leute fehlen, brauchen Sie doch bessere Kunden. Lassen Sie mich Ihnen das kurz vorrechnen.
+            reply: „Nein danke.“ Er nickt knapp. „Ich muss los.“
+            why: Der zweite Versuch, ihm seine Lage auszureden. Ein Nein hat er schon gesagt, das hier ist das zweite.
+            end: persona
+          - id: r3
+            effect: ok
+            text: Gut, dann reden wir nicht über Kunden. Wie ist das Wetter für Sie, eher Fluch oder Segen?
+            reply: „Beides.“ Er lacht. „Bei Regen mache ich Büro. Da liegt genug.“
+            why: Der Druck ist weg, und die Stimmung stimmt wieder. Ganz so weit hättest du das Thema nicht wechseln müssen.
+            next: b
+      b:
+        skill: M2
+        principle: P1
+        tip: Frag nach dem, was die volle Auslastung mit seinem Tag macht.
+        options:
+          - id: b1
+            effect: strong
+            text: Zu viel Arbeit. Woran merken Sie es am Abend am meisten?
+            reply: „Am Zettelstapel.“ Er zeigt die Höhe mit der Hand. „Anfragen, die ich beantworten müsste. Mache ich dann am Sonntag. Oder gar nicht.“
+            why: Du bleibst bei seinem Wort und fragst nach einem Moment, den er kennt. Damit wird aus dem Einwand ein Bild.
+            next: c
+          - id: b2
+            effect: ok
+            text: Wie lange im Voraus sind Sie denn ausgebucht?
+            reply: „Bis weit ins nächste Jahr.“ Er sagt es nicht stolz, eher müde. „Und der Stapel mit den Anfragen wächst trotzdem.“
+            why: Interesse an seiner Lage ist richtig. Die Frage bringt aber nur eine Angabe, die er dauernd machen muss.
+            next: c
+          - id: b3
+            effect: weak
+            text: Haben Sie schon einmal überlegt, mehr Leute einzustellen oder die Preise zu erhöhen?
+            reply: „Nein, darauf wäre ich nie gekommen.“ Es klingt sehr trocken. „Wenn ich Leute fände, läge hier kein Stapel Anfragen.“
+            why: Zwei Ratschläge, die ihm schon jeder gegeben hat. Er braucht keinen Tipp, sondern jemanden, der versteht.
+            next: c
+      c:
+        skill: B2
+        principle: P18
+        tip: Frag, was mit dem passiert, das liegen bleibt.
+        options:
+          - id: c1
+            effect: strong
+            text: Und die, die gar keine Antwort bekommen, was denken die wohl?
+            reply: Er schweigt. „Dass ich unzuverlässig bin.“ Er reibt sich das Kinn. „Letzten Monat war einer dabei, dem wir schon zwei Dächer gemacht haben.“
+            why: Du fragst nach der Folge, nicht nach der Menge. Er merkt selbst, dass es um Stammkunden geht und nicht um neue Aufträge.
+            next: d
+          - id: c2
+            effect: weak
+            text: Genau diesen Stapel könnten wir Ihnen abnehmen. Das läuft dann automatisch über unser System.
+            reply: „Über ein System.“ Er schaut auf seine Schuhe. „Dafür müsste ich mich ja auch erst mal hinsetzen.“
+            why: Der Stapel ist gerade erst sichtbar, und du bist schon bei der Lösung. Für ihn klingt sie nach noch mehr Arbeit.
+            next: d
+          - id: c3
+            effect: ok
+            text: Wie viele Anfragen sind das ungefähr in der Woche?
+            reply: „Acht, neun?“ Er schätzt laut. „Die Hälfte beantworte ich. Ungefähr. Sind auch Stammkunden dabei.“
+            why: Er rechnet zum ersten Mal nach, das ist etwas wert. Was ihn das kostet, habt ihr noch nicht ausgesprochen.
+            next: d
+      d:
+        skill: B2
+        principle: P18
+        tip: Lass dein Gegenüber sagen, was eine Verbesserung wert wäre, und dräng nicht auf ein Ja.
+        options:
+          - id: d1
+            effect: strong
+            text: Angenommen, jeder bekäme am selben Tag eine ehrliche Antwort, auch wenn sie Nein heißt, und Sie müssten nichts tun. Würde das etwas ändern?
+            reply: „Sonntags hätte ich frei.“ Er grinst, dann wird er ernst. „Und die Stammkunden wären nicht sauer. Wie soll das gehen?“
+            why: Du fragst nach dem Nutzen, und er benennt ihn. Es geht nicht um mehr Kunden, sondern um seinen Sonntag.
+            end: user
+          - id: d2
+            effect: ok
+            text: Wenn Sie mögen, erzähle ich Ihnen einmal, wie andere Dachdecker das gelöst haben. Heute oder ein anderes Mal.
+            reply: „Ein anderes Mal gern.“ Er gibt dir die Hand. „Heute habe ich den Kopf voll.“
+            why: Ohne Druck und mit Bezug zu seinem Gewerk. Was es ihm bringen würde, hat er aber noch nicht selbst gesagt.
+            end: user
+          - id: d3
+            effect: break
+            text: Dann sind wir uns ja einig, dass Sie das dringend ändern müssen. Und nebenbei gewinnen Sie so auch noch mehr Kunden dazu.
+            reply: „Mehr Kunden.“ Er schüttelt den Kopf. „Sie haben mir also doch nicht zugehört.“ Er geht.
+            why: Du ziehst den Schluss für ihn und landest wieder bei genau dem, was er nicht will. Damit ist alles davor weg.
+            end: persona

@@ -1,18 +1,16 @@
 /**
- * Tagesgrenze für Anfragen an die KI (E84).
+ * Tagesgrenze für Rückfragen an die KI (E84, E90).
  *
- * Ein Gespräch ist schon begrenzt (E45), die Zahl der Gespräche war es nicht. Ein
- * Fehler in einer Schleife oder ein weitergegebener Zugangscode hätte damit
- * unbegrenzt Kosten verursachen können.
+ * Das Training braucht keine KI. Die Grenze schützt das kostenlose Kontingent und,
+ * falls der Key doch an einem bezahlten Tarif hängt, vor unbemerkten Kosten.
  */
-import { eq, sql, type SQL } from "drizzle-orm";
-import { db, schema, type Database } from "@/db";
-import { zeileWenn } from "@/db/bedingt";
+import { eq, sql } from "drizzle-orm";
+import { db, schema } from "@/db";
 import { isFake } from "@/engine/providers";
 import { tag } from "./zeit";
 
-/** Eine Setzung: rund neun Gespräche in voller Länge, jeweils mit Auswertung. */
-export const STANDARD_PRO_TAG = 200;
+/** Eine Setzung: reichlich für einen Trainingstag. */
+export const STANDARD_PRO_TAG = 50;
 
 /**
  * Die geltende Grenze, oder `null` für keine. Unsinnige Werte fallen auf den
@@ -36,27 +34,24 @@ export async function anfragenHeute(): Promise<number> {
   return zeile?.anzahl ?? 0;
 }
 
-/** Der Hinweis, wenn für heute Schluss ist, sonst `null`. */
-export async function kontingentHinweis(): Promise<string | null> {
-  const grenze = grenzeProTag();
-  if (grenze === null || (await anfragenHeute()) < grenze) return null;
-  return (
-    `Für heute sind ${grenze} Anfragen an die KI erreicht. Morgen geht es weiter. ` +
-    "Die Grenze schützt vor unbemerkten Kosten."
-  );
-}
+export const grenzeErreicht = (grenze: number) =>
+  `Für heute sind ${grenze} Rückfragen an die KI erreicht. Morgen geht es weiter. ` +
+  "Das Training läuft auch ohne sie.";
 
 /**
- * Zählt eine Anfrage, wenn `bedingung` gilt. Gehört in denselben `batch` wie der
- * Beitrag oder Auftrag, der sie auslöst. Senden zwei Geräte im selben Moment,
- * kann die Grenze um eine Anfrage überschritten werden. Das genügt hier.
+ * Zählt eine Anfrage, bevor sie gestellt wird. `false`: Die Grenze ist erreicht und
+ * es wurde nichts gezählt. Prüfen und Zählen stehen in einer Anweisung, zwei Geräte
+ * kommen deshalb nicht gemeinsam darüber.
  */
-export function zaehleAnfrage(database: Database, bedingung: SQL) {
-  return database
+export async function zaehleAnfrage(grenze: number | null): Promise<boolean> {
+  const rows = await db()
     .insert(schema.kiAnfragen)
-    .select(zeileWenn(schema.kiAnfragen, { tag: tag(new Date()), anzahl: 1 }, bedingung))
+    .values({ tag: tag(new Date()), anzahl: 1 })
     .onConflictDoUpdate({
       target: schema.kiAnfragen.tag,
       set: { anzahl: sql`${schema.kiAnfragen.anzahl} + 1` },
-    });
+      ...(grenze === null ? {} : { setWhere: sql`${schema.kiAnfragen.anzahl} < ${grenze}` }),
+    })
+    .returning({ anzahl: schema.kiAnfragen.anzahl });
+  return rows.length > 0;
 }

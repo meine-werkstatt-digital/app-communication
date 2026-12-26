@@ -1,116 +1,92 @@
-/**
- * Tests für die Anbieterauswahl und den Abbruchfall bei Gemini.
- *
- * Beides ist Logik, die genau dann wichtig wird, wenn etwas schiefgeht:
- * ein falsch gesetzter Anbieter im Deployment, oder eine Figur, die dem
- * Sicherheitsfilter zu unangenehm wird. Beides ohne Netz prüfbar.
- */
+/** Anbieterauswahl, Modellname und die Fehlerfälle bei Gemini. Alles ohne Netz. */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resolveProviderId } from "../providers";
-import { anthropicProvider } from "../providers/anthropic";
-import { assertUsable, geminiProvider } from "../providers/gemini";
+import { hasApiKey, isFake, provider } from "../providers";
+import { FAKE_ANTWORT } from "../providers/fake";
+import { assertUsable, geminiProvider, STANDARD_MODELL } from "../providers/gemini";
 import { ModelRefusedError } from "../providers/types";
 
-describe("resolveProviderId", () => {
-  it("folgt AI_PROVIDER, wenn gesetzt", () => {
-    expect(resolveProviderId({ AI_PROVIDER: "anthropic" })).toBe("anthropic");
-    expect(resolveProviderId({ AI_PROVIDER: "gemini" })).toBe("gemini");
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+/** Fängt den Aufruf an Google ab und antwortet selbst. */
+function google(antwort: unknown) {
+  const aufrufe: Array<{ url: string; body: Record<string, unknown> }> = [];
+  vi.stubGlobal("fetch", async (url: string | URL | Request, init?: RequestInit) => {
+    aufrufe.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : {} });
+    return new Response(JSON.stringify(antwort), { headers: { "content-type": "application/json" } });
+  });
+  return aufrufe;
+}
+
+const frage = { system: "Regeln", prompt: "Frage" };
+
+describe("Welcher Anbieter gilt", () => {
+  it("ist Gemini, auch ohne Key und bei unbekanntem Wert", () => {
+    expect(provider({}).id).toBe("gemini");
+    expect(provider({ AI_PROVIDER: "" }).id).toBe("gemini");
+    expect(provider({ AI_PROVIDER: "irgendwas" }).id).toBe("gemini");
   });
 
-  it("ignoriert Gross- und Kleinschreibung und Leerzeichen", () => {
-    expect(resolveProviderId({ AI_PROVIDER: " Anthropic " })).toBe("anthropic");
-  });
-
-  it("uebergeht einen vorhandenen Key des anderen Anbieters", () => {
-    // Wer AI_PROVIDER setzt, meint es so. Ein herumliegender zweiter Key darf
-    // die Entscheidung nicht stillschweigend umdrehen.
-    expect(
-      resolveProviderId({ AI_PROVIDER: "anthropic", GEMINI_API_KEY: "x" }),
-    ).toBe("anthropic");
-  });
-
-  it("faellt bei unbekanntem Wert auf die Keys zurueck", () => {
-    expect(
-      resolveProviderId({ AI_PROVIDER: "openai", ANTHROPIC_API_KEY: "x" }),
-    ).toBe("anthropic");
-  });
-
-  it("nimmt ohne AI_PROVIDER den Anbieter, fuer den ein Key da ist", () => {
-    expect(resolveProviderId({ GEMINI_API_KEY: "x" })).toBe("gemini");
-    expect(resolveProviderId({ ANTHROPIC_API_KEY: "x" })).toBe("anthropic");
-    expect(resolveProviderId({ ANTHROPIC_AUTH_TOKEN: "x" })).toBe("anthropic");
-  });
-
-  it("gibt bei zwei Keys Gemini den Vorrang", () => {
-    expect(
-      resolveProviderId({ GEMINI_API_KEY: "x", ANTHROPIC_API_KEY: "y" }),
-    ).toBe("gemini");
-  });
-
-  it("hat auch ohne jeden Key eine Antwort", () => {
-    expect(resolveProviderId({})).toBe("gemini");
-  });
-
-  it("waehlt den Fake-Anbieter nur auf ausdrueckliche Ansage", () => {
-    expect(resolveProviderId({ AI_PROVIDER: "fake" })).toBe("fake");
-  });
-
-  it("faellt niemals von selbst auf den Fake-Anbieter zurueck", () => {
-    // Der wichtigste Test dieser Datei. Ein Betrieb, der unbemerkt
-    // Textbausteine statt Modellantworten liefert, waere schlimmer als einer,
-    // der mit fehlendem Key ehrlich stehenbleibt.
-    for (const env of [{}, { GEMINI_API_KEY: "" }, { AI_PROVIDER: "" }, { AI_PROVIDER: "faker" }]) {
-      expect(resolveProviderId(env)).not.toBe("fake");
-    }
+  it("ist nur auf ausdrückliche Ansage die Attrappe", () => {
+    // Ein Betrieb, der unbemerkt Testantworten liefert, wäre schlimmer als einer,
+    // der sagt, dass ihm der Key fehlt.
+    vi.stubEnv("AI_PROVIDER", "");
+    expect(isFake()).toBe(false);
+    vi.stubEnv("AI_PROVIDER", " Fake ");
+    expect(isFake()).toBe(true);
+    expect(hasApiKey()).toBe(true);
   });
 });
 
-describe("assertUsable", () => {
-  it("laesst eine normal beendete Antwort durch", () => {
-    expect(() => assertUsable("STOP", "Simulation")).not.toThrow();
+describe("Welches Modell gilt", () => {
+  it("ist ohne Angabe das schnelle aus dem kostenlosen Tarif", () => {
+    expect(STANDARD_MODELL).toBe("gemini-3.5-flash-lite");
+    expect(geminiProvider({}).model).toBe(STANDARD_MODELL);
+    // So steht die Zeile in .dev.vars.example.
+    expect(geminiProvider({ GEMINI_MODEL: "" }).model).toBe(STANDARD_MODELL);
   });
 
-  it("laesst einen noch laufenden Strom durch", () => {
-    // Zwischenstuecke tragen gar keinen Grund.
-    expect(() => assertUsable(undefined, "Simulation")).not.toThrow();
-  });
-
-  it("laesst eine abgeschnittene Antwort durch", () => {
-    // MAX_TOKENS heisst zu lang, nicht zurueckgehalten. Der Text bis dahin ist
-    // brauchbar, und ein Abbruch hier waere schlechter als ein kurzer Satz.
-    expect(() => assertUsable("MAX_TOKENS", "Simulation")).not.toThrow();
-  });
-
-  it("wirft bei zurueckgehaltener Antwort und nennt den Grund", () => {
-    expect(() => assertUsable("SAFETY", "Simulation")).toThrow(ModelRefusedError);
-    try {
-      assertUsable("PROHIBITED_CONTENT", "Bewertung");
-    } catch (error) {
-      expect((error as ModelRefusedError).reason).toBe("PROHIBITED_CONTENT");
-      expect((error as Error).message).toContain("Bewertung");
-    }
-  });
-
-  it("deckt alle sperrenden Gruende ab, nicht nur SAFETY", () => {
-    for (const reason of ["RECITATION", "BLOCKLIST", "SPII", "IMAGE_SAFETY"]) {
-      expect(() => assertUsable(reason, "Simulation")).toThrow(ModelRefusedError);
-    }
+  it("lässt sich mit GEMINI_MODEL ersetzen und geht so an Google", async () => {
+    const aufrufe = google({
+      candidates: [{ content: { parts: [{ text: " Frag nach. " }] }, finishReason: "STOP" }],
+      usageMetadata: { promptTokenCount: 12, candidatesTokenCount: 3, thoughtsTokenCount: 4 },
+    });
+    const ki = geminiProvider({ GEMINI_API_KEY: "test", GEMINI_MODEL: " anderes-modell " });
+    expect(await ki.ask(frage)).toEqual({ text: "Frag nach.", usage: { input: 12, output: 7 } });
+    expect(aufrufe).toHaveLength(1);
+    expect(aufrufe[0].url).toContain("models/anderes-modell:generateContent");
   });
 });
 
-describe("Modellnamen aus der Umgebung", () => {
-  afterEach(() => vi.unstubAllEnvs());
+describe("Wenn Gemini nichts Brauchbares liefert", () => {
+  const ki = () => geminiProvider({ GEMINI_API_KEY: "test" });
 
   it.each([
-    ["gemini", geminiProvider],
-    ["anthropic", anthropicProvider],
-  ])("nimmt bei %s den Standard, wenn die Variable leer aus .dev.vars.example stammt", (_id, bauen) => {
-    vi.stubEnv("GEMINI_API_KEY", "nur-test");
-    vi.stubEnv("ANTHROPIC_API_KEY", "nur-test");
-    vi.stubEnv("MODEL_SIMULATION", "");
-    vi.stubEnv("MODEL_EVALUATION", " ");
-    const anbieter = bauen();
-    expect(anbieter.simulationModel).not.toBe("");
-    expect(anbieter.evaluationModel.trim()).not.toBe("");
+    ["zurückgehalten", { candidates: [{ finishReason: "SAFETY" }] }],
+    ["abgeschnitten", { candidates: [{ content: { parts: [{ text: "Frag" }] }, finishReason: "MAX_TOKENS" }] }],
+    ["leer", { candidates: [{ content: { parts: [{ text: " " }] }, finishReason: "STOP" }] }],
+  ])("%s ist ein Fehler, keine leere Antwort", async (_name, antwort) => {
+    google(antwort);
+    await expect(ki().ask(frage)).rejects.toBeInstanceOf(ModelRefusedError);
+  });
+
+  it("lässt gewöhnliche Enden durch", () => {
+    expect(() => assertUsable("STOP")).not.toThrow();
+    expect(() => assertUsable(undefined)).not.toThrow();
+  });
+
+  it("nennt ohne Key den Namen der Variable", async () => {
+    await expect(geminiProvider({}).ask(frage)).rejects.toThrow("GEMINI_API_KEY");
+  });
+});
+
+describe("Attrappe", () => {
+  it("antwortet ohne Netz und gibt sich als Test zu erkennen", async () => {
+    const aufrufe = google({});
+    expect((await provider({ AI_PROVIDER: "fake" }).ask(frage)).text).toBe(FAKE_ANTWORT);
+    expect(FAKE_ANTWORT).toMatch(/Testantwort/);
+    expect(aufrufe).toHaveLength(0);
   });
 });

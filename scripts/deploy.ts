@@ -49,9 +49,9 @@ function geheimnisse() {
     console.log("Die App bleibt geschlossen, bis sie einen Zugangscode hat. Kürzer als 16 Zeichen nimmt sie nicht an.");
     run(["secret", "put", "APP_ACCESS_CODE"], { rueckfragen: true });
   }
-  if (!names.some((n) => n === "GEMINI_API_KEY" || n === "ANTHROPIC_API_KEY")) {
+  if (!names.includes("GEMINI_API_KEY")) {
     console.log(
-      "\nNoch ohne API-Key: Missionen, Kalibrierung und Reflexion laufen, Gespräche nicht.\n" +
+      "\nNoch ohne API-Key: Das Training läuft, nur Rückfragen an die KI nicht.\n" +
         "Nachholen mit: npx wrangler secret put GEMINI_API_KEY",
     );
   }

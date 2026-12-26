@@ -160,10 +160,23 @@ textarea { min-height: 4.625rem; resize: vertical; }
 .bubble { padding: 10px 14px; border-radius: 14px; max-width: 82%; scroll-margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bubble.persona { background: var(--panel); border: 1px solid var(--border); align-self: flex-start; }
 .bubble.user { background: var(--accent-soft); align-self: flex-end; }
-.bubble .idx { display: block; font-size: 0.6875rem; color: var(--muted); margin-bottom: 2px; }
+.bubble.scene { align-self: stretch; max-width: none; padding: 0 2px; color: var(--muted); font-size: 0.875rem; }
+.bubble .idx { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
 
-.timer { font-variant-numeric: tabular-nums; font-size: 0.8125rem; color: var(--muted); }
-.timer.late { color: var(--warn); }
+/* Antwortvorschläge: ganze Breite, linksbündig, gut zu treffen. */
+.antworten { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+button.antwort { width: 100%; justify-content: flex-start; text-align: left; background: var(--panel); font-size: 1rem; line-height: 1.45; padding: 12px 14px; }
+@media (hover: hover) { button.antwort:hover { border-color: var(--accent); } }
+h3[tabindex]:focus { outline: none; }
+
+/* Rückmeldung zur gewählten Antwort. Die Farbe ergänzt nur, das Wort steht darüber. */
+.card.wirkung { border-left: 4px solid var(--accent); }
+.card.wirkung.weak, .card.wirkung.break { border-left-color: var(--warn); }
+.andere { margin-bottom: 12px; }
+.andere p { margin-bottom: 4px; }
+.gefragt { margin-bottom: 16px; }
+.gefragt p { margin-bottom: 4px; }
+.ki-antwort { white-space: pre-wrap; }
 
 .quote {
   border-left: 3px solid var(--accent); padding: 4px 0 4px 12px;
@@ -171,14 +184,12 @@ textarea { min-height: 4.625rem; resize: vertical; }
 }
 details.scores { margin-top: 12px; }
 details.scores summary,
-details.measured summary,
 details.basis summary,
 details.note summary {
   cursor: pointer; font-size: 0.875rem; color: var(--muted);
   /* display bleibt list-item, sonst verschwindet das Aufklappdreieck. */
   padding: 11px 0; min-height: 44px;
 }
-details.measured[open] summary { margin-bottom: 12px; }
 
 /* Replay-Fortschritt: drei Schritte, der aktuelle ist hervorgehoben. */
 .replay-steps { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 8px; }

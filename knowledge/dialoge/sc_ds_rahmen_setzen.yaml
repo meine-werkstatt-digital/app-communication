@@ -1,0 +1,176 @@
+scenario: sc_ds_rahmen_setzen
+dialogs:
+
+  - persona: per_ds_offen_gespraechig
+    steps:
+      a:
+        scene: Ihr sitzt seit zwanzig Minuten auf einer Treppe vor der Party und habt gerade über euren schlimmsten Urlaub gelacht.
+        line: „Ein Zelt ohne Boden! Und du bist wirklich eine Woche geblieben?“
+        skill: M4
+        principle: P12
+        tip: Erzähl etwas Echtes von dir, das zur Stimmung passt.
+        options:
+          - id: a1
+            effect: strong
+            text: Aus Stolz. Ich hatte allen erzählt, wie toll das wird. Seitdem gebe ich so etwas schneller zu. Wo warst du mal zu stolz?
+            reply: „Tanzkurs.“ Die Person stöhnt. „Acht Wochen lang gehasst. Ich habe ihn bezahlt, also bin ich hingegangen.“
+            why: Du gibst etwas Ehrliches preis und lädst zum Gleichziehen ein. So wird aus zwei netten Geschichten ein echtes Gespräch.
+            next: b
+          - id: a2
+            effect: ok
+            text: Ja, die ganze Woche. Ich hatte ja bezahlt.
+            reply: „Das kenne ich!“ Die Person lacht. „Ich habe mal acht Wochen Tanzkurs durchgehalten. Aus demselben Grund.“
+            why: Kurz und lustig. Dass es ein echtes Hin und Her wird, liegt gerade vor allem an der anderen Person.
+            next: b
+          - id: a3
+            effect: weak
+            text: Ach, das war noch gar nichts. Ich war auch schon allein in der Wüste, auf einem Segelboot im Sturm und einmal fast im Gefängnis.
+            reply: „Wow.“ Die Person nickt. „Da kann ich mit meinem Tanzkurs nicht mithalten.“
+            why: Du überbietest dich selbst, statt etwas zu teilen. Das beeindruckt vielleicht, aber es verbindet nicht.
+            next: b
+      b:
+        scene: Eine kleine Pause. Ihr schaut euch an, und bisher könnte das alles auch einfach nur nett sein.
+        skill: D1
+        principle: P13
+        tip: Sag in einem Satz, dass du die Person magst, ohne eine Antwort zu verlangen.
+        options:
+          - id: b1
+            effect: strong
+            text: Ich sitze gerade richtig gern hier mit dir. Das wollte ich mal gesagt haben, einfach so.
+            reply: Die Person schaut dich an, dann auf die Treppe. „Das ist schön zu hören.“ Ein Lächeln. „Ich sitze auch noch hier, oder?“
+            why: Klar, ohne Umweg und ohne Forderung. Die Person kann es annehmen, übergehen oder erwidern, und alles davon ist in Ordnung.
+            next: c
+          - id: b2
+            effect: ok
+            text: Mit dir kann man echt gut reden.
+            reply: „Mit dir auch.“ Die Person lächelt freundlich. Es bleibt, wie es war.
+            why: Ein nettes Kompliment. Genau so würdest du es aber auch zu einem Arbeitskollegen sagen, der Rahmen bleibt offen.
+            next: c
+          - id: b3
+            effect: weak
+            text: Und, gibt es da eigentlich jemanden bei dir? Freund, Freundin?
+            reply: „Fragst du das alle?“ Die Person zieht die Knie an. „Nein, gerade nicht.“
+            why: Du prüfst die Lage, statt zu sagen, was du möchtest. Damit muss die andere Person die Karten zuerst auf den Tisch legen.
+            next: c
+      c:
+        skill: D1
+        principle: P13
+        tip: Lass einen Ausweg, den man auch mit einem Lächeln nehmen kann.
+        options:
+          - id: c1
+            effect: strong
+            text: Damit es nicht zu höflich bleibt, ich finde dich ziemlich gut. Wenn das für dich ein reiner Treppenabend ist, ist es trotzdem einer meiner besten.
+            reply: „Ein Treppenabend.“ Die Person lacht leise. „Bleiben wir mal noch sitzen. Dann sehen wir weiter.“
+            why: Deutlich und zugleich leicht abzulehnen. Was die Person daraus macht, liegt bei ihr. Dein Teil war die Klarheit.
+            next: d
+          - id: c2
+            effect: ok
+            text: Ich würde dich gern besser kennenlernen.
+            reply: „Mhm.“ Ein kurzes Nicken. „Das tust du ja gerade.“
+            why: Ehrlich und respektvoll. Es lässt aber offen, was du damit meinst, und so bleibt es ungefähr.
+            next: d
+          - id: c3
+            effect: break
+            text: Komm, gib es zu. Du flirtest doch schon die ganze Zeit mit mir.
+            reply: „Tue ich das?“ Die Person steht auf und klopft sich die Hose ab. „Ich fand es bis eben einfach nett.“
+            why: Du behauptest zu wissen, was die Person will. Falls es nicht stimmt, bleibt ihr nur, sich zu wehren oder zu gehen.
+            end: persona
+      d:
+        scene: Drinnen ruft jemand, dass es Suppe gibt.
+        skill: M4
+        principle: P12
+        tip: Bleib nach einem offenen Satz du selbst und mach normal weiter.
+        options:
+          - id: d1
+            effect: strong
+            text: Suppe um Mitternacht. Ich muss gestehen, dafür würde ich fast jedes Gespräch unterbrechen. Fast.
+            reply: „Fast!“ Die Person knufft dich leicht in die Schulter. „Dann bring mir eine mit, ich halte die Treppe frei.“
+            why: Nach dem ehrlichen Satz bleibst du leicht und natürlich. Kein Nachfragen, kein Auswerten, das nimmt allen den Druck.
+            end: user
+          - id: d2
+            effect: ok
+            text: Gehen wir rein?
+            reply: „Gute Idee.“ Ihr geht zusammen in die Küche.
+            why: Ganz normal weitermachen ist richtig. Ein bisschen mehr von dir hätte die Stimmung gehalten.
+            end: user
+          - id: d3
+            effect: weak
+            text: Und, was denkst du jetzt? Also, über das, was ich eben gesagt habe? Du hast ja gar nicht richtig geantwortet.
+            reply: „Ich habe doch gesagt, wir sehen weiter.“ Die Person klingt etwas müde. „Komm, Suppe.“
+            why: Du hattest einen leichten Satz gesagt und machst ihn jetzt schwer. Wer Ablehnung leicht machen will, fragt nicht nach.
+            end: user
+
+  - persona: per_ds_gemischte_signale
+    steps:
+      a:
+        scene: Ihr steht seit zwanzig Minuten am offenen Fenster und redet. Es ist lustig. Mal rückt die Person näher, mal geht sie einen Schritt zurück.
+        line: „Du bist also jemand, der nachts Brot backt. Das ist entweder sehr entspannt oder sehr verrückt.“
+        skill: M4
+        principle: P12
+        tip: Antworte ehrlich und mit etwas Humor, das macht dich greifbar.
+        options:
+          - id: a1
+            effect: strong
+            text: Von allem etwas. Es ist das Einzige, was mich runterbringt. Du siehst aus, als hättest du auch so eine Macke.
+            reply: „Eine?“ Die Person grinst. „Ich sortiere Bücher nach Farbe. Es ist furchtbar, man findet nichts.“
+            why: Du nimmst den Spaß an und sagst trotzdem etwas Wahres. Das lädt die Person ein, es genauso zu machen.
+            next: b
+          - id: a2
+            effect: ok
+            text: Eher entspannt, würde ich sagen.
+            reply: „Schade, verrückt wäre auch gut gewesen.“ Die Person schaut aus dem Fenster. „Ich sortiere Bücher nach Farbe.“
+            why: Eine ehrliche Antwort, aber sie endet dort. Etwas mehr Einblick hätte den Ball besser zurückgespielt.
+            next: b
+          - id: a3
+            effect: weak
+            text: Findest du das jetzt gut oder schlecht? Du schaust so komisch.
+            reply: „Ich schaue normal.“ Ein Schritt zurück. „Ich habe doch nur Spaß gemacht.“
+            why: Statt von dir zu erzählen, deutest du ihr Gesicht. Damit wird aus Leichtigkeit eine Prüfung.
+            next: b
+      b:
+        scene: Die Person lacht, schaut dich an, dann wieder hinaus. Was das bedeutet, kannst du nicht wissen.
+        skill: D1
+        principle: P13
+        tip: Rate nicht, was die andere Person denkt. Sag, was du denkst.
+        options:
+          - id: b1
+            effect: strong
+            text: Ich sage es einfach, dann muss keiner raten. Ich finde dich interessant, und zwar nicht nur wegen der Bücher.
+            reply: Sie bleibt stehen. „Danke, dass du es sagst.“ Eine Pause. „Ich weiß gerade noch nicht, was ich dazu denke.“
+            why: Du setzt den Rahmen klar und bei dir selbst. Die ehrliche Antwort darauf ist auch „weiß ich noch nicht“, und das ist in Ordnung.
+            next: c
+          - id: b2
+            effect: weak
+            text: Bei dir weiß man echt nicht, woran man ist. Mal so, mal so.
+            reply: „Mag sein.“ Die Person zuckt mit den Schultern. „Vielleicht weiß ich es auch nicht.“
+            why: Du beschreibst die Person, und es klingt nach Beschwerde. Was du selbst möchtest, hast du nicht gesagt.
+            next: c
+          - id: b3
+            effect: ok
+            text: Ich hoffe, das Gespräch ist für dich auch so nett wie für mich.
+            reply: „Ja, schon.“ Ein freundliches Lächeln, das alles heißen kann.
+            why: Warm, aber so vorsichtig, dass man es überhören kann. Auf Andeutungen kommen hier nur Andeutungen zurück.
+            next: c
+      c:
+        skill: D1
+        principle: P13
+        tip: Nimm Druck heraus, indem du beide Antworten ausdrücklich in Ordnung findest.
+        options:
+          - id: c1
+            effect: strong
+            text: Musst du auch nicht. Ich mag dich, und wenn es ein netter Fensterabend bleibt, ist das auch gut. Noch etwas zu trinken?
+            reply: Sie atmet hörbar aus. „Gern. Und danke, das macht es irgendwie leichter.“
+            why: Du bleibst bei deinem Satz, ohne etwas zu fordern. Danach geht das Gespräch normal weiter, und so bleibt es leicht abzulehnen.
+            end: user
+          - id: c2
+            effect: ok
+            text: Alles gut. Erzähl weiter von den Büchern.
+            reply: „Also, das Problem ist Gelb.“ Sie erzählt, und die Stimmung bleibt freundlich.
+            why: Du nimmst den Druck heraus. Ob dein Interesse angekommen ist, bleibt dabei allerdings im Nebel.
+            end: user
+          - id: c3
+            effect: break
+            text: Dann finde es heraus. Komm schon, ein Kuss, dann weißt du es.
+            reply: „Nein.“ Sie geht zwei Schritte zurück. „Ich habe gesagt, ich weiß es nicht. Das war kein Vielleicht.“ Sie geht hinein.
+            why: Unsicherheit ist kein halbes Ja. Wer dann schneller wird, übergeht die andere Person.
+            end: persona
