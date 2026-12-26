@@ -1,5 +1,6 @@
 import { db, schema } from "@/db";
-import { hasApiKey, isFake, keyName, provider } from "@/engine/providers";
+import { hasApiKey, isFake, provider } from "@/engine/providers";
+import { codeProblem } from "@/lib/access";
 
 export const dynamic = "force-dynamic";
 
@@ -26,14 +27,15 @@ export async function GET() {
   try {
     const started = Date.now();
     const database = db();
-    const [worlds, skills, personas, warmups] = await Promise.all([
+    const [worlds, skills, personas, warmups, dialoge] = await Promise.all([
       database.select({ world: schema.scenarios.world }).from(schema.scenarios),
       database.$count(schema.skills),
       database.$count(schema.personas),
       database.$count(schema.warmups),
+      database.$count(schema.dialogs),
     ]);
     checks.datenbank = { ok: true, art: "Cloudflare D1", antwortzeitMs: Date.now() - started };
-    const seeded = worlds.length > 0 && skills > 0;
+    const seeded = worlds.length > 0 && skills > 0 && dialoge > 0;
     if (!seeded) ok = false;
     checks.wissensbasis = {
       ok: seeded,
@@ -42,6 +44,7 @@ export async function GET() {
       skills,
       personas,
       aufwaermuebungen: warmups,
+      dialoge,
       ...(seeded ? {} : { problem: "Leer. Einmal npm run deploy ausführen, lokal npm run seed." }),
     };
   } catch (error) {
@@ -55,34 +58,25 @@ export async function GET() {
     };
   }
 
-  // AI-Zugang. Ohne ihn läuft die App, nur ohne Simulation und Feedback.
+  // KI-Zugang, nur für Rückfragen. Ohne Key ist die App vollständig nutzbar.
   //
-  // Die Modellnamen werden hier wirklich beim Anbieter nachgeschlagen, nicht nur
-  // ausgegeben. Abgeschaltete Modelle sind der wahrscheinlichste Grund, warum
-  // eine App, die gestern lief, heute nicht mehr läuft.
+  // Der Modellname wird wirklich bei Google nachgeschlagen. Ein abgeschaltetes Modell
+  // ist der wahrscheinlichste Grund, warum Rückfragen von gestern auf heute ausfallen.
   const ai = provider();
-  const basis = {
-    anbieter: ai.id,
-    simulationsmodell: ai.simulationModel,
-    bewertungsmodell: ai.evaluationModel,
-  };
+  const basis = { anbieter: ai.id, modell: ai.model };
   if (isFake()) {
-    // Nie ok. Die App laeuft, aber sie antwortet mit Textbausteinen. Das darf
-    // im Betrieb niemals unbemerkt bleiben (E42).
+    // Nie ok. Testantworten dürfen im Betrieb niemals unbemerkt bleiben (E42).
     ok = false;
     checks.ai = {
       ...basis,
       ok: false,
-      problem:
-        "AI_PROVIDER steht auf fake. Die App gibt Testantworten aus, keine echten. " +
-        "Nur für Tests gedacht. Für den Betrieb auf gemini oder anthropic stellen.",
+      problem: "AI_PROVIDER steht auf fake. Rückfragen bekommen Testantworten. Im Betrieb leer lassen.",
     };
   } else if (!hasApiKey()) {
-    ok = false;
     checks.ai = {
       ...basis,
-      ok: false,
-      problem: `${keyName()} fehlt. Missionen und Reflexion laufen, Simulation nicht.`,
+      ok: true,
+      hinweis: "GEMINI_API_KEY fehlt. Das Training läuft, nur Rückfragen an die KI nicht.",
     };
   } else {
     const models = await ai.verifyModels();
@@ -90,15 +84,16 @@ export async function GET() {
     checks.ai = {
       ...basis,
       ok: models.ok,
-      ...(models.ok ? { modelle: models.detail } : { problem: models.detail }),
+      ...(models.ok ? { pruefung: models.detail } : { problem: models.detail }),
     };
   }
 
   // Zugangsschutz
-  checks.zugangsschutz = process.env.APP_ACCESS_CODE
+  const geschuetzt = codeProblem(process.env.APP_ACCESS_CODE) === null;
+  checks.zugangsschutz = geschuetzt
     ? { ok: true }
     : { ok: false, problem: "APP_ACCESS_CODE ist leer, OHNE_ZUGANGSCODE öffnet die App für alle." };
-  if (!process.env.APP_ACCESS_CODE) ok = false;
+  if (!geschuetzt) ok = false;
 
   return Response.json(
     { ok, zeitpunkt: new Date().toISOString(), checks },

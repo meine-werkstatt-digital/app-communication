@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confidenceLabel, endedByLabel, minutesLabel, missionssatz, antwortzeit } from "@/lib/labels";
+import { confidenceLabel, endedByLabel, minutesLabel, missionssatz } from "@/lib/labels";
 
 describe("Beschriftungen", () => {
   it("zeigt nie den englischen Rohwert", () => {
@@ -28,10 +28,5 @@ describe("Beschriftungen", () => {
     );
     expect(satz("wenn jemand allein steht", "Messe", "gehe ich hin")).toContain("Wenn jemand allein");
     expect(satz("ankomme", "Innungsabend", "grüße ich")).toContain("bei Innungsabend");
-  });
-
-  it("nennt lange Antwortzeiten in Minuten", () => {
-    expect(antwortzeit(119)).toBe("119s");
-    expect(antwortzeit(1800)).toBe("30 Min");
   });
 });

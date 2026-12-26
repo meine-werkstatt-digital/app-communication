@@ -8,10 +8,10 @@
  * Stolperfallen, die beim Deployment zuschlagen, und sagt zu jedem Punkt, was
  * zu tun ist. npm run deploy ruft den lokalen Teil selbst auf (--lokal).
  *
- * Sie ersetzt den Rauchtest nicht. Der bleibt das Go/No-Go.
+ * Ob die KI gute Antworten auf Rückfragen gibt, sagt nur npm run smoke.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { MAX_USER_TURNS } from "../src/lib/conversation-limits";
+import { grenzeProTag } from "../src/lib/kontingent";
 import { output, read } from "./wrangler";
 
 /** Obergrenze im kostenlosen Tarif, gepackt. Stand 2026, beim Anbieter nachsehen. */
@@ -74,13 +74,13 @@ function pruefeCloudflare() {
   else {
     add("fehler", "Zugangscode", "fehlt, die App bleibt geschlossen.", "npx wrangler secret put APP_ACCESS_CODE");
   }
-  if (names.some((n) => n === "GEMINI_API_KEY" || n === "ANTHROPIC_API_KEY")) {
+  if (names.includes("GEMINI_API_KEY")) {
     add("ok", "API-Key", "gesetzt");
   } else {
     add(
       "warnung",
       "API-Key",
-      "fehlt. Missionen und Reflexion laufen, aber kein Training.",
+      "fehlt. Das Training läuft, nur Rückfragen an die KI nicht.",
       "npx wrangler secret put GEMINI_API_KEY",
     );
   }
@@ -89,7 +89,7 @@ function pruefeCloudflare() {
 pruefeEnvDateien();
 pruefeGroesse();
 if (!process.argv.includes("--lokal")) pruefeCloudflare();
-add("ok", "Kostenbremse", `höchstens ${MAX_USER_TURNS} eigene Beiträge je Gespräch`);
+add("ok", "Kostenbremse", `Training ohne KI, höchstens ${grenzeProTag({}, false)} Rückfragen am Tag (KI_ANFRAGEN_PRO_TAG)`);
 
 const breite = Math.max(...results.map((r) => r.label.length));
 const zeichen: Record<Level, string> = { ok: "  ok  ", warnung: " hinweis", fehler: " FEHLER" };
@@ -107,6 +107,6 @@ console.log("");
 console.log(
   fehler > 0
     ? `${fehler} Fehler, ${hinweise}. Noch nicht startklar.`
-    : `Keine Fehler, ${hinweise}. Ob die Figur echt reagiert, sagt nur npm run smoke.`,
+    : `Keine Fehler, ${hinweise}. Startklar.`,
 );
 process.exitCode = fehler > 0 ? 1 : 0;

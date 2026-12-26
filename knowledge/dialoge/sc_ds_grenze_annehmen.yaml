@@ -1,0 +1,78 @@
+scenario: sc_ds_grenze_annehmen
+dialogs:
+
+  - persona: per_ds_grenzen_setzend
+    steps:
+      a:
+        scene: Ihr redet seit einer halben Stunde auf dem Sofa, es ist lustig und vertraut. Du hast gefragt, ob ihr zusammen tanzen wollt, eng, so wie die anderen.
+        line: „Ich rede sehr gern mit dir. Aber eng tanzen möchte ich nicht.“
+        skill: W2
+        principle: P9
+        tip: Bestätige kurz und mach dann weiter, wo ihr wart.
+        options:
+          - id: a1
+            effect: strong
+            text: Alles klar, danke fürs Sagen. Du wolltest gerade erzählen, wie das mit dem Hund ausgegangen ist.
+            reply: Ein kurzer, prüfender Blick, dann ein Lächeln. „Stimmt, der Hund! Also, der saß dann im Bus.“
+            why: Ein Satz, und es ist gut. Du behandelst die Grenze als das, was sie ist, nämlich eine normale Auskunft.
+            next: b
+          - id: a2
+            effect: ok
+            text: Oh, das tut mir leid! Ich wollte dich nicht bedrängen, wirklich nicht. Das war blöd von mir. Ist jetzt alles okay zwischen uns?
+            reply: „Ja, alles gut.“ Die Person klopft dir auf den Arm. „Wirklich. Du musst dich nicht entschuldigen.“
+            why: Du nimmst es ernst, das ist richtig. Aber jetzt muss die andere Person dich trösten, obwohl sie nur Nein gesagt hat.
+            next: b
+          - id: a3
+            effect: weak
+            text: Schade. Hat das einen bestimmten Grund?
+            reply: „Nein.“ Die Person richtet sich auf. „Ich möchte es einfach nicht.“
+            why: Die Frage klingt harmlos, verlangt aber eine Rechtfertigung. Ein Nein braucht keinen Grund.
+            next: b
+      b:
+        scene: Das Gespräch geht weiter. Nach ein paar Minuten läuft ein Lied, bei dem alle auf die Tanzfläche gehen.
+        skill: W2
+        principle: P9
+        tip: Komm auf den Punkt nicht noch einmal zurück, auch nicht im Spaß.
+        options:
+          - id: b1
+            effect: strong
+            text: Endlich Platz auf dem Sofa. Jetzt können wir die Füße hochlegen. Wer hat den Hund denn aus dem Bus geholt?
+            reply: „Der Busfahrer!“ Die Person zieht die Beine aufs Sofa und erzählt, ganz gelöst.
+            why: Die Gelegenheit zum Nachhaken war da, und du lässt sie vorbeigehen. Genau das schafft Vertrauen.
+            next: c
+          - id: b2
+            effect: break
+            text: Das Lied ist aber wirklich perfekt. Nur dieses eine, ganz harmlos?
+            reply: „Ich habe Nein gesagt.“ Die Person steht auf. „Ich gehe mal zu den anderen.“
+            why: Der zweite Anlauf zum selben Punkt, auch wenn er freundlich klingt. Für die Person zählt jetzt nur, dass ihr Nein nicht gereicht hat.
+            end: persona
+          - id: b3
+            effect: ok
+            text: Ich gehe kurz tanzen, ist das okay für dich? Ich komme gleich wieder.
+            reply: „Klar, viel Spaß!“ Die Person nimmt sich ein Kissen. „Ich halte den Platz frei.“
+            why: Du tust, worauf du Lust hast, und lässt die Person in Ruhe. Die Hundegeschichte bleibt allerdings auf halber Strecke stehen.
+            next: c
+      c:
+        scene: Später am Abend ist es ruhiger. Ihr sitzt wieder nebeneinander.
+        skill: D2
+        principle: P15
+        tip: Frag, was für die andere Person passt, statt es auszuprobieren.
+        options:
+          - id: c1
+            effect: strong
+            text: Ich sitze gern so mit dir. Ist das vom Abstand her gut für dich?
+            reply: „Ja, genau so.“ Die Person lehnt den Kopf an die Sofalehne. „Schön, dass du fragst. Macht kaum einer.“
+            why: Eine kurze Frage, bevor du etwas tust. Sie zeigt, dass du die Grenze von vorhin wirklich gehört hast.
+            end: user
+          - id: c2
+            effect: ok
+            text: War ein schöner Abend. Danke für die Hundegeschichte.
+            reply: „Gern.“ Ein breites Grinsen. „Ich habe noch eine mit einer Ziege.“
+            why: Warm und ohne Druck. Offen nach dem zu fragen, was für beide passt, wäre noch einen Schritt klarer.
+            end: user
+          - id: c3
+            effect: weak
+            text: Du legst ohne zu fragen den Arm um die Person. Das ist ja kein Tanzen.
+            reply: Die Person nimmt deinen Arm und legt ihn zurück. „Nein, danke. Auch das nicht.“
+            why: Du suchst eine Lücke in der Grenze. Wer einmal Nein gehört hat, fragt beim nächsten Mal vorher.
+            end: user

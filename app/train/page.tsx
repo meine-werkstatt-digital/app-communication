@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { openMissions, sessionIdsWithOwnTurn, startSession } from "@/lib/actions";
 import { progressFromEvaluations } from "@/lib/progress";
 import { DEFAULT_WORLD, practised, suggestionFor } from "@/lib/radar";
+import { StartKnopf } from "../start-knopf";
 
 export const dynamic = "force-dynamic";
 
@@ -76,13 +77,12 @@ export default async function TrainPage({
       </p>
       <form action={startSession}>
         <input type="hidden" name="scenarioId" value={s.id} />
-        <button
+        <StartKnopf
           className={primary ? undefined : "secondary"}
-          type="submit"
-          aria-label={`${primary ? "Dieses Training starten" : "Starten"}: ${s.title}`}
+          label={`${primary ? "Dieses Training starten" : "Starten"}: ${s.title}`}
         >
           {primary ? "Dieses Training starten" : "Starten"}
-        </button>
+        </StartKnopf>
       </form>
     </div>
   );

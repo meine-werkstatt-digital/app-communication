@@ -3,25 +3,28 @@
 Lernpsychologie, auf dieses Produkt angewandt.
 Prinzip-IDs verweisen auf `docs/04-evidence-map.md`.
 
+> **Seit E89:** Das Training läuft über vorbereitete Gespräche mit Antworten zur Auswahl
+> statt über eine AI-Simulation. Die Feedback-Regeln gelten unverändert.
+
 ---
 
 ## Die vier Trainingsformen und was sie können
 
 | Form | Trainiert | Kann nicht | Evidenzlage |
 |---|---|---|---|
-| **AI-Simulation** | Formulierungen, Fragearten, Übergänge, Struktur | echten Zeitdruck, echte Reaktionen, Nonverbales | **schwach**, siehe unten |
-| **Replay** | dieselbe Stelle mit Korrektur wiederholen | mehr als das, was die Simulation kann | E1 im Simulationstraining der Medizin |
+| **Vorbereitetes Gespräch** | gute von schwachen Formulierungen unterscheiden, Fragearten, Übergänge | selbst formulieren, echten Zeitdruck, Nonverbales | **keine direkte**, siehe unten |
+| **Replay** | dieselbe Stelle mit Korrektur wiederholen | mehr als das, was das Gespräch kann | E1 im Simulationstraining der Medizin |
 | **Real-World Mission** | Kontaktinitiative, Angstabbau, echte Kalibrierung | nichts, was Reflexion braucht | E2 (Sandstrom), E1 (Wenn-Dann-Pläne) |
 | **Kalibrierungsschleife** | realistische Vorhersagen über soziale Situationen | Fertigkeiten im engeren Sinn | E1 (Craske), E1 (Liking Gap) |
 
-**Der wichtigste Vorbehalt des ganzen Projekts:** Für die AI-Simulation gibt es
-derzeit keine belastbare Evidenz, dass sie Gesprächsfähigkeiten in die reale
-Welt überträgt. Ein direkter Vergleich in der medizinischen Ausbildung fand,
+**Der wichtigste Vorbehalt des ganzen Projekts:** Weder für vorbereitete Gespräche noch
+für AI-Simulationen kennt dieses Projekt belastbare Evidenz, dass sie Gesprächsfähigkeiten
+in die reale Welt übertragen. Zur AI-Simulation: Ein direkter Vergleich in der medizinischen Ausbildung fand,
 dass ein LLM-Chatbot gut für selbstgesteuertes, wiederholbares Üben war, das
 Peer-Rollenspiel aber **besser für menschzentrierte Kommunikation**.
 
-Konsequenz: Die App darf nicht simulationszentriert sein. Die Simulation ist ein
-Zulieferer für die reale Welt, nicht der Trainingsort.
+Konsequenz: Das Gespräch in der App ist ein Zulieferer für die reale Welt, nicht der
+Trainingsort.
 
 ---
 
@@ -118,7 +121,7 @@ wenn ein Nein sauber angenommen wurde.
 | Minuten | Baustein | Zweck |
 |---|---|---|
 | 2 | Kalibrierung und Warm-up | Vorhersage zur letzten Mission auflösen, kurze Improv-Übung |
-| 8 | AI-Simulation | ein Szenario, 10 bis 20 Züge |
+| 8 | Vorbereitetes Gespräch | ein Szenario, laut mitsprechen |
 | 3 | Feedback plus ein Replay | genau eine Stelle noch einmal |
 | 2 | Real-World Mission | Wenn-Dann formulieren, Vorhersage abgeben |
 
@@ -152,31 +155,26 @@ ein gelegentlicher Coach-Aufruf reichen für einen Nutzer.
 
 ---
 
-## Was die Simulation können muss, damit sie nicht schadet
+## Was ein Gespräch können muss, damit es nicht schadet
 
-Sprachmodelle sind auf Zugewandtheit optimiert. Eine simulierte Person wirkt
-fast immer interessiert, fängt schwache Übergänge auf und blitzt nicht ab. Dann
-trainiert der Nutzer in einer Welt ohne Ablehnung, und seine reale Kalibrierung
-wird **schlechter**.
+Eine Figur, die immer interessiert ist und nie abblitzen lässt, macht die reale
+Kalibrierung **schlechter**. Verbindlich:
 
-Gegenmaßnahmen, verbindlich:
-
-1. **Verdeckter Zustand, der fallen kann.** Interesse, Geduld, Wärme und
-   Gesprächsbereitschaft werden pro Zug aktualisiert und können sinken.
-2. **Gespräche dürfen abbrechen.** Unter einem Schwellwert beendet die Figur das
+1. **Schwache Antworten haben Folgen.** Die Figur reagiert spürbar kühler.
+2. **Gespräche dürfen abbrechen.** Bei groben Fehlern beendet die Figur das
    Gespräch. Das muss passieren können.
 3. **Nicht gewinnbare Szenarien.** Ein Anteil der Simulationen ist per Design
    nicht zu gewinnen. Die Person will nicht reden. Die richtige Antwort ist,
    das zu erkennen und sauber auszusteigen. Das ist unangenehm und deshalb
    wichtig.
-4. **Zeitdruck im Textmodus.** Sichtbare Antwortzeit, kein Löschen des bereits
-   Getippten. Ohne das trainiert der Nutzer Aufsätze.
+4. **Die beste Antwort verrät sich nicht.** Reihenfolge gemischt, nicht immer die
+   längste. `validate.py` prüft das.
 
 ---
 
 ## Was bewusst nicht gemacht wird
 
-- **Keine Musterantworten vor dem eigenen Versuch.** Siehe Entscheidung E11.
+- **Kein Hinweis auf die beste Antwort vor der Wahl.** Siehe E89.
 - **Kein Punktesystem.** Siehe E9.
 - **Keine Bewertung von Humor im MVP.** Nicht zuverlässig beurteilbar.
 - **Keine Aussage darüber, ob eine reale Person Interesse hatte.** Siehe

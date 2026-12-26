@@ -10,6 +10,7 @@ import { entryId, id } from "./id";
 import { pruneExpired } from "./prune";
 import { retentionDays } from "./retention";
 import { findeNamen, namensHinweis, OHNE_NAMEN } from "./rolle";
+import { naechsteFigur } from "./training";
 import {
   assertOwnMission,
   assertOwnRow,
@@ -141,17 +142,24 @@ export async function createReflection(formData: FormData) {
   if (!situation || !personRole) throw new Error("Situation und Rolle sind Pflicht.");
   checkFields(formData, OHNE_NAMEN.reflexion);
 
-  await database.insert(schema.reflections).values({
-    id: entryId("ref", formData),
-    userId: USER,
-    situation,
-    personRole,
-    whatWorked: klartext(formData.get("whatWorked")) || null,
-    whatWasHard: klartext(formData.get("whatWasHard")) || null,
-    outcome: klartext(formData.get("outcome")) || null,
-    ownFeeling: klartext(formData.get("ownFeeling")) || null,
-    readInterestEstimate: numberOrNull(formData.get("readInterestEstimate")),
-  }).onConflictDoNothing();
+  // Auch einzeln als batch: scheitert eine gewöhnliche Anweisung, schreibt Drizzle
+  // alle Werte in die Fehlermeldung, und die Notiz stünde im Serverlog (E83).
+  await database.batch([
+    database
+      .insert(schema.reflections)
+      .values({
+        id: entryId("ref", formData),
+        userId: USER,
+        situation,
+        personRole,
+        whatWorked: klartext(formData.get("whatWorked")) || null,
+        whatWasHard: klartext(formData.get("whatWasHard")) || null,
+        outcome: klartext(formData.get("outcome")) || null,
+        ownFeeling: klartext(formData.get("ownFeeling")) || null,
+        readInterestEstimate: numberOrNull(formData.get("readInterestEstimate")),
+      })
+      .onConflictDoNothing(),
+  ]);
   revalidatePath("/reflect");
 }
 
@@ -194,15 +202,21 @@ export async function createEvent(formData: FormData) {
   checkFields(formData, OHNE_NAMEN.veranstaltung);
 
   const database = db();
-  await database.insert(schema.events).values({
-    id: entryId("evt", formData),
-    userId: USER,
-    title,
-    type: String(formData.get("type") ?? "unternehmertag"),
-    eventDate,
-    goal: klartext(formData.get("goal")) || null,
-    audience: klartext(formData.get("audience")) || null,
-  }).onConflictDoNothing();
+  // Als batch, damit der Text bei einem Fehler nicht im Serverlog steht (E83).
+  await database.batch([
+    database
+      .insert(schema.events)
+      .values({
+        id: entryId("evt", formData),
+        userId: USER,
+        title,
+        type: String(formData.get("type") ?? "unternehmertag"),
+        eventDate,
+        goal: klartext(formData.get("goal")) || null,
+        audience: klartext(formData.get("audience")) || null,
+      })
+      .onConflictDoNothing(),
+  ]);
 
   revalidatePath("/event");
   revalidatePath("/");
@@ -242,8 +256,14 @@ export async function startSession(formData: FormData) {
   });
   if (!scenario) throw new Error(`Unbekanntes Szenario: ${scenarioId}`);
 
-  const personaId =
-    scenario.personaIds[Math.floor(Math.random() * scenario.personaIds.length)];
+  const bisher = await database
+    .select({ personaId: schema.userSessions.personaId })
+    .from(schema.userSessions)
+    .where(and(eq(schema.userSessions.userId, USER), eq(schema.userSessions.scenarioId, scenarioId)));
+  const personaId = naechsteFigur(
+    scenario.personaIds,
+    bisher.map((s) => s.personaId),
+  );
 
   const sessionId = id("ses");
   await database.insert(schema.userSessions).values({
@@ -257,7 +277,10 @@ export async function startSession(formData: FormData) {
   redirect(`/train/${sessionId}`);
 }
 
-/** Verwirft alle Züge ab einem Index, damit ab dort neu gespielt werden kann. */
+/**
+ * Verwirft alle Beiträge ab einer eigenen Antwort, damit ab dort neu gespielt werden
+ * kann. Nur in vorbereiteten Gesprächen, die alten mit der KI bleiben, wie sie sind.
+ */
 export async function startReplay(formData: FormData) {
   const sessionId = String(formData.get("sessionId"));
   const fromTurn = Number(formData.get("fromTurn"));
@@ -265,7 +288,11 @@ export async function startReplay(formData: FormData) {
 
   const database = db();
   const [old] = await database
-    .select({ id: schema.sessionTurns.id, content: schema.sessionTurns.content })
+    .select({
+      id: schema.sessionTurns.id,
+      content: schema.sessionTurns.content,
+      optionId: schema.sessionTurns.optionId,
+    })
     .from(schema.sessionTurns)
     .where(
       and(
@@ -276,7 +303,7 @@ export async function startReplay(formData: FormData) {
     );
   // Fehlt die Stelle, ist der Wortlaut nach der Frist gelöscht oder der Knopf
   // zweimal getroffen. Dann nichts verwerfen, sonst wäre die Bewertung weg.
-  if (!old) redirect(`/train/${sessionId}`);
+  if (!old?.optionId) redirect(`/train/${sessionId}`);
 
   // Jeder Schritt gilt nur, solange genau dieser Beitrag noch dasteht. Er geht
   // als Letztes, deshalb verwirft ein zweites Gerät danach nichts Neues (E79).
@@ -295,11 +322,6 @@ export async function startReplay(formData: FormData) {
     database
       .delete(schema.evaluations)
       .where(and(eq(schema.evaluations.sessionId, sessionId), stelleSteht)),
-    // Auch den Auftragsstand wegraeumen, sonst meldet die Feedbackseite nach dem
-    // Replay "schon bewertet", obwohl die Befunde gerade geloescht wurden.
-    database
-      .delete(schema.evaluationJobs)
-      .where(and(eq(schema.evaluationJobs.sessionId, sessionId), stelleSteht)),
     database
       .delete(schema.sessionTurns)
       .where(
@@ -311,7 +333,7 @@ export async function startReplay(formData: FormData) {
       ),
   ]);
 
-  redirect(`/train/${sessionId}?replayFrom=${fromTurn}`);
+  redirect(`/train/${sessionId}`);
 }
 
 /* ------------------------------- Eigene Daten ------------------------------- */
@@ -339,19 +361,21 @@ export async function deleteAllUserData(formData: FormData) {
     .where(eq(schema.missions.userId, USER));
 
   // Alles oder nichts. Reihenfolge zaehlt: abhaengige Zeilen zuerst, sonst
-  // bleiben Waisen stehen. Eine laufende Antwort oder Auswertung findet danach
-  // ihren Beitrag oder Auftrag nicht mehr und schreibt nichts zurück (E59).
+  // bleiben Waisen stehen. Eine laufende Rückfrage findet danach ihr Gespräch nicht
+  // mehr und schreibt nichts zurück (E59).
   await database.batch([
     database
       .delete(schema.missionCalibrations)
       .where(inArray(schema.missionCalibrations.missionId, missions)),
     database.delete(schema.evaluations).where(inArray(schema.evaluations.sessionId, sessions)),
     database.delete(schema.evaluationJobs).where(inArray(schema.evaluationJobs.sessionId, sessions)),
+    database.delete(schema.rueckfragen).where(inArray(schema.rueckfragen.sessionId, sessions)),
     database.delete(schema.sessionTurns).where(inArray(schema.sessionTurns.sessionId, sessions)),
     database.delete(schema.missions).where(eq(schema.missions.userId, USER)),
     database.delete(schema.userSessions).where(eq(schema.userSessions.userId, USER)),
     database.delete(schema.reflections).where(eq(schema.reflections.userId, USER)),
     database.delete(schema.events).where(eq(schema.events.userId, USER)),
+    database.delete(schema.kiAnfragen),
   ]);
 
   revalidatePath("/");

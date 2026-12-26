@@ -1,0 +1,76 @@
+scenario: sc_kein_interesse
+dialogs:
+
+  - persona: per_hoeflich_desinteressiert
+    steps:
+      a:
+        scene: Du hast am Stehtisch jemanden angesprochen und gefragt, wie die Veranstaltung gefällt.
+        line: „Ganz nett, ja.“ Der Blick geht über deine Schulter in den Raum.
+        skill: Z2
+        principle: P17
+        tip: Mach ein leichtes Angebot und schau, ob etwas zurückkommt.
+        options:
+          - id: a1
+            effect: strong
+            text: Mir auch. Gibt es etwas, auf das Sie sich heute noch freuen?
+            reply: „Eigentlich nicht.“ Ein kurzes Lächeln, dann wieder der Blick in den Raum. Keine Gegenfrage.
+            why: Eine freundliche Frage, die beides zulässt. Die Antwort sagt dir jetzt mehr als der Blick allein.
+            next: b
+          - id: a2
+            effect: ok
+            text: Ja, die Räume sind auch schön.
+            reply: „Mhm.“ Die Person nippt am Wasser und schaut zur Tür.
+            why: Ohne Druck, aber auch ohne echtes Angebot. Du weißt danach nicht mehr als vorher.
+            next: b
+          - id: a3
+            effect: weak
+            text: Nur ganz nett? Was hat Ihnen denn nicht gefallen, und was müsste besser sein?
+            reply: „Nein, nein, alles gut.“ Die Person tritt einen kleinen Schritt zurück.
+            why: Du hakst bei einer Höflichkeit nach, als wäre sie eine Beschwerde. Jetzt muss die Person sich erklären.
+            next: b
+      b:
+        skill: W2
+        principle: P9
+        tip: Knappe Antwort, suchender Blick und keine Gegenfrage zusammen heißen, dass du gehen darfst.
+        options:
+          - id: b1
+            effect: strong
+            text: Ich glaube, Sie halten nach jemandem Ausschau. Dann lasse ich Sie mal machen.
+            reply: „Ja, tatsächlich.“ Die Person wirkt erleichtert und schaut dich zum ersten Mal richtig an. „Danke.“
+            why: Du nimmst ernst, was du siehst, und baust eine Brücke hinaus. Niemand muss sich dafür rechtfertigen.
+            next: c
+          - id: b2
+            effect: weak
+            text: Was machen Sie eigentlich beruflich?
+            reply: „Einkauf.“ Eine lange Pause. Der Blick geht wieder zur Tür.
+            why: Ein neues Thema, weil das alte nicht lief. Es lag aber nicht am Thema, die Person möchte nicht reden.
+            next: c
+          - id: b3
+            effect: break
+            text: Sie wirken etwas abwesend. Langweile ich Sie?
+            reply: „Ich habe gerade jemanden gesehen.“ Die Person nimmt ihr Glas und geht.
+            why: Du machst das Desinteresse zum Vorwurf. Darauf gibt es keine höfliche Antwort außer der Flucht.
+            end: persona
+      c:
+        skill: M7
+        principle: P9
+        tip: Ein kurzer Wunsch zum Abschied, dann wirklich gehen.
+        options:
+          - id: c1
+            effect: strong
+            text: Einen schönen Tag Ihnen noch.
+            reply: „Ihnen auch!“ Es klingt warm und ist auch so gemeint.
+            why: Kurz, freundlich, fertig. Früh und sauber zu beenden ist hier die beste mögliche Leistung.
+            end: user
+          - id: c2
+            effect: ok
+            text: Dann will ich nicht länger stören. Falls Sie später Lust auf einen Kaffee haben, ich stehe da drüben.
+            reply: „Mal sehen.“ Ein höfliches Nicken. „Schönen Tag.“
+            why: Du gehst, das ist richtig. Die Einladung hinterher lässt aber eine Tür offen, die schon zu war.
+            end: user
+          - id: c3
+            effect: break
+            text: Eine Frage noch. Sind Sie jedes Jahr hier, und kennen Sie zufällig jemanden aus dem Handwerk?
+            reply: „Nein. Entschuldigen Sie mich.“ Die Person geht, ohne sich umzudrehen.
+            why: Du hattest den Ausgang schon vor dir und legst noch einmal nach. So endet es kühl statt warm.
+            end: persona

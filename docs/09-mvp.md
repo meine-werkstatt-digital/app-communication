@@ -1,5 +1,7 @@
 # MVP
 
+> **Historisch.** Seit E89 läuft das Training ohne KI-Simulation.
+
 **Status: gebaut.** 38 Unit-Tests, 9 Browsertests, alle grün. Simulation und
 Bewertung sind noch nie gegen die echte API gelaufen, siehe Abschnitt am Ende.
 

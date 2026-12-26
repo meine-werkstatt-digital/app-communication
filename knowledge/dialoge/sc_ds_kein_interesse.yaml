@@ -1,0 +1,76 @@
+scenario: sc_ds_kein_interesse
+dialogs:
+
+  - persona: per_ds_freundlich_kein_interesse
+    steps:
+      a:
+        scene: Du hast auf einer Feier jemanden angesprochen und nach der Verbindung zu den Gastgebern gefragt.
+        line: „Von der Arbeit.“ Ein höfliches Lächeln, dann geht der Blick in den Raum.
+        skill: Z2
+        principle: P17
+        tip: Gib einer knappen Antwort eine zweite Chance, aber nur eine.
+        options:
+          - id: a1
+            effect: strong
+            text: Ah, dann kennst du die Geschichten, die hier keiner hören darf. Ich wohne nebenan, ich kenne nur den Lärm.
+            reply: „Ha, ja.“ Ein kurzes Lachen. Der Blick wandert wieder zur Tür. Es kommt nichts nach.
+            why: Du gibst etwas von dir und machst es leicht, anzuknüpfen. Die Person tut es nicht, und auch das ist eine Antwort.
+            next: b
+          - id: a2
+            effect: ok
+            text: Schön. Und gefällt es dir hier?
+            reply: „Ja, ist nett.“ Die Person schaut auf die Uhr.
+            why: Freundlich und kurz. Die Antwort bleibt kurz, und das liegt nicht an der Frage.
+            next: b
+          - id: a3
+            effect: weak
+            text: Und was arbeitet ihr da? Wie lange schon? Bist du auch im selben Team?
+            reply: „Büro. Zwei Jahre. Nein.“ Die Person verlagert das Gewicht auf den anderen Fuß.
+            why: Drei Fragen auf eine knappe Antwort. Du erhöhst den Druck genau da, wo Zurückhaltung gefragt ist.
+            next: b
+      b:
+        skill: W2
+        principle: P9
+        tip: Lies knappe Antworten ohne Gegenfrage als Nein, auch wenn sie freundlich klingen.
+        options:
+          - id: b1
+            effect: strong
+            text: Ich will dich nicht festhalten. War nett, kurz mit dir zu reden.
+            reply: „Fand ich auch.“ Die Schultern sinken, und das Lächeln ist jetzt echt.
+            why: Du erkennst es früh und machst es der Person leicht. Niemand muss sich eine Ausrede ausdenken.
+            next: c
+          - id: b2
+            effect: weak
+            text: Du bist wohl eher der ruhige Typ, was? Keine Sorge, ich rede gern für zwei.
+            reply: „Mhm.“ Die Person nimmt einen langen Schluck und schaut zur Tür.
+            why: Du erklärst das Desinteresse mit dem Charakter der Person. So kannst du weiterreden, und genau das will sie nicht.
+            next: c
+          - id: b3
+            effect: break
+            text: Du kannst ruhig ehrlich sein. Findest du mich unsympathisch, oder was ist los?
+            reply: „Nein, ich, äh, muss mal kurz.“ Die Person ist verschwunden.
+            why: Du verlangst eine Begründung für etwas, das gar keine braucht. Darauf bleibt nur die Flucht.
+            end: persona
+      c:
+        skill: M7
+        principle: P9
+        tip: Verabschiede dich mit einem kurzen, warmen Satz und geh.
+        options:
+          - id: c1
+            effect: strong
+            text: Dann hab noch einen schönen Abend. Und grüß die Arbeit von den Nachbarn.
+            reply: „Mache ich!“ Ein richtiges Lachen. „Dir auch einen schönen Abend.“
+            why: Leicht, warm und ohne Haken. Wenn ihr euch später am Buffet trefft, ist das für beide angenehm.
+            end: user
+          - id: c2
+            effect: ok
+            text: Okay, also dann. Ich bin da hinten, falls was ist.
+            reply: „Alles klar.“ Ein höfliches Nicken.
+            why: Du gehst, das zählt. Der Hinweis, wo man dich findet, ist aber überflüssig, die Antwort war schon deutlich.
+            end: user
+          - id: c3
+            effect: break
+            text: Eins noch, hast du Instagram? Dann können wir ja da weiterreden, ganz ohne den Lärm hier.
+            reply: „Nutze ich kaum.“ Die Person dreht sich weg. „Tschüss.“
+            why: Das Gespräch wollte die Person nicht, also will sie es auch nicht online. Der Abschied wird dadurch kühl.
+            end: persona

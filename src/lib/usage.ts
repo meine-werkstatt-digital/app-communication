@@ -66,14 +66,3 @@ export function describeUsage(s: UsageSummary): string {
       : "";
   return `${s.gemessen} gemessene Modellaufrufe: ${formatTokens(s.input)} Tokens hinein, ${formatTokens(s.output)} hinaus.${rest}`;
 }
-
-/**
- * Was ein Gespraech im Schnitt kostet, als Grundlage fuer eine Hochrechnung.
- * Null, wenn es dafuer zu wenig Gespraeche gibt: ein Mittelwert aus einem
- * einzigen Gespraech ist kein Mittelwert.
- */
-export function perSession(s: UsageSummary, sessions: number): string | null {
-  if (sessions < 2 || s.gemessen === 0) return null;
-  const proSitzung = Math.round((s.input + s.output) / sessions);
-  return `Im Schnitt ${formatTokens(proSitzung)} Tokens je Gespräch, über ${sessions} Gespräche.`;
-}

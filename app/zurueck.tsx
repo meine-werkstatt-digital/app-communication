@@ -8,6 +8,8 @@ import { useEffect, useLayoutEffect, useRef } from "react";
  *
  * Next zeigt sonst die gemerkte Seite von damals: ein laufendes Gespräch ohne
  * seine Beiträge, oder nach einem Replay die schon ersetzte Bewertung (E67).
+ * Safari und manche Handybrowser holen dabei sogar die eingefrorene Seite aus dem
+ * Speicher. Dann gibt es kein popstate, sondern pageshow (E86).
  * Ohne Verbindung ist die alte Seite besser als keine.
  */
 export function FrischNachZurueck() {
@@ -23,8 +25,15 @@ export function FrischNachZurueck() {
     const onPop = () => {
       if (navigator.onLine && location.pathname !== current.current) location.reload();
     };
+    const onShow = (event: PageTransitionEvent) => {
+      if (navigator.onLine && event.persisted) location.reload();
+    };
     addEventListener("popstate", onPop);
-    return () => removeEventListener("popstate", onPop);
+    addEventListener("pageshow", onShow);
+    return () => {
+      removeEventListener("popstate", onPop);
+      removeEventListener("pageshow", onShow);
+    };
   }, []);
   return null;
 }

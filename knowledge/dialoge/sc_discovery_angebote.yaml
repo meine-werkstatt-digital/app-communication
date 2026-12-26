@@ -1,0 +1,196 @@
+scenario: sc_discovery_angebote
+dialogs:
+
+  - persona: per_shk_verbrannt
+    steps:
+      a:
+        scene: Ihr steht am Rand der Veranstaltung. Er führt einen Heizungsbetrieb mit 25 Leuten und hat eben beiläufig gesagt, dass er abends noch Angebote schreibt.
+        line: „Na ja, irgendwann muss man es ja machen.“
+        skill: M2
+        principle: P1
+        tip: Nimm den beiläufigen Satz auf, bevor er verschwindet.
+        options:
+          - id: a1
+            effect: strong
+            text: Abends noch Angebote. Wie sieht so ein Abend bei Ihnen aus?
+            reply: „Küchentisch, Laptop, neben mir meine Frau mit den Rechnungen.“ Er lächelt schief. „Romantisch ist es nicht.“
+            why: Du greifst genau den Halbsatz auf, der dir die Tür öffnet. Er beschreibt eine Szene statt einer Tatsache.
+            next: b
+          - id: a2
+            effect: ok
+            text: Machen Sie das schon lange so?
+            reply: „Immer schon.“ Er hebt die Schultern. „Seit wir größer sind, wird es halt mehr. Meine Frau sitzt daneben und macht die Rechnungen.“
+            why: Du bleibst dran. Die Frage zielt aber in die Vergangenheit, und dort gibt es wenig zu holen.
+            next: b
+          - id: a3
+            effect: weak
+            text: Oh, das ist ein ganz typisches Problem im Handwerk. Dafür gibt es heute sehr gute Software.
+            reply: „Haben wir.“ Er wird förmlich. „Benutzt nur keiner. Also doch wieder abends, meine Frau und ich.“
+            why: Du nennst es ein Problem, bevor er es tut, und lieferst die Lösung gleich mit. Bei Software hat er schon schlechte Erfahrungen.
+            next: b
+      b:
+        skill: B2
+        principle: P18
+        tip: Such die Stelle, an der es wehtut, mit einer Frage nach dem Ablauf danach.
+        options:
+          - id: b1
+            effect: strong
+            text: Und wenn das Angebot raus ist, wie geht es dann weiter?
+            reply: „Zwei Stunden Arbeit, und dann warte ich.“ Er denkt kurz nach. „Eigentlich müsste man mal anrufen. Aber wann.“
+            why: Du folgst dem Weg des Angebots. Genau hinter dem Absenden liegt das, worüber er sonst nie nachdenkt.
+            next: c
+          - id: b2
+            effect: weak
+            text: Wie viele Angebote schreiben Sie im Monat, wie hoch ist Ihre Quote, und wer macht bei Ihnen die Kalkulation?
+            reply: „So zwanzig, zwei Stunden das Stück. Quote weiß ich nicht. Ich.“ Er schaut sich um. „Wird das eine Umfrage?“
+            why: Drei Fragen auf einmal, und keine davon handelt von ihm. Aus dem Gespräch wird ein Verhör.
+            next: c
+          - id: b3
+            effect: ok
+            text: Wie lange sitzen Sie an so einem Angebot?
+            reply: „Zwei Stunden, wenn es eine Heizung ist.“ Er seufzt. „Und dann hört man oft gar nichts mehr.“
+            why: Eine konkrete Zahl aus seinem Alltag. Das Entscheidende ist aber, was nach den zwei Stunden passiert.
+            next: c
+      c:
+        skill: B2
+        principle: P18
+        tip: Stell die Frage nach den Folgen und halte danach den Mund.
+        options:
+          - id: c1
+            effect: strong
+            text: Was heißt das für Sie, wenn auf zwei Stunden Arbeit am Küchentisch keine Antwort kommt?
+            reply: Er antwortet nicht sofort. „Dass ich den Abend auch mit den Kindern hätte verbringen können.“ Dann rechnet er. „Bei zwanzig im Monat sind das bestimmt zehn Abende.“
+            why: Eine Frage nach der Folge, und danach Stille. Die Zahl hat er selbst gefunden, deshalb glaubt er sie.
+            next: d
+          - id: c2
+            effect: weak
+            text: Da geht Ihnen richtig viel Geld verloren, jeden Monat aufs Neue. Das müsste Ihnen doch Sorgen machen.
+            reply: „Mir macht vieles Sorgen.“ Er lächelt matt. „Zehn von zwanzig kommen nicht zurück, so ist das eben.“
+            why: Du sprichst die Folge für ihn aus und sagst ihm, was er fühlen soll. Dann hält er dagegen.
+            next: d
+          - id: c3
+            effect: ok
+            text: Wie viele melden sich denn so ungefähr nicht zurück?
+            reply: „Die Hälfte?“ Er zuckt mit den Schultern. „Von zwanzig im Monat. Laut gesagt klingt das nach viel.“
+            why: Die richtige Zahl liegt jetzt auf dem Tisch. Was sie für ihn bedeutet, wäre die nächste Frage gewesen.
+            next: d
+      d:
+        skill: B2
+        principle: P18
+        tip: Prüfe am Ende, ob dein Gegenüber überhaupt etwas ändern will, statt die Lösung vorzustellen.
+        options:
+          - id: d1
+            effect: strong
+            text: Sie haben mit Software schon einmal Lehrgeld bezahlt. Was müsste dieses Mal anders sein, damit Sie sich das überhaupt ansehen?
+            reply: „Es dürfte für meine Leute nichts ändern. Gar nichts.“ Er schaut dich genauer an. „So etwas gibt es?“
+            why: Du achtest seine schlechte Erfahrung und lässt ihn die Bedingung nennen. Jetzt fragt er dich.
+            end: user
+          - id: d2
+            effect: ok
+            text: Danke, das war offen. Darf ich darüber nachdenken und mich mit einer Idee melden?
+            reply: „Können Sie machen.“ Er gibt dir seine Karte. „Aber bitte kein Prospekt.“
+            why: Kein Druck, und du zeigst Sorgfalt. Ob er etwas ändern möchte, weißt du aber immer noch nicht.
+            end: user
+          - id: d3
+            effect: break
+            text: Dann ist die Sache klar. Mit unserem System holen Sie die Hälfte davon zurück, das kann ich Ihnen schon heute versprechen, ohne Wenn und Aber.
+            reply: „Versprechen.“ Er nickt langsam. „Das Wort kenne ich vom letzten Mal.“ Er verabschiedet sich knapp.
+            why: Eine Zahl, die du nicht belegen kannst, und ein Versprechen. Beides hat er vom letzten Anbieter auch gehört.
+            end: persona
+
+  - persona: per_tischler_skeptisch
+    steps:
+      a:
+        scene: Nach einem Vortrag über Holzpreise. Der Tischlermeister neben dir hat gerade erwähnt, dass er seine Angebote abends in der Küche schreibt.
+        line: „Tagsüber stehe ich in der Werkstatt. Das gehört sich so.“
+        skill: M2
+        principle: P1
+        tip: Würdige, was jemandem wichtig ist, und frag von dort aus weiter.
+        options:
+          - id: a1
+            effect: strong
+            text: Tagsüber Werkstatt, abends Küche. Wie genau rechnen Sie so ein Möbel eigentlich aus?
+            reply: „Im Kopf. Und dann noch mal auf Papier.“ Er zeigt mit den Händen eine Schrankbreite. „Bei einem Einbauschrank sitze ich gern drei Stunden.“
+            why: Du zeigst Respekt vor dem Können und bleibst beim Angebot. Er erzählt gern, wie er arbeitet.
+            next: b
+          - id: a2
+            effect: weak
+            text: Abends noch arbeiten, das ist auf Dauer aber nicht gesund. Haben Sie niemanden, der das übernehmen kann?
+            reply: „Wer soll das übernehmen? Das ist mein Name auf dem Papier.“ Er richtet sich auf. „Drei Stunden für einen Schrank, das kann nur ich.“
+            why: Was für dich ein Problem ist, ist für ihn Ehrensache. Deine Sorge klingt nach Belehrung.
+            next: b
+          - id: a3
+            effect: ok
+            text: Was für Angebote sind das meistens?
+            reply: „Einbauschränke, Türen, mal eine Treppe.“ Er überlegt. „Für einen Schrank brauche ich drei Stunden.“
+            why: Eine saubere Anschlussfrage. Etwas Anerkennung für sein Können hätte ihn schneller geöffnet.
+            next: b
+      b:
+        skill: M2
+        principle: P1
+        tip: Bleib bei den Zahlen, die dein Gegenüber selbst nennt.
+        options:
+          - id: b1
+            effect: strong
+            text: Drei Stunden für einen Schrank, den Sie vielleicht nie bauen. Wie oft kommt das vor?
+            reply: Er lacht, aber nur kurz. „Oft genug. Manche melden sich, manche nicht. Man steckt nicht drin.“
+            why: Du nimmst seine Zahl und drehst sie vorsichtig um. Er bleibt im Bild und denkt mit.
+            next: c
+          - id: b2
+            effect: ok
+            text: Und wie viele davon schreiben Sie im Monat?
+            reply: „Zehn, zwölf.“ Er zählt an den Fingern. „Aus der Hälfte wird etwas. Aus dem Rest nicht, man hört nichts mehr.“
+            why: Die Menge ist nützlich zu wissen. Dass die andere Hälfte offen bleibt, hat er von sich aus erwähnt.
+            next: c
+          - id: b3
+            effect: weak
+            text: Drei Stunden! Mit einer Vorlage auf dem Computer wäre das in zwanzig Minuten erledigt.
+            reply: „Dann sieht es auch aus wie zwanzig Minuten.“ Er verschränkt die Arme. „Aus der Hälfte wird sowieso nichts.“
+            why: Du machst aus seiner Sorgfalt einen Zeitfehler. Damit verteidigt er die drei Stunden, statt über den Rest zu reden.
+            next: c
+      c:
+        skill: B2
+        principle: P18
+        tip: Frag nach dem, was liegen bleibt, und lass eine Pause zu.
+        options:
+          - id: c1
+            effect: strong
+            text: Und bei denen, die sich nicht melden, fragen Sie da mal nach?
+            reply: „Nachfragen?“ Er schüttelt erst den Kopf, dann hält er inne. „Letztes Jahr habe ich einen in der Stadt getroffen. Der dachte, ich hätte keine Lust gehabt.“
+            why: Eine einfache Frage nach der Lücke. Er findet selbst die Geschichte, die zeigt, was sie kostet.
+            next: d
+          - id: c2
+            effect: weak
+            text: Das ist ja schade um die Arbeit. Da sollten Sie dringend etwas unternehmen.
+            reply: „Sollte ich.“ Er sieht auf seine Hände. „Mein Vater hat auch nie jemandem hinterhertelefoniert.“
+            why: „Sollten“ und „dringend“ sind deine Worte, nicht seine. Er sucht jetzt einen Grund, warum es so bleiben kann.
+            next: d
+          - id: c3
+            effect: ok
+            text: Woran liegt es, dass die sich nicht mehr melden?
+            reply: „Der Preis, denke ich.“ Er zögert. „Gefragt habe ich allerdings noch nie einen.“
+            why: Er sucht nach Gründen und merkt, dass er sie nicht kennt. Direkt nach seinem Nachfragen zu fragen wäre schneller gewesen.
+            next: d
+      d:
+        skill: B2
+        principle: P18
+        tip: Frag, was es für ihn bedeuten würde, und biete noch nichts an.
+        options:
+          - id: d1
+            effect: strong
+            text: Wenn von denen im Jahr nur zwei gesagt hätten, ach, Sie wollten doch, was hätte das für Ihre Werkstatt bedeutet?
+            reply: Er rechnet still. „Zwei Schränke. Das ist ein Monat für einen Gesellen.“ Er nickt langsam. „Hm. Darüber muss ich mal nachdenken.“
+            why: Eine Folgefrage in seiner Währung, nämlich Arbeit für seine Leute. Er kommt allein auf den Wert, und du bietest nichts an.
+            end: user
+          - id: d2
+            effect: ok
+            text: Interessant. Das höre ich von vielen Tischlern so.
+            reply: „Na, dann sind wir wenigstens viele.“ Er lächelt und schaut auf das Programm.
+            why: Er fühlt sich nicht allein, das ist angenehm. Der Gedanke, der gerade entstanden ist, verläuft aber im Sand.
+            end: user
+          - id: d3
+            effect: break
+            text: Sehen Sie, und genau dafür habe ich eine digitale Lösung. Die KI schreibt den Kunden dann ganz von selbst, auch am Wochenende.
+            reply: „Eine KI schreibt meinen Kunden.“ Er steht auf. „Nein. Ganz sicher nicht.“
+            why: Er war gerade nachdenklich, und du kommst mit dem Wort, das ihn sofort aussteigen lässt. Der Moment ist vorbei.
+            end: persona

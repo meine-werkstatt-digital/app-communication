@@ -82,31 +82,7 @@ jobs:
       - name: Browser installieren
         run: npx playwright install --with-deps chromium
 
-      # Eigene Server, leere Datenbank. Prüft nur den Zugang.
-      - name: Zugangsschutz
-        run: npm run e2e:zugang
-
-      # Alles Weitere läuft gegen wrangler dev, also in Cloudflares Laufzeit.
-      # Diese Suite prüft unter anderem die Meldung bei fehlendem Key, deshalb
-      # hier ausnahmsweise gemini OHNE Key. Es wird kein Modell aufgerufen.
+      # Alle vier Browsersuiten gegen wrangler dev, also in Cloudflares Laufzeit.
+      # Startet eigene Server. Die KI ist die Attrappe oder fehlt absichtlich.
       - name: Browsertests
-        run: |
-          printf 'OHNE_ZUGANGSCODE=1\nAI_PROVIDER=gemini\n' > .dev.vars
-          npm start > server.log 2>&1 &
-          SERVER=$!
-          timeout 60 sh -c 'until curl -s -o /dev/null http://localhost:3000; do sleep 1; done'
-          npm run e2e
-          pkill -P $SERVER || true
-
-      - name: Gesprächsweg mit Fake-KI
-        env:
-          E2E_BASE_URL: http://localhost:3001
-        run: |
-          printf 'OHNE_ZUGANGSCODE=1\nAI_PROVIDER=fake\n' > .dev.vars
-          npm start -- --port 3001 --inspector-port 9331 > server-fake.log 2>&1 &
-          timeout 60 sh -c 'until curl -s -o /dev/null http://localhost:3001; do sleep 1; done'
-          npm run e2e:gespraech
-
-      - name: Serverlogs bei Fehler
-        if: failure()
-        run: cat server.log server-fake.log || true
+        run: npm run e2e:alle

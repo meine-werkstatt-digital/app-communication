@@ -1,0 +1,100 @@
+scenario: sc_drei_minuten_gf
+dialogs:
+
+  - persona: per_bauunternehmer_zeitdruck
+    steps:
+      a:
+        scene: Foyer, kurz vor Schluss. Der Geschäftsführer eines Bauunternehmens mit 40 Leuten hat schon den Mantel über dem Arm. Auf dem Podium hat er vorhin über Übergaben zwischen Büro und Baustelle gesprochen. Auf dieses Gespräch wartest du seit Monaten.
+        skill: B5
+        principle: P5
+        tip: Geh aufrecht hinein, ohne dich kleinzumachen und ohne Umweg.
+        options:
+          - id: a1
+            effect: strong
+            text: Guten Abend. Ich sehe, Sie sind auf dem Sprung, ich brauche nur eine Minute. Ich habe Ihren Beitrag über Übergaben auf der Baustelle gehört, ein Punkt lässt mich nicht los.
+            reply: Er bleibt stehen. „Welcher?“
+            why: Du siehst seine Lage, nennst die Dauer und hast einen echten Anlass. Das ist auf Augenhöhe, ohne Bitten.
+            next: b
+          - id: a2
+            effect: weak
+            text: Entschuldigen Sie vielmals, ich weiß, Sie sind furchtbar beschäftigt, und ich will Ihnen wirklich nicht die Zeit stehlen, aber dürfte ich vielleicht ganz kurz etwas sagen?
+            reply: „Ganz kurz.“ Er schaut zur Garderobe. „Was gibt es denn?“
+            why: Drei Entschuldigungen, bevor du etwas gesagt hast. Damit erklärst du ihm, dass deine Sache unwichtig ist.
+            next: b
+          - id: a3
+            effect: ok
+            text: Guten Abend, schön, dass ich Sie noch erwische. Hätten Sie einen Moment?
+            reply: „Einen Moment, ja.“ Er zieht einen Ärmel an. „Worum geht es?“
+            why: Höflich und ohne Umschweife. Ein Anlass fehlt aber, deshalb muss er danach fragen.
+            next: b
+      b:
+        skill: B3
+        principle: P16
+        tip: Nenn in höchstens zwei Sätzen das Problem und was sich ändert.
+        options:
+          - id: b1
+            effect: strong
+            text: Sie sagten, zwischen Büro und Baustelle geht am meisten verloren. Bei Betrieben Ihrer Größe sehe ich das eine Stufe früher, bei Angeboten, denen niemand nachgeht. Das stelle ich ab.
+            reply: „Angebote.“ Er nimmt den Arm wieder aus dem Mantel. „Wie stellen Sie das ab?“
+            why: Du knüpfst an seinen eigenen Satz an und nennst ein Ergebnis. Zwei Gedanken, kein Fachwort, und er fragt weiter.
+            next: c
+          - id: b2
+            effect: ok
+            text: Ich helfe Baubetrieben, dass kein Angebot untergeht. Ich glaube, das könnte bei Ihnen auch ein Thema sein.
+            reply: „Könnte.“ Er wägt ab. „Wie kommen Sie darauf?“
+            why: Kurz und verständlich. Das „ich glaube“ und „könnte“ nimmt dem Satz aber die Kraft.
+            next: c
+          - id: b3
+            effect: weak
+            text: Wir sind ein junges Unternehmen im Bereich digitale Lösungen und haben ein sehr spannendes Konzept für den Mittelstand entwickelt, das ich Ihnen gern einmal in Ruhe vorstellen würde.
+            reply: „Ein Konzept.“ Der zweite Ärmel ist an. „Und was habe ich davon?“
+            why: Ein langer Satz über dich und keiner über ihn. Nach dem Ergebnis muss er selbst fragen.
+            next: c
+      c:
+        skill: B3
+        principle: P16
+        tip: Bleib bei einem einzigen Beispiel und lass die Einzelheiten weg.
+        options:
+          - id: c1
+            effect: strong
+            text: Eine Woche nach jedem Angebot fragt jemand nach, freundlich und ohne dass Ihre Leute daran denken müssen. Wissen Sie, wie viele bei Ihnen gerade offen sind?
+            reply: „Nein.“ Er sagt es knapp, aber er denkt nach. „Das sollte ich allerdings wissen.“
+            why: Ein Beispiel, eine Frage. Dass er die Antwort nicht kennt, arbeitet jetzt für dich.
+            next: d
+          - id: c2
+            effect: break
+            text: Da muss ich etwas ausholen. Im Grunde besteht der Ansatz aus vier Phasen, und die erste davon ist die Bestandsaufnahme.
+            reply: „Ausholen ist jetzt schlecht.“ Er knöpft den Mantel zu. „Schönen Abend noch.“
+            why: Er hat drei Minuten, und du kündigst vier Phasen an. Mehr Gründe zum Gehen braucht er nicht.
+            end: persona
+          - id: c3
+            effect: ok
+            text: Das hängt vom Betrieb ab. Meist fangen wir bei den Angeboten an, die älter als zwei Wochen sind.
+            reply: „Älter als zwei Wochen.“ Er überlegt. „Davon haben wir einige, fürchte ich.“
+            why: „Das hängt davon ab“ klingt unsicher, der zweite Satz rettet es. Mit einer Frage hättest du ihn stärker beteiligt.
+            next: d
+      d:
+        scene: Draußen fährt sein Wagen vor.
+        line: „Gut. Schicken Sie mir mal was.“
+        skill: B4
+        principle: P20
+        tip: Ersetze „schicken Sie mal was“ durch einen kleinen Termin mit Anlass.
+        options:
+          - id: d1
+            effect: strong
+            text: Lieber nicht, das liest abends niemand. Lassen Sie im Büro die offenen Angebote zählen, und ich rufe Sie Dienstag um acht für fünf Minuten an. Passt das?
+            reply: „Fünf Minuten.“ Er hält dir die Hand hin. „Dienstag, acht Uhr. Und seien Sie pünktlich.“
+            why: Du nimmst die höfliche Abfuhr nicht einfach hin und machst es kleiner und konkreter. Er kann klar Ja oder Nein sagen.
+            end: user
+          - id: d2
+            effect: ok
+            text: Gern, eine halbe Seite. Darf ich nächste Woche anrufen, ob es passt?
+            reply: „Rufen Sie im Büro an.“ Er steigt ein. Ob er sich erinnert, wird sich zeigen.
+            why: Kurz und mit einem nächsten Schritt. Ohne festen Tag und Anlass hängt er aber in der Luft.
+            end: user
+          - id: d3
+            effect: weak
+            text: Sehr gern! Ich stelle Ihnen alles zusammen, was wir haben, dann können Sie in Ruhe schauen und sich jederzeit melden.
+            reply: „Machen Sie das.“ Die Wagentür fällt zu.
+            why: „Schicken Sie mal was“ war ein höflicher Abschied. Du nimmst es wörtlich und wartest danach vergeblich.
+            end: user

@@ -25,8 +25,8 @@ export type DailyInput = {
   sessionStarts: Date[];
   /** Zeitpunkte der erstellten Bewertungen. */
   evaluationTimes: Date[];
-  /** Zeitpunkte abgeschlossener Auswertungen, auch ohne belegbaren Befund. */
-  finishedJobTimes: Date[];
+  /** Zeitpunkte zu Ende geführter Gespräche. Damit steht auch das Feedback. */
+  endedTimes: Date[];
   /** Zeitpunkte der angelegten Missionen. */
   missionTimes: Date[];
   /** Offene Missionen, deren Vorhersage noch nicht aufgelöst ist. */
@@ -44,7 +44,7 @@ function countToday(dates: Date[], now: Date): number {
 export function dailyPlan(input: DailyInput): DailyStep[] {
   const sessions = countToday(input.sessionStarts, input.now);
   const evaluations = countToday(input.evaluationTimes, input.now);
-  const finished = countToday(input.finishedJobTimes, input.now);
+  const ended = countToday(input.endedTimes, input.now);
   const missions = countToday(input.missionTimes, input.now);
 
   return [
@@ -73,13 +73,12 @@ export function dailyPlan(input: DailyInput): DailyStep[] {
       id: "feedback",
       title: "Feedback und ein Replay",
       minutes: 3,
-      // Auch "kein Befund belegbar" ist ein gültiger Ausgang.
-      done: evaluations > 0 || finished > 0,
+      done: evaluations > 0 || ended > 0,
       detail:
         evaluations === 0
-          ? finished > 0
-            ? "Ausgewertet, ohne belegbaren Befund."
-            : "Noch nichts ausgewertet."
+          ? ended > 0
+            ? "Zu Ende geführt, ohne bewertete Fähigkeit."
+            : "Noch kein Gespräch zu Ende geführt."
           : `${evaluations} ${evaluations === 1 ? "Befund" : "Befunde"} heute.`,
     },
     {

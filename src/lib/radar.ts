@@ -6,6 +6,7 @@
  * Modell. Werte erscheinen nicht im sichtbaren Text, und reicht die Datenlage
  * nicht, steht genau das da.
  */
+import { istAltesGespraech } from "@/engine/dialog";
 import { MIN_FOR_LOW, type ScoredFinding } from "./progress";
 import {
   recommend,
@@ -96,6 +97,7 @@ export function practised<
 
 export type RadarSession = SessionLike & {
   id: string;
+  endedAt: Date | null;
   replayFromTurn: number | null;
   replayOldText: string | null;
 };
@@ -127,10 +129,16 @@ export function suggestionFor(input: {
 }
 
 export type Lever =
-  | { kind: "replay"; sessionId: string; scenarioId: string; next: "say" | "evaluate" }
+  | { kind: "replay"; sessionId: string; scenarioId: string; next: "say" | "finish" }
   | ({ kind: "start" } & Recommendation);
 
-type TurnLike = { sessionId: string; turnIndex: number; speaker: string; content: string };
+type TurnLike = {
+  sessionId: string;
+  turnIndex: number;
+  speaker: string;
+  content: string;
+  optionId: string | null;
+};
 
 /**
  * Die eine Übung für heute. Ein angefangenes Replay geht vor: die Korrektur an
@@ -143,11 +151,8 @@ export function todaysLever(input: {
   /** Neueste zuerst. */
   sessions: RadarSession[];
   turns: TurnLike[];
-  /** Gespräche mit abgeschlossener Bewertung, auch ohne Befund. */
-  evaluatedSessionIds: Set<string>;
-  /** Unter dieser Zahl eigener Beiträge lässt sich nicht auswerten. */
-  minUserTurns: number;
 }): Lever | null {
+  const turnsOf = (id: string) => input.turns.filter((t) => t.sessionId === id);
   const open = input.sessions
     .slice(0, REPLAY_WINDOW)
     .find(
@@ -155,18 +160,16 @@ export function todaysLever(input: {
         s.replayFromTurn !== null &&
         // Ohne den gemerkten Satz ist der Wortlaut schon gelöscht.
         s.replayOldText !== null &&
-        !input.evaluatedSessionIds.has(s.id),
+        s.endedAt === null &&
+        // Freie Gespräche mit der KI von vor E89 lassen sich nicht mehr fortsetzen.
+        !istAltesGespraech(turnsOf(s.id)),
     );
   if (open) {
-    const turns = input.turns.filter((t) => t.sessionId === open.id);
-    const ready =
-      newAttempt(open.replayFromTurn, turns) !== null &&
-      turns.filter((t) => t.speaker === "user").length >= input.minUserTurns;
     return {
       kind: "replay",
       sessionId: open.id,
       scenarioId: open.scenarioId,
-      next: ready ? "evaluate" : "say",
+      next: newAttempt(open.replayFromTurn, turnsOf(open.id)) === null ? "say" : "finish",
     };
   }
 

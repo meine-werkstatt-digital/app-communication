@@ -163,6 +163,15 @@ function main() {
         why: w.why,
       })),
     ),
+
+    ...rows(schema.dialogs,
+      k.dialogs.map((d) => ({
+        id: schema.dialogId(d.scenario, d.persona),
+        scenarioId: d.scenario,
+        personaId: d.persona,
+        steps: d.steps,
+      })),
+    ),
   ];
 
   // wrangler führt Buch darüber, was schon angewandt wurde. Ein zweiter Lauf ist
@@ -188,6 +197,7 @@ function main() {
       `Kriterien:  ${k.criteria.length}`,
       `Missionen:  ${k.missions.length}`,
       `Warmups:    ${k.warmups.length}`,
+      `Dialoge:    ${k.dialogs.length}`,
       "",
       "Wissensbasis eingespielt.",
     ].join("\n"),

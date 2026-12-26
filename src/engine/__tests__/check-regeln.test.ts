@@ -56,6 +56,11 @@ describe("L1 Secrets", () => {
       { path: ".dev.vars.example", content: "GEMINI_API_KEY=\nANTHROPIC_API_KEY=\n" },
       { path: "src/engine/__tests__/scrub.test.ts", content: 'scrub("AIzaSyC7xQfakefakefake123");\n' },
       { path: "src/ok.ts", content: 'const key = process.env.GEMINI_API_KEY;\n' },
+      { path: "scripts/check-regeln.mjs", content: "        const password = conn[2];\n" },
+      {
+        path: "src/engine/__tests__/check-regeln.test.ts",
+        content: '{ path: ".dev.vars.example", content: "GEMINI_API_KEY=\\nANTHROPIC_API_KEY=\\n" },\n',
+      },
     ]);
     expect(findings).toEqual([]);
   });

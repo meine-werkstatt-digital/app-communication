@@ -9,7 +9,7 @@ const base: DailyInput = {
   now,
   sessionStarts: [],
   evaluationTimes: [],
-  finishedJobTimes: [],
+  endedTimes: [],
   missionTimes: [],
   unresolvedCalibrations: 0,
 };
@@ -50,10 +50,10 @@ describe("nextStep", () => {
     expect(nextStep(steps)?.id).toBe("feedback");
   });
 
-  it("hakt eine Auswertung ohne belegbaren Befund ab", () => {
-    const feedback = dailyPlan({ ...base, finishedJobTimes: [today(9)] }).find((s) => s.id === "feedback");
+  it("hakt ein Gespräch ohne bewertete Fähigkeit ab", () => {
+    const feedback = dailyPlan({ ...base, endedTimes: [today(9)] }).find((s) => s.id === "feedback");
     expect(feedback?.done).toBe(true);
-    expect(feedback?.detail).toBe("Ausgewertet, ohne belegbaren Befund.");
+    expect(feedback?.detail).toBe("Zu Ende geführt, ohne bewertete Fähigkeit.");
   });
 
   it("gibt null zurück, wenn alles erledigt ist", () => {

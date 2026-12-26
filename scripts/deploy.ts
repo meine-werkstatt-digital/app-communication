@@ -46,12 +46,12 @@ function datenbank() {
 function geheimnisse() {
   const names = read<Array<{ name: string }>>(["secret", "list"]).map((s) => s.name);
   if (!names.includes("APP_ACCESS_CODE")) {
-    console.log("Die App bleibt geschlossen, bis sie einen Zugangscode hat. Mindestens 16 Zeichen.");
+    console.log("Die App bleibt geschlossen, bis sie einen Zugangscode hat. Kürzer als 16 Zeichen nimmt sie nicht an.");
     run(["secret", "put", "APP_ACCESS_CODE"], { rueckfragen: true });
   }
-  if (!names.some((n) => n === "GEMINI_API_KEY" || n === "ANTHROPIC_API_KEY")) {
+  if (!names.includes("GEMINI_API_KEY")) {
     console.log(
-      "\nNoch ohne API-Key: Missionen, Kalibrierung und Reflexion laufen, Gespräche nicht.\n" +
+      "\nNoch ohne API-Key: Das Training läuft, nur Rückfragen an die KI nicht.\n" +
         "Nachholen mit: npx wrangler secret put GEMINI_API_KEY",
     );
   }
@@ -78,6 +78,7 @@ function main() {
   schritt("5 von 5: Zugangscode und API-Key");
   geheimnisse();
   console.log("\nFertig. Die Adresse steht oben bei Schritt 4 und endet auf workers.dev.");
+  console.log("Wie es weitergeht, steht in HANDOVER.md unter \"Nach dem ersten Mal\".");
 }
 
 try {

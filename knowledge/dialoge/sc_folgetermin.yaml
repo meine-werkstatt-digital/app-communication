@@ -1,0 +1,224 @@
+scenario: sc_folgetermin
+dialogs:
+
+  - persona: per_shk_verbrannt
+    steps:
+      a:
+        scene: Zwanzig gute Minuten mit dem Inhaber eines Heizungsbetriebs. Er hat erzählt, dass etwa die Hälfte seiner Angebote ohne Antwort bleibt. Jetzt schaut ihr beide in den leerer werdenden Raum.
+        line: „Tja. War interessant.“
+        skill: B4
+        principle: P20
+        tip: Fass das Problem in einem Satz zusammen, bevor du etwas vorschlägst.
+        options:
+          - id: a1
+            effect: strong
+            text: Fand ich auch. Bei mir bleibt hängen, dass jedes zweite Angebot ohne Antwort bleibt und keiner weiß, warum.
+            reply: „Ja.“ Er nickt langsam. „Wenn man es so sagt, ist das eigentlich nicht in Ordnung.“
+            why: Du holst den Kern zurück, mit seinen eigenen Worten. Damit gibt es wieder einen Grund, weiterzureden.
+            next: b
+          - id: a2
+            effect: weak
+            text: Ja, sehr. Dann lassen Sie uns doch auf jeden Fall in Kontakt bleiben.
+            reply: „Machen wir.“ Er greift nach seiner Jacke. „Man sieht sich ja.“
+            why: Der Satz klingt gut und bedeutet nichts. Ohne Problem und ohne Tag ist das Gespräch morgen vergessen.
+            next: b
+          - id: a3
+            effect: ok
+            text: Fand ich auch. Wollen wir das einmal in Ruhe fortsetzen?
+            reply: „Können wir schon.“ Er klingt offen, aber unbestimmt. „Mal schauen, wann.“
+            why: Die Richtung stimmt. Worum es beim nächsten Mal gehen soll, bleibt unklar, und dann findet sich selten ein Tag.
+            next: b
+      b:
+        skill: B4
+        principle: P20
+        tip: Schlag etwas Kleines vor, das auch ohne dein Angebot nützlich ist.
+        options:
+          - id: b1
+            effect: strong
+            text: Suchen Sie zehn alte Angebote heraus, auf die nie eine Antwort kam. Ich rufe Sie an, und wir schauen gemeinsam, was die gemeinsam haben. Ganz ohne Software.
+            reply: „Ohne Software.“ Das gefällt ihm sichtlich. „Zehn finde ich in fünf Minuten.“
+            why: Ein Schritt, der ihm auch dann etwas bringt, wenn nichts daraus wird. Und du achtest seine schlechte Erfahrung mit Software.
+            next: c
+          - id: b2
+            effect: ok
+            text: Ich rufe Sie nächste Woche an, dann reden wir weiter.
+            reply: „In Ordnung.“ Er überlegt. „Worüber genau?“
+            why: Du übernimmst die Verantwortung für den nächsten Schritt. Ein Anlass fehlt, und er fragt zu Recht danach.
+            next: c
+          - id: b3
+            effect: break
+            text: Dann buchen wir gleich eine Vorführung. Unser System ist wirklich anders als das, was Sie hatten, versprochen.
+            reply: „Versprochen hat das der letzte auch.“ Er zieht die Jacke an. „Lassen wir das lieber. Alles Gute.“
+            why: Vorführung und Versprechen, beides kennt er vom letzten Mal. Damit rutschst du in die Schublade, in die er nie wieder schauen will.
+            end: persona
+      c:
+        skill: M7
+        principle: P9
+        tip: Leg Tag und Uhrzeit fest und geh dann als Erster.
+        options:
+          - id: c1
+            effect: strong
+            text: Donnerstag um halb acht, bevor der Tag losgeht? Legen Sie ein paar alte Angebote bereit. Und jetzt lasse ich Sie nach Hause.
+            reply: „Halb acht passt.“ Er gibt dir die Hand, fester als am Anfang. „Bis Donnerstag.“
+            why: Tag, Uhrzeit und Anlass stehen, und du beendest das Gespräch. Mehr braucht ein Folgetermin nicht.
+            end: user
+          - id: c2
+            effect: ok
+            text: Ich melde mich in den nächsten Tagen. Kommen Sie gut heim.
+            reply: „Danke, Sie auch.“ Er winkt noch einmal von der Tür.
+            why: Ein freundliches Ende. „In den nächsten Tagen“ ist aber kein Termin, und er kann sich nicht darauf einstellen.
+            end: user
+          - id: c3
+            effect: weak
+            text: Super. Ach, und was ich noch sagen wollte, haben Sie eigentlich auch Probleme mit der Terminplanung?
+            reply: „Nicht mehr als andere.“ Er tritt von einem Fuß auf den anderen. „Ich muss jetzt wirklich.“
+            why: Es war alles gesagt, und du machst ein neues Fass auf. Das verwässert, was ihr gerade vereinbart habt.
+            end: user
+
+  - persona: per_nachfolger_offen
+    steps:
+      a:
+        scene: Du hast lange mit dem Juniorchef einer Tischlerei gesprochen. Er sagt, beide Bürokräfte seien am Anschlag. Der Saal leert sich.
+        line: „Das müssen wir unbedingt machen! Ich bin dabei, bei allem!“
+        skill: B4
+        principle: P20
+        tip: Mach aus einem großen Ja einen kleinen, prüfbaren Schritt.
+        options:
+          - id: a1
+            effect: strong
+            text: Bei allem ist viel. Lassen Sie uns mit einer Sache anfangen, den beiden im Büro. Was machen die zwei jeden Tag doppelt?
+            reply: „Adressen abtippen.“ Er lacht. „Dreimal eigentlich. Aber das sollten die Ihnen am besten selbst zeigen.“
+            why: Du nimmst den Schwung und gibst ihm eine Richtung. Aus Begeisterung wird ein Punkt, an dem ihr arbeiten könnt.
+            next: b
+          - id: a2
+            effect: weak
+            text: Wunderbar! Dann sind wir uns ja einig. Ich freue mich riesig auf die Zusammenarbeit!
+            reply: „Ich mich auch!“ Er strahlt. Dann, etwas leiser, „Also, wenn mein Vater nichts dagegen hat.“
+            why: Es klingt nach Abschluss, aber vereinbart ist nichts. Und das Wichtigste kommt erst im Nebensatz.
+            next: b
+          - id: a3
+            effect: ok
+            text: Schön. Was wäre für Sie denn der erste Schritt?
+            reply: „Puh.“ Er überlegt. „Vielleicht, dass Sie sich das bei uns mal ansehen?“
+            why: Du lässt ihn entscheiden, das bindet. Ein konkreter Vorschlag von dir hätte es ihm leichter gemacht.
+            next: b
+      b:
+        skill: B4
+        principle: P20
+        tip: Klär freundlich, wer beim nächsten Schritt dabei sein muss.
+        options:
+          - id: b1
+            effect: strong
+            text: Ich komme einen Vormittag vorbei und schaue dem Büro über die Schulter. Wer sollte davon wissen, damit sich keiner überfahren fühlt?
+            reply: „Mein Vater.“ Er nickt. „Wenn er vorher gefragt wird, ist er meistens gar nicht so.“
+            why: Ein greifbarer Schritt, und der Vater kommt mit Respekt ins Spiel. So platzt der Termin nicht am Vorabend.
+            next: c
+          - id: b2
+            effect: ok
+            text: Dann komme ich nächste Woche bei Ihnen vorbei.
+            reply: „Ja, gern!“ Er stockt. „Ich sag dann meinem Vater Bescheid. Irgendwie.“
+            why: Konkret genug, um voranzukommen. Dass der Vater mitredet, hättest du ruhig ansprechen dürfen.
+            next: c
+          - id: b3
+            effect: break
+            text: Ihr Vater muss das ja nicht sofort wissen. Unterschreiben Sie einfach, danach sieht er schon, dass es gut ist.
+            reply: „Hinter seinem Rücken?“ Er schüttelt den Kopf. „Nein. Dann lassen wir es lieber.“ Er nimmt seine Tasche.
+            why: Du verlangst, dass er seinen Vater übergeht. Damit verlierst du beide auf einmal.
+            end: persona
+      c:
+        skill: M7
+        principle: P9
+        tip: Wiederhole die Vereinbarung in einem Satz und beende dann.
+        options:
+          - id: c1
+            effect: strong
+            text: Also Dienstag um neun, zwei Stunden im Büro, und Sie sagen es Ihrem Vater morgen beim Frühstück. Dann bis Dienstag!
+            reply: „Beim Frühstück, ja.“ Er lacht. „Da kann er nicht weg. Bis Dienstag!“
+            why: Wer, was, wann, in einem Satz, und dann ein klares Ende. Beide wissen, was jetzt zu tun ist.
+            end: user
+          - id: c2
+            effect: ok
+            text: Schreiben Sie mir einfach, wann es passt. Schönen Abend noch.
+            reply: „Mache ich!“ Er meint es ernst. Ob er morgen noch daran denkt, ist offen.
+            why: Ein nettes Ende, aber der Ball liegt bei ihm. Begeisterte Leute vergessen auch schnell wieder.
+            end: user
+          - id: c3
+            effect: weak
+            text: Genau. Und wir könnten auch noch die Lagerverwaltung, die Zeiterfassung und die Internetseite anschauen, wenn wir schon dabei sind.
+            reply: „Oh, ja, das auch.“ Er wirkt plötzlich etwas erschlagen. „Ich denke mal drüber nach.“
+            why: Der eine klare Schritt geht in drei neuen unter. Je mehr auf dem Zettel steht, desto weniger passiert.
+            end: user
+
+  - persona: per_obermeister_status
+    steps:
+      a:
+        scene: Du hast dich mit einem Obermeister länger über Büroarbeit in kleinen Betrieben unterhalten. Jetzt gibt er schon dem Nächsten ein Zeichen.
+        line: „Ein interessantes Thema. Da müsste man mal was machen.“
+        skill: B4
+        principle: P20
+        tip: Mach aus „man müsste mal“ einen kleinen Vorschlag mit einem Namen für den Zweck.
+        options:
+          - id: a1
+            effect: strong
+            text: Dann fangen wir klein an. Was wäre etwas, das ein Mitglied am nächsten Morgen sofort anwenden kann?
+            reply: „Eine Seite zum Aushängen.“ Er antwortet, ohne lange zu überlegen. „Mehr liest keiner.“
+            why: Du nimmst sein vages „man müsste“ ernst und machst es konkret. Im Mittelpunkt stehen seine Mitglieder.
+            next: b
+          - id: a2
+            effect: ok
+            text: Das finde ich auch. Darf ich mir dazu etwas überlegen?
+            reply: „Überlegen dürfen Sie immer.“ Er lächelt. „Aber kurz muss es sein.“
+            why: Du bekommst eine Erlaubnis, aber noch keine Vereinbarung. Was du dir überlegen sollst, bleibt offen.
+            next: b
+          - id: a3
+            effect: weak
+            text: Unbedingt. Ich könnte bei Ihrer nächsten Versammlung einen Vortrag halten, eine Stunde vielleicht, mit anschließender Fragerunde.
+            reply: „Eine Stunde.“ Er hebt eine Augenbraue. „Und was hätten unsere Mitglieder davon?“
+            why: Du bittest um die große Bühne, bevor er etwas von dir gesehen hat. Prompt fragt er nach dem Nutzen.
+            next: b
+      b:
+        skill: B4
+        principle: P20
+        tip: Lass dein Gegenüber zuerst etwas prüfen, bevor es seinen Namen dafür hergibt.
+        options:
+          - id: b1
+            effect: strong
+            text: Ich schreibe eine Seite, fünf Punkte, ohne Werbung. Sie lesen sie zuerst und streichen, was nicht taugt. Erst danach reden wir, ob sie jemand bekommt.
+            reply: „Streichen kann ich gut.“ Er lacht. „So herum gefällt mir das.“
+            why: Er behält die Kontrolle und riskiert nichts. So entsteht Vertrauen, bevor sein Name im Spiel ist.
+            next: c
+          - id: b2
+            effect: break
+            text: Wenn Sie mich empfehlen, könnte man bestimmt auch etwas für die Innung herausholen. Eine kleine Beteiligung vielleicht.
+            reply: „Das haben Sie jetzt nicht gesagt.“ Seine Stimme ist ganz ruhig. „Guten Abend.“
+            why: Er steht im Ehrenamt für seine Mitglieder. Ein solches Angebot stellt genau das infrage, wofür er angesehen ist.
+            end: persona
+          - id: b3
+            effect: ok
+            text: Ich schicke Ihnen etwas Kurzes, und Sie sagen mir, was Sie davon halten.
+            reply: „Kurz ist gut.“ Er nickt. „Dann schaue ich mal drüber.“
+            why: Klein und respektvoll. Mit dem Hinweis, dass keine Werbung darin steckt, wäre es ihm noch leichter gefallen.
+            next: c
+      c:
+        skill: M7
+        principle: P9
+        tip: Nenn den Tag, bedank dich kurz und geh, bevor du verabschiedet wirst.
+        options:
+          - id: c1
+            effect: strong
+            text: Bis Freitag haben Sie eine Seite von mir, und am Montag rufe ich an und frage, was Sie streichen würden. Ich sehe, da wartet schon jemand auf Sie.
+            reply: „Montag also.“ Er gibt dir die Hand. „Sie haben wenigstens Augen im Kopf.“
+            why: Zwei Termine in einem Satz, und du machst den Platz von dir aus frei. Das zeigt Respekt vor seiner Zeit.
+            end: user
+          - id: c2
+            effect: ok
+            text: Vielen Dank für das Gespräch, ich melde mich.
+            reply: „Tun Sie das.“ Er dreht sich schon zum Nächsten.
+            why: Ein sauberes Ende. Wann du dich meldest und womit, weiß er allerdings nicht.
+            end: user
+          - id: c3
+            effect: weak
+            text: Darf ich Ihnen noch schnell zwei Betriebe nennen, bei denen das sehr gut funktioniert hat? Das ist wirklich beeindruckend.
+            reply: „Ein andermal.“ Er schaut an dir vorbei. „Ich werde erwartet.“
+            why: Er hat schon zugesagt, und du überzeugst weiter. Ein Gespräch endet am besten kurz nach dem Ja.
+            end: user

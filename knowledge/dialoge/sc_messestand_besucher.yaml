@@ -1,0 +1,194 @@
+scenario: sc_messestand_besucher
+dialogs:
+
+  - persona: per_tischler_skeptisch
+    steps:
+      a:
+        scene: Stand eines Beschlägeherstellers. Neben dir zieht ein Mann um die 55 dieselbe Schublade zum fünften Mal auf und zu und horcht.
+        skill: M2
+        principle: P1
+        tip: Frag nach dem, womit sich jemand gerade beschäftigt.
+        options:
+          - id: a1
+            effect: strong
+            text: Sie hören da etwas, das ich nicht höre. Worauf achten Sie?
+            reply: „Aufs letzte Stück.“ Er schiebt sie noch einmal zu. „Hören Sie? Die bremst zu früh. Das merkt ein Kunde nach einem Jahr.“
+            why: Du siehst, was er tut, und willst es verstehen. Er wird zum Fachmann, und das ist er ja auch.
+            next: b
+          - id: a2
+            effect: ok
+            text: Guten Tag. Sind Sie auch Tischler?
+            reply: „Seit vierzig Jahren.“ Er schiebt die Schublade zu. „Sie nicht, oder?“
+            why: Das passt zum Ort, ist aber nur eine Ja-Nein-Frage. Das Spannende passiert gerade in seiner Hand.
+            next: b
+          - id: a3
+            effect: weak
+            text: Schöne Sachen hier. Auf der Messe gibt es ja dieses Jahr auch viel zum Thema Digitalisierung, waren Sie da schon?
+            reply: „In der Halle mit den Bildschirmen?“ Er schnaubt. „Ich bin wegen der Schubladen hier.“
+            why: Er ist ganz bei der Sache, und du ziehst ihn davon weg. Dein Lieblingsthema ist nicht seins.
+            next: b
+      b:
+        skill: M2
+        principle: P1
+        tip: Eine Frage zum Handwerk selbst öffnet mehr als eine Frage zur Firma.
+        options:
+          - id: b1
+            effect: strong
+            text: Nach einem Jahr. Rufen die Kunden Sie dann deswegen noch an?
+            reply: „Und ob.“ Er lächelt. „Ich fahre dann auch hin. Bei uns steht das Auftragsbuch auf dem Tisch, da weiß ich noch, wer was bekommen hat.“
+            why: Du hängst dich an sein Detail und kommst so in seinen Alltag. Das Auftragsbuch hat er von sich aus erwähnt.
+            next: c
+          - id: b2
+            effect: weak
+            text: Verstehe. Und wie viele Mitarbeiter haben Sie so im Betrieb, wenn ich fragen darf?
+            reply: „Acht.“ Er greift zur nächsten Schublade. „Und ein Auftragsbuch, in dem alles drinsteht, falls Sie das als Nächstes fragen.“
+            why: „Verstehe“ und dann ein neues Thema heißt, dass du gar nicht zugehört hast. Das merkt er.
+            next: c
+          - id: b3
+            effect: ok
+            text: Dann ist die hier also nichts für Sie?
+            reply: „Doch, aber nur mit anderer Dämpfung.“ Er notiert sich etwas auf einem Zettel. „Der kommt ins Auftragsbuch.“
+            why: Du bleibst beim Produkt, das ist in Ordnung. Zu ihm und seinem Betrieb führt es nur auf Umwegen.
+            next: c
+      c:
+        skill: B1
+        principle: P11
+        tip: Geh über den Alltag zum Betrieb, nicht über dein Angebot.
+        options:
+          - id: c1
+            effect: strong
+            text: Ein Auftragsbuch, das alles weiß. Schreiben Sie die Angebote auch noch selbst?
+            reply: „Wer sonst? Abends, wenn Ruhe ist.“ Er sagt es, als wäre es das Normalste der Welt. „Zwei, drei Stunden manchmal.“
+            why: Der Übergang ist kaum zu merken, weil er aus seinem Wort entsteht. Ihr sprecht jetzt über den Betrieb.
+            next: d
+          - id: c2
+            effect: break
+            text: Ein Buch? Da wird es aber Zeit. Mit einer vernünftigen Software sparen Sie sich jede Woche Stunden, ich zeige Ihnen das gern.
+            reply: „Mein Großvater hat mit dem Buch angefangen.“ Er legt die Schublade zurück. „Schönen Messetag.“
+            why: Du machst klein, worauf er stolz ist, und verkaufst im selben Atemzug. Danach hört er nichts mehr.
+            end: persona
+          - id: c3
+            effect: ok
+            text: Und wie läuft es gerade so im Betrieb?
+            reply: „Voll.“ Er hebt die Schultern. „Tagsüber Werkstatt, abends zwei, drei Stunden Angebote. Wie immer.“
+            why: Du bist beim Betrieb angekommen. Die Frage ist aber so weit, dass die Antwort leicht bei einem Wort bleibt.
+            next: d
+      d:
+        skill: B1
+        principle: P11
+        tip: Wenn das Thema auf dem Tisch liegt, frag weiter, statt anzubieten.
+        options:
+          - id: d1
+            effect: strong
+            text: Und wenn Sie abends mal nicht dazu kommen, was passiert dann mit den Anfragen?
+            reply: Er schweigt einen Moment. „Die liegen.“ Dann schaut er dich an. „Warum fragen Sie das? Was machen Sie eigentlich?“
+            why: Du bleibst neugierig, und er fragt von selbst nach dir. Genau das ist ein gelungener Übergang.
+            end: user
+          - id: d2
+            effect: ok
+            text: Damit beschäftige ich mich beruflich. Darf ich Ihnen sagen, wie andere das lösen?
+            reply: „Na gut, zwei Minuten.“ Er stellt sich hin, höflich, die Hände in den Taschen.
+            why: Du fragst um Erlaubnis, das ist fair. Noch hat er aber gar nicht gesagt, dass ihn etwas stört.
+            end: user
+          - id: d3
+            effect: weak
+            text: Zwei bis drei Stunden, das ist ja Wahnsinn. Da müssten Sie doch längst etwas geändert haben.
+            reply: „Wahnsinn ist das nicht, das gehört dazu.“ Er nimmt seinen Prospekt. „Ich schau mal weiter.“
+            why: Er hält es für normal, und du erklärst es für verrückt. Lass ihn selbst darauf kommen, frag lieber nach den Folgen.
+            end: user
+
+  - persona: per_dachdecker_ausgelastet
+    steps:
+      a:
+        scene: Stand für Dachfenster. Ein Mann Anfang 40 dreht ein Musterstück in der Hand und schaut dabei auf die Uhr.
+        skill: M2
+        principle: P1
+        tip: Halte den Einstieg kurz, wenn jemand wenig Zeit hat.
+        options:
+          - id: a1
+            effect: strong
+            text: Taugt das im Einbau, oder sieht es nur auf der Messe gut aus?
+            reply: „Gute Frage.“ Er grinst. „Der Rahmen ist prima. Aber dafür brauche ich zwei Mann, und die habe ich nicht.“
+            why: Kurz, fachlich und mit etwas Witz. Du fragst nach seinem Urteil, und er landet sofort bei seinem echten Problem.
+            next: b
+          - id: a2
+            effect: ok
+            text: Interessieren Sie sich für Dachfenster?
+            reply: „Muss ich, ich bin Dachdecker.“ Er stellt das Muster ab. „Mir fehlen bloß die Leute zum Einbauen.“
+            why: Kein Fehler, aber die Antwort steht ihm ins Gesicht geschrieben. Eine Frage nach seinem Urteil trägt weiter.
+            next: b
+          - id: a3
+            effect: weak
+            text: Guten Tag, ich möchte Sie nicht aufhalten, Sie haben bestimmt viel zu tun, aber ich wollte nur kurz fragen, ob Sie vielleicht einen Moment Zeit hätten.
+            reply: „Kommt drauf an.“ Er schaut wieder auf die Uhr. „Ich habe eigentlich zu wenig Leute, um hier rumzustehen.“
+            why: Vier Anläufe, kein Inhalt. Wer wenig Zeit hat, braucht einen Satz, mit dem er etwas anfangen kann.
+            next: b
+      b:
+        skill: M2
+        principle: P1
+        tip: Greif den Engpass auf, den dein Gegenüber selbst nennt.
+        options:
+          - id: b1
+            effect: strong
+            text: Und was machen Sie, wenn die zwei Mann fehlen?
+            reply: „Absagen. Oder vertrösten.“ Er verzieht das Gesicht. „Letzte Woche habe ich drei Leuten gesagt, sie sollen im Herbst noch mal anrufen.“
+            why: Eine einfache Frage nach dem Alltag. Er erzählt dir von Kunden, die schon da sind und wieder gehen.
+            next: c
+          - id: b2
+            effect: break
+            text: Dann sollten Sie größer denken. Mit mehr Anfragen könnten Sie auch bessere Leute bezahlen, und dabei kann ich helfen.
+            reply: „Noch mehr Anfragen?“ Er lacht kurz und ohne Freude. „Danke, nein. Viel Spaß noch auf der Messe.“
+            why: Er ertrinkt in Arbeit, und du bietest Wasser an. Mehr Anfragen sind das Reizwort, das jedes Gespräch mit ihm beendet.
+            end: persona
+          - id: b3
+            effect: ok
+            text: Das höre ich heute überall. Wie viele sind Sie denn?
+            reply: „Fünfzehn. Bräuchte zwanzig.“ Er stellt sich etwas bequemer hin. „Ich muss dauernd Kunden auf den Herbst vertrösten.“
+            why: Du bleibst beim Thema Personal. Was der Mangel im Alltag bedeutet, bringt mehr als die Zahl.
+            next: c
+      c:
+        skill: B1
+        principle: P11
+        tip: Sprich über das, was schon auf dem Tisch liegt, nicht über mehr.
+        options:
+          - id: c1
+            effect: strong
+            text: Die im Herbst noch mal anrufen sollen, tun die das?
+            reply: Er stutzt. „Ehrlich? Keine Ahnung. Aufgeschrieben habe ich sie jedenfalls nicht.“
+            why: Eine leise Frage mit großer Wirkung. Ihr sprecht jetzt über Aufträge, die er schon hatte, und das ist ein ganz anderes Thema als Wachstum.
+            next: d
+          - id: c2
+            effect: ok
+            text: Wer kümmert sich bei Ihnen um die Anrufe und Angebote?
+            reply: „Ich. Im Auto.“ Er zieht ein paar Zettel aus der Jacke. „Das ist mein Büro.“
+            why: Du bist beim Betrieb und bekommst ein klares Bild. Noch ist es aber nur eine Beschreibung, kein Problem.
+            next: d
+          - id: c3
+            effect: weak
+            text: Ich beschäftige mich mit der Optimierung von Geschäftsprozessen im Handwerk. Da gibt es für genau solche Fälle sehr interessante Ansätze.
+            reply: „Aha. Ansätze.“ Er schaut zum Ausgang. „Und auf Deutsch?“
+            why: Abstrakte Worte kosten bei ihm Geduld. Eben war es noch ein Gespräch, jetzt ist es ein Vortrag.
+            next: d
+      d:
+        skill: B1
+        principle: P11
+        tip: Lass dein Gegenüber den nächsten Satz über dein Thema selbst sagen.
+        options:
+          - id: d1
+            effect: strong
+            text: Schätzen Sie mal, wie viele solcher Leute gehen Ihnen im Monat verloren, ohne dass Sie es merken?
+            reply: „Fünf? Zehn?“ Er pfeift leise. „Das will ich gar nicht wissen. Doch, eigentlich schon. Machen Sie so was beruflich?“
+            why: Er schätzt laut, und die Zahl erschreckt ihn selbst. Dass er danach fragt, was du machst, ist der natürliche Übergang.
+            end: user
+          - id: d2
+            effect: weak
+            text: Genau dafür haben wir eine Lösung. Haben Sie zehn Minuten, dann zeige ich Ihnen das auf dem Handy?
+            reply: „Zehn Minuten habe ich nicht mal für das Fenster.“ Er nickt dir zu und geht weiter.
+            why: Zu früh. Er hat das Problem gerade erst bemerkt und soll schon eine Vorführung ansehen.
+            end: user
+          - id: d3
+            effect: ok
+            text: Ich helfe Betrieben dabei, dass solche Leute nicht verloren gehen. Darf ich Ihnen meine Nummer geben?
+            reply: „Geben Sie her.“ Er steckt sie zu den Zetteln in die Jacke. Ob er sie wiederfindet, ist offen.
+            why: Klar gesagt, ohne Fachwort. Er hat aber noch nicht selbst ausgesprochen, dass es ihn stört.
+            end: user

@@ -1,0 +1,101 @@
+scenario: sc_gruppe_dazustossen
+dialogs:
+
+  - persona: per_gruppe_dreier
+    steps:
+      a:
+        scene: Abendveranstaltung. Drei Leute stehen zusammen und lachen. Ein lauter Mann im hellen Sakko erzählt von einer Baustelle, auf der ein Container im falschen Hof stand. Eine Frau fragt nach, ein jüngerer Mann hört still zu.
+        skill: Z2
+        principle: P17
+        tip: Stell dich dazu, hör einen Moment zu und warte auf eine Lücke.
+        options:
+          - id: a1
+            effect: strong
+            text: Du stellst dich mit etwas Abstand dazu, hörst zu und lachst an der richtigen Stelle mit.
+            reply: Die Frau rückt einen halben Schritt zur Seite. Der Kreis ist jetzt offen, und der Mann im Sakko erzählt weiter.
+            why: Du hältst aus, erst einmal nichts zu sagen. Die Gruppe macht dir von selbst Platz.
+            next: b
+          - id: a2
+            effect: weak
+            text: Guten Abend zusammen! Darf ich mich kurz vorstellen?
+            reply: Die Geschichte bricht ab. „Äh, guten Abend.“ Drei Köpfe drehen sich zu dir. „Wo war ich? Ach ja, der Container.“
+            why: Du unterbrichst die Pointe und machst dich zum Thema. Höflich gemeint, aber für die Gruppe ein Bruch.
+            next: b
+          - id: a3
+            effect: ok
+            text: Entschuldigung, ist hier noch Platz?
+            reply: „Klar“, sagt die Frau und rückt. Der Mann im Sakko verliert kurz den Faden und findet ihn wieder.
+            why: Freundlich, und es klappt. Gefragt hättest du aber gar nicht haben müssen, eine offene Gruppe lässt dich auch so herein.
+            next: b
+      b:
+        line: „Und dann steht der Container drei Tage im Hof vom Pfarrer!“
+        skill: M1
+        principle: P4
+        tip: Steig in das Thema ein, das schon läuft, statt ein neues mitzubringen.
+        options:
+          - id: b1
+            effect: strong
+            text: Drei Tage! Hat der Pfarrer ihn wenigstens benutzt?
+            reply: Großes Gelächter. „Der hat sein Gartenhaus darin entsorgt!“ Der Mann im Sakko nickt dir zu, als wärst du schon immer dabei.
+            why: Ein Satz, mitten im Thema, und er macht die Geschichte noch besser. So gehörst du dazu, ohne sie an dich zu ziehen.
+            next: c
+          - id: b2
+            effect: weak
+            text: So etwas ist mir auch schon passiert, nur viel schlimmer. Bei uns war es ein ganzer Lastwagen, und das kam so.
+            reply: „Ein Lastwagen, aha.“ Der Mann im Sakko wartet, bis du fertig bist. Die Frau schaut in ihr Glas.
+            why: Du überbietest seine Geschichte mit deiner. Damit nimmst du ihm die Bühne, kaum dass du da bist.
+            next: c
+          - id: b3
+            effect: ok
+            text: Klingt nach einer teuren Verwechslung.
+            reply: „Das kannst du laut sagen.“ Er grinst. „Der Pfarrer hat darin dann sein Gartenhaus entsorgt.“
+            why: Passt zum Thema und stört nicht. Ein Hauch Humor hätte dich schneller in die Runde geholt.
+            next: c
+      c:
+        scene: Es wird wieder ruhiger. Der jüngere Mann hat bisher nichts gesagt, aber zweimal angesetzt.
+        skill: W3
+        principle: P11
+        tip: Achte auf die Person, die noch nichts gesagt hat, und gib ihr ein leichtes Stichwort.
+        options:
+          - id: c1
+            effect: strong
+            text: Du schaust den jüngeren Mann an und sagst, „Sie wollten vorhin auch etwas sagen, oder?“
+            reply: „Ja, ich war der, der den Container bestellt hat.“ Kurze Stille, dann lachen alle, er am lautesten. Die Stimmung ist deutlich wärmer.
+            why: Du hast die Gruppe gelesen und jemandem Raum gegeben. Das merken alle drei, nicht nur er.
+            next: d
+          - id: c2
+            effect: break
+            text: Du drehst dich zum Mann im Sakko und sagst, „Sie wollte ich schon den ganzen Abend sprechen. Hätten Sie zwei Minuten allein?“
+            reply: „Ich unterhalte mich gerade.“ Er legt dem Jüngeren die Hand auf die Schulter. „Vielleicht später.“ Der Kreis schließt sich wieder.
+            why: Du behandelst zwei von drei Leuten als Hindernis. Die Gruppe hält zusammen, und du stehst draußen.
+            end: persona
+          - id: c3
+            effect: ok
+            text: Und Sie drei, arbeiten Sie zusammen?
+            reply: „Wir zwei, ja“, sagt der Mann im Sakko und zeigt auf den Jüngeren. „Er hat den Container bestellt.“ Der Jüngere wird rot und lacht.
+            why: Eine Frage an alle, das ist gut. Weil sie an alle geht, antwortet wieder der Lauteste.
+            next: d
+      d:
+        scene: Die Runde ist jetzt locker. Mit dem Mann im Sakko würdest du gern noch in Ruhe sprechen.
+        skill: M1
+        principle: P5
+        tip: Zeig dein Interesse vor allen, aber dräng niemanden aus der Runde.
+        options:
+          - id: d1
+            effect: strong
+            text: Ich hole mir etwas zu trinken, soll ich jemandem etwas mitbringen? Und von Ihnen will ich nachher hören, wie man einen Hof leer bekommt.
+            reply: „Für mich ein Wasser!“ Er lacht. „Und das mit dem Hof erzähle ich Ihnen, das ist nämlich die bessere Geschichte.“
+            why: Du gibst allen etwas und setzt nebenbei einen Anlass für später. Niemand fühlt sich übergangen.
+            end: user
+          - id: d2
+            effect: ok
+            text: Das war eine schöne Runde. Ich drehe mal weiter, vielleicht sieht man sich noch.
+            reply: „Bis später!“ Alle drei heben das Glas.
+            why: Ein guter Abgang, solange es am schönsten ist. Zu dem Gespräch, das du eigentlich wolltest, fehlt der Anlass.
+            end: user
+          - id: d3
+            effect: weak
+            text: Übrigens, falls einer von Ihnen einmal Hilfe mit dem Büro braucht, hier sind meine Karten.
+            reply: Alle drei nehmen höflich eine. „Danke.“ Dann redet die Gruppe über das Buffet.
+            why: Die Runde hat gerade gelacht, und du verteilst Werbung. Das holt alle zurück in den Veranstaltungsmodus.
+            end: user

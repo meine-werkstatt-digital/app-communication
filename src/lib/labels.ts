@@ -45,8 +45,3 @@ export function missionssatz(m: { trigger: string; location: string; action: str
     dann: m.action.replace(/^dann\s+/i, ""),
   };
 }
-
-/** Antwortzeit: Sekunden, ab zwei Minuten ganze Minuten. */
-export function antwortzeit(seconds: number): string {
-  return seconds < 120 ? `${seconds}s` : `${Math.floor(seconds / 60)} Min`;
-}

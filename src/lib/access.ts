@@ -11,6 +11,19 @@
 
 const PREFIX = "communication-training:";
 
+/**
+ * Kürzer lässt die App nicht zu (E82). Aus dem Cookie lässt sich der Code nicht
+ * ablesen, aber ein kurzer Code lässt sich erraten, auch an der Bremse vorbei.
+ */
+export const MIN_CODE_LENGTH = 16;
+
+/** Was am eingestellten Zugangscode nicht stimmt, oder `null`. */
+export function codeProblem(code: string | undefined): "fehlt" | "zu kurz" | null {
+  const length = code?.trim().length ?? 0;
+  if (length === 0) return "fehlt";
+  return length < MIN_CODE_LENGTH ? "zu kurz" : null;
+}
+
 export async function accessToken(code: string): Promise<string> {
   const data = new TextEncoder().encode(PREFIX + code);
   const digest = await crypto.subtle.digest("SHA-256", data);

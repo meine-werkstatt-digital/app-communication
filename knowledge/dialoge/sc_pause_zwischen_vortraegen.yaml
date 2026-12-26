@@ -1,0 +1,196 @@
+scenario: sc_pause_zwischen_vortraegen
+dialogs:
+
+  - persona: per_shk_verbrannt
+    steps:
+      a:
+        scene: Der Vortrag über papierlose Betriebe ist vorbei. Der Mann neben dir klappt seinen Block zu, auf der Seite steht nur ein einziges Wort.
+        skill: M1
+        principle: P4
+        tip: Nutze, was ihr beide gerade gehört habt, und frag nach seinem Eindruck.
+        options:
+          - id: a1
+            effect: strong
+            text: Eine Stunde Vortrag und nur ein Wort auf dem Block. Darf ich fragen, welches?
+            reply: Er dreht den Block um. „Mitarbeiter.“ Ein trockenes Lächeln. „Davon hat er nämlich keinen Ton gesagt.“
+            why: Du hast etwas gesehen, das nur ihr beide gerade teilt, und fragst freundlich danach. So beginnt ein Gespräch, das kein anderer führt.
+            next: b
+          - id: a2
+            effect: ok
+            text: Und, wie fanden Sie den Vortrag?
+            reply: „Schöne Bilder.“ Er steckt den Stift ein. „Von den Mitarbeitern hat er nichts gesagt.“
+            why: Die übliche Frage. Sie lädt zu einer Note ein, mehr hat er dir aus eigenem Antrieb gegeben.
+            next: b
+          - id: a3
+            effect: weak
+            text: Sehr guter Vortrag, oder? Papierlos ist einfach die Zukunft, wer da nicht mitmacht, hat verloren.
+            reply: „Kann sein.“ Er steht halb auf. „Wir haben so etwas. Benutzt nur keiner.“
+            why: Du sagst ihm, was richtig ist, bevor du weißt, wie er dazu steht. Bei ihm triffst du damit einen wunden Punkt.
+            next: b
+      b:
+        skill: M2
+        principle: P1
+        tip: Frag nach dem, was fehlt oder schiefging, ohne es zu bewerten.
+        options:
+          - id: b1
+            effect: strong
+            text: Wie war das denn bei Ihnen mit den Mitarbeitern?
+            reply: Er setzt sich wieder. „Vor zwei Jahren haben wir ein System gekauft. Die Monteure haben es genau drei Wochen benutzt.“
+            why: Kurz, ohne Urteil und direkt an seinem Wort. Du fragst nach der Geschichte, nicht nach der Technik.
+            next: c
+          - id: b2
+            effect: weak
+            text: Da muss man die Leute eben mitnehmen. Mit einer guten Schulung klappt das normalerweise.
+            reply: „Hatten wir. Zwei Tage.“ Er schaut zur Tür. „Drei Wochen später lag alles wieder auf Zetteln.“
+            why: Ein Ratschlag, bevor er etwas erzählt hat. Damit sagst du ihm zwischen den Zeilen, er hätte etwas falsch gemacht.
+            next: c
+          - id: b3
+            effect: ok
+            text: Welches System haben Sie denn?
+            reply: Er nennt einen Namen. „Ist eigentlich egal. Nach drei Wochen hat es keiner mehr angefasst.“
+            why: Du bleibst am Thema, fragst aber nach dem Produkt. Spannend ist, was mit den Menschen passiert ist.
+            next: c
+      c:
+        skill: M2
+        principle: P1
+        tip: Geh eine Ebene tiefer und frag, was danach passiert ist.
+        options:
+          - id: c1
+            effect: strong
+            text: Drei Wochen. Was ist in der vierten passiert?
+            reply: Er lacht, zum ersten Mal richtig. „In der vierten hat einer gesagt, das Tablet passt nicht in die Latzhose. Damit war es erledigt. Heute tippt meine Frau die Zettel ab.“
+            why: Du nimmst sein Detail und fragst eine Szene weiter. Aus einer Beschwerde wird eine Geschichte, die er gern erzählt.
+            next: d
+          - id: c2
+            effect: break
+            text: Dann war es wohl das falsche System. Es gibt inzwischen viel bessere, da kenne ich mich aus.
+            reply: „Das hat der letzte auch gesagt.“ Er nimmt seine Tasche. „Ich hole mir noch einen Kaffee.“
+            why: Er hat genau diesen Satz schon einmal geglaubt. Damit bist du für ihn der nächste Anbieter.
+            end: persona
+          - id: c3
+            effect: ok
+            text: Das ist ärgerlich, bei dem Aufwand.
+            reply: „Kann man sagen. Das Tablet passte nicht mal in die Latzhose.“ Er zuckt mit den Schultern. „Jetzt tippt meine Frau die Zettel wieder ab.“
+            why: Verständnis tut gut, aber du lässt ihn mit der Geschichte allein. Eine Frage hätte sie geöffnet.
+            next: d
+      d:
+        scene: Der Gong ertönt, in einer Minute beginnt der nächste Block.
+        skill: M7
+        principle: P9
+        tip: Beende selbst und nimm dabei etwas aus dem Gespräch mit.
+        options:
+          - id: d1
+            effect: strong
+            text: Ich muss in den anderen Saal. Die Latzhose merke ich mir, das sagt mehr als der ganze Vortrag. Danke Ihnen.
+            reply: Er grinst und gibt dir die Hand. „Erzählen Sie es weiter. Vielleicht baut ja mal einer größere Taschen.“
+            why: Du beendest klar, dankst und nennst, was hängen geblieben ist. So endet ein kurzes Gespräch rund.
+            end: user
+          - id: d2
+            effect: ok
+            text: So, es geht weiter. Alles Gute für Sie und Ihre Frau.
+            reply: „Danke, gleichfalls.“ Er nickt und sucht seinen Platz.
+            why: Ein klares, freundliches Ende. Ein Satz zu seiner Geschichte hätte es persönlicher gemacht.
+            end: user
+          - id: d3
+            effect: weak
+            text: Oh, schon so spät. Also dann. Na ja. Wir sehen uns bestimmt noch, oder auch nicht, mal schauen.
+            reply: „Ja. Bestimmt.“ Ihr steht beide noch kurz da, dann geht er.
+            why: Das Gespräch zerfasert, weil niemand es beendet. Ein einziger klarer Satz reicht.
+            end: user
+
+  - persona: per_nachfolger_offen
+    steps:
+      a:
+        scene: Der Vortrag über moderne Werkstätten ist zu Ende. Neben dir packt ein Mann Anfang 30 zusammen und fotografiert noch schnell die letzte Folie.
+        skill: M1
+        principle: P4
+        tip: Sprich an, was du gerade beobachtest, wenn es etwas Positives ist.
+        options:
+          - id: a1
+            effect: strong
+            text: Die letzte Folie war Ihnen ein Foto wert. Was machen Sie damit?
+            reply: „Die schicke ich gleich meinem Vater.“ Er grinst. „Der sagt dann wieder, das ist nur was für Große.“
+            why: Du nimmst eine kleine Beobachtung als Aufhänger. Sie zeigt echtes Interesse und lässt ihm viel Raum.
+            next: b
+          - id: a2
+            effect: weak
+            text: Ich fand den Vortrag ja eher dünn. Das meiste davon kennt man schon seit Jahren, wenn man sich ein bisschen damit beschäftigt.
+            reply: „Ach so? Ich fand ihn gut.“ Er steckt das Handy ein. „Mein Vater hätte Ihnen zugestimmt.“
+            why: Du bewertest den Vortrag, bevor du weißt, was er davon hält. Er hat gerade fotografiert, das war ein Hinweis.
+            next: b
+          - id: a3
+            effect: ok
+            text: Interessant, oder? Setzen Sie davon schon etwas ein?
+            reply: „Ich würde gern.“ Er seufzt. „Mein Vater sieht das anders.“
+            why: Passend und freundlich. Die Frage prüft allerdings, ob er mithalten kann, statt ihn erzählen zu lassen.
+            next: b
+      b:
+        skill: M2
+        principle: P1
+        tip: Bleib bei der Person, die gerade ins Gespräch gekommen ist.
+        options:
+          - id: b1
+            effect: strong
+            text: Und was sagt er, wenn Sie ihm so etwas zeigen?
+            reply: „Dass wir seit dreißig Jahren ohne auskommen.“ Er ahmt die Stimme nach und muss selbst lachen. „Und dann benutzt er heimlich meine Sprachnachrichten.“
+            why: Eine echte Anschlussfrage. Du bleibst beim Vater, und dadurch kommt die Szene, die alles erklärt.
+            next: c
+          - id: b2
+            effect: ok
+            text: Was würden Sie denn als Erstes ändern?
+            reply: „Die Angebote.“ Er antwortet sofort. „Aber mein Vater zieht nicht mit. Er benutzt höchstens heimlich meine Sprachnachrichten.“
+            why: Eine gute Frage nach vorn. Der Vater, den er gerade erwähnt hat, bleibt dabei außen vor.
+            next: c
+          - id: b3
+            effect: break
+            text: Das kenne ich. Mit der alten Generation ist das hoffnungslos, da hilft nur warten.
+            reply: „Hoffnungslos ist mein Vater nicht.“ Er hängt sich die Tasche um. „Ich muss dann auch.“
+            why: Du hältst zu ihm und triffst seinen Vater. Über die eigene Familie darf nur er selbst schimpfen.
+            end: persona
+      c:
+        skill: M2
+        principle: P2
+        tip: Frag weiter, statt die Frage zu benutzen, um von dir zu erzählen.
+        options:
+          - id: c1
+            effect: strong
+            text: Heimlich, das ist gut. Wie haben Sie es gemerkt?
+            reply: „Er hat aus Versehen mir eine geschickt. Vier Minuten, an den Holzhändler.“ Ihr lacht beide.
+            why: Du nimmst sein bestes Wort auf und willst die Geschichte hören. Das macht das Gespräch leicht.
+            next: d
+          - id: c2
+            effect: weak
+            text: Haben Sie mal versucht, mit ihm zu reden? Ich habe das nämlich mit meinem damals so gemacht, dass ich ihm einfach alles in einer Liste aufgeschrieben habe, und das lief super.
+            reply: „Eine Liste. Ja.“ Er lächelt höflich. „Meiner liest keine Listen.“
+            why: Du fragst und antwortest gleich selbst. Eine Frage, die nur zur eigenen Geschichte führt, wirkt unaufrichtig.
+            next: d
+          - id: c3
+            effect: ok
+            text: Dann ist er ja gar nicht so abgeneigt.
+            reply: „Stimmt eigentlich.“ Er überlegt. „So habe ich das noch nie gesehen.“
+            why: Eine freundliche Deutung, die ihm hilft. Du hättest ihn auch selbst darauf kommen lassen können.
+            next: d
+      d:
+        scene: Die ersten Leute setzen sich schon wieder. Noch zwei Minuten.
+        skill: M7
+        principle: P9
+        tip: Kündige das Ende an und gib deinem Gegenüber etwas Freundliches mit.
+        options:
+          - id: d1
+            effect: strong
+            text: Ich gehe mal rüber in Saal drei. Viel Erfolg mit dem Foto, und grüßen Sie die Sprachnachrichten.
+            reply: Er lacht laut. „Mache ich! Vielleicht sieht man sich beim Mittagessen.“
+            why: Klar, leicht und mit einem Bezug, den nur ihr beide versteht. Genau so bleibt ein Fünf-Minuten-Gespräch hängen.
+            end: user
+          - id: d2
+            effect: ok
+            text: Dann noch einen schönen Tag Ihnen.
+            reply: „Ihnen auch.“ Er setzt sich und schaut auf seine Fotos.
+            why: Sauber beendet. Nach dem gemeinsamen Lachen klingt es nur etwas förmlich.
+            end: user
+          - id: d3
+            effect: weak
+            text: Warten Sie, eins noch. Und noch etwas. Wo steht Ihre Tischlerei eigentlich?
+            reply: „Äh, in Süddeutschland.“ Er schaut zur Bühne. „Ich glaube, es geht los.“
+            why: Das Gespräch war rund, und du ziehst es in die Länge. Hör auf, solange es am schönsten ist.
+            end: user

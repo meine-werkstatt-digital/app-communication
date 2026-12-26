@@ -7,99 +7,47 @@ gebraucht wird.
 
 ## Zuerst
 
-### 1. App online bringen, 3 Minuten
+### 1. App online bringen, rund 20 Minuten
 
-- [ ] Die drei Befehle aus `HANDOVER.md` ausführen. Kostet nichts.
+- [ ] `HANDOVER.md`, Teil A, Schritt für Schritt. Kostet nichts.
 - [ ] Zugangscode ausdenken, mindestens 16 Zeichen.
 - [ ] Kurz durchklicken. Auf einem echten Cloudflare-Konto ist die App noch nie
       gelaufen, das ist der erste Test.
 
-### 2. Über die KI entscheiden
+### 2. iPhone-Test, rund 10 Minuten
 
-- [ ] **Free Tier oder Paid Tier bei Google.** Kostenlos heißt: Google darf deine
-      Texte zur Produktverbesserung verwenden, auch mit Prüfung durch Menschen.
-      Die App speichert Dating-Reflexionen und Geschäftskontakte. Zum
-      Ausprobieren mit erfundenen Inhalten reicht Free Tier, für echte Inhalte
-      empfehle ich Paid Tier.
-- [ ] **Neues Projekt** in Google AI Studio anlegen, nicht nur einen zweiten Key
-      im bestehenden. Sonst teilt sich die App das Ratenlimit mit deiner
-      n8n-Automatisierung.
-- [ ] Bei Paid Tier ein **Budget mit Benachrichtigung** einstellen.
-- [ ] Key hinterlegen und **`npm run smoke`** laufen lassen, beides steht in
-      `HANDOVER.md`. Der Test ist das Go/No-Go.
+- [ ] `HANDOVER.md`, Teil C.
+
+### 3. Rückfragen an die KI einschalten, freiwillig
+
+- [ ] Google-Key anlegen und eintragen, `HANDOVER.md`, Teil B. Das Training läuft auch ohne.
+- [ ] **Neues Projekt** in Google AI Studio nehmen und **keine Abrechnung** einrichten.
+- [ ] Ein paar Fragen stellen und die Antworten selbst beurteilen.
 
 ---
 
 ## Diese Woche
 
-### 3. Die acht Personas bestätigen, 15 Minuten
+### 4. Die acht Figuren: erledigt
 
-Der einzige inhaltliche Punkt, bei dem ich nicht weiterkomme. Acht von
-siebzehn Trainingsfiguren beruhen auf meinen Annahmen über den Handwerksmarkt.
-Du kennst diese Leute, ich nicht.
+- [x] **Am 25.12.2026 hast du alle acht freigegeben.** Du musst nichts mehr tun.
 
-Zu jeder nur: **stimmt, stimmt nicht, oder so ähnlich aber anders.** Ein Satz
-genügt.
+Freigegeben sind: Tischlermeister (8 Mitarbeiter), Dachdeckermeister (15),
+SHK-Betrieb (25), Bauunternehmer (40), Büroleitung im Familienbetrieb, Nachfolger
+im Familienbetrieb, Obermeister einer Innung und die Dating-Figur, die Dinge
+direkt anspricht.
 
-- [ ] **Tischlermeister, 8 Mitarbeiter.** Klassischer Betrieb, lange Tradition,
-      wenig Digitalisierungsneigung.
-- [ ] **Dachdeckermeister, 15 Mitarbeiter.** Volle Auftragsbücher plus
-      Personalmangel sind die dominante Lage. Das macht Wachstumsangebote
-      unattraktiv. **Das ist die wichtigste.**
-- [ ] **SHK-Betrieb, 25 Mitarbeiter.** Hat schon Software gekauft, die niemand
-      nutzt. Braucht ein anderes Gespräch als die unerfahrene Gruppe.
-- [ ] **Bauunternehmer, 40 Mitarbeiter.** Der Geschäftsführer ist selten
-      operativ, aber stark getaktet.
-- [ ] **Büroleitung im Familienbetrieb.** Wer den Schmerz täglich erlebt, ist
-      oft nicht entscheidungsbefugt.
-- [ ] **Nachfolger im Familienbetrieb.** Offener für Neues, aber meist nicht
-      entscheidungsbefugt.
-- [ ] **Obermeister einer Innung.** Innungen und Kreishandwerkerschaften sind
-      relevante Multiplikatoren.
-- [ ] **Spricht Dinge direkt an (Dating).** Wo direkte Absprachen Norm sind,
-      wird Deutlichkeit erwartet und Andeutung als unklar empfunden.
+Sie bleiben im Code als Annahme markiert, denn eine Freigabe ist kein Beleg. Kommt
+dir im Training eine Figur falsch vor, notiere es in der App unter Daten,
+"Figuren durchgehen". Ein Satz genügt.
 
-Warum Nummer 2 die wichtigste ist: ich halte "Wir haben genug Arbeit" für den
-zentralen Einwand, den du beherrschen musst. Wenn das falsch ist, trainiert die
-App am eigentlichen Gespräch vorbei. Wenn es stimmt, ist der Rest Feinschliff.
+### 5. Nach dem ersten echten Training entscheiden
 
-Das blockiert das Deployment nicht. Die Annahmen sind im Code als Annahmen
-markiert. Aber je früher du es sagst, desto weniger trainierst du gegen falsche
-Figuren.
-
-### 4. Nach dem ersten echten Training entscheiden
-
-- [ ] **Ist die Obergrenze von 20 Beiträgen je Gespräch richtig?** Ich habe sie
-      gesetzt, weil ein Gespräch am Messestand fünf bis fünfzehn Wortwechsel
-      dauert und die Kosten überproportional mit der Länge wachsen. Wenn du
-      regelmäßig anstößt, sag Bescheid.
-- [ ] **Reichen 90 Tage Aufbewahrung für Rohtranskripte?** Bewertungen und
-      Kalibrierung bleiben unabhängig davon erhalten, nur der Wortlaut geht.
-- [ ] **Schau nach einer Woche auf `/daten`.** Dort steht, wie viele Tokens
-      verbraucht wurden und wie viel ein Gespräch im Schnitt kostet. Rechne das
-      mit der Preisliste von Google hoch und vergleiche es mit deinem
-      Budgetalarm.
-
----
-
-## Wenn der Rauchtest schiefgeht
-
-Der Rauchtest beantwortet die eine Frage, die über den Wert der App entscheidet:
-**wird die simulierte Figur wirklich ungeduldig, oder bleibt sie nett?**
-
-Er spielt dafür zwei Gespräche gegen dieselbe Figur, eines gut und eines
-schlecht gespielt, und sagt am Ende BESTANDEN oder NICHT BESTANDEN. Du musst
-keine Zahlen deuten.
-
-Falls NICHT BESTANDEN, steht in der Ausgabe, was zu tun ist. Dein Entwickler
-arbeitet das der Reihe nach ab. Wenn nichts davon hilft:
-
-- [ ] Schick mir die vollständige Ausgabe des Rauchtests. Nicht die
-      Zusammenfassung, den ganzen Text mit beiden Gesprächen.
-
-Daran lässt sich sehen, ob die Figur zu nett ist, ob sie gar nicht reagiert,
-oder ob sie umgekehrt jeden abblitzen lässt. Drei verschiedene Probleme mit drei
-verschiedenen Lösungen.
+- [ ] **Klingen die vorbereiteten Gespräche echt?** Du kennst Handwerksbetriebe, ich habe die
+      Antworten und Reaktionen nur begründet angenommen. Sag Bescheid oder ändere sie in
+      `knowledge/dialoge/`.
+- [ ] **Reichen 90 Tage Aufbewahrung für den Wortlaut?** Bewertungen und Kalibrierung
+      bleiben unabhängig davon erhalten.
 
 ---
 

@@ -127,6 +127,12 @@ function isAllowedSecretValue(value) {
   if (v.length < 8) return true;
   if (SECRET_ALLOW.test(v)) return true;
   if (/^(true|false|null|undefined)$/i.test(v)) return true;
+  // Codeausdruecke wie conn[2] oder process.env.X sind keine eingetragenen Werte.
+  if (/[\[\]();]/.test(v)) return true;
+  if (/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)+$/.test(v)) return true;
+  if (/\\n/.test(v)) return true;
+  // Lesbare Testphrasen wie sechzehn-zeichen sind keine Schluessel.
+  if (/^[a-z]+(?:-[a-z]+)+$/.test(v)) return true;
   return false;
 }
 
@@ -166,7 +172,7 @@ const SECRET_PATTERNS = [
 ];
 
 const ASSIGN_RE =
-  /\b([A-Z][A-Z0-9_]*(?:API_KEY|SECRET|PASSWORD|PASSWD|TOKEN|ACCESS_CODE|ACCESS_KEY)|(?:apiKey|api_key|secret|password|passwd|token|accessCode|access_code))\b\s*[:=]\s*['"]?([^\s'",}{#]+)/g;
+  /\b([A-Z][A-Z0-9_]*(?:API_KEY|SECRET|PASSWORD|PASSWD|TOKEN|ACCESS_CODE|ACCESS_KEY)|(?:apiKey|api_key|secret|password|passwd|token|accessCode|access_code))\b\s*[:=]\s*(?:(['"])([^'"]*)\2|([^\s'",}{#\\]+))/g;
 
 const CONN_RE =
   /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp):\/\/([^:/?\s]+):([^@/\s]+)@([^:/?\s]+)/gi;
@@ -207,7 +213,7 @@ export function scanSecrets(files) {
       ASSIGN_RE.lastIndex = 0;
       let assigned;
       while ((assigned = ASSIGN_RE.exec(line))) {
-        const value = assigned[2];
+        const value = assigned[3] ?? assigned[4] ?? "";
         if (isAllowedSecretValue(value)) continue;
         if (/^(true|false)$/i.test(value)) continue;
         if (/^[A-Za-zÄÖÜäöüß]+$/.test(value) && value.length < 16) continue;
