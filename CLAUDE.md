@@ -150,3 +150,24 @@ Nach jeder Änderung an `knowledge/*.yaml`: `npm run seed`.
 Deutsch, direkt, keine Gedankenstriche. Ehrlichkeit vor Hilfsbereitschaft:
 Unsicherheit benennen, Annahmen als Annahmen kennzeichnen, keine erfundenen
 Quellen.
+
+## Arbeitsweise (Playbook 24.12.2026)
+
+- Ziel verstehen, dann selbst den besten Weg wählen.
+- Vor dem Pull Request den Skill `verify` unter `.claude/skills/verify/SKILL.md`
+  ausführen und das Ergebnis in den PR schreiben.
+- Bei Unklarheit zu Architektur, Kosten oder Sicherheit: Frage an Felix als
+  `[ENTSCHEIDUNG]`.
+- Nie mergen. Jeder Auftrag endet mit einem Pull Request.
+- Keine Zugangsdaten, keine echten Kundendaten, nichts senden.
+- 0 EUR. In Tests und lokaler Prüfung gilt `AI_PROVIDER=fake`. Keine echten
+  API-Keys. `npm run smoke` gegen einen echten Key kostet Geld und läuft nur
+  nach Freigabe.
+- Bestehende `[ENTSCHEIDUNG]`-Punkte nicht anfassen.
+- Deutsch, keine Gedankenstriche.
+
+Vor Änderungen lesen:
+
+- `docs/PRODUCT_PRINCIPLES.md`
+- `docs/DESIGN_PRINCIPLES.md`
+- `docs/THREAT_MODEL.md`
