@@ -25,7 +25,7 @@ export function gesaeubert(antwort: string): string {
   return klartext(antwort)
     .replace(/\*+/g, "")
     .replace(/^#+\s*/gm, "")
-    .replace(/(\d)\s*[–—]\s*(\d)/g, "$1 bis $2")
-    .replace(/\s*[–—]\s*/g, ", ")
+    .replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, "$1 bis $2")
+    .replace(/\s*[\u2013\u2014]\s*/g, ", ")
     .replace(/\s+--\s+/g, ", ");
 }

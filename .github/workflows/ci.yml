@@ -51,6 +51,9 @@ jobs:
       - name: Unit-Tests
         run: npm test
 
+      - name: Regelkatalog
+        run: npm run check:regeln
+
       # Lokale D1, dieselbe Datenbank wie bei Cloudflare. Kein Konto nötig.
       - name: Datenbank einrichten
         run: npm run seed

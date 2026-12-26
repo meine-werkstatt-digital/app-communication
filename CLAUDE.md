@@ -69,6 +69,7 @@ src/db/nochmal.ts          Antworten der KI bei Aussetzern speichern (E83)
 worker.ts                  Einstieg auf Cloudflare: Eingang, App, Zeitplan (E78)
 wrangler.jsonc             Was bei Cloudflare laeuft
 scripts/deploy.ts          Das ganze Deployment, ein Befehl
+scripts/check-regeln.mjs   Lint-Katalog L1 L2 L4 L5 L8, ohne neue Abhaengigkeit
 src/lib/ratenlimit.ts      Erkennt, wenn der Anbieter bremst
 src/lib/usage.ts           Tokenverbrauch zusammenrechnen
 src/lib/recommend.ts       Welches Szenario als Nächstes
@@ -95,6 +96,7 @@ knowledge/scenarios-*.yaml Eine Datei je Trainingswelt
 ```bash
 npx tsc --noEmit
 npm test
+npm run check:regeln
 python3 knowledge/validate.py
 npm run seed && npm run build
 npm run e2e:alle     # alle vier Browsersuiten, startet eigene Server
