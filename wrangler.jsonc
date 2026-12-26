@@ -11,7 +11,7 @@
       "binding": "DB",
       "database_name": "kommunikationstraining",
       // Trägt npm run deploy beim ersten Mal selbst ein. Kein Geheimnis.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "5896e5db-8f8f-45dd-b428-7928cfbccdc5",
       // Lokale Datenbank. Bleibt dieselbe, wenn oben die echte Kennung steht.
       "preview_database_id": "lokal",
       "migrations_dir": "drizzle"
