@@ -11,9 +11,12 @@ import { DrizzleQueryError, and, asc, desc, eq, inArray, isNull, sql } from "dri
 import { ZodError } from "zod";
 import { db, schema } from "@/db";
 import { zeileWenn } from "@/db/bedingt";
+import { nochmal } from "@/db/nochmal";
 import { evaluateSession, evaluationContext } from "@/engine/evaluation";
 import { replyPending } from "@/lib/conversation-limits";
 import { id as newId } from "@/lib/id";
+import { kontingentHinweis, zaehleAnfrage } from "@/lib/kontingent";
+import { istRatenlimit } from "@/lib/ratenlimit";
 
 /**
  * Ab wann ein laufender Auftrag als abgebrochen gilt.
@@ -164,18 +167,27 @@ export async function startEvaluation(sessionId: string): Promise<StartResult> {
     if (job.status === "running" && lastJob) {
       return { ok: true, jobId: lastJob.id, alreadyRunning: true };
     }
+    const schluss = await kontingentHinweis();
+    if (schluss) return { ok: false, status: 429, error: schluss };
 
     const jobId = newId("job");
-    const created = await db()
-      .insert(schema.evaluationJobs)
-      .select(
-        zeileWenn(
-          schema.evaluationJobs,
-          { id: jobId, sessionId, status: "running", attempt: (lastJob?.attempt ?? 0) + 1 },
-          sql`${turnCountIs(sessionId, turns.length)} and ${latestJobIs(sessionId, lastJob?.id ?? null)}`,
-        ),
-      )
-      .returning({ id: schema.evaluationJobs.id });
+    const database = db();
+    const [created] = await database.batch([
+      database
+        .insert(schema.evaluationJobs)
+        .select(
+          zeileWenn(
+            schema.evaluationJobs,
+            { id: jobId, sessionId, status: "running", attempt: (lastJob?.attempt ?? 0) + 1 },
+            sql`${turnCountIs(sessionId, turns.length)} and ${latestJobIs(sessionId, lastJob?.id ?? null)}`,
+          ),
+        )
+        .returning({ id: schema.evaluationJobs.id }),
+      zaehleAnfrage(
+        database,
+        sql`exists (select 1 from ${schema.evaluationJobs} where ${schema.evaluationJobs.id} = ${jobId})`,
+      ),
+    ]);
     if (created.length) return { ok: true, jobId, alreadyRunning: false };
   }
   return { ok: false, status: 423, error: "Das Gespräch ändert sich gerade. Gleich noch einmal auswerten." };
@@ -227,7 +239,8 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
     const now = new Date();
     const angenommen = sql`exists (select 1 from ${schema.evaluationJobs}
       where ${schema.evaluationJobs.id} = ${jobId} and ${schema.evaluationJobs.status} = 'done')`;
-    const [kept] = await database.batch([
+    const rows = findings.map((f) => ({ id: newId("evl"), f }));
+    const [kept] = await nochmal(() => database.batch([
       database
         .update(schema.evaluationJobs)
         .set({
@@ -239,28 +252,32 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
         })
         .where(and(eq(schema.evaluationJobs.id, jobId), latestJobIs(sessionId, jobId)))
         .returning({ id: schema.evaluationJobs.id }),
-      ...findings.map((f) =>
-        database.insert(schema.evaluations).select(
-          zeileWenn(
-            schema.evaluations,
-            {
-              id: newId("evl"),
-              sessionId,
-              skillId: f.skill_id,
-              principleId: f.principle_id,
-              observation: f.observation,
-              quote: f.quote,
-              nextStep: f.next_step,
-              alternative: f.alternative?.trim() || null,
-              source: "model_judgment",
-              confidence: f.confidence,
-              score: f.score,
-              replayFromTurn: f.replay_from_turn,
-              createdAt: now,
-            },
-            angenommen,
-          ),
-        ),
+      ...rows.map(({ id, f }) =>
+        database
+          .insert(schema.evaluations)
+          .select(
+            zeileWenn(
+              schema.evaluations,
+              {
+                id,
+                sessionId,
+                skillId: f.skill_id,
+                principleId: f.principle_id,
+                observation: f.observation,
+                quote: f.quote,
+                nextStep: f.next_step,
+                alternative: f.alternative?.trim() || null,
+                source: "model_judgment",
+                confidence: f.confidence,
+                score: f.score,
+                replayFromTurn: f.replay_from_turn,
+                createdAt: now,
+              },
+              angenommen,
+            ),
+          )
+          // Beim zweiten Versuch steht er vielleicht schon da.
+          .onConflictDoNothing({ target: schema.evaluations.id }),
       ),
       database
         .update(schema.userSessions)
@@ -268,7 +285,7 @@ export async function runEvaluation(sessionId: string, jobId: string): Promise<v
         .where(
           and(eq(schema.userSessions.id, sessionId), isNull(schema.userSessions.endedAt), angenommen),
         ),
-    ]);
+    ]));
     if (!kept.length) return;
 
     if (process.env.LOG_TOKENS) {
@@ -312,7 +329,7 @@ export function userMessage(error: unknown, was: "bewertung" | "antwort" = "bewe
   if (/API[-_ ]?[Kk]ey|GEMINI_API_KEY|ANTHROPIC_API_KEY/.test(raw)) {
     return "Der API-Key fehlt oder wird abgelehnt. Konfiguration prüfen, dann erneut.";
   }
-  if (/quota|rate.?limit|429|RESOURCE_EXHAUSTED/i.test(raw)) {
+  if (istRatenlimit(raw)) {
     return "Das Kontingent beim Anbieter ist erschöpft. Später erneut versuchen.";
   }
   if (/\b50[0234]\b|UNAVAILABLE|overloaded/i.test(raw)) {

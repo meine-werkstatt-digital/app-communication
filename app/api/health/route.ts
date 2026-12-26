@@ -1,5 +1,6 @@
 import { db, schema } from "@/db";
 import { hasApiKey, isFake, keyName, provider } from "@/engine/providers";
+import { codeProblem } from "@/lib/access";
 
 export const dynamic = "force-dynamic";
 
@@ -95,10 +96,11 @@ export async function GET() {
   }
 
   // Zugangsschutz
-  checks.zugangsschutz = process.env.APP_ACCESS_CODE
+  const geschuetzt = codeProblem(process.env.APP_ACCESS_CODE) === null;
+  checks.zugangsschutz = geschuetzt
     ? { ok: true }
     : { ok: false, problem: "APP_ACCESS_CODE ist leer, OHNE_ZUGANGSCODE öffnet die App für alle." };
-  if (!process.env.APP_ACCESS_CODE) ok = false;
+  if (!geschuetzt) ok = false;
 
   return Response.json(
     { ok, zeitpunkt: new Date().toISOString(), checks },

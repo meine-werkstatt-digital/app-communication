@@ -35,7 +35,8 @@ Umgesetzt in `knowledge/`, geprüft durch `knowledge/validate.py`:
 **Offener Vorbehalt:** 7 der 10 Personas beruhen auf Annahmen über den
 deutschen Handwerksmarkt, nicht auf Recherche. Sie sind im YAML einzeln als
 `assumption: true` markiert und vom Nutzer zu prüfen, bevor auf ihrer Basis
-trainiert wird.
+trainiert wird. **Erledigt:** Inzwischen sind es acht, alle am 25.12.2026
+freigegeben (E87).
 
 ---
 
@@ -63,7 +64,7 @@ Durchlauf erfolgt mit `npm run smoke`.
 
 ## Jetzt: Phase 6, erster echter Durchlauf
 
-1. Zu Cloudflare bringen: drei Befehle in `HANDOVER.md`
+1. Zu Cloudflare bringen: drei Befehle in `HANDOVER.md`, Teil A
 2. `GEMINI_API_KEY` setzen
 3. `npm run smoke`: prüft, ob die Figur sinnvoll reagiert, ob der verdeckte
    Zustand tatsächlich fällt, und ob jeder Feedback-Beleg wörtlich im

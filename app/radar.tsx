@@ -1,5 +1,6 @@
 import { startSession } from "@/lib/actions";
 import type { Growth, Lever } from "@/lib/radar";
+import { StartKnopf } from "./start-knopf";
 
 /**
  * Die zwei Antworten oben auf der Startseite: was heute üben, was ist gewachsen.
@@ -67,7 +68,7 @@ export function Radar({
               </p>
               <form action={startSession}>
                 <input type="hidden" name="scenarioId" value={lever.scenario.id} />
-                <button type="submit">Heute üben</button>
+                <StartKnopf>Heute üben</StartKnopf>
               </form>
             </>
           )}

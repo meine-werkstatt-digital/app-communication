@@ -217,6 +217,14 @@ Die App wertet die Differenz zwischen Einschätzung und Realität über Zeit aus
 personenbezogenen Daten Dritter gespeichert werden. Siehe
 `docs/07-architektur.md`.
 
+### ki_anfragen
+```
+tag                          Kalendertag in deutscher Zeit, JJJJ-MM-TT
+anzahl                       Anfragen an die KI an diesem Tag
+```
+
+Die Tagesgrenze (E84). Kein Inhalt, kein Bezug zu einem Gespräch.
+
 ### Fortschritt je Fähigkeit
 
 Keine Tabelle. Er wird beim Lesen aus `evaluations` gerechnet (E79) und kann

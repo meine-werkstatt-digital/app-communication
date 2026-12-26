@@ -7,9 +7,9 @@ gebraucht wird.
 
 ## Zuerst
 
-### 1. App online bringen, 3 Minuten
+### 1. App online bringen, rund 20 Minuten
 
-- [ ] Die drei Befehle aus `HANDOVER.md` ausführen. Kostet nichts.
+- [ ] `HANDOVER.md`, Teil A, Schritt für Schritt. Kostet nichts.
 - [ ] Zugangscode ausdenken, mindestens 16 Zeichen.
 - [ ] Kurz durchklicken. Auf einem echten Cloudflare-Konto ist die App noch nie
       gelaufen, das ist der erste Test.
@@ -26,46 +26,25 @@ gebraucht wird.
       n8n-Automatisierung.
 - [ ] Bei Paid Tier ein **Budget mit Benachrichtigung** einstellen.
 - [ ] Key hinterlegen und **`npm run smoke`** laufen lassen, beides steht in
-      `HANDOVER.md`. Der Test ist das Go/No-Go.
+      `HANDOVER.md`, Teil B. Der Test ist das Go/No-Go.
+- [ ] Danach der iPhone-Test, `HANDOVER.md`, Teil C.
 
 ---
 
 ## Diese Woche
 
-### 3. Die acht Personas bestätigen, 15 Minuten
+### 3. Die acht Figuren: erledigt
 
-Der einzige inhaltliche Punkt, bei dem ich nicht weiterkomme. Acht von
-siebzehn Trainingsfiguren beruhen auf meinen Annahmen über den Handwerksmarkt.
-Du kennst diese Leute, ich nicht.
+- [x] **Am 25.12.2026 hast du alle acht freigegeben.** Du musst nichts mehr tun.
 
-Zu jeder nur: **stimmt, stimmt nicht, oder so ähnlich aber anders.** Ein Satz
-genügt.
+Freigegeben sind: Tischlermeister (8 Mitarbeiter), Dachdeckermeister (15),
+SHK-Betrieb (25), Bauunternehmer (40), Büroleitung im Familienbetrieb, Nachfolger
+im Familienbetrieb, Obermeister einer Innung und die Dating-Figur, die Dinge
+direkt anspricht.
 
-- [ ] **Tischlermeister, 8 Mitarbeiter.** Klassischer Betrieb, lange Tradition,
-      wenig Digitalisierungsneigung.
-- [ ] **Dachdeckermeister, 15 Mitarbeiter.** Volle Auftragsbücher plus
-      Personalmangel sind die dominante Lage. Das macht Wachstumsangebote
-      unattraktiv. **Das ist die wichtigste.**
-- [ ] **SHK-Betrieb, 25 Mitarbeiter.** Hat schon Software gekauft, die niemand
-      nutzt. Braucht ein anderes Gespräch als die unerfahrene Gruppe.
-- [ ] **Bauunternehmer, 40 Mitarbeiter.** Der Geschäftsführer ist selten
-      operativ, aber stark getaktet.
-- [ ] **Büroleitung im Familienbetrieb.** Wer den Schmerz täglich erlebt, ist
-      oft nicht entscheidungsbefugt.
-- [ ] **Nachfolger im Familienbetrieb.** Offener für Neues, aber meist nicht
-      entscheidungsbefugt.
-- [ ] **Obermeister einer Innung.** Innungen und Kreishandwerkerschaften sind
-      relevante Multiplikatoren.
-- [ ] **Spricht Dinge direkt an (Dating).** Wo direkte Absprachen Norm sind,
-      wird Deutlichkeit erwartet und Andeutung als unklar empfunden.
-
-Warum Nummer 2 die wichtigste ist: ich halte "Wir haben genug Arbeit" für den
-zentralen Einwand, den du beherrschen musst. Wenn das falsch ist, trainiert die
-App am eigentlichen Gespräch vorbei. Wenn es stimmt, ist der Rest Feinschliff.
-
-Das blockiert das Deployment nicht. Die Annahmen sind im Code als Annahmen
-markiert. Aber je früher du es sagst, desto weniger trainierst du gegen falsche
-Figuren.
+Sie bleiben im Code als Annahme markiert, denn eine Freigabe ist kein Beleg. Kommt
+dir im Training eine Figur falsch vor, notiere es in der App unter Daten,
+"Figuren durchgehen". Ein Satz genügt.
 
 ### 4. Nach dem ersten echten Training entscheiden
 

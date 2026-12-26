@@ -219,6 +219,17 @@ export const evaluationJobs = sqliteTable("evaluation_jobs", {
   finishedAt: timestamp("finished_at"),
 }, (t) => [index("evaluation_jobs_session").on(t.sessionId)]);
 
+/**
+ * Wie viele Anfragen an die KI an einem Tag schon gestellt wurden (E84). Ein
+ * Eintrag je Tag, ohne Inhalt. Aus den Gesprächen lässt sich das nicht zählen:
+ * ein Replay verwirft Beiträge, bezahlt sind sie trotzdem.
+ */
+export const kiAnfragen = sqliteTable("ki_anfragen", {
+  /** Kalendertag in deutscher Zeit, JJJJ-MM-TT. */
+  tag: text("tag").primaryKey(),
+  anzahl: integer("anzahl").notNull(),
+});
+
 export const missions = sqliteTable("missions", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().default("me"),

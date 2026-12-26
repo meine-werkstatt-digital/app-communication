@@ -400,7 +400,7 @@ erkannten Text und der gemessenen Dauer. Kein Audio wird gespeichert. Für
 gutes Sprechtempo gibt es keinen belegten Richtwert, deshalb nennt die App
 keinen: sie zeigt die Zahl und sagt dazu, dass sie keinen Zielwert hat.
 
-**Wo Spracherkennung fehlt** (Firefox, Safari), bleibt die Texteingabe, ohne
+**Wo Spracherkennung fehlt** (Firefox; zu Safari siehe E86), bleibt die Texteingabe, ohne
 Fehlermeldung und ohne Hinweis auf etwas Fehlendes.
 
 ---
@@ -845,7 +845,7 @@ es dann auch kein Feedback.
 
 **Regel:** Die Grenze gilt je Wert. Sie ist die Schwelle der Figur oder ein
 Punkt unter ihrem Startwert, je nachdem, was niedriger ist. Code und Prompt
-nutzen dieselbe Funktion (`exitLimits`). Der Ausstieg bleibt möglich: bei null
+nutzen dieselbe Funktion (`exitLimits`). Seit E88 sind es zwei Punkte. Der Ausstieg bleibt möglich: bei null
 geht jede Figur, und sie darf sich weiterhin selbst verabschieden.
 
 Die Werte der Figuren sind unverändert. Ob ein echtes Modell die Grenze gut
@@ -1336,6 +1336,145 @@ prüft das am laufenden Worker.
 
 **Der tägliche Löschlauf** ist kein Endpunkt mehr, sondern ein Zeitplan, den von außen
 niemand aufrufen kann. `CRON_SECRET` entfällt.
+
+---
+
+### E82: Der Zugang hält auch dem Durchprobieren stand. **entschieden**
+Bisher ließen sich am laufenden Worker beliebig viele Codes probieren, 200 in gut zwei
+Sekunden. Jetzt gilt dreierlei:
+
+**Mindestens 16 Zeichen.** Das stand schon in der Anleitung, geprüft hat es niemand.
+Mit einem kürzeren Code bleibt die App geschlossen und sagt, warum. Das ist der
+eigentliche Schutz.
+
+**Eine Bremse:** zehn verschiedene Fehlversuche je Anschluss in 15 Minuten. Gezählt wird
+auch, wer das Cookie ausrechnet, statt sich anzumelden: Es ist ein Hash des Codes, und
+der Rechenweg steht offen im Repository. Vertippen am Rechner sperrt das angemeldete
+Handy im selben Netz nicht. **Grenze:** Die Zählung liegt im Arbeitsspeicher. Cloudflare
+kann mehrere Kopien betreiben oder eine neu starten, dann beginnt sie dort von vorn.
+
+**Ohne Anmeldung nur lesen.** `/login` nahm vorher auch Server Actions und beliebig große
+Anfragen entgegen. Ausgeführt hat die App solche Aktionen im Test nicht, aber das war ein
+Verhalten von Next, keine eigene Regel.
+
+Dazu Inhaltsregeln für den Browser (CSP): Die Seiten laden nichts von fremden Servern und
+schicken nichts dorthin.
+
+---
+
+### E83: Störungen kosten weder Text noch Geld, und verraten nichts. **entschieden**
+**Serverlog.** Lehnte die Datenbank einen Eintrag ab, stand der ganze Wortlaut im Log,
+bei Cloudflare also außerhalb der Datenbank und außerhalb der Löschfrist. Drizzle
+schreibt bei einer einzelnen Anweisung alle Werte in die Fehlermeldung, bei einem `batch`
+nicht. Deshalb läuft alles, was Wortlaut speichert, als `batch`. Ein Browsertest liest
+das Log mit.
+
+**Bezahlte Ergebnisse** werden bei einem Aussetzer der Datenbank bis zu dreimal
+gespeichert (`src/db/nochmal.ts`). Die Kennungen stehen vorher fest, ein zweiter Versuch
+legt deshalb nichts doppelt an.
+
+**Neustart der App.** Bei jedem Deployment startet Cloudflare das Durable Object neu.
+Lesen wird dann wiederholt, Schreiben nicht: ob es schon gewirkt hat, ist offen. Statt der
+englischen Fehlerseite steht dort ein Satz mit einem Knopf.
+
+**Grenze:** Der Neustart ist nur mit einer Attrappe geprüft, lokal lässt er sich nicht
+auslösen.
+
+---
+
+### E84: Höchstens 200 Anfragen an die KI am Tag. **entschieden**
+Ein Gespräch war begrenzt (E45), die Zahl der Gespräche nicht. Ein Fehler in einer
+Schleife oder ein weitergegebener Code hätte unbegrenzt kosten können. Jetzt zählt eine
+kleine Tabelle mit, in derselben Anweisung wie der Beitrag. Verstellbar mit
+`KI_ANFRAGEN_PRO_TAG`, abschalten geht nicht.
+
+**Die Zahl ist eine Setzung:** rund neun Gespräche in voller Länge samt Auswertung. Stößt
+der Nutzer an, ist sie falsch. Eine Auswertung zählt als eine Anfrage, auch wenn sie
+einmal nachfragt.
+
+**Verworfen: aus den Gesprächen zählen.** Ein Replay verwirft Beiträge, bezahlt sind sie
+trotzdem.
+
+---
+
+### E85: Warten ist sichtbar und endet. **entschieden**
+**Starten.** Der Knopf zeigt "Wird gestartet …" und nimmt keinen zweiten Tipp an.
+
+**Gespräch.** Nach 12 Sekunden sagt die Seite, dass es länger dauert. Nach 75 Sekunden
+lädt sie neu, und der Satz steht entweder im Verlauf oder wieder im Feld. Vorher hing sie
+endlos, wenn die Verbindung unterwegs still verschwand. Der Server hat dann längst
+aufgegeben (50 Sekunden, E64).
+
+**Fremde Fehlerseiten,** etwa bei erreichter Tagesgrenze von Cloudflare, erschienen als
+roher HTML-Text im Gespräch. Jetzt steht dort ein Satz.
+
+**Auswertung.** Kommt die Nachfrage mehrmals nicht durch, steht das da, statt dass nur der
+Zähler läuft.
+
+---
+
+### E86: iPhone und Safari sind mitgedacht, aber nicht auf dem Gerät geprüft. **entschieden**
+E32 ging von Android aus. Geprüft wurde jetzt zusätzlich mit WebKitGTK 2.52, derselben
+Engine wie in Safari, und an ihrem Quelltext. Drei Fehler kamen heraus:
+
+**Mikrofon abgelehnt.** Das Textfeld blieb gesperrt, und es ging weder Sprechen noch
+Tippen. Jetzt schaltet die Seite auf Tippen um und sagt, warum. Verweigert der Browser
+den Start ganz, kommt eine Meldung. Vorher passierte sichtbar nichts.
+
+**Vorlesen.** WebKit bleibt auf dem iPhone stumm, bis einmal direkt nach einem Tipp
+gesprochen wurde. Die Antwort der Figur kommt aber später. Der Schalter sagt deshalb
+sofort "Vorlesen ist an".
+
+**Zurück und Vor.** WebKit holte die eingefrorene Seite aus dem Speicher, ohne die neuen
+Beiträge, in acht von acht Versuchen. Ergänzt E67. Über https nimmt WebKit unsere Seiten
+laut Quelltext davon aus, verlassen will sich die App darauf nicht.
+
+**Höhe und Tastatur.** `100dvh` braucht nur die Offline-Seite. Alle anderen Seiten rollen
+ganz normal und haben keine feste Höhe, die eine Tastatur zerdrücken könnte.
+
+**Grenze:** Die Bildschirmtastatur, die Rückfrage zum Mikrofon und das Vorlesen auf einem
+echten iPhone sind ungeprüft. Während die Figur antwortet, ist das Feld gesperrt. Das
+Handy klappt die Tastatur dann vermutlich ein, und man tippt für den nächsten Satz
+einmal neu ins Feld.
+
+---
+
+### E87: Die acht angenommenen Figuren sind freigegeben. **entschieden, 25.12.2026**
+Der Nutzer hat alle acht Figuren mit `assumption: true` ausdrücklich freigegeben, ohne
+Änderungen. Damit ist der Vorbehalt aus der Roadmap erledigt.
+
+**Die Markierung bleibt.** Freigegeben heißt: Damit darf trainiert werden. Belegt sind die
+Figuren dadurch nicht. Die Seite zum Durchgehen bleibt als Ort für das, was im Training
+auffällt.
+
+---
+
+### E88: Die acht Figuren sind geschärft, und ein einzelner Fehltritt beendet kein Gespräch. **entschieden, 25.12.2026**
+Auswahl, Namen, IDs und Startwerte sind unverändert. Geändert ist, wie die Figuren reagieren.
+
+**Ausstieg.** Fünf der acht Figuren gingen schon nach einem Punkt Verlust, der
+Bauunternehmer nach einem einzigen Beitrag ohne klaren Punkt. Bewertet wird ab zwei
+Beiträgen, also gab es genau dann kein Feedback, wenn es am nötigsten war. Die Grenze
+liegt jetzt mindestens zwei Punkte unter dem Startwert (ergänzt E53). Grobe Fehler dürfen
+weiter sofort beenden: Wer in der Dating-Welt eine Grenze übergeht, steht auf 1, und das
+Gespräch ist vorbei.
+
+**Abgrenzung.** Der Tischler hat nie Software benutzt, der SHK-Betrieb ist damit
+gescheitert. Ein Beispielsatz des Tischlers gehörte zum SHK-Betrieb. Die Büroleitung sagt
+nicht von selbst, dass sie nicht entscheidet. Der Nachfolger sagt zu schnell ja. Der
+Obermeister gibt seinen Namen nicht für Fremde her.
+
+**Kanten.** Jede der acht Figuren hat jetzt mindestens ein Verhalten, das sie öffnet, und
+eines, das sie verschließt, und dazu Beispielsätze für den Ton (`validate.py` prüft die
+Sätze). Die direkte Figur nimmt ein Nein sofort an, vorher fehlte das im Szenario "Eine
+eigene Grenze aussprechen".
+
+**Prompt für alle 17 Figuren.** Geschäftlich Sie, in der Dating-Welt Du. Was im Szenario
+schon geschehen ist, gilt als erlebt. "Nicht zu gewinnen" steht über dem Verhalten der
+Figur. Werte ändern sich meist um einen Punkt, bei groben Fehlern um zwei bis drei.
+
+**Grenze:** Die neuen Kanten sind Annahmen wie die Figuren selbst. Ob ein echtes Modell
+sie gut spielt, zeigt erst `npm run smoke`.
 
 ---
 

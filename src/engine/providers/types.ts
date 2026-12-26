@@ -43,6 +43,9 @@ export const TURN_TIMEOUT_MS = 50 * 1000;
  */
 export const EVALUATION_TIMEOUT_MS = 2 * 60 * 1000;
 
+/** Längste Wartezeit auf die Modellliste. Sonst hinge /api/health mit dem Anbieter. */
+export const MODELS_TIMEOUT_MS = 10 * 1000;
+
 /** Das Modell hat die Antwort zurückgehalten oder nichts geliefert. */
 export class ModelRefusedError extends Error {
   constructor(

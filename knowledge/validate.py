@@ -105,6 +105,11 @@ def main():
         if None in endings or len(set(endings)) != len(endings):
             errors.append(f"missions: {m['id']} hat eine Vorhersagefrage ohne eigenes Feld im Formular (E72)")
 
+    # Ohne Tonbeispiel klingen die Figuren alle gleich (E88)
+    for p in personas:
+        if p.get("assumption") and len(p.get("typical_lines") or []) < 2:
+            errors.append(f"personas: {p['id']} hat weniger als zwei typische Sätze (E88)")
+
     # Zusammenfassung
     print(f"Quellen:      {len(sources)}")
     print(f"Prinzipien:   {len(principles)}  (davon Mythen: {sum(1 for p in principles if p.get('is_myth'))})")

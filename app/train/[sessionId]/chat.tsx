@@ -14,6 +14,7 @@ import {
 
 import { MAX_MESSAGE_CHARS } from "@/lib/conversation-limits";
 import { readDraft, writeDraft } from "@/lib/entwurf";
+import { fehlertext } from "@/lib/fehlertext";
 import { antwortzeit } from "@/lib/labels";
 
 type Turn = { turnIndex: number; speaker: string; content: string };
@@ -54,6 +55,16 @@ function onlyForward(event: InputEvent) {
 /** Ab dieser Sekundenzahl wird die Antwortzeit sichtbar markiert. */
 const LATE_AFTER_SECONDS = 20;
 
+/** Ab hier sagt die Seite, dass die Figur länger braucht als sonst. */
+const SLOW_AFTER_MS = 12 * 1000;
+
+/**
+ * Danach wartet die Seite nicht mehr. Der Server hat dann längst geantwortet oder
+ * aufgegeben (REPLY_TIMEOUT_MS), also ist unterwegs die Verbindung verloren
+ * gegangen, ohne dass der Browser es merkt. Das kommt auf dem Handy vor (E85).
+ */
+const GIVE_UP_AFTER_MS = 75 * 1000;
+
 /**
  * Gesprächsansicht.
  *
@@ -91,6 +102,7 @@ export function Chat({
   const [voices, setVoices] = useState<ReturnType<typeof voiceSource>>("none");
   const [readAloud, setReadAloud] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [slow, setSlow] = useState(false);
   const startedAt = useRef(Date.now());
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -161,6 +173,15 @@ export function Chat({
     return () => clearInterval(timer);
   }, [busy, finished]);
 
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [busy]);
+
   // Während der Antwort ist das Feld gesperrt und verliert den Fokus. Ohne
   // Rückgabe steht man mit der Tastatur wieder am Seitenanfang.
   useEffect(() => {
@@ -207,9 +228,20 @@ export function Chat({
       setStreaming("");
     };
 
+    // Ob der Satz angekommen ist, weiß nur der Server. Nach dem Neuladen steht er
+    // entweder im Verlauf oder wieder im Feld.
+    const reload = (reason: string) => {
+      giveBack(reason);
+      writeDraft(draftKey, { at: turns.length, text: message });
+      window.location.reload();
+    };
+
+    const abort = new AbortController();
+    const giveUp = setTimeout(() => abort.abort(), GIVE_UP_AFTER_MS);
     try {
       const res = await fetch(`/api/sessions/${sessionId}/turn`, {
         method: "POST",
+        signal: abort.signal,
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           message,
@@ -220,15 +252,9 @@ export function Chat({
       });
 
       if (!res.ok || !res.body) {
-        // Der Server ist weiter als diese Seite, etwa nach einem Funkloch. Ob
-        // der Satz angekommen ist, zeigt sich nach dem Neuladen.
-        if (res.status === 412) {
-          giveBack("Das Gespräch ist schon weiter. Die Seite lädt neu.");
-          writeDraft(draftKey, { at: turns.length, text: message });
-          window.location.reload();
-          return;
-        }
-        giveBack((await res.text()) || "Der Server hat den Beitrag nicht angenommen.");
+        // Der Server ist weiter als diese Seite, etwa nach einem Funkloch.
+        if (res.status === 412) return reload("Das Gespräch ist schon weiter. Die Seite lädt neu.");
+        giveBack(await fehlertext(res, "Der Server hat den Beitrag nicht angenommen."));
         // 409 heisst: dieses Gespraech nimmt nichts mehr an, weil es beendet
         // oder am Laengenlimit ist. Dann gehoert der Weg zum Feedback her.
         if (res.status === 409) setFinished(true);
@@ -271,10 +297,12 @@ export function Chat({
       // Der Replay-Fortschritt darüber wird auf dem Server gerendert.
       if (replaying) router.refresh();
     } catch {
+      if (abort.signal.aborted) return reload("Es kam keine Antwort an. Die Seite lädt neu.");
       giveBack(
         "Keine Verbindung. Dein Text steht noch im Feld, sende ihn, sobald du wieder Netz hast.",
       );
     } finally {
+      clearTimeout(giveUp);
       setBusy(false);
       startedAt.current = Date.now();
       setSeconds(0);
@@ -316,6 +344,12 @@ export function Chat({
         setError(message);
         setListening(false);
       },
+      onUnavailable: (message) => {
+        // Sonst bliebe das Feld gesperrt, und es ginge weder Sprechen noch Tippen.
+        setError(message);
+        setListening(false);
+        setVoice(false);
+      },
       onEnd: () => setListening(false),
     });
     setListening(listener.current !== null);
@@ -352,6 +386,14 @@ export function Chat({
         </p>
       )}
       {notice && !error && <p className="muted">{notice}</p>}
+      <div role="status">
+        {slow && (
+          <p className="muted">
+            Das dauert länger als sonst. Nach gut einer Minute bricht die App von selbst ab, dein
+            Text geht dabei nicht verloren.
+          </p>
+        )}
+      </div>
 
       {finished ? (
         <div className="card">
@@ -430,7 +472,10 @@ export function Chat({
                   checked={readAloud}
                   onChange={(e) => {
                     setReadAloud(e.target.checked);
-                    if (!e.target.checked) stopSpeaking();
+                    // Das iPhone liest nur vor, wenn einmal direkt nach einem Tipp
+                    // gesprochen wurde. Die Antworten kommen später (E86).
+                    if (e.target.checked) speak("Vorlesen ist an.");
+                    else stopSpeaking();
                   }}
                 />
                 Die Figur vorlesen lassen

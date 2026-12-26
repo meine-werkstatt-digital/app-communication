@@ -9,6 +9,7 @@ import { jobState, MIN_USER_TURNS } from "@/lib/evaluation-job";
 import { newAttempt, replayStage, showAlternative } from "@/lib/replay";
 import { ReplayStatus } from "../replay-status";
 import { RunEvaluation } from "./client";
+import { StartKnopf } from "../../../start-knopf";
 
 export const dynamic = "force-dynamic";
 
@@ -178,9 +179,9 @@ export default async function FeedbackPage({
                 </p>
                 <input type="hidden" name="sessionId" value={sessionId} />
                 <input type="hidden" name="fromTurn" value={f.replayFromTurn} />
-                <button className="secondary" type="submit">
+                <StartKnopf className="secondary">
                   Ab Beitrag {f.replayFromTurn} neu spielen
-                </button>
+                </StartKnopf>
               </form>
             )}
 

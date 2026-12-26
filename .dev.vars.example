@@ -7,8 +7,8 @@
 #
 # Nicht in eine .env-Datei schreiben: deren Inhalt landet beim Build im Worker.
 
-# Zugangscode. Im Browser landet nur sein Hash. Ohne Code bleibt die App
-# geschlossen, außer die nächste Zeile steht auf 1.
+# Zugangscode, mindestens 16 Zeichen. Im Browser landet nur sein Hash. Ohne Code
+# bleibt die App geschlossen, außer die nächste Zeile steht auf 1.
 APP_ACCESS_CODE=
 
 # Öffnet die App ohne Code. Nur auf dem eigenen Rechner, nie bei Cloudflare.
@@ -32,6 +32,10 @@ ANTHROPIC_API_KEY=
 # src/engine/providers/. npm run check schlägt die Namen beim Anbieter nach.
 MODEL_SIMULATION=
 MODEL_EVALUATION=
+
+# Höchstzahl der Anfragen an die KI je Tag, als Kostenbremse. Ohne Angabe 200, im
+# Testbetrieb (fake) keine Grenze.
+# KI_ANFRAGEN_PRO_TAG=200
 
 # Aufbewahrungsfrist für Rohtranskripte in Tagen. Ohne Angabe 90.
 RETENTION_DAYS=90

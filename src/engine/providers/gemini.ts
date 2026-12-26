@@ -22,6 +22,7 @@ import {
 } from "@google/genai";
 import { geminiSchema } from "./schema";
 import {
+  MODELS_TIMEOUT_MS,
   ModelRefusedError,
   TURN_TIMEOUT_MS,
   type Provider,
@@ -188,7 +189,9 @@ export function geminiProvider(): Provider {
 
     async verifyModels() {
       try {
-        const pager = await api().models.list();
+        const pager = await api().models.list({
+          config: { abortSignal: AbortSignal.timeout(MODELS_TIMEOUT_MS) },
+        });
         const available: string[] = [];
         for await (const model of pager) {
           if (model.name) available.push(model.name.replace(/^models\//, ""));

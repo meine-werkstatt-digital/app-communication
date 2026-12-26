@@ -16,7 +16,9 @@
     "smoke": "tsx --env-file-if-exists=.dev.vars scripts/smoke.ts",
     "e2e": "node tests/e2e.mjs",
     "e2e:gespraech": "node tests/e2e-gespraech.mjs",
-    "e2e:zugang": "node tests/e2e-zugang.mjs"
+    "e2e:zugang": "node tests/e2e-zugang.mjs",
+    "e2e:betrieb": "node --no-warnings tests/e2e-betrieb.mjs",
+    "e2e:alle": "node tests/alle.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
@@ -43,7 +45,7 @@
     "wrangler": "^4.177.0"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.19"
   },
   "overrides": {
     "@esbuild-kit/core-utils": {
