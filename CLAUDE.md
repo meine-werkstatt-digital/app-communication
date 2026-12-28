@@ -17,7 +17,7 @@ Rückfrage abschickt.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 90 getroffene Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 91 Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
@@ -85,6 +85,10 @@ src/lib/zeit.ts            Datum und Uhrzeit, immer deutsche Zeit (E51)
 src/lib/rolle.ts           Erkennt Namen, wo nur eine Rolle stehen darf
 src/lib/entwurf.ts         Angefangene Texte überstehen Neuladen (E55)
 src/lib/eingabe.ts         Steuerzeichen und Höchstlänge von Feldern (E63, E65)
+src/lib/formwerte.ts       Zahlen, Kennungen und Datum aus Formularen, auf dem Server geprüft (E91)
+src/lib/actions.ts         Server Actions: nur Schreiben. Jeder Export ist vom Browser aufrufbar
+src/lib/lesen.ts           Lesende Abfragen für mehrere Seiten, bewusst keine Server Actions (E91)
+public/_headers            Statische Dateien darf der Browser behalten (E91)
 app/zurueck.tsx            Zurück und Vor zeigen den heutigen Stand (E67, E86)
 app/save-form.tsx          Alle Eingabeformulare: nichts geht verloren (E54)
 knowledge/*.yaml           Wissensbasis, mit validate.py geprüft
