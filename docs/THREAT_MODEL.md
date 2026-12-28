@@ -37,10 +37,10 @@ werden hier nicht eingebaut.
 - Offener Zugang: Ohne `APP_ACCESS_CODE` bleibt die App geschlossen, offen nur
   lokal mit `OHNE_ZUGANGSCODE=1` (E81, E82). Der Fristlauf ist ein Zeitplan bei
   Cloudflare in `worker.ts` und hat keine Adresse, die jemand aufrufen könnte.
-- Kostenlose Gemini-Stufe: dort dürfen Eingaben zur Produktverbesserung
-  verwendet werden. Betrieb nur auf Paid Tier, siehe E37. Das entscheidet
-  Felix. Stand E90: Rückfragen laufen im kostenlosen Tarif, dorthin gehen nur
-  die Frage und der vorbereitete Verlauf.
+- Kostenlose Gemini-Stufe (Free Tier): Rückfragen laufen darüber, mit 0 EUR
+  als Grenze (E90, von Felix am 28.12.2026 bestätigt, E91). Dort darf Google
+  Eingaben zur Produktverbesserung verwenden (E37). Dorthin gehen nur die Frage
+  und der vorbereitete Verlauf.
 - Sprache: Eine Spracheingabe gibt es seit E89 nicht mehr. Sprachausgabe bleibt
   auf dem Gerät, Onlinestimmen nutzt die App nicht.
 
@@ -66,7 +66,7 @@ werden hier nicht eingebaut.
 
 ## Weiterlesen
 
-- `docs/01-entscheidungen.md` (E20, E37, E41, E42, E43, E45, E49)
+- `docs/01-entscheidungen.md` (E20, E37, E41, E42, E43, E45, E49, E90, E91)
 - `docs/12-betrieb.md`
 - `docs/BEFUNDBERICHT-WO01.md`
 - `src/lib/eingang.ts`, `src/lib/zugang.ts`, `worker.ts`
