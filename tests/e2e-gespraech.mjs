@@ -14,6 +14,7 @@
  * Ob ein echtes Modell gut auf Rückfragen antwortet, sagt dieser Test nicht. Das
  * bleibt npm run smoke.
  */
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { datenbank } from "./datenbank.mjs";
 import { pruefeAufHandy } from "./mobil.mjs";
@@ -818,6 +819,108 @@ await step("Mehr als 100 Gespräche: Export, Fristlauf und Löschen gehen weiter
     sql.close();
   }
 });
+
+await step("Laufendes Gespräch mit offener Rückfrage passt auf 390 und 360 px", async () => {
+  await starte(page, BASE);
+  await Promise.all([page.waitForResponse((r) => r.url().endsWith("/weg") && r.ok()), waehle(page, "strong")]);
+  await handy(page.url(), "gespraech-laeuft");
+});
+
+// Jeder Kernpfad einmal mit echten Klicks, am Rechner und am Handy. Gezählt wird
+// jede Meldung in der Konsole, nicht nur abgestürzter Code.
+for (const [breite, hoehe] of [[1280, 900], [360, 800]]) {
+  await step(`Alle Kernpfade bei ${breite} px: kein Überlauf, keine Konsolenfehler`, async () => {
+    const context = await browser.newContext({ viewport: { width: breite, height: hoehe } });
+    context.setDefaultTimeout(15_000);
+    const meldungen = [];
+    context.on("console", (m) => m.type() === "error" && meldungen.push(m.text().slice(0, 160)));
+    context.on("weberror", (e) => meldungen.push(e.error().message.slice(0, 160)));
+    const p = await context.newPage();
+    const pruefe = async (wo) => {
+      await p.waitForLoadState("networkidle");
+      const zuBreit = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (zuBreit > 0) throw new Error(`${wo}: ${zuBreit} px Überlauf`);
+      if (meldungen.length) throw new Error(`${wo}: ${meldungen[0]}`);
+    };
+    const zu = async (name) => {
+      await p.getByRole("navigation").getByRole("link", { name, exact: true }).click();
+      await p.locator(`nav a[aria-current="page"]:text-is("${name}")`).waitFor();
+      await pruefe(name);
+    };
+    try {
+      await p.goto(BASE, { waitUntil: "networkidle" });
+      await pruefe("Heute");
+      await zu("Training");
+      await p.getByRole("link", { name: "Dating und Social" }).click();
+      await p.waitForURL("**/train?welt=dating_social");
+      await pruefe("Dating und Social");
+
+      await starte(p, BASE);
+      await bisZumEnde(p, "weak", "ok");
+      await zumFeedback(p);
+      await pruefe("Feedback");
+      await p.getByRole("button", { name: /Diese Stelle neu spielen/ }).first().click();
+      await p.waitForURL(/\/train\/ses_\w+$/);
+      await bisZumEnde(p);
+      await zumFeedback(p);
+      await pruefe("Replay");
+      await p.getByRole("link", { name: "Jetzt eine Mission für die echte Welt" }).click();
+      await p.waitForURL("**/missions");
+      await pruefe("Vom Feedback zur Mission");
+
+      await zu("Event");
+      const titel = `Messe ${breite}`;
+      await p.fill("#title", titel);
+      // Heute, damit genau diese Veranstaltung oben steht.
+      await p.fill("#eventDate", new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }));
+      await p.getByRole("button", { name: "Vorbereitung erzeugen" }).click();
+      await p.getByRole("heading", { name: titel }).waitFor();
+      await pruefe("Vorbereitung");
+      await zu("Heute");
+      await p.getByRole("link", { name: "Vorbereitung ansehen" }).click();
+      await p.getByRole("link", { name: /Diese Mission anlegen/ }).first().click();
+      await p.waitForURL("**/missions?*");
+      await p.fill("#trigger", "ich ankomme");
+      const handlung = `grüße ich bei ${breite} px zuerst`;
+      await p.fill("#action", handlung);
+      await p.getByRole("button", { name: "Mission speichern" }).click();
+      await p.getByText("Gespeichert. Die Mission steht unten").waitFor();
+      const offen = p.locator(".card", { hasText: handlung }).filter({ has: p.locator('input[name="actualOutcome"]') });
+      await offen.locator('input[name="actualOutcome"]').fill("Es ging leicht");
+      await offen.getByRole("button", { name: "Auflösen" }).click();
+      await offen.waitFor({ state: "detached" });
+      await pruefe("Mission aufgelöst");
+
+      await zu("Reflexion");
+      await p.fill("#situation", `Stand ${breite}`);
+      await p.fill("#personRole", "Inhaber Tischlerei");
+      await p.fill("#est", "6");
+      await p.getByRole("button", { name: "Speichern" }).click();
+      const einschaetzung = p.locator(".card", { hasText: `Stand ${breite}` }).filter({ has: p.locator('input[name="readInterestActual"]') });
+      await einschaetzung.locator('input[name="readInterestActual"]').fill("4");
+      await einschaetzung.getByRole("button", { name: "Nachtragen" }).click();
+      await einschaetzung.waitFor({ state: "detached" });
+      await pruefe("Einschätzung nachgetragen");
+
+      await zu("Daten");
+      const [download] = await Promise.all([
+        p.waitForEvent("download"),
+        p.getByRole("link", { name: "Daten herunterladen" }).click(),
+      ]);
+      JSON.parse(readFileSync(await download.path(), "utf8"));
+      await p.getByRole("link", { name: "Figuren durchgehen" }).click();
+      await p.getByRole("radio", { name: "stimmt", exact: true }).first().check();
+      await p.getByRole("button", { name: "Text kopieren" }).click();
+      // Mit oder ohne Zwischenablage: Die Seite sagt, was passiert ist.
+      await p.getByRole("button", { name: "Kopiert" }).or(p.getByText("Der Text ist markiert")).waitFor();
+      await pruefe("Figuren");
+      await p.goto(`${BASE}/login`);
+      await pruefe("Zugang");
+    } finally {
+      await context.close();
+    }
+  });
+}
 
 await step("Raeumt die eigenen Testdaten wieder ab", async () => {
   // Sonst sieht der naechste Testlauf einen bewerteten Fortschritt und die

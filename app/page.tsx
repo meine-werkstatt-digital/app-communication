@@ -91,6 +91,12 @@ export default async function Today() {
   });
   const open = nextStep(steps);
   const warmup = warmupForDay(warmups, now);
+  // Abgebrochen: Feedback gibt es erst am Ende, also heißt der Knopf wie das, was er tut.
+  const abgebrochen =
+    open?.id === "feedback" &&
+    latest !== undefined &&
+    latest.replayFromTurn === null &&
+    linkText(latest) === "Fortsetzen";
   const stepLink: Record<string, string> = {
     warmup: "#warmup",
     conversation: "/train",
@@ -194,7 +200,7 @@ export default async function Today() {
         </ul>
         {open ? (
           <a className="button" href={stepLink[open.id]}>
-            Weiter: {open.title}
+            Weiter: {abgebrochen ? "Gespräch fortsetzen" : open.title}
           </a>
         ) : (
           <p className="muted">

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 
 /**
@@ -19,14 +19,27 @@ export function StartKnopf({
   children: ReactNode;
 }) {
   const { pending } = useFormStatus();
+  const [ohneNetz, setOhneNetz] = useState(false);
   return (
-    <button
-      type="submit"
-      className={className}
-      disabled={pending}
-      aria-label={pending ? undefined : label}
-    >
-      {pending ? "Wird gestartet …" : children}
-    </button>
+    <>
+      <button
+        type="submit"
+        className={className}
+        disabled={pending}
+        aria-label={pending ? undefined : label}
+        // Ohne Netz ersetzte das Senden die ganze Seite durch die Fehlerseite.
+        onClick={(e) => {
+          if (!navigator.onLine) e.preventDefault();
+          setOhneNetz(!navigator.onLine);
+        }}
+      >
+        {pending ? "Wird gestartet …" : children}
+      </button>
+      {ohneNetz && (
+        <p className="muted" role="alert">
+          Keine Verbindung. Bitte später noch einmal tippen.
+        </p>
+      )}
+    </>
   );
 }

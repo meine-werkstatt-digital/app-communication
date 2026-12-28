@@ -10,7 +10,7 @@
 import { chromium } from "playwright";
 import { datenbank } from "./datenbank.mjs";
 import { pruefeAufHandy } from "./mobil.mjs";
-import { bisZumEnde, starte, zumFeedback } from "./training.mjs";
+import { bisZumEnde, sessionId, starte, waehle, zumFeedback } from "./training.mjs";
 
 /** Kalendertag in deutscher Zeit wie in der App (E51). In UTC wäre es nachts der Vortag. */
 const inTagen = (n) =>
@@ -110,6 +110,17 @@ await step("Layout passt auf ein Handy", async () => {
   }
 });
 
+await step("Chrome meldet kein Hindernis für die Installation", async () => {
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  const cdp = await page.context().newCDPSession(page);
+  const { errors } = await cdp.send("Page.getAppManifest");
+  const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
+  await cdp.detach();
+  const alle = [...errors.map((e) => e.message), ...installabilityErrors.map((e) => e.errorId)];
+  if (alle.length) throw new Error(alle.join(", "));
+});
+
 // Diese drei Schritte brauchen eine leere Datenbank und stehen deshalb vorn.
 await step("Leere Datenbank: Einstieg statt leerer Tabellen", async () => {
   await page.goto(BASE, { waitUntil: "networkidle" });
@@ -128,6 +139,36 @@ await step("Heute üben startet mit einem Klick ein Gespräch", async () => {
   await page.goto(BASE, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Heute üben" }).click();
   await page.waitForURL("**/train/ses_*", { timeout: 15000 });
+});
+
+await step("Abgebrochene Übung: die Startseite führt zurück ins selbe Gespräch", async () => {
+  const id = sessionId(page);
+  // Erst wenn gespeichert ist, kennt die Startseite die Antwort.
+  await Promise.all([page.waitForResponse((r) => r.url().endsWith("/weg") && r.ok()), waehle(page, "strong")]);
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: "Gespräch fortsetzen" }).click();
+  await page.waitForURL(`**/train/${id}`);
+  await page.locator(".bubble.user").waitFor();
+});
+
+await step("Ohne Netz starten: die Seite bleibt stehen und sagt warum", async () => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 800 } });
+  const handy = await context.newPage();
+  try {
+    for (const [pfad, knopf] of [["/", "Heute üben"], ["/train", "Dieses Training starten"]]) {
+      await handy.goto(BASE + pfad, { waitUntil: "networkidle" });
+      const start = handy.locator("button", { hasText: knopf }).first();
+      await context.setOffline(true);
+      await start.click();
+      await handy.getByRole("alert").filter({ hasText: "Keine Verbindung" }).waitFor({ timeout: 3000 });
+      if (new URL(handy.url()).pathname !== pfad) throw new Error(`${pfad}: Seite verlassen`);
+      await context.setOffline(false);
+      await start.click();
+      await handy.waitForURL("**/train/ses_*", { timeout: 15000 });
+    }
+  } finally {
+    await context.close();
+  }
 });
 
 await step("Dashboard lädt", async () => {
