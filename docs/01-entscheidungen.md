@@ -515,6 +515,7 @@ einwegig.
 
 ### E37: Gemini nur auf der kostenpflichtigen Stufe. **entschieden**
 *Geändert am 25.12.2026: Der Nutzer entscheidet selbst zwischen Free und Paid Tier. Für echte Inhalte bleibt Paid Tier die Empfehlung, die Begründung unten gilt unverändert.*
+*Bestätigt am 28.12.2026: Für Rückfragen gilt Free Tier (E90, E91).*
 
 Das Google-Cloud-Projekt hinter dem Key muss auf Paid Tier stehen.
 
@@ -1581,6 +1582,9 @@ erledigt ist, die Offline-Seite hat eine einzige Hauptüberschrift.
 Abfragen der Seiten laufen weiter nebeneinander statt in einem Stapel: Ob ein Stapel bei
 Cloudflare schneller wäre, ließ sich lokal nicht messen. Ein Tipp auf eine Antwort, bevor
 React bereit ist, geht weiter verloren (E62 deckt nur Formulare).
+
+**Von Felix bestätigt am 28.12.2026.** Der Tageszähler bleibt bei "Alles löschen" erhalten.
+Für Rückfragen gilt Free Tier (E90, 0 EUR). Das geht der Vorgabe Paid Tier aus E37 vor.
 
 ---
 
