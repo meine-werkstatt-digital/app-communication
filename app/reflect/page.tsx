@@ -5,6 +5,7 @@ import { datum } from "@/lib/zeit";
 import { CreateReflectionForm, DeleteReflectionForm, ResolveReadForm } from "./forms";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Reflexion" };
 
 /** So viele Notizen stehen offen, ältere sind eingeklappt. */
 const SHOWN = 10;

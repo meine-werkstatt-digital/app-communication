@@ -92,7 +92,7 @@ describe("Anmeldung", () => {
     const ok = await send(CODE);
     expect(ok.status).toBe(303);
     expect(ok.headers.get("location")).toBe("/");
-    const cookie = (ok.headers.get("set-cookie") ?? "").split(";")[0];
+    const cookie = (ok.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
     expect(cookie).toMatch(/^access=[0-9a-f]{64}$/);
     expect(await get("/daten", { cookie })).toBeNull();
   });

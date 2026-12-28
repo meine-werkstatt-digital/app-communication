@@ -172,9 +172,10 @@ export function auswertung(steps: DialogSteps, weg: string[], bewertet: Readonly
   const stellen = verlauf(steps, weg).flatMap((b, i) => (b.speaker === "user" ? [i] : []));
   const jeSkill = new Map<string, Array<Zug & { turn: number }>>();
   (zuege(steps, weg) ?? []).forEach((zug, i) => {
-    if (!bewertet.has(zug.step.skill)) return;
+    const turn = stellen[i];
+    if (turn === undefined || !bewertet.has(zug.step.skill)) return;
     const liste = jeSkill.get(zug.step.skill) ?? [];
-    liste.push({ ...zug, turn: stellen[i] });
+    liste.push({ ...zug, turn });
     jeSkill.set(zug.step.skill, liste);
   });
   return [...jeSkill].map(([skillId, liste]) => {

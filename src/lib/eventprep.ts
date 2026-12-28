@@ -9,7 +9,15 @@
 
 import { tagesnummer } from "./zeit";
 
-export type EventType = "messe" | "unternehmertag" | "bni" | "abendveranstaltung" | "konferenz";
+export const EVENT_TYPES = ["unternehmertag", "messe", "bni", "konferenz", "abendveranstaltung"] as const;
+
+export type EventType = (typeof EVENT_TYPES)[number];
+
+/** Ohne Angabe und bei einem Typ, den es nicht mehr gibt. */
+export const STANDARD_EVENT_TYPE: EventType = "unternehmertag";
+
+export const istEventType = (wert: unknown): wert is EventType =>
+  EVENT_TYPES.some((t) => t === wert);
 
 export type ScenarioLike = {
   id: string;
@@ -123,14 +131,18 @@ const REMINDERS: Array<{ text: string; principleId: string; forTypes?: EventType
 ];
 
 export function planEvent(input: {
-  type: EventType;
+  /** Aus der Datenbank, also irgendein Text. Unbekanntes gilt als Standardtyp. */
+  type: string;
   scenarios: ScenarioLike[];
   missionTemplates: MissionTemplateLike[];
   audience?: string | null;
 }): EventPlan {
+  // Ein unbekannter Typ ließ die Seite abstürzen, und der Knopf zum Entfernen der
+  // Veranstaltung steht auf genau dieser Seite (E91).
+  const type = istEventType(input.type) ? input.type : STANDARD_EVENT_TYPE;
   const audience = readAudience(input.audience ?? "");
   const boosted = new Set(audience.skills);
-  const focusSkills = [...new Set([...audience.skills, ...FOCUS[input.type]])];
+  const focusSkills = [...new Set([...audience.skills, ...FOCUS[type]])];
   // Was aus dem Freitext kommt, zählt doppelt zusätzlich zum Veranstaltungstyp.
   const weight = (skills: string[]) =>
     skills.reduce(
@@ -146,7 +158,7 @@ export function planEvent(input: {
     }))
     .filter((r) => r.hits > 0)
     .sort((a, b) => {
-      const here = (id: string) => Number(id === VENUE[input.type]);
+      const here = (id: string) => Number(id === VENUE[type]);
       return (
         here(b.scenario.id) - here(a.scenario.id) ||
         b.hits - a.hits ||
@@ -190,7 +202,7 @@ export function planEvent(input: {
     .sort((a, b) => a.level - b.level);
 
   const reminders = REMINDERS.filter(
-    (r) => !r.forTypes || r.forTypes.includes(input.type),
+    (r) => !r.forTypes || r.forTypes.includes(type),
   ).map(({ text, principleId }) => ({ text, principleId }));
 
   return { recognized: audience.labels, focusSkills, trainings, missions, reminders };

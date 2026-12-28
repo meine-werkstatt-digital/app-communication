@@ -40,6 +40,13 @@ ${
 
 const SPRECHER = { user: "NUTZER", persona: "FIGUR", scene: "SITUATION" } as const;
 
+/**
+ * Die Marken, zwischen denen die Frage steht, dürfen in der Frage selbst nicht
+ * vorkommen. Sonst könnte ein Text so tun, als wäre die Frage zu Ende und danach
+ * käme eine Anweisung. Das ist eine Hürde, keine Garantie.
+ */
+export const ohneMarken = (frage: string): string => frage.replace(/<\s*\/?\s*frage\s*>/gi, " ").trim();
+
 export function rueckfragePrompt(k: RueckfrageKontext): string {
   const verlauf = k.verlauf.map((b) => `${SPRECHER[b.speaker]}: ${b.content}`).join("\n");
   const antworten = k.step.options
@@ -62,6 +69,6 @@ ${antworten}
 ${k.gewaehlt ? `Der Nutzer hat gewählt: "${k.gewaehlt}"` : "Der Nutzer hat noch nicht gewählt. Verrate nicht, welche vorbereitete Antwort die beste ist."}
 
 <frage>
-${k.frage}
+${ohneMarken(k.frage)}
 </frage>`;
 }

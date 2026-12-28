@@ -111,5 +111,5 @@ export function nextStep(steps: DailyStep[]): DailyStep | null {
  */
 export function warmupForDay<T>(warmups: T[], date: Date): T | null {
   if (warmups.length === 0) return null;
-  return warmups[tagesnummer(date) % warmups.length];
+  return warmups[tagesnummer(date) % warmups.length] ?? null;
 }

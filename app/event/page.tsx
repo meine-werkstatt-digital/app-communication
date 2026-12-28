@@ -1,12 +1,14 @@
 import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { startSession, upcomingEvents } from "@/lib/actions";
-import { daysUntil, describeTiming, planEvent, type EventType } from "@/lib/eventprep";
+import { startSession } from "@/lib/actions";
+import { upcomingEvents } from "@/lib/lesen";
+import { daysUntil, describeTiming, planEvent } from "@/lib/eventprep";
 import { datum } from "@/lib/zeit";
 import { CreateEventForm, DeleteEventForm } from "./forms";
 import { StartKnopf } from "../start-knopf";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Veranstaltung" };
 
 /**
  * Event Preparation Mode.
@@ -49,7 +51,7 @@ export default async function EventPage() {
 
   const days = daysUntil(new Date(event.eventDate));
   const plan = planEvent({
-    type: event.type as EventType,
+    type: event.type,
     audience: event.audience,
     scenarios: scenarios.map((s) => ({
       id: s.id,

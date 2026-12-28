@@ -34,10 +34,10 @@ describe("dailyPlan", () => {
   });
 
   it("meldet offene Vorhersagen mit richtiger Einzahl und Mehrzahl", () => {
-    expect(dailyPlan({ ...base, unresolvedCalibrations: 1 })[0].detail).toContain(
+    expect(dailyPlan({ ...base, unresolvedCalibrations: 1 })[0]?.detail).toContain(
       "1 Vorhersage noch nicht",
     );
-    expect(dailyPlan({ ...base, unresolvedCalibrations: 3 })[0].detail).toContain(
+    expect(dailyPlan({ ...base, unresolvedCalibrations: 3 })[0]?.detail).toContain(
       "3 Vorhersagen noch nicht",
     );
   });

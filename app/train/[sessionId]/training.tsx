@@ -26,6 +26,18 @@ const NOCHMAL_MS = 15 * 1000;
 /** Danach gilt die Verbindung als verloren. Das kommt auf dem Handy vor (E85). */
 const SPEICHERN_MS = 20 * 1000;
 
+/** So lange wartet die Seite nach dem Laden auf eine Stimme, einmal je Sekunde. */
+const STIMME_VERSUCHE = 30;
+
+/**
+ * Der Server nimmt diesen Weg nie an: Ein anderes Gerät war schneller, das Gespräch
+ * ist weg, oder der Dialog kennt die Antwort nicht mehr. Dann gilt sein Stand.
+ */
+const VERWORFEN = [400, 404, 409, 412];
+
+/** Der Zugang ist abgelaufen. Wiederholen hilft erst nach dem Anmelden. */
+const ABGEMELDET = 401;
+
 type Entwurf = { weg: string[]; replayVon: number | null };
 
 /**
@@ -83,10 +95,18 @@ export function Training({
     // Nur beim Öffnen der Seite.
   }, []);
 
-  // Manche Browser nennen ihre Stimmen erst kurz nach dem Laden.
+  // Manche Browser nennen ihre Stimmen erst kurz nach dem Laden. Ist eine da,
+  // muss niemand mehr nachsehen: Sonst liefe die Uhr, solange die Seite offen ist.
   useEffect(() => {
-    setStimme(voiceSource());
-    const timer = setInterval(() => setStimme(voiceSource()), 1000);
+    let versuche = 0;
+    const pruefe = () => {
+      const quelle = voiceSource();
+      setStimme(quelle);
+      versuche++;
+      if (quelle === "device" || versuche >= STIMME_VERSUCHE) clearInterval(timer);
+    };
+    const timer = setInterval(pruefe, 1000);
+    pruefe();
     return () => clearInterval(timer);
   }, []);
 
@@ -189,7 +209,7 @@ export function Training({
                   Feedback ansehen
                 </a>
               ) : (
-                <button disabled>Wird gespeichert …</button>
+                <button disabled>{fehler ? "Noch nicht gespeichert" : "Wird gespeichert …"}</button>
               )}
             </>
           ) : (
@@ -285,7 +305,31 @@ function useSpeichern(sessionId: string, gespeichert: string[], replayVon: numbe
   const [fehler, setFehler] = useState<{ text: string; endgueltig: boolean } | null>(null);
   const soll = useRef(gespeichert);
   const laeuft = useRef(false);
+  /** Die Seite wird gerade verlassen oder neu geladen. */
+  const geht = useRef(false);
   const schluessel = `gespraech:${sessionId}`;
+
+  // Beim Neuladen lebt die alte Seite noch kurz weiter und bekommt die Antwort auf
+  // ihr Speichern. Löschte sie dann den Entwurf, stünde die neue Seite ohne die
+  // Wahl da, wenn der Server sie beim Rendern noch nicht kannte (E91). Der Entwurf
+  // bleibt deshalb liegen, und die neue Seite entscheidet: Kennt der Server die
+  // Wahl schon, räumt sie ihn weg, sonst reicht sie ihn nach.
+  useEffect(() => {
+    const verlassen = () => {
+      geht.current = true;
+    };
+    const zurueck = () => {
+      geht.current = false;
+    };
+    window.addEventListener("beforeunload", verlassen);
+    window.addEventListener("pagehide", verlassen);
+    window.addEventListener("pageshow", zurueck);
+    return () => {
+      window.removeEventListener("beforeunload", verlassen);
+      window.removeEventListener("pagehide", verlassen);
+      window.removeEventListener("pageshow", zurueck);
+    };
+  }, []);
 
   const senden = useCallback(async () => {
     if (laeuft.current) return;
@@ -300,19 +344,19 @@ function useSpeichern(sessionId: string, gespeichert: string[], replayVon: numbe
           signal: AbortSignal.timeout(SPEICHERN_MS),
         });
         if (!res.ok) {
-          // Ein anderes Gerät war schneller, oder das Gespräch ist weg. Dann gilt der
-          // Stand des Servers.
-          const endgueltig = [404, 409, 412].includes(res.status);
-          if (endgueltig) writeDraft(schluessel, null);
+          const verworfen = VERWORFEN.includes(res.status);
+          if (verworfen) writeDraft(schluessel, null);
+          // Abgemeldet: Die Wahl bleibt im Entwurf und ist nach dem Anmelden wieder
+          // da. Nur das Wiederholen alle paar Sekunden hört auf.
           setFehler({
             text: await fehlertext(res, "Der Server hat den Stand nicht angenommen."),
-            endgueltig,
+            endgueltig: verworfen || res.status === ABGEMELDET,
           });
           return;
         }
         if (weg === soll.current) break;
       }
-      writeDraft(schluessel, null);
+      if (!geht.current) writeDraft(schluessel, null);
       setStand("gespeichert");
       setFehler(null);
     } catch {

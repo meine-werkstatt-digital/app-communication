@@ -55,7 +55,9 @@ export function strongestGrowth(findings: ScoredFinding[]): Growth {
     conversations = Math.max(conversations, sessions.size);
     if (sessions.size < MIN_FOR_LOW) continue;
     const ordered = [...sessions].sort(([, a], [, b]) => a.at - b.at);
-    const [sessionId, latest] = ordered[ordered.length - 1];
+    const letztes = ordered.at(-1);
+    if (!letztes) continue;
+    const [sessionId, latest] = letztes;
     const before = mean(ordered.slice(0, -1).map(([, s]) => mean(s.scores)));
     const delta = mean(latest.scores) - before;
     if (delta >= MIN_GROWTH) {

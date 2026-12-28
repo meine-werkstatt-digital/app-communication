@@ -71,14 +71,14 @@ describe("Fortschritt aus Bewertungen", () => {
 
   it("zählt ein Gespräch nur einmal, auch mit zwei Befunden", () => {
     const [p] = progressFromEvaluations([finding("a", 4), finding("a", 6)]);
-    expect(p.dataPoints).toBe(1);
-    expect(p.estimate).toBe(5);
+    expect(p?.dataPoints).toBe(1);
+    expect(p?.estimate).toBe(5);
   });
 
   it("behält nichts von verworfenen Bewertungen", () => {
     expect(progressFromEvaluations([])).toEqual([]);
     const [p] = progressFromEvaluations([finding("a", 8, 1), finding("b", 4, 2), finding("c", null)]);
-    expect(p.dataPoints).toBe(2);
-    expect(p.estimate).toBe(6);
+    expect(p?.dataPoints).toBe(2);
+    expect(p?.estimate).toBe(6);
   });
 });

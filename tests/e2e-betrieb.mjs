@@ -251,6 +251,17 @@ await step("Tagesgrenze: Rückfragen hören auf, bevor etwas kostet, das Trainin
     await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
     await page.getByText(`Heute ${GRENZE} von höchstens ${GRENZE} Rückfragen an die KI.`).waitFor();
 
+    // Alles löschen setzt die Grenze nicht zurück, sonst wäre sie keine (Regel 10).
+    // Ältere Zähler gehen dabei mit.
+    sql.run("insert into ki_anfragen (tag, anzahl) values ('2020-01-02', 3)");
+    await page.fill("#confirm", "LOESCHEN");
+    await page.click('button:has-text("Alle eigenen Daten löschen")');
+    await page.getByText("Alle eigenen Daten sind gelöscht.").waitFor({ timeout: 8000 });
+    gleich(JSON.stringify(sql.all("select anzahl from ki_anfragen")), JSON.stringify([{ anzahl: GRENZE }]), "Zähler nach dem Löschen");
+    await starte(page, BASE);
+    await frage(page, "Geht es nach dem Löschen weiter?");
+    await hinweis(page, `Für heute sind ${GRENZE}`);
+
     // Am nächsten Tag geht es weiter.
     sql.run("update ki_anfragen set tag = '2020-01-01'");
     await starte(page, BASE);

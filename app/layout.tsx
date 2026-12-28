@@ -5,7 +5,9 @@ import { RegisterServiceWorker } from "./register-sw";
 import { FrischNachZurueck } from "./zurueck";
 
 export const metadata: Metadata = {
-  title: "Kommunikationstraining",
+  // Jede Seite nennt sich selbst. Sonst hießen alle Tabs und alle Einträge im
+  // Verlauf gleich, und ein Vorleseprogramm sagte nach jedem Wechsel dasselbe.
+  title: { default: "Kommunikationstraining", template: "%s · Kommunikationstraining" },
   description: "Persönliches Training für Gesprächsführung, Networking und Business",
   appleWebApp: { capable: true, title: "Training", statusBarStyle: "default" },
   // Eine private App gehört in keine Suchmaschine.

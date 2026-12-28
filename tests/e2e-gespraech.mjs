@@ -330,6 +330,15 @@ await step("Replay ersetzt die Auswertung und zählt das Gespräch nicht doppelt
   if (!vergleich.includes(neu.text)) throw new Error(`Vergleich unvollständig: ${vergleich}`);
 });
 
+await step("Ein liegen gebliebener Entwurf ist nach dem Ende des Gesprächs weg", async () => {
+  // Wer mitten im Speichern die Seite verlässt, behält den Entwurf. Bliebe er über
+  // das Ende hinaus liegen, könnte er nach einem Replay Verworfenes zurückbringen.
+  const schluessel = `entwurf:gespraech:${id}`;
+  await page.evaluate((k) => sessionStorage.setItem(k, JSON.stringify({ weg: ["x"], replayVon: null })), schluessel);
+  await page.goto(`${sessionUrl}/feedback`, { waitUntil: "networkidle" });
+  gleich(await page.evaluate((k) => sessionStorage.getItem(k), schluessel), null, "Entwurf nach dem Feedback");
+});
+
 await step("Vergleich Vorher und Jetzt passt auf 390 und 360 px", async () => {
   await handy(`${sessionUrl}/feedback`, "replay-vergleich");
 });

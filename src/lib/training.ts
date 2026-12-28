@@ -112,6 +112,10 @@ export async function speichereWeg(sessionId: string, weg: string[]): Promise<Sp
         optionId: beitrag.optionId ?? null,
         createdAt: jetzt,
       }));
+    const [erste, ...weitere] = neu;
+    // Ein längerer Weg bringt immer neue Beiträge mit. Fehlen sie, passt der
+    // gespeicherte Stand nicht zum Dialog, und geschrieben wird nichts.
+    if (!erste) return { ok: false, status: 412, error: WEITER };
 
     // Der erste Beitrag prüft, dass seit dem Lesen nichts dazukam oder wegfiel.
     // Alles andere hängt an ihm: alles oder nichts.
@@ -120,7 +124,7 @@ export async function speichereWeg(sessionId: string, weg: string[]): Promise<Sp
       and exists (select 1 from ${schema.userSessions}
         where ${schema.userSessions.id} = ${sessionId} and ${schema.userSessions.endedAt} is null)`;
     const angenommen = sql`exists (select 1 from ${schema.sessionTurns}
-      where ${schema.sessionTurns.id} = ${neu[0].id})`;
+      where ${schema.sessionTurns.id} = ${erste.id})`;
 
     const ende = beendetVon(steps, weg);
     const befunde = ende ? auswertung(steps, weg, await bewerteteFaehigkeiten()) : [];
@@ -128,10 +132,9 @@ export async function speichereWeg(sessionId: string, weg: string[]): Promise<Sp
     const [erster] = await database.batch([
       database
         .insert(schema.sessionTurns)
-        .select(zeileWenn(schema.sessionTurns, neu[0], unveraendert))
+        .select(zeileWenn(schema.sessionTurns, erste, unveraendert))
         .returning({ id: schema.sessionTurns.id }),
-      ...neu
-        .slice(1)
+      ...weitere
         .map((zeile) =>
           database
             .insert(schema.sessionTurns)
@@ -182,10 +185,14 @@ async function bewerteteFaehigkeiten(): Promise<Set<string>> {
   return new Set(rows.map((r) => r.id));
 }
 
-/** Die Figur, mit der dieses Szenario am seltensten gespielt wurde. */
-export function naechsteFigur(personaIds: string[], bisher: string[], zufall = Math.random): string {
+/** Die Figur, mit der dieses Szenario am seltensten gespielt wurde. Null: Es hat keine. */
+export function naechsteFigur(
+  personaIds: string[],
+  bisher: string[],
+  zufall = Math.random,
+): string | null {
   const oft = (id: string) => bisher.filter((p) => p === id).length;
   const wenigste = Math.min(...personaIds.map(oft));
   const auswahl = personaIds.filter((id) => oft(id) === wenigste);
-  return auswahl[Math.floor(zufall() * auswahl.length)];
+  return auswahl[Math.floor(zufall() * auswahl.length)] ?? null;
 }

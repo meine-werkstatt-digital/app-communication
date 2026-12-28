@@ -9,6 +9,7 @@ import { StartKnopf } from "../../start-knopf";
 import { Training } from "./training";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Gespräch" };
 
 export default async function SessionPage({
   params,

@@ -56,7 +56,7 @@ describe("Welches Modell gilt", () => {
     const ki = geminiProvider({ GEMINI_API_KEY: "test", GEMINI_MODEL: " anderes-modell " });
     expect(await ki.ask(frage)).toEqual({ text: "Frag nach.", usage: { input: 12, output: 7 } });
     expect(aufrufe).toHaveLength(1);
-    expect(aufrufe[0].url).toContain("models/anderes-modell:generateContent");
+    expect(aufrufe[0]?.url).toContain("models/anderes-modell:generateContent");
   });
 });
 

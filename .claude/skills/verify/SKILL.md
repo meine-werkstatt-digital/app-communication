@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Prüft app-communication vor einem Pull Request. Typprüfung, Wissensbasis, Unit-Tests, Build, beide Browsersuiten, 360 px und Desktop, Fake-Anbieter, keine echten Keys.
+description: Prüft app-communication vor einem Pull Request. Typprüfung, Wissensbasis, Unit-Tests, Regelkatalog, Build, alle vier Browsersuiten, 360 px und Desktop, Fake-Anbieter, keine echten Keys.
 ---
 
 # verify
@@ -12,8 +12,10 @@ Grenzen: 0 EUR, keine echten API-Keys, keine Kundendaten. `AI_PROVIDER=fake`
 für den Gesprächsweg. `npm run smoke` gegen einen echten Key nicht starten.
 `SMOKE_ALLOW_FAKE=1 npm run smoke` nur, wenn der Auftrag den Rauchtest nennt.
 
-Voraussetzung: Node 22, Postgres, `DATABASE_URL`. Chromium für die
-Browsersuiten: `npx playwright install chromium`.
+Voraussetzung: Node 22 und Python mit PyYAML. Eine Datenbank muss niemand
+einrichten: `npm run seed` legt die lokale D1 unter `.wrangler/state` an.
+Chromium für die Browsersuiten: `npx playwright install chromium`, falls es
+noch keins gibt.
 
 ## 1. Installieren und Wissensbasis
 
@@ -29,6 +31,7 @@ python3 knowledge/validate.py
 ```bash
 npm run typecheck
 npm test
+npm run check:regeln
 ```
 
 ## 3. Datenbank und Konfiguration
@@ -42,11 +45,12 @@ Mehr heißt: Datenbank oder Wissensbasis sind kaputt. Weniger heißt: der Fake
 wird nicht mehr als Fehler gemeldet.
 
 ```bash
-AI_PROVIDER=fake npm run check
+AI_PROVIDER=fake OHNE_ZUGANGSCODE=1 npm run check
 ```
 
 Erwartet: Exitcode ungleich 0, Zeile `FEHLT AI_PROVIDER`, danach
-`1 Punkt offen`.
+`1 Punkt offen`. Ohne `OHNE_ZUGANGSCODE=1` und ohne Code in `.dev.vars` kommt
+`FEHLT APP_ACCESS_CODE` dazu (E81). Das ist dann kein Fehler der Prüfung.
 
 `npm run preflight` nur vor einem Deployment, nicht als Ersatz für diesen
 Skill.
@@ -57,45 +61,37 @@ Skill.
 npm run build
 ```
 
-## 5. Browsersuite ohne Key
+## 5. Alle vier Browsersuiten
 
-Eigener Server. `AI_PROVIDER=gemini` ohne Key, damit die Meldung bei fehlendem
-Key geprüft wird. Es wird kein Modell aufgerufen. Standardport der Suite ist
-3100.
-
-```bash
-AI_PROVIDER=gemini PORT=3100 npx next start
-```
-
-In einem zweiten Terminal, sobald der Server antwortet:
+Ein Befehl, nach dem Build. Er startet eigene Server in Cloudflares Laufzeit
+(`wrangler dev`), jeder mit einer Kopie der lokalen Datenbank, und räumt am
+Ende auf. Kein Key, keine Kosten.
 
 ```bash
-E2E_BASE_URL=http://localhost:3100 npm run e2e
+npm run e2e:alle
 ```
 
-Die Suite räumt ihre Daten am Ende ab. Sie prüft unter anderem 360 px und
-390 px über `tests/mobil.mjs`.
+| Suite | Server | Prüft vor allem |
+|---|---|---|
+| Oberfläche | `AI_PROVIDER=gemini` ohne Key | alle Seiten, Formulare, 320 bis 390 px, Meldung bei fehlendem Key |
+| Gesprächsweg | `AI_PROVIDER=fake` | Training ohne KI, Rückfragen, Feedback, Replay |
+| Zugangsschutz | eigene Server | Zugangscode, geschlossene App |
+| Betrieb und Störungen | eigene Server | Aussetzer, Tagesgrenze, Sperre nach falschen Codes |
 
-## 6. Gesprächsweg mit Fake-KI
+Erwartet: Exitcode 0 und unter `=== Ergebnis` viermal `ok`. Ein einzelner
+Fehlschlag gilt, auch wenn er beim zweiten Lauf verschwindet: Ursache suchen.
 
-Anderer Server, anderer Port. Dieser Weg braucht einen Anbieter, der
-antwortet, ohne Key und ohne Kosten.
+## 6. Einzelne Suite
 
-```bash
-AI_PROVIDER=fake PORT=3101 npx next start
-```
-
-```bash
-E2E_BASE_URL=http://localhost:3101 npm run e2e:gespraech
-```
-
-Vorher prüfen, dass `/api/health` den Anbieter `fake` meldet. Die Suite bricht
-sonst ab.
+Nur zum Eingrenzen. `npm start` in einem Terminal, mit dem passenden
+`AI_PROVIDER` in `.dev.vars`, dann im zweiten `npm run e2e` (ohne Key) oder
+`npm run e2e:gespraech` (mit `AI_PROVIDER=fake`). `npm run dev` zählt nicht als
+Test, es läuft in Node und verhält sich an einigen Stellen anders.
 
 ## 7. Seiten, 360 px und Desktop
 
-Beide Browsersuiten decken den Kern ab. Zusätzlich im Browser, gegen den
-Fake-Server:
+Die Browsersuiten decken den Kern ab. Zusätzlich im Browser, gegen einen
+Server mit `AI_PROVIDER=fake`:
 
 1. Jede Seite direkt aufrufen und neu laden: `/`, `/train`,
    `/train?welt=dating_social`, `/event`, `/missions`, `/reflect`, `/daten`,

@@ -1,6 +1,9 @@
 import { userMessage } from "@/lib/ki-fehler";
 import { stelleRueckfrage } from "@/lib/rueckfrage";
 
+/** Mehr Schritte hat kein vorbereitetes Gespräch. Dieselbe Grenze wie beim Speichern. */
+const MAX_WEG = 50;
+
 /** Eine Rückfrage an die KI. Der einzige Aufruf eines Modells in der App (E90). */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -10,7 +13,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     frage?: unknown;
   } | null;
   const weg = body?.weg;
-  if (!Array.isArray(weg) || !weg.every((w) => typeof w === "string")) {
+  if (!Array.isArray(weg) || weg.length > MAX_WEG || !weg.every((w) => typeof w === "string")) {
     return new Response("Der Stand des Gesprächs ist unlesbar.", { status: 400 });
   }
   try {

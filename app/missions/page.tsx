@@ -6,6 +6,7 @@ import { CreateMissionForm, DeleteMissionForm, ResolveMissionForm } from "./form
 import { Missionssatz } from "./satz";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Missionen" };
 
 /** So viele abgeschlossene Missionen stehen offen, ältere sind eingeklappt. */
 const SHOWN = 10;

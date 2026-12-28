@@ -1529,6 +1529,61 @@ soweit sie sie erkennt.
 
 ---
 
+### E91: Tiefen-Audit. Strengere Prüfungen, kein neues Verhalten. **vorgeschlagen, 28.12.2026, Freigabe mit dem Pull Request**
+Ein Durchgang durch die ganze Codebasis. Geändert ist nur, was ein Fehler war oder einen
+verhindert. Am Ablauf des Trainings ändert sich nichts.
+
+**Neuladen mitten im Speichern.** Beim Neuladen lebt die alte Seite kurz weiter und bekommt
+die Antwort auf ihr Speichern. Sie löschte dann den Entwurf. Kannte der Server die Wahl beim
+Rendern der neuen Seite noch nicht, stand die neue Seite ohne die Wahl da. Das war der
+"einmalige Aussetzer" der Browsersuite: unter Last 37 von 70 Fenstern. Jetzt bleibt der
+Entwurf liegen, sobald die Seite verlassen wird, und die neue Seite entscheidet. Kennt der
+Server die Wahl, räumt sie ihn weg, sonst reicht sie ihn nach. Die Feedbackseite räumt ihn
+nach dem Ende des Gesprächs weg, damit er nach einem Replay nichts Verworfenes zurückbringt.
+Nicht geprüft: ob iOS die Ereignisse `beforeunload` und `pagehide` in jedem Fall meldet.
+Bleiben sie aus, gilt das alte Verhalten, und die Wahl ist gespeichert, nur kurz nicht zu sehen.
+
+**Formulare werden auf dem Server geprüft** (`src/lib/formwerte.ts`). Der Browser prüft
+dasselbe vorher. Vorher nahm der Server jede Zahl an, eine Vorhersage von 99 auf einer Skala
+bis 10 hätte die Kalibrierung verfälscht. Ein unbekannter Status ließ eine Mission
+verschwinden, eine unbekannte Art einer Veranstaltung ließ die Seite abstürzen, auf der auch
+ihr Löschknopf steht. `planEvent` fällt jetzt auf den Standard zurück.
+
+**Die Tagesgrenze übersteht "Alles löschen".** Vorher löschte der Knopf auch den Zähler von
+heute. Damit ließ sich die Grenze aus Regel 10 beliebig oft zurücksetzen. Der Zähler enthält
+nur einen Tag und eine Zahl. Ältere Zähler gehen weiter mit.
+
+**Rückfragen gehen mit ihrem Gespräch.** Läuft der Wortlaut eines Gesprächs ab, gehen auch
+seine jüngeren Rückfragen (ergänzt E60). Vorher blieben sie bis zu ihrer eigenen Frist stehen.
+
+**Lesen ist keine Server Action.** Vier Abfragen standen in `actions.ts` unter "use server"
+und waren damit vom Browser aus aufrufbar. Sie liegen jetzt in `src/lib/lesen.ts`. Eine davon
+war unbenutzt und ist entfernt.
+
+**Statische Dateien darf der Browser behalten** (`public/_headers`). Die Navigation lädt jede
+Seite neu (E67). Ohne den Eintrag fragte der Browser bei jedem Seitenwechsel für rund zehn
+Dateien nach, ob sie noch stimmen. Sie tragen einen Hash im Namen und ändern sich nie. Seiten,
+Service Worker und Manifest bleiben, wie sie waren.
+
+**TypeScript ist strenger.** Neu: `noUncheckedIndexedAccess`, `noImplicitOverride`,
+`noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`.
+Bewusst nicht: `exactOptionalPropertyTypes` und `noPropertyAccessFromIndexSignature`. Sie
+hätten Dutzende Stellen geändert, ohne einen Fehler zu finden.
+
+**Kleineres.** Speichern hört nach "Zugang abgelaufen" auf, es alle 15 Sekunden zu
+versuchen, die Wahl bleibt im Entwurf. Die Suche nach einer Stimme endet, sobald eine da ist.
+Die Rückfrage hat dieselbe Obergrenze für den Weg wie das Speichern. Die Marken um die Frage
+im Prompt lassen sich aus der Frage heraus nicht schließen, das ist eine Hürde, keine
+Garantie. Jede Seite hat einen eigenen Titel, der Tagesplan sagt Vorleseprogrammen, was
+erledigt ist, die Offline-Seite hat eine einzige Hauptüberschrift.
+
+**Bewusst nicht geändert.** Die Links der Navigation laden weiter ganz neu (E67). Die
+Abfragen der Seiten laufen weiter nebeneinander statt in einem Stapel: Ob ein Stapel bei
+Cloudflare schneller wäre, ließ sich lokal nicht messen. Ein Tipp auf eine Antwort, bevor
+React bereit ist, geht weiter verloren (E62 deckt nur Formulare).
+
+---
+
 ## Noch nicht behandelt
 
 - Datenschutzarchitektur im Detail

@@ -59,7 +59,7 @@ describe("Raten von Zugangscodes", () => {
 
   it("überlässt die Weiterleitung dem Browser", async () => {
     await anmelden(CODE);
-    expect(app.mock.calls[0][0].redirect).toBe("manual");
+    expect(app.mock.calls[0]?.[0].redirect).toBe("manual");
   });
 
   it("beginnt nach einer gelungenen Anmeldung von vorn", async () => {

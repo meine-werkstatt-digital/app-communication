@@ -20,7 +20,7 @@ const add = (ok: boolean, label: string, detail: string) =>
 
 function pruefeDatenbank() {
   try {
-    const [{ results: rows }] = read<Array<{ results: Array<{ world: string; n: number }> }>>([
+    const [{ results: rows } = { results: [] }] = read<Array<{ results: Array<{ world: string; n: number }> }>>([
       "d1", "execute", DATABASE, "--local", "--json",
       "--command", "select world, count(*) as n from scenarios group by world order by world",
     ]);

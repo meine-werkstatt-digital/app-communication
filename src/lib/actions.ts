@@ -1,22 +1,19 @@
 "use server";
 
-import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
-import { daysUntil } from "./eventprep";
+import { daysUntil, EVENT_TYPES, STANDARD_EVENT_TYPE } from "./eventprep";
 import { klartext, zuLang } from "./eingabe";
+import { einerVon, ganzzahl, kalendertag, kennung, kennungen, pflichtzahl } from "./formwerte";
 import { entryId, id } from "./id";
 import { pruneExpired } from "./prune";
 import { retentionDays } from "./retention";
 import { findeNamen, namensHinweis, OHNE_NAMEN } from "./rolle";
-import { naechsteFigur } from "./training";
-import {
-  assertOwnMission,
-  assertOwnRow,
-  assertOwnSession,
-  USER,
-} from "./access-control";
+import { ladeGespraech, naechsteFigur } from "./training";
+import { tag } from "./zeit";
+import { assertOwnMission, assertOwnRow, USER } from "./access-control";
 
 /* ------------------------------- Missionen ------------------------------- */
 
@@ -33,6 +30,10 @@ export async function createMission(formData: FormData) {
     throw new Error("Auslöser, Ort und Handlung sind Pflicht. Ohne sie wirkt die Mission nicht.");
   }
   checkFields(formData, OHNE_NAMEN.mission);
+  // Vor dem Schreiben prüfen: Eine Vorhersage außerhalb der Skala verfälscht die
+  // Kalibrierung, und die Mission stünde ohne ihre Vorhersage da.
+  const predictedRejectionPct = ganzzahl(formData.get("predictedRejectionPct"), 0, 100, "Geht schief");
+  const predictedDiscomfort = ganzzahl(formData.get("predictedDiscomfort"), 1, 10, "Unangenehm");
 
   const database = db();
   const missionId = entryId("mis", formData);
@@ -45,11 +46,11 @@ export async function createMission(formData: FormData) {
       .values({
         id: missionId,
         userId: USER,
-        templateId: (formData.get("templateId") as string) || null,
+        templateId: kennung(formData.get("templateId")),
         trigger,
         location,
         action,
-        skillIds: JSON.parse((formData.get("skillIds") as string) || "[]"),
+        skillIds: kennungen(formData.get("skillIds")),
       })
       .onConflictDoNothing(),
     database
@@ -57,8 +58,8 @@ export async function createMission(formData: FormData) {
       .values({
         id: `cal_${missionId}`,
         missionId,
-        predictedRejectionPct: numberOrNull(formData.get("predictedRejectionPct")),
-        predictedDiscomfort: numberOrNull(formData.get("predictedDiscomfort")),
+        predictedRejectionPct,
+        predictedDiscomfort,
         predictedFear: klartext(formData.get("predictedFear")) || null,
       })
       .onConflictDoNothing(),
@@ -74,8 +75,13 @@ export async function resolveMission(formData: FormData) {
   await assertOwnMission(missionId);
   checkFields(formData, OHNE_NAMEN.ergebnis);
   const database = db();
-  const status = String(formData.get("status") ?? "done");
+  // Nur diese zwei: Mit irgendeinem anderen Text stünde die Mission weder unter
+  // Offen noch unter einem der beiden Ergebnisse.
+  const status = einerVon(formData.get("status"), ["done", "skipped"] as const, "done", "Ergebnis");
   const skipped = status === "skipped";
+  const actualDiscomfort = skipped
+    ? null
+    : ganzzahl(formData.get("actualDiscomfort"), 1, 10, "Wie unangenehm");
   const calibration = await database.query.missionCalibrations.findFirst({
     where: eq(schema.missionCalibrations.missionId, missionId),
   });
@@ -88,12 +94,15 @@ export async function resolveMission(formData: FormData) {
       : answer === "ja";
 
   await database.batch([
-    database.update(schema.missions).set({ status }).where(eq(schema.missions.id, missionId)),
+    database
+      .update(schema.missions)
+      .set({ status })
+      .where(and(eq(schema.missions.id, missionId), eq(schema.missions.userId, USER))),
     database
       .update(schema.missionCalibrations)
       .set({
         actualOutcome: klartext(formData.get("actualOutcome")) || null,
-        actualDiscomfort: skipped ? null : numberOrNull(formData.get("actualDiscomfort")),
+        actualDiscomfort,
         fearMaterialized,
         resolvedAt: new Date(),
       })
@@ -141,6 +150,7 @@ export async function createReflection(formData: FormData) {
   const personRole = klartext(formData.get("personRole"));
   if (!situation || !personRole) throw new Error("Situation und Rolle sind Pflicht.");
   checkFields(formData, OHNE_NAMEN.reflexion);
+  const readInterestEstimate = ganzzahl(formData.get("readInterestEstimate"), 1, 10, "Interesse");
 
   // Auch einzeln als batch: scheitert eine gewöhnliche Anweisung, schreibt Drizzle
   // alle Werte in die Fehlermeldung, und die Notiz stünde im Serverlog (E83).
@@ -156,7 +166,7 @@ export async function createReflection(formData: FormData) {
         whatWasHard: klartext(formData.get("whatWasHard")) || null,
         outcome: klartext(formData.get("outcome")) || null,
         ownFeeling: klartext(formData.get("ownFeeling")) || null,
-        readInterestEstimate: numberOrNull(formData.get("readInterestEstimate")),
+        readInterestEstimate,
       })
       .onConflictDoNothing(),
   ]);
@@ -167,14 +177,14 @@ export async function createReflection(formData: FormData) {
 export async function resolveReflectionRead(formData: FormData) {
   const reflectionId = String(formData.get("reflectionId"));
   await assertOwnRow(schema.reflections, reflectionId, "Reflexion");
+  // Pflicht: Ohne Wert gälte die Einschätzung als nachgetragen, und sie ließe sich
+  // nie mehr auflösen.
+  const readInterestActual = pflichtzahl(formData.get("readInterestActual"), 1, 10, "Interesse");
   const database = db();
   await database
     .update(schema.reflections)
-    .set({
-      readInterestActual: numberOrNull(formData.get("readInterestActual")),
-      readResolvedAt: new Date(),
-    })
-    .where(eq(schema.reflections.id, reflectionId));
+    .set({ readInterestActual, readResolvedAt: new Date() })
+    .where(and(eq(schema.reflections.id, reflectionId), eq(schema.reflections.userId, USER)));
   revalidatePath("/reflect");
 }
 
@@ -194,12 +204,13 @@ export async function createEvent(formData: FormData) {
   const title = klartext(formData.get("title"));
   const date = klartext(formData.get("eventDate"));
   if (!title || !date) throw new Error("Name und Datum sind Pflicht.");
-  const eventDate = new Date(date);
+  const eventDate = kalendertag(date);
   // Eine vergangene Veranstaltung taucht nirgends auf, sie waere stumm verschwunden.
-  if (Number.isNaN(eventDate.getTime()) || daysUntil(eventDate) < 0) {
+  if (!eventDate || daysUntil(eventDate) < 0) {
     throw new Error("Das Datum muss heute oder später sein.");
   }
   checkFields(formData, OHNE_NAMEN.veranstaltung);
+  const type = einerVon(formData.get("type"), EVENT_TYPES, STANDARD_EVENT_TYPE, "Art");
 
   const database = db();
   // Als batch, damit der Text bei einem Fehler nicht im Serverlog steht (E83).
@@ -210,7 +221,7 @@ export async function createEvent(formData: FormData) {
         id: entryId("evt", formData),
         userId: USER,
         title,
-        type: String(formData.get("type") ?? "unternehmertag"),
+        type,
         eventDate,
         goal: klartext(formData.get("goal")) || null,
         audience: klartext(formData.get("audience")) || null,
@@ -230,18 +241,6 @@ export async function deleteEvent(formData: FormData) {
     .where(and(eq(schema.events.id, eventId), eq(schema.events.userId, USER)));
   revalidatePath("/event");
   revalidatePath("/");
-}
-
-/** Alle Veranstaltungen, die noch nicht vorbei sind, die nächste zuerst. */
-export async function upcomingEvents() {
-  const database = db();
-  const yesterday = new Date(Date.now() - 86400000);
-  const rows = await database
-    .select()
-    .from(schema.events)
-    .where(and(eq(schema.events.userId, USER), gte(schema.events.eventDate, yesterday)))
-    .orderBy(asc(schema.events.eventDate));
-  return rows.filter((e) => daysUntil(e.eventDate) >= 0);
 }
 
 /* -------------------------------- Session -------------------------------- */
@@ -264,6 +263,7 @@ export async function startSession(formData: FormData) {
     scenario.personaIds,
     bisher.map((s) => s.personaId),
   );
+  if (!personaId) throw new Error(`Szenario ohne Figur: ${scenarioId}`);
 
   const sessionId = id("ses");
   await database.insert(schema.userSessions).values({
@@ -284,23 +284,16 @@ export async function startSession(formData: FormData) {
 export async function startReplay(formData: FormData) {
   const sessionId = String(formData.get("sessionId"));
   const fromTurn = Number(formData.get("fromTurn"));
-  await assertOwnSession(sessionId);
+  // Liest nur eigene Gespräche. Ob es die Kennung gibt, ist selbst eine Auskunft,
+  // deshalb dieselbe Meldung wie in access-control.ts (E41).
+  const gespraech = await ladeGespraech(sessionId);
+  if (!gespraech) throw new Error("Session unbekannt.");
+  // Passt der Dialog nicht mehr, ließe sich danach nicht weiterspielen. Dann
+  // nichts verwerfen, sonst wäre die Bewertung weg und nichts dafür gewonnen (E91).
+  if (!gespraech.steps) redirect(`/train/${sessionId}/feedback`);
 
   const database = db();
-  const [old] = await database
-    .select({
-      id: schema.sessionTurns.id,
-      content: schema.sessionTurns.content,
-      optionId: schema.sessionTurns.optionId,
-    })
-    .from(schema.sessionTurns)
-    .where(
-      and(
-        eq(schema.sessionTurns.sessionId, sessionId),
-        eq(schema.sessionTurns.turnIndex, fromTurn),
-        eq(schema.sessionTurns.speaker, "user"),
-      ),
-    );
+  const old = gespraech.turns.find((t) => t.turnIndex === fromTurn && t.speaker === "user");
   // Fehlt die Stelle, ist der Wortlaut nach der Frist gelöscht oder der Knopf
   // zweimal getroffen. Dann nichts verwerfen, sonst wäre die Bewertung weg.
   if (!old?.optionId) redirect(`/train/${sessionId}`);
@@ -375,7 +368,10 @@ export async function deleteAllUserData(formData: FormData) {
     database.delete(schema.userSessions).where(eq(schema.userSessions.userId, USER)),
     database.delete(schema.reflections).where(eq(schema.reflections.userId, USER)),
     database.delete(schema.events).where(eq(schema.events.userId, USER)),
-    database.delete(schema.kiAnfragen),
+    // Der Zähler von heute bleibt. Sonst ließe sich die Tagesgrenze der KI mit
+    // einem Löschen beliebig oft zurücksetzen (Regel 10, E84, E91). Er enthält
+    // nur den Tag und eine Zahl.
+    database.delete(schema.kiAnfragen).where(ne(schema.kiAnfragen.tag, tag(new Date()))),
   ]);
 
   revalidatePath("/");
@@ -388,35 +384,6 @@ export async function pruneTranscripts() {
   revalidatePath("/daten");
 }
 
-/* -------------------------------- Lesen -------------------------------- */
-
-export async function openMissions() {
-  const database = db();
-  return database
-    .select()
-    .from(schema.missions)
-    .where(and(eq(schema.missions.userId, USER), eq(schema.missions.status, "open")))
-    .orderBy(desc(schema.missions.createdAt));
-}
-
-/** Kennungen der Gespräche mit mindestens einem eigenen Beitrag. */
-export async function sessionIdsWithOwnTurn(): Promise<Set<string>> {
-  const rows = await db()
-    .selectDistinct({ sessionId: schema.sessionTurns.sessionId })
-    .from(schema.sessionTurns)
-    .where(eq(schema.sessionTurns.speaker, "user"));
-  return new Set(rows.map((r) => r.sessionId));
-}
-
-export async function unresolvedReflections() {
-  const database = db();
-  return database
-    .select()
-    .from(schema.reflections)
-    .where(and(eq(schema.reflections.userId, USER), isNull(schema.reflections.readResolvedAt)))
-    .orderBy(desc(schema.reflections.occurredAt));
-}
-
 /** Der Browser prüft dasselbe vorher. Das hier ist die Sicherung dahinter. */
 function checkFields(formData: FormData, fields: readonly string[]) {
   for (const value of formData.values()) {
@@ -427,10 +394,4 @@ function checkFields(formData: FormData, fields: readonly string[]) {
     const name = findeNamen(klartext(formData.get(field)), field !== "personRole");
     if (name) throw new Error(namensHinweis(name));
   }
-}
-
-function numberOrNull(value: FormDataEntryValue | null): number | null {
-  if (value === null || value === "") return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
 }

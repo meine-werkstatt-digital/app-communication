@@ -3,9 +3,9 @@ import { db, schema } from "@/db";
 import { istAltesGespraech } from "@/engine/dialog";
 import { isFake } from "@/engine/providers";
 import { describe, describeRejection, isApproach, summarise } from "@/lib/calibration";
-import { upcomingEvents } from "@/lib/actions";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
 import { endedByLabel, minutesLabel } from "@/lib/labels";
+import { upcomingEvents } from "@/lib/lesen";
 import { describeBasis, describeProgress, progressFromEvaluations } from "@/lib/progress";
 import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
 import { practised, strongestGrowth, todaysLever } from "@/lib/radar";
@@ -15,6 +15,8 @@ import { Missionssatz } from "./missions/satz";
 import { Radar } from "./radar";
 
 export const dynamic = "force-dynamic";
+// Die Vorlage aus dem Layout gilt erst für Unterseiten, deshalb hier ausgeschrieben.
+export const metadata = { title: { absolute: "Heute · Kommunikationstraining" } };
 
 export default async function Today() {
   const database = db();
@@ -28,6 +30,7 @@ export default async function Today() {
     warmups,
     scenarios,
     turns,
+    [event],
   ] = await Promise.all([
     database.select().from(schema.missions).orderBy(desc(schema.missions.createdAt)),
     database.select().from(schema.missionCalibrations),
@@ -54,10 +57,12 @@ export default async function Today() {
       })
       .from(schema.sessionTurns)
       .where(eq(schema.sessionTurns.speaker, "user")),
+    // Mit den anderen zusammen, nicht danach: Sonst wartet die Startseite bei
+    // jedem Aufruf einen Weg zur Datenbank länger.
+    upcomingEvents(),
   ]);
 
   const missions = allMissions.filter((m) => m.status === "open");
-  const [event] = await upcomingEvents();
   const progress = progressFromEvaluations(evaluations);
   const spoken = new Set(turns.map((t) => t.sessionId));
   // Nur geöffnet ist nicht geübt: ohne eigenen Beitrag zählt ein Gespräch nirgends.
@@ -179,6 +184,8 @@ export default async function Today() {
               <span aria-hidden style={{ marginRight: 8 }}>
                 {s.done ? "✓" : "○"}
               </span>
+              {/* Das Zeichen davor sieht nur, wer sieht. */}
+              <span className="sr-only">{s.done ? "Erledigt: " : "Offen: "}</span>
               <span className={s.done ? "muted" : undefined}>
                 {s.title} <span className="muted">· {s.minutes} Min · {s.detail}</span>
               </span>

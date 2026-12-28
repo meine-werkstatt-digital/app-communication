@@ -1,11 +1,13 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { openMissions, sessionIdsWithOwnTurn, startSession } from "@/lib/actions";
+import { startSession } from "@/lib/actions";
+import { openMissions, sessionIdsWithOwnTurn } from "@/lib/lesen";
 import { progressFromEvaluations } from "@/lib/progress";
 import { DEFAULT_WORLD, practised, suggestionFor } from "@/lib/radar";
 import { StartKnopf } from "../start-knopf";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Training" };
 
 const WORLDS = [
   { id: "networking_business", label: "Networking und Business" },

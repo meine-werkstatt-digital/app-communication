@@ -16,12 +16,22 @@ export function PruneForm({ days }: { days: number }) {
   );
 }
 
+/** Entwürfe und die Notizen der Figurenprüfung liegen nur in diesem Browser. */
+function raeumeBrowser() {
+  clearDrafts();
+  try {
+    localStorage.removeItem("persona-pruefung");
+  } catch {
+    // Gesperrter Speicher: Dann lag dort auch nichts.
+  }
+}
+
 export function DeleteAllForm() {
   return (
     <SaveForm
       save={deleteAllUserData}
       saved="Alle eigenen Daten sind gelöscht."
-      onSaved={clearDrafts}
+      onSaved={raeumeBrowser}
     >
       <label htmlFor="confirm">Zum Löschen LOESCHEN eintippen</label>
       <input
