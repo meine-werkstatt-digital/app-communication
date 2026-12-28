@@ -1,12 +1,10 @@
 "use client";
 
 import { createEvent, deleteEvent } from "@/lib/actions";
+import { LETZTER_TAG } from "@/lib/formwerte";
 import { OHNE_NAMEN } from "@/lib/rolle";
 import { tag } from "@/lib/zeit";
 import { DeleteForm, NOT_BLANK, SaveForm } from "../save-form";
-
-/** Ohne Grenze nimmt das Datumsfeld auch sechsstellige Jahre an, ein Tippfehler genügt. */
-const LETZTER_TAG = "2099-12-31";
 
 export function CreateEventForm() {
   return (

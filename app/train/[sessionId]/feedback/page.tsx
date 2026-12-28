@@ -7,10 +7,12 @@ import { confidenceLabel, dezimal } from "@/lib/labels";
 import { newAttempt, replayStage } from "@/lib/replay";
 import { ladeGespraech } from "@/lib/training";
 import { StartKnopf } from "../../../start-knopf";
+import { EntwurfWeg } from "../entwurf-weg";
 import { ReplayStatus } from "../replay-status";
 import { Beitraege } from "../verlauf";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Feedback" };
 
 /**
  * Feedback-Ansicht.
@@ -63,6 +65,7 @@ export default async function FeedbackPage({
   return (
     <main>
       <h2>Feedback: {scenario.title}</h2>
+      {beendet && <EntwurfWeg sessionId={sessionId} />}
 
       {session.endedBy === "persona_exit" && (
         <div className="notice">

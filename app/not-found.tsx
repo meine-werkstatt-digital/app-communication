@@ -1,3 +1,6 @@
+// Die Vorlage aus dem Layout gilt erst für Unterseiten, deshalb hier ausgeschrieben.
+export const metadata = { title: { absolute: "Nicht gefunden · Kommunikationstraining" } };
+
 export default function NotFound() {
   return (
     <main>

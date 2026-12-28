@@ -1,0 +1,6 @@
+# Dateien unter /_next/static tragen einen Hash im Namen. Ändert sich der Inhalt,
+# ändert sich der Name. Der Browser darf sie deshalb behalten, statt bei jedem
+# Seitenwechsel nachzufragen. Die Navigation lädt Seiten immer ganz neu (E67),
+# ohne das hier wären das jedes Mal rund zehn Nachfragen (E91).
+/_next/static/*
+  Cache-Control: public,max-age=31536000,immutable

@@ -6,6 +6,7 @@ import { describeUsage, summarize } from "@/lib/usage";
 import { DeleteAllForm, PruneForm } from "./forms";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Eigene Daten" };
 
 /**
  * Eigene Daten: Export, Aufbewahrung, Loeschung.
@@ -120,8 +121,10 @@ export default async function DataPage() {
       <div className="card">
         <p>
           Löscht Gespräche, Rückfragen, Bewertungen, Missionen, Kalibrierungen, Reflexionen,
-          Fortschritt und Veranstaltungen. Die Wissensbasis bleibt, sonst wäre die App
-          danach leer statt zurückgesetzt.
+          Fortschritt und Veranstaltungen, dazu Entwürfe und die Notizen zu den Figuren in
+          diesem Browser. Die Wissensbasis bleibt, sonst wäre die App danach leer statt
+          zurückgesetzt. Auch der Zähler der heutigen Rückfragen bleibt, damit die
+          Tagesgrenze gilt.
         </p>
         <p className="muted">Das lässt sich nicht rückgängig machen.</p>
         <DeleteAllForm />

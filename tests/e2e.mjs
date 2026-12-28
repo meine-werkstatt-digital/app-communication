@@ -8,6 +8,7 @@
  * Szenarienauswahl und das Training. Ohne Key fehlen nur die Rückfragen (E90).
  */
 import { chromium } from "playwright";
+import { datenbank } from "./datenbank.mjs";
 import { pruefeAufHandy } from "./mobil.mjs";
 import { bisZumEnde, starte, zumFeedback } from "./training.mjs";
 
@@ -628,7 +629,7 @@ await step("Offline-Seite zeigt eine Übung und wechselt sie", async () => {
     await handy.evaluate(() => navigator.serviceWorker.ready);
     await context.setOffline(true);
     await handy.goto(`${BASE}/missions`);
-    const uebung = () => handy.locator(".uebung:visible h2").innerText();
+    const uebung = () => handy.locator(".uebung:visible h3").innerText();
     const erste = await uebung();
     await handy.click("#andere");
     if ((await uebung()) === erste) throw new Error("Andere Übung wechselt nicht");
@@ -874,6 +875,105 @@ await step("Doppelte Schriftgröße: Text wächst mit, nichts läuft über", asy
     );
   } finally {
     await gross.close();
+  }
+});
+
+await step("Statische Dateien behält der Browser, Seiten und Service Worker nie", async () => {
+  const html = await (await page.request.get(BASE)).text();
+  const dateien = [...new Set([...html.matchAll(/\/_next\/static\/[^"'\\ ]+/g)].map((m) => m[0]))];
+  if (dateien.length < 2) throw new Error("Keine statischen Dateien auf der Startseite gefunden");
+  for (const datei of dateien) {
+    const kopf = (await page.request.get(BASE + datei)).headers()["cache-control"] ?? "";
+    if (!kopf.includes("immutable") || !kopf.includes("max-age=31536000")) {
+      throw new Error(`${datei.slice(0, 50)}: ${kopf || "ohne cache-control"}`);
+    }
+  }
+  // Was sich ändern kann, darf nie ein Jahr lang im Browser liegen.
+  for (const pfad of ["/", "/train", "/sw.js", "/manifest.webmanifest", "/offline.html", "/icon-192.png"]) {
+    const kopf = (await page.request.get(BASE + pfad)).headers()["cache-control"] ?? "";
+    if (kopf.includes("immutable")) throw new Error(`${pfad} gilt als unveränderlich: ${kopf}`);
+  }
+  // Die Regeldatei selbst ist keine Seite.
+  const regeln = await page.request.get(`${BASE}/_headers`);
+  if (regeln.ok() && (await regeln.text()).includes("Cache-Control")) throw new Error("/_headers wird ausgeliefert");
+});
+
+await step("Jede Seite hat ihren eigenen Titel", async () => {
+  const titel = new Map();
+  for (const pfad of ["", "train", "event", "missions", "reflect", "daten", "personas", "gibtesnicht"]) {
+    await page.goto(`${BASE}/${pfad}`, { waitUntil: "domcontentloaded" });
+    const t = await page.title();
+    if (!t.endsWith(" · Kommunikationstraining")) throw new Error(`/${pfad}: Titel „${t}“`);
+    if (/[\u2013\u2014]/.test(t)) throw new Error(`/${pfad}: Gedankenstrich im Titel`);
+    if (titel.has(t)) throw new Error(`/${pfad} heißt wie /${titel.get(t)}: ${t}`);
+    titel.set(t, pfad);
+  }
+});
+
+await step("Tagesplan sagt auch ohne Bildschirm, was erledigt und was offen ist", async () => {
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  const text = await page.locator("main li .sr-only").evaluateAll((els) => els.map((el) => el.textContent.trim()));
+  if (text.length !== 4) throw new Error(`${text.length} statt 4 Angaben: ${text.join("|")}`);
+  if (!text.every((t) => t === "Erledigt:" || t === "Offen:")) throw new Error(text.join("|"));
+  // Dasselbe wie das sichtbare Zeichen daneben.
+  const zeichen = await page.locator("main li [aria-hidden]").evaluateAll((els) => els.map((el) => el.textContent.trim()));
+  text.forEach((t, i) => {
+    if ((t === "Erledigt:") !== (zeichen[i] === "✓")) throw new Error(`Schritt ${i + 1}: ${t} neben ${zeichen[i]}`);
+  });
+});
+
+await step("Verändertes Formular: Werte außerhalb der Skala kommen nicht in die Kalibrierung", async () => {
+  const exportiert = async () => (await page.request.get(`${BASE}/api/export`)).json();
+  await page.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
+  await page.fill("#trigger", "ich die Skala verlasse");
+  await page.fill("#location", "Prüfstand Skala");
+  await page.fill("#action", "trage ich eine unmögliche Zahl ein");
+  // So kommt es nur aus einem veränderten Formular an: Der Browser prüft sonst vorher.
+  await page.$eval("#dis", (el) => {
+    el.removeAttribute("max");
+    el.value = "99";
+  });
+  await page.click('button:has-text("Mission speichern")');
+  await page.getByRole("alert").filter({ hasText: "Nicht gespeichert" }).waitFor({ timeout: 8000 });
+  if ((await exportiert()).missions.some((m) => m.location === "Prüfstand Skala")) {
+    throw new Error("Mission trotz unmöglicher Zahl gespeichert");
+  }
+  // Die Eingaben stehen noch da. Mit einer gültigen Zahl geht dasselbe Formular durch.
+  if ((await page.inputValue("#location")) !== "Prüfstand Skala") throw new Error("Eingaben verloren");
+  await page.fill("#dis", "7");
+  await page.click('button:has-text("Mission speichern")');
+  await page.getByText("Gespeichert. Die Mission steht unten unter Offen.").waitFor({ timeout: 8000 });
+  const daten = await exportiert();
+  const mission = daten.missions.filter((m) => m.location === "Prüfstand Skala");
+  if (mission.length !== 1) throw new Error(`${mission.length} Missionen statt einer`);
+  const vorhersage = daten.calibrations.filter((c) => c.missionId === mission[0].id);
+  if (vorhersage.length !== 1 || vorhersage[0].predictedDiscomfort !== 7) {
+    throw new Error(`Vorhersage: ${JSON.stringify(vorhersage.map((c) => c.predictedDiscomfort))}`);
+  }
+  if (daten.calibrations.some((c) => c.predictedDiscomfort > 10)) throw new Error("Wert über der Skala gespeichert");
+});
+
+await step("Veranstaltung mit unbekannter Art: die Seite bleibt benutzbar, Löschen geht", async () => {
+  // So ein Eintrag entsteht nur an der App vorbei. Früher brach damit die Seite ab,
+  // auf der auch der Knopf zum Löschen steht.
+  const sql = datenbank();
+  try {
+    sql.run(
+      `insert into events (id, user_id, title, type, event_date, created_at)
+        values ('evt_e2e_art', 'me', 'Fremde Art', 'gibt-es-nicht', ?, ?)`,
+      Date.parse(`${inTagen(0)}T00:00:00Z`),
+      Date.now(),
+    );
+    await page.goto(`${BASE}/event`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "Fremde Art" }).waitFor({ timeout: 8000 });
+    await page.getByRole("heading", { name: "Trainings davor" }).waitFor();
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Entfernen: Fremde Art" }).click();
+    await page.getByRole("heading", { name: "Fremde Art" }).waitFor({ state: "detached", timeout: 8000 });
+    if (sql.all("select id from events where id = 'evt_e2e_art'").length) throw new Error("Nicht gelöscht");
+  } finally {
+    sql.run("delete from events where id = 'evt_e2e_art'");
+    sql.close();
   }
 });
 

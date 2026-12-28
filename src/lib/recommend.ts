@@ -144,6 +144,7 @@ export function recommend(input: {
     });
 
   const chosen = scored[0];
+  if (!chosen) return null;
   return {
     scenario: chosen.scenario,
     skillId:
@@ -164,5 +165,5 @@ function pickEasiest(
 ): ScenarioLike | null {
   const candidates = scenarios.filter(matches);
   if (candidates.length === 0) return null;
-  return candidates.sort((a, b) => a.difficulty - b.difficulty)[0];
+  return candidates.sort((a, b) => a.difficulty - b.difficulty)[0] ?? null;
 }

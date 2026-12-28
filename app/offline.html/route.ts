@@ -18,7 +18,7 @@ export function GET() {
     .warmups.sort((a, b) => (a.id < b.id ? -1 : 1))
     .map(
       (w) => `<section class="uebung" hidden>
-        <h2>${escape(w.title)}</h2>
+        <h3>${escape(w.title)}</h3>
         <p>${escape(w.instruction)}</p>
         <p class="leise">${escape(w.why)}</p>
       </section>`,
@@ -39,8 +39,8 @@ export function GET() {
       * { box-sizing: border-box; }
       body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: var(--bg); color: var(--text); padding: 24px; font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere; hyphens: auto; }
       main { max-width: 32rem; width: 100%; }
-      h1 { font-size: 1.25rem; letter-spacing: -0.01em; }
-      h2 { font-size: 1.0625rem; margin: 0 0 8px; }
+      h1, h2 { font-size: 1.25rem; letter-spacing: -0.01em; margin: 0.67em 0; }
+      h3 { font-size: 1.0625rem; margin: 0 0 8px; }
       .leise { color: var(--leise); font-size: 0.875rem; }
       .uebung { background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 16px; margin: 12px 0; }
       button { font: inherit; font-size: 0.9375rem; min-height: 44px; padding: 10px 16px; margin: 0 8px 8px 0; border-radius: 8px; border: 1px solid var(--rand); background: transparent; color: var(--text); cursor: pointer; }
@@ -53,7 +53,7 @@ export function GET() {
       <h1>Keine Verbindung</h1>
       <p>Gespräche und deine Daten liegen auf dem Server und brauchen Internet.</p>
       <button class="haupt" id="erneut" type="button">Erneut versuchen</button>
-      <h1>Geht auch ohne Internet</h1>
+      <h2>Geht auch ohne Internet</h2>
       <p class="leise">Eine Aufwärmübung, laut gesprochen, unter zwei Minuten.</p>
       ${uebungen}
       <button id="andere" type="button">Andere Übung</button>

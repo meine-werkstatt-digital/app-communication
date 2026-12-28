@@ -34,7 +34,11 @@ export function PersonaCheck({ personas }: { personas: Persona[] }) {
     const next = { ...answers, [id]: { ...(answers[id] ?? { verdict: "", note: "" }), ...change } };
     setAnswers(next);
     setCopied(false);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Gesperrter oder voller Speicher: Die Angaben gelten dann, bis die Seite neu lädt.
+    }
   }
 
   async function copy(text: string) {

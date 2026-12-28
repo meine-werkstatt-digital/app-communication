@@ -34,6 +34,15 @@ describe("planEvent", () => {
     expect(plan.trainings.map((t) => t.id)).not.toContain("dating");
   });
 
+  it("plant mit einem unbekannten Typ wie für den Standard, statt abzustürzen", () => {
+    // So ein Wert käme nur aus einem veränderten Formular. Vor E91 brach damit die
+    // Seite ab, auf der auch der Knopf zum Löschen der Veranstaltung steht.
+    const standard = planEvent({ type: "unternehmertag", scenarios: SCENARIOS, missionTemplates: MISSIONS });
+    for (const type of ["gibt-es-nicht", "", "__proto__", "constructor"]) {
+      expect(planEvent({ type, scenarios: SCENARIOS, missionTemplates: MISSIONS }), type).toEqual(standard);
+    }
+  });
+
   it("liefert höchstens drei Trainings, leicht nach schwer", () => {
     const plan = planEvent({ type: "unternehmertag", scenarios: SCENARIOS, missionTemplates: MISSIONS });
     expect(plan.trainings.length).toBeLessThanOrEqual(3);
@@ -161,8 +170,8 @@ describe("Missionen in der Vorbereitung", () => {
 
   it("erkennt jede Dating-Mission der Wissensbasis an ihrer Kennung", () => {
     const yaml = readFileSync("knowledge/missions.yaml", "utf8");
-    const [business, dating] = yaml.split("# Welt dating_social");
-    const ids = (text: string) => [...text.matchAll(/^- id: (\S+)/gm)].map((m) => m[1]);
+    const [business = "", dating = ""] = yaml.split("# Welt dating_social");
+    const ids = (text: string) => [...text.matchAll(/^- id: (\S+)/gm)].map((m) => m[1] ?? "");
     expect(ids(dating).length).toBeGreaterThan(0);
     expect(ids(dating).every(isDatingMission)).toBe(true);
     expect(ids(business).some(isDatingMission)).toBe(false);

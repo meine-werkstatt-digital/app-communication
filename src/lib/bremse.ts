@@ -49,7 +49,7 @@ export class Bremse {
 export function absender(request: Request): string {
   const ip = request.headers.get("cf-connecting-ip") ?? "unbekannt";
   if (!ip.includes(":")) return ip;
-  const [links, rechts] = ip.split("::").map((teil) => (teil ? teil.split(":") : []));
+  const [links = [], rechts] = ip.split("::").map((teil) => (teil ? teil.split(":") : []));
   const nullen = rechts ? Array<string>(Math.max(0, 8 - links.length - rechts.length)).fill("0") : [];
   return [...links, ...nullen, ...(rechts ?? [])].slice(0, 4).join(":");
 }

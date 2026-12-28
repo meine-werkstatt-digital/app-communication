@@ -42,6 +42,8 @@ const steps: DialogSteps = {
   },
 };
 
+const schrittA = steps.a!;
+
 const gespeichert = (weg: string[]) =>
   verlauf(steps, weg).map((b) => ({ speaker: b.speaker, content: b.content, optionId: b.optionId ?? null }));
 
@@ -85,9 +87,9 @@ describe("Gespeicherte Gespräche", () => {
   });
 
   it("passen nicht mehr, wenn der Dialog umgebaut wurde", () => {
-    const ohneA1 = { ...steps, a: { ...steps.a, options: steps.a.options.slice(1) } };
+    const ohneA1 = { ...steps, a: { ...schrittA, options: schrittA.options.slice(1) } };
     expect(passtZu(ohneA1, gespeichert(["a1"]))).toBe(false);
-    const ohneLage = { ...steps, a: { ...steps.a, scene: undefined } };
+    const ohneLage = { ...steps, a: { ...schrittA, scene: undefined } };
     expect(passtZu(ohneLage, gespeichert(["a1"]))).toBe(false);
   });
 
@@ -104,7 +106,7 @@ describe("Gespeicherte Gespräche", () => {
 
 describe("gemischt", () => {
   it("bleibt beim Neuladen gleich und verliert nichts", () => {
-    const { options } = steps.a;
+    const { options } = schrittA;
     expect(gemischt(options, "x")).toEqual(gemischt(options, "x"));
     expect(new Set(gemischt(options, "x"))).toEqual(new Set(options));
   });
@@ -112,7 +114,8 @@ describe("gemischt", () => {
   it("stellt die beste Antwort nicht immer an dieselbe Stelle", () => {
     const plaetze = [0, 0, 0];
     for (let i = 0; i < 300; i++) {
-      plaetze[gemischt(steps.a.options, `ses_${i}:a`).findIndex((o) => o.effect === "strong")]++;
+      const platz = gemischt(schrittA.options, `ses_${i}:a`).findIndex((o) => o.effect === "strong");
+      plaetze[platz] = (plaetze[platz] ?? 0) + 1;
     }
     for (const n of plaetze) expect(n).toBeGreaterThan(60);
   });
@@ -130,10 +133,10 @@ describe("auswertung", () => {
       nextStep: "Tipp a",
       alternative: "Text a1",
     });
-    expect(verlauf(steps, ["a2", "b1"])[m1.replayFromTurn as number].content).toBe("Text a2");
+    expect(verlauf(steps, ["a2", "b1"])[m1?.replayFromTurn as number]?.content).toBe("Text a2");
     // Stark gewählt: dann gibt es nichts zu verbessern und nichts neu zu spielen.
     expect(m2).toMatchObject({ skillId: "M2", alternative: null, replayFromTurn: null });
-    expect(m2.score).toBeGreaterThan(m1.score);
+    expect(m2?.score).toBeGreaterThan(m1?.score ?? Infinity);
   });
 
   it("lässt nicht bewertete Fähigkeiten aus", () => {
@@ -146,6 +149,10 @@ describe("naechsteFigur", () => {
     expect(naechsteFigur(["x", "y"], ["x"], () => 0)).toBe("y");
     expect(naechsteFigur(["x", "y"], ["x", "y"], () => 0.99)).toBe("y");
     expect(naechsteFigur(["x"], ["x", "x"])).toBe("x");
+  });
+
+  it("sagt es, wenn ein Szenario keine Figur hat, statt undefined zu liefern", () => {
+    expect(naechsteFigur([], ["x"])).toBeNull();
   });
 });
 
@@ -176,7 +183,7 @@ describe("Die Wissensbasis", () => {
         for (const befund of auswertung(echte, weg, bewertet)) {
           expect(beitraege.some((b) => b.speaker === "user" && b.content === befund.quote)).toBe(true);
           if (befund.replayFromTurn !== null) {
-            expect(beitraege[befund.replayFromTurn].content).toBe(befund.quote);
+            expect(beitraege[befund.replayFromTurn]?.content).toBe(befund.quote);
           }
         }
       };

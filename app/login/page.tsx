@@ -1,5 +1,7 @@
 import { returnPath } from "@/lib/access";
 
+export const metadata = { title: "Zugang" };
+
 export default async function LoginPage({
   searchParams,
 }: {

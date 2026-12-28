@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { PersonaCheck } from "./check";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Trainingsfiguren" };
 
 /**
  * Die Figuren, die auf Annahmen beruhen, freigegeben am 25.12.2026 (E87). Hier

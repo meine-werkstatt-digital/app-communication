@@ -25,8 +25,11 @@ export async function pruneExpired(days: number, database: Database = db()): Pro
       .update(schema.userSessions)
       .set({ endedAt: new Date(), endedBy: "timeout" })
       .where(and(inArray(schema.userSessions.id, old), isNull(schema.userSessions.endedAt))),
-    // Auch eigene Fragen an die KI sind Wortlaut.
-    database.delete(schema.rueckfragen).where(lt(schema.rueckfragen.createdAt, cutoff)),
+    // Auch eigene Fragen an die KI sind Wortlaut. Sie gehen mit ihrem Gespräch,
+    // auch wenn sie selbst jünger sind: Ohne den Verlauf stünden sie allein da (E60).
+    database
+      .delete(schema.rueckfragen)
+      .where(or(lt(schema.rueckfragen.createdAt, cutoff), inArray(schema.rueckfragen.sessionId, old))),
     database
       .delete(schema.sessionTurns)
       .where(inArray(schema.sessionTurns.sessionId, old))
