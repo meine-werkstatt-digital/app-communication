@@ -1,11 +1,11 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { istAltesGespraech } from "@/engine/dialog";
 import { isFake } from "@/engine/providers";
 import { describe, describeRejection, isApproach, summarise } from "@/lib/calibration";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
 import { endedByLabel, minutesLabel } from "@/lib/labels";
-import { upcomingEvents } from "@/lib/lesen";
+import { bewertungswerte, eigeneBeitraegeOffen, upcomingEvents } from "@/lib/lesen";
 import { describeBasis, describeProgress, progressFromEvaluations } from "@/lib/progress";
 import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
 import { practised, strongestGrowth, todaysLever } from "@/lib/radar";
@@ -39,24 +39,13 @@ export default async function Today() {
       .from(schema.userSessions)
       .orderBy(desc(schema.userSessions.startedAt)),
     database.select().from(schema.skills),
-    database.select().from(schema.evaluations),
+    bewertungswerte(),
     database.select().from(schema.warmups).orderBy(asc(schema.warmups.id)),
     database
       .select()
       .from(schema.scenarios)
       .orderBy(asc(schema.scenarios.difficulty), asc(schema.scenarios.id)),
-    // Nur die eigenen Beiträge und nur diese Spalten. Alles wäre nach drei Monaten bei
-    // jedem Aufruf sehr viel.
-    database
-      .select({
-        sessionId: schema.sessionTurns.sessionId,
-        turnIndex: schema.sessionTurns.turnIndex,
-        speaker: schema.sessionTurns.speaker,
-        content: schema.sessionTurns.content,
-        optionId: schema.sessionTurns.optionId,
-      })
-      .from(schema.sessionTurns)
-      .where(eq(schema.sessionTurns.speaker, "user")),
+    eigeneBeitraegeOffen(),
     // Mit den anderen zusammen, nicht danach: Sonst wartet die Startseite bei
     // jedem Aufruf einen Weg zur Datenbank länger.
     upcomingEvents(),
@@ -80,13 +69,13 @@ export default async function Today() {
   const now = new Date();
   const steps = dailyPlan({
     now,
-    sessionStarts: talks.map((s) => new Date(s.startedAt)),
-    evaluationTimes: evaluations.map((e) => new Date(e.createdAt)),
     // Abgelaufener Wortlaut beendet ein Gespräch auch, ist aber keine Übung.
-    endedTimes: talks.flatMap((s) =>
-      s.endedAt && s.endedBy !== "timeout" ? [new Date(s.endedAt)] : [],
-    ),
-    missionTimes: allMissions.map((m) => new Date(m.createdAt)),
+    talks: talks.map((s) => ({
+      startedAt: s.startedAt,
+      endedAt: s.endedBy === "timeout" ? null : s.endedAt,
+    })),
+    evaluationTimes: evaluations.map((e) => e.createdAt),
+    missionTimes: allMissions.map((m) => m.createdAt),
     unresolvedCalibrations: calibrations.filter((c) => c.resolvedAt === null).length,
   });
   const open = nextStep(steps);

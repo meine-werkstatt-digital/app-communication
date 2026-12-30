@@ -22,31 +22,35 @@ export type DailyStep = {
 
 export type DailyInput = {
   now: Date;
-  /** Startzeitpunkte der Gespräche mit mindestens einem eigenen Beitrag. */
-  sessionStarts: Date[];
+  /** Geübte Gespräche: wann begonnen und, falls zu Ende geführt, wann. */
+  talks: Array<{ startedAt: Date; endedAt: Date | null }>;
   /** Zeitpunkte der erstellten Bewertungen. */
   evaluationTimes: Date[];
-  /** Zeitpunkte zu Ende geführter Gespräche. Damit steht auch das Feedback. */
-  endedTimes: Date[];
   /** Zeitpunkte der angelegten Missionen. */
   missionTimes: Date[];
   /** Offene Missionen, deren Vorhersage noch nicht aufgelöst ist. */
   unresolvedCalibrations: number;
 };
 
-export function isSameDay(a: Date, b: Date): boolean {
-  return tag(a) === tag(b);
-}
+const ZWEI_TAGE = 2 * 86400000;
 
-function countToday(dates: Date[], now: Date): number {
-  return dates.filter((d) => isSameDay(d, now)).length;
+/**
+ * Die Startseite zählt hier jeden Eintrag seit Beginn. Der Kalendertag ist teuer,
+ * deshalb nur für die, die überhaupt von heute sein können (E94).
+ */
+function vonHeute(now: Date): (d: Date | null) => boolean {
+  const heute = tag(now);
+  return (d) =>
+    d !== null && Math.abs(d.getTime() - now.getTime()) < ZWEI_TAGE && tag(d) === heute;
 }
 
 export function dailyPlan(input: DailyInput): DailyStep[] {
-  const sessions = countToday(input.sessionStarts, input.now);
-  const evaluations = countToday(input.evaluationTimes, input.now);
-  const ended = countToday(input.endedTimes, input.now);
-  const missions = countToday(input.missionTimes, input.now);
+  const heute = vonHeute(input.now);
+  // Auch ein gestern begonnenes Gespräch, das heute zu Ende ging, ist heute geübt.
+  const sessions = input.talks.filter((t) => heute(t.startedAt) || heute(t.endedAt)).length;
+  const evaluations = input.evaluationTimes.filter(heute).length;
+  const ended = input.talks.filter((t) => heute(t.endedAt)).length;
+  const missions = input.missionTimes.filter(heute).length;
 
   return [
     {

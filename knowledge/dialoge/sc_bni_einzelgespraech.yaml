@@ -123,7 +123,7 @@ dialogs:
             effect: weak
             text: Darf ich Ihnen kurz erzählen, was wir machen? Ich glaube, das passt perfekt zu einem Betrieb wie Ihrem.
             reply: „Bitte.“ Er verschränkt die Arme. „Aber falls es Software ist, wir haben schon eine. Die benutzt nur keiner.“
-            why: Du kündigst einen Pitch an, bevor du irgendetwas über ihn weißt. Er geht in Deckung, denn das hat er schon erlebt.
+            why: Du kündigst ein Verkaufsgespräch an, bevor du irgendetwas über ihn weißt. Er geht in Deckung, denn das hat er schon erlebt.
             next: b
       b:
         skill: B2
@@ -163,7 +163,7 @@ dialogs:
             effect: weak
             text: Das könnte man alles automatisieren. Die Zettel, die Angebote, die Erinnerungen, das läuft dann von allein.
             reply: „Von allein.“ Er lächelt höflich. „Genau das stand damals auch im Prospekt.“
-            why: Eine Lösung, bevor der Schmerz ausgesprochen ist. Große Versprechen sind hier verbrannt.
+            why: Eine Lösung, bevor das Problem ausgesprochen ist. Große Versprechen sind hier verbrannt.
             next: d
           - id: c3
             effect: ok

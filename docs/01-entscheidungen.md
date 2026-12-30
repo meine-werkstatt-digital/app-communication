@@ -1637,6 +1637,26 @@ der Datenbank und kommen mit `npm run deploy` dorthin.
 
 ---
 
+### E94: Übersichten laden nur, was sie zeigen, und Regeln mit echter Datenbank im Unit-Test. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Gemessen mit 365 erfundenen Gesprächen im gebauten Worker, lokal: Die Startseite
+brauchte im Median 80 ms. Sie lud bei jedem Aufruf jeden eigenen Satz und die Texte aller
+Auswertungen, baute für jedes Datum einen neuen Formatierer und rechnete "heute" für jeden
+Eintrag neu aus.
+
+**Jetzt.** Start- und Trainingsseite holen nur Werte und die Beiträge noch offener Gespräche.
+Formatierer entstehen einmal. Lokal gemessen: Startseite 43 statt 80 ms, Training 29 statt
+42 ms. Wie viel es bei Cloudflare ausmacht, ist nicht gemessen.
+
+**Auch behoben.** Ein gestern begonnenes Gespräch, das heute zu Ende ging, zählt im Tagesplan
+als heute geübt.
+
+**Tests.** `src/engine/__tests__/testdatenbank.ts` stellt eine SQLite im Arbeitsspeicher mit den
+echten Migrationen bereit. Damit laufen Speichern, Rückfragen, Aufbewahrungsfrist, Missionen,
+Reflexion und Löschen jetzt auch als Unit-Tests. Die Eigenheiten von D1 prüfen weiter die
+Browsersuiten.
+
+---
+
 ## Noch nicht behandelt
 
 - Datenschutzarchitektur im Detail
