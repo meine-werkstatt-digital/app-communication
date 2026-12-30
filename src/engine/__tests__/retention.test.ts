@@ -67,6 +67,7 @@ describe("retentionDays", () => {
 
   it("nimmt einen gesetzten Wert", () => {
     expect(retentionDays({ RETENTION_DAYS: "30" })).toBe(30);
+    expect(retentionDays({ RETENTION_DAYS: "1" })).toBe(1);
   });
 
   it("faellt bei Unsinn auf den Standard zurueck, statt alles zu loeschen", () => {

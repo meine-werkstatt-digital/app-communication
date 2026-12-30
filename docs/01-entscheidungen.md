@@ -1680,6 +1680,10 @@ haben jetzt eigene Unit-Tests.
 **Offline-Seite.** "Andere Übung" tauschte den Text, ohne dass ein Vorleseprogramm davon
 erfuhr. Jetzt wird die neue Übung angesagt (WCAG 4.1.3).
 
+**Testlücken.** In Kopien der Kernlogik sind 368 kleine Fehler eingebaut worden, etwa "kleiner"
+statt "kleiner gleich". 81 davon bemerkte kein Unit-Test. Die Stellen, die zählen, prüft jetzt
+`src/engine/__tests__/luecken.test.ts`. Ein Fehler in der App war nicht dabei.
+
 ---
 
 ## Noch nicht behandelt
