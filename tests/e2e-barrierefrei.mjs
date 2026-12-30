@@ -35,6 +35,15 @@ async function step(name, fn) {
   }
 }
 
+/**
+ * Wörter, die in der Oberfläche nichts verloren haben: Fachsprache aus der Entwicklung
+ * oder englische Begriffe, für die es ein deutsches Wort gibt (E93). "Feedback" und
+ * "Networking" sind geläufig und bleiben. "Event" steht nur in der Navigation, mehr passt
+ * dort bei 360 px nicht hin.
+ */
+const FACHWOERTER =
+  /\b(Replay|Transkript|Levels?|Discovery|Follow-up|Simulation|Skills?|Sessions?|Dashboard|Repository|YAML|Business Transition|Kalibrierung\w*|Szenari\w+|Modellaufruf\w*)\b/;
+
 /** Was axe auf der Seite findet, so wie sie gerade dasteht. */
 async function axe(p, wo) {
   // Aufgeklappt: Auch was in einem details steht, muss stimmen.
@@ -44,9 +53,13 @@ async function axe(p, wo) {
     (values) => window.axe.run(document, { runOnly: { type: "tag", values }, resultTypes: ["violations"] }),
     REGELN,
   );
-  return funde.violations.flatMap((v) =>
-    v.nodes.slice(0, 3).map((n) => `${wo}: ${v.id} (${v.impact}) ${n.html.slice(0, 110)}`),
-  );
+  const text = await p.evaluate(() => `${document.title}\n${document.body.innerText}`);
+  return [
+    ...funde.violations.flatMap((v) =>
+      v.nodes.slice(0, 3).map((n) => `${wo}: ${v.id} (${v.impact}) ${n.html.slice(0, 110)}`),
+    ),
+    ...text.split("\n").filter((z) => FACHWOERTER.test(z)).map((z) => `${wo}: Fachwort in „${z.slice(0, 110)}“`),
+  ];
 }
 
 /** Läuft im Browser. Ränder von Eingabefeldern unter 3 zu 1 (WCAG 1.4.11). */
@@ -83,7 +96,7 @@ await Promise.all(
   ANSICHTEN.map(async ({ name, ...art }) => {
     const context = await browser.newContext(art);
     const p = await context.newPage();
-    await step(`axe: alle Seiten ohne Fund (${name})`, async () => {
+    await step(`axe und Sprache: alle Seiten ohne Fund (${name})`, async () => {
       const funde = [];
       for (const pfad of SEITEN) {
         await p.goto(BASE + pfad, { waitUntil: "networkidle" });
@@ -120,7 +133,7 @@ await Promise.all(
       }
       if (funde.length) throw new Error(funde.slice(0, 6).join(", "));
     });
-    await step(`axe: ein ganzes Training mit Replay ohne Fund (${name})`, async () => {
+    await step(`axe und Sprache: ein ganzes Training mit neuem Versuch ohne Fund (${name})`, async () => {
       const funde = [];
       await starte(p, BASE);
       funde.push(...(await axe(p, "Erste Antwort")));
@@ -169,6 +182,16 @@ await step("Pflichtfelder sind beschriftet, freiwillige nicht", async () => {
     );
     if (falsch.length) throw new Error(`${pfad}: ${falsch.join(", ")}`);
   }
+});
+
+await step("Hinweise unter einem Feld gehören auch für Vorleseprogramme dazu", async () => {
+  await oeffne("/reflect");
+  const lose = await page.evaluate(() =>
+    [...document.querySelectorAll("form :is(input, textarea) + p.muted")]
+      .filter((p) => p.previousElementSibling.getAttribute("aria-describedby") !== p.id || !p.id)
+      .map((p) => p.textContent.slice(0, 60)),
+  );
+  if (lose.length) throw new Error(lose.join(", "));
 });
 
 await step("Nur Leerzeichen im Pflichtfeld: verständlicher Hinweis auf Deutsch", async () => {

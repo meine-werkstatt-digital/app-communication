@@ -119,6 +119,8 @@ p { margin: 0 0 12px; }
 .card form h3 { margin-top: 20px; }
 
 .muted { color: var(--muted); font-size: 0.875rem; }
+/* Ein Hinweis unter einem Feld gehört dazu, klebt aber nicht daran. */
+:is(input, textarea) + .muted { margin-top: 6px; }
 .lead { font-size: 1.125rem; margin-bottom: 6px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 a.tap { display: inline-flex; align-items: center; min-height: 44px; }

@@ -273,7 +273,7 @@ await step("Der Verbrauch wird ausgewiesen", async () => {
   await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
   if (!text.includes("Verbrauch")) throw new Error("Kein Abschnitt zum Verbrauch");
-  if (!/gemessene Modellaufrufe/.test(text)) {
+  if (!/Anfragen? an die KI: [\d,]+( Tausend)? Tokens hinein/.test(text)) {
     throw new Error("Kein gemessener Verbrauch trotz Rückfragen");
   }
   // Ein Eurobetrag waere eine Zahl, die schneller veraltet als die App.
@@ -600,7 +600,7 @@ await step("Was nicht bewertet wird, steht im Feedback und bekommt keinen Befund
     const befunde = await p.locator(".card:has(.quote) h3").allTextContents();
     gleich(befunde.join(), "Einstieg", "Befunde");
     const text = await p.getByText("Geübt, aber nicht bewertet").innerText();
-    if (!/Ambiguitätstoleranz/.test(text) || !/Rahmen lesen/.test(text)) throw new Error(text);
+    if (!/Ungewissheit aushalten/.test(text) || !/Rahmen lesen/.test(text)) throw new Error(text);
   });
 });
 
@@ -887,7 +887,7 @@ for (const [breite, hoehe] of [[1280, 900], [360, 800]]) {
       await p.getByText("Gespeichert. Die Mission steht unten").waitFor();
       const offen = p.locator(".card", { hasText: handlung }).filter({ has: p.locator('input[name="actualOutcome"]') });
       await offen.locator('input[name="actualOutcome"]').fill("Es ging leicht");
-      await offen.getByRole("button", { name: "Auflösen" }).click();
+      await offen.getByRole("button", { name: "Ergebnis speichern" }).click();
       await offen.waitFor({ state: "detached" });
       await pruefe("Mission aufgelöst");
 

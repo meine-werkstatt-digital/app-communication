@@ -139,7 +139,8 @@ export function Rueckfrage({
         </>
       ) : (
         <p className="muted">
-          Dafür fehlt ein <code>GEMINI_API_KEY</code>. Das Training läuft ohne ihn.
+          Dafür fehlt noch der Zugang zur KI (<code>GEMINI_API_KEY</code>). Das Training läuft auch
+          ohne.
         </p>
       )}
     </details>

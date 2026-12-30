@@ -58,7 +58,7 @@
   success_criterion: Dreimal nachgefragt, ohne Themenwechsel dazwischen.
   prediction_prompts:
     - Wie wahrscheinlich geht dem Gegenüber vorher der Stoff aus, in Prozent?
-  note: Trainiert den zentralen Engpass-Skill in der echten Welt.
+  note: Nachfragen ist die Fähigkeit, an der die meisten Gespräche hängen.
 
 - id: mi_l4b_selbstoffenbarung
   level: 4
@@ -71,8 +71,8 @@
   prediction_prompts:
     - Wie wahrscheinlich wirkt das aufdringlich, in Prozent?
   note: >
-    Gegenmittel gegen die Interviewwirkung. Grundlage P2 und P3: offenes
-    Erzählen wirkt besser als vermeintlich höfliche Zurückhaltung.
+    Wer nur fragt, wirkt wie im Interview. Offen erzählen kommt besser an als
+    höfliche Zurückhaltung (P2, P3).
 
 - id: mi_l5_fuenf_minuten
   level: 5
@@ -96,8 +96,8 @@
   prediction_prompts:
     - Wie wahrscheinlich wirkt das unhöflich, in Prozent?
   note: >
-    Grundlage P9. Unterschätzter Skill mit hohem Hebel auf Veranstaltungen
-    mit mehreren Zielgesprächen.
+    Wer selbst beendet, hat auf einer Veranstaltung Zeit für das nächste
+    Gespräch (P9).
 
 - id: mi_l6_drei_personen
   level: 6
@@ -113,7 +113,7 @@
 
 - id: mi_l7_business_transition
   level: 7
-  title: Ein Gespräch auf Business lenken
+  title: Ein Gespräch aufs Geschäftliche lenken
   skill_ids: [B1, B2]
   template: >
     Wenn ich [Auslöser] in einem persönlichen Gespräch eine Bemerkung über
@@ -124,7 +124,7 @@
     erwähnen.
   prediction_prompts:
     - Wie wahrscheinlich wirkt der Übergang aufgesetzt, in Prozent?
-  note: Der ausdrücklich wichtigste Einzelwunsch des Nutzers, in der Realität geübt.
+  note: Der Übergang zum Geschäftlichen, geübt in der echten Welt.
 
 - id: mi_l7b_positionierung
   level: 7
@@ -138,8 +138,8 @@
   prediction_prompts:
     - Wie wahrscheinlich kommt keine Rückfrage, in Prozent?
   note: >
-    Erfolgskriterium ist die Rückfrage, nicht das Verstehen. Beruht auf einer
-    Annahme über die Zielgruppe, siehe docs/11-nutzerprofil.md.
+    Es zählt, ob eine Rückfrage kommt, nicht, ob alles verstanden wurde. Dass
+    Fachwörter hier abschrecken, ist eine Annahme.
 
 - id: mi_l8_naechster_schritt
   level: 8
@@ -169,8 +169,8 @@
   prediction_prompts:
     - Wie schlecht wirst du dich danach fühlen, 1 bis 10?
   note: >
-    Diese Mission gilt als erfolgreich, wenn ein Nein sauber angenommen wurde.
-    Das Ergebnis des Gesprächs ist ausdrücklich nicht das Erfolgskriterium.
+    Geschafft ist die Mission, wenn du ein Nein sauber angenommen hast. Wie das
+    Gespräch ausgeht, zählt nicht.
 
 # --------------------------------------------------------------------------
 # Welt dating_social
@@ -204,8 +204,8 @@
   prediction_prompts:
     - Wie wahrscheinlich wirkt das aufdringlich, in Prozent?
   note: >
-    Grundlage P2 und P12: offenes Erzählen wirkt besser als vermeintlich
-    höfliche Zurückhaltung, und Nähe entsteht über Gegenseitigkeit.
+    Offen erzählen kommt besser an als höfliche Zurückhaltung, und Nähe
+    entsteht, wenn beide etwas von sich zeigen (P2, P12).
 
 - id: mi_ds_l5_rahmen_setzen
   level: 5

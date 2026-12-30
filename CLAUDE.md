@@ -17,7 +17,7 @@ Rückfrage abschickt.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 92 Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 93 Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
@@ -75,7 +75,7 @@ src/lib/usage.ts           Tokenverbrauch zusammenrechnen
 src/lib/recommend.ts       Welches Szenario als Nächstes
 src/lib/radar.ts           Heute üben und zuletzt gewachsen (E50)
 tests/mobil.mjs            Handyprüfung für die Browsersuiten
-tests/e2e-barrierefrei.mjs WCAG 2.2 AA mit axe-core, dazu eigene Regeln (E92)
+tests/e2e-barrierefrei.mjs WCAG 2.2 AA mit axe-core, dazu eigene Regeln und deutsche Wörter (E92, E93)
 tests/training.mjs         Handgriffe für das Training in den Browsersuiten
 tests/server.mjs           Startet den Worker für Tests, mit eigener Datenbank
 src/lib/eventprep.ts       Vorbereitung auf eine Veranstaltung

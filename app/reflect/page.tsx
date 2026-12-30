@@ -65,9 +65,8 @@ export default async function ReflectPage() {
 
       <h2>Einschätzung nachtragen ({open.length})</h2>
       <p className="muted">
-        Signalerkennung wird ausschließlich hier trainiert, nie in der Simulation. Ein
-        Sprachmodell kann Interesse einer echten Person nicht darstellen. Deine eigene
-        Einschätzung gegen das tatsächliche Ergebnis kann das.
+        Ob jemand interessiert ist, übst du nur hier, nie im Training: Eine erdachte Figur kann
+        echtes Interesse nicht zeigen. Vergleiche deine Einschätzung mit dem, was daraus wurde.
       </p>
       {open.length === 0 && <p className="empty">Nichts offen.</p>}
       {open.map((r) => (
@@ -80,11 +79,12 @@ export default async function ReflectPage() {
         </div>
       ))}
 
-      <h2>Einschätzung gegen Realität</h2>
+      <h2>Einschätzung und Wirklichkeit</h2>
       <div className="card">
         {avgGap === null ? (
           <p className="muted">
-            Noch keine aufgelöste Einschätzung. Ab drei Fällen sage ich etwas dazu.
+            Noch keine nachgetragene Einschätzung. Ab drei Fällen steht hier, wie oft du richtig
+            liegst.
           </p>
         ) : gaps.length < 3 ? (
           <p className="muted">

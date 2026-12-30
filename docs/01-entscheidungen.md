@@ -1609,6 +1609,34 @@ die App nie geprüft worden. "Grün" heißt nicht "konform".
 
 ---
 
+### E93: Deutsche Wörter in der Oberfläche. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
+Fachwörter und Anglizismen sind ersetzt, wo es ein gebräuchliches deutsches Wort gibt. Ein
+Browsertest sucht auf allen Seiten und durch ein ganzes Training nach den alten Wörtern.
+
+| Vorher | Jetzt |
+|---|---|
+| Replay | neuer Versuch, neu spielen |
+| Transkript | Gesprächsverlauf |
+| Kalibrierung | Erwartung und Wirklichkeit, Vorhersagen |
+| Auflösen (Mission) | Ergebnis speichern |
+| Level | Stufe |
+| Business Transition, Discovery, Follow-up | Übergang zum Geschäftlichen, Bedarf erfragen, Nachfassen |
+| Ambiguitätstoleranz, Fragen kalibrieren | Ungewissheit aushalten, Fragen dosieren |
+| Modellaufrufe | Anfragen an die KI |
+
+**Bleibt.** "Feedback" und "Networking" sind geläufig. "Event" bleibt nur in der Navigation:
+Mit "Veranstaltung" bräche sie bei 360 px in eine zweite Zeile. Im Code und in dieser
+Dokumentation heißen die Dinge weiter wie bisher, die Kennungen ändern sich nie (Regel 6).
+
+**Auch behoben.** Die Reflexionsseite erklärte sich mit einer "Simulation", die es seit E89
+nicht mehr gibt. Missionsvorlagen zeigten interne Notizen mit Verweis auf eine Datei im
+Repository. Einzahlfehler wie "1 gemessene Modellaufrufe" sind weg.
+
+**Wirkt erst nach dem Deployment.** Namen von Fähigkeiten, Missionen und Szenarien liegen in
+der Datenbank und kommen mit `npm run deploy` dorthin.
+
+---
+
 ## Noch nicht behandelt
 
 - Datenschutzarchitektur im Detail

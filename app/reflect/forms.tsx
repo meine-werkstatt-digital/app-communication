@@ -29,8 +29,9 @@ export function CreateReflectionForm() {
         required
         pattern={NOT_BLANK}
         placeholder="GF Tischlerei, ca. 10 Mitarbeiter"
+        aria-describedby="personRole-hinweis"
       />
-      <p className="muted">
+      <p className="muted" id="personRole-hinweis">
         Keine Namen. Die App speichert bewusst keine personenbezogenen Daten über Dritte.
       </p>
 
@@ -47,8 +48,8 @@ export function CreateReflectionForm() {
       <input id="ownFeeling" name="ownFeeling" />
 
       <label htmlFor="est">Wie interessiert wirkte die Person auf dich, 1 bis 10?</label>
-      <input id="est" name="readInterestEstimate" type="number" min={1} max={10} />
-      <p className="muted">
+      <input id="est" name="readInterestEstimate" type="number" min={1} max={10} aria-describedby="est-hinweis" />
+      <p className="muted" id="est-hinweis">
         Das ist deine Einschätzung im Moment. Was tatsächlich daraus wurde, trägst du später
         nach.
       </p>
@@ -74,8 +75,9 @@ export function ResolveReadForm({ reflectionId }: { reflectionId: string }) {
         min={1}
         max={10}
         required
+        aria-describedby={`act-${reflectionId}-hinweis`}
       />
-      <p className="muted">
+      <p className="muted" id={`act-${reflectionId}-hinweis`}>
         Gemessen an dem, was danach passiert ist: Rückmeldung, Folgetermin, Kontakt.
       </p>
       <p style={{ marginTop: 12 }}>

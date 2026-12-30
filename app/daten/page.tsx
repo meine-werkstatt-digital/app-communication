@@ -83,8 +83,8 @@ export default async function DataPage() {
       <h2>Export</h2>
       <div className="card">
         <p>
-          Alles als JSON, lesbar und weiterverwendbar. Die Wissensbasis ist nicht enthalten,
-          sie liegt ohnehin als YAML im Repository.
+          Alle deine Einträge in einer Datei (JSON). Die Trainingsinhalte sind nicht dabei, sie
+          gehören zur App.
         </p>
         <a className="button" href="/api/export">
           Daten herunterladen
@@ -102,7 +102,7 @@ export default async function DataPage() {
         )}
         <p className="muted">
           Das Training selbst braucht keine KI. Verbrauch entsteht nur, wenn du eine Rückfrage
-          stellst. Was er kostet, steht in der Konsole deines KI-Anbieters. Hier steht bewusst
+          stellst. Was er kostet, steht in der Übersicht deines KI-Anbieters. Hier steht bewusst
           kein Betrag, weil Preise sich ändern.
         </p>
       </div>
@@ -111,8 +111,8 @@ export default async function DataPage() {
       <div className="card">
         <p>{describeRetention(expired.length, turns.length, frist)}</p>
         <p className="muted">
-          Gesprächsverläufe sind der sensibelste Teil und der am schnellsten wertlose. Was
-          zählt, sind Bewertungen und Kalibrierung, nicht der Wortlaut von vor drei Monaten.
+          Gesprächsverläufe sind der persönlichste Teil deiner Daten und schnell überholt. Was
+          zählt, sind Auswertungen und Vorhersagen, nicht der Wortlaut von vor drei Monaten.
         </p>
         {expired.length > 0 && <PruneForm days={frist} />}
       </div>
@@ -120,11 +120,10 @@ export default async function DataPage() {
       <h2>Alles löschen</h2>
       <div className="card">
         <p>
-          Löscht Gespräche, Rückfragen, Bewertungen, Missionen, Kalibrierungen, Reflexionen,
+          Löscht Gespräche, Rückfragen, Auswertungen, Missionen, Vorhersagen, Reflexionen,
           Fortschritt und Veranstaltungen, dazu Entwürfe und die Notizen zu den Figuren in
-          diesem Browser. Die Wissensbasis bleibt, sonst wäre die App danach leer statt
-          zurückgesetzt. Auch der Zähler der heutigen Rückfragen bleibt, damit die
-          Tagesgrenze gilt.
+          diesem Browser. Die Trainingsinhalte bleiben. Auch der Zähler der heutigen
+          Rückfragen bleibt, damit die Tagesgrenze gilt.
         </p>
         <p className="muted">Das lässt sich nicht rückgängig machen.</p>
         <DeleteAllForm />

@@ -178,7 +178,7 @@ export default async function FeedbackPage({
         </details>
       )}
 
-      <h2>Transkript</h2>
+      <h2>Gesprächsverlauf</h2>
       {turns.length === 0 ? (
         <p className="empty">
           {expired

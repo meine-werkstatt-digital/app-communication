@@ -33,12 +33,12 @@ describe("dailyPlan", () => {
     expect(conversation?.detail).toContain("1 heute");
   });
 
-  it("meldet offene Vorhersagen mit richtiger Einzahl und Mehrzahl", () => {
+  it("meldet fehlende Ergebnisse mit richtiger Einzahl und Mehrzahl", () => {
     expect(dailyPlan({ ...base, unresolvedCalibrations: 1 })[0]?.detail).toContain(
-      "1 Vorhersage noch nicht",
+      "Bei 1 Mission fehlt",
     );
     expect(dailyPlan({ ...base, unresolvedCalibrations: 3 })[0]?.detail).toContain(
-      "3 Vorhersagen noch nicht",
+      "Bei 3 Missionen fehlt",
     );
   });
 });

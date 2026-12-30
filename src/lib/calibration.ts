@@ -126,8 +126,8 @@ export function summarise(rows: CalibrationRow[]): CalibrationSummary {
 export function describe(s: CalibrationSummary): string {
   if (s.confidence === "insufficient") {
     return s.resolved < MIN_FOR_LOW
-      ? `Für eine Aussage über deine Kalibrierung reichen ${anzahl(s.resolved, "aufgelöste Mission", "aufgelöste Missionen")} mit Vorhersage nicht. Ab ${MIN_FOR_LOW} sage ich etwas dazu.`
-      : `${s.resolved} Missionen sind aufgelöst, aber keine Angabe liegt oft genug vor. Ab ${MIN_FOR_LOW} Missionen mit derselben Vorhersage sage ich etwas dazu.`;
+      ? `${anzahl(s.resolved, "abgeschlossene Mission", "abgeschlossene Missionen")} mit Vorhersage: Das reicht noch nicht für eine Aussage. Ab ${MIN_FOR_LOW} steht hier, wie gut deine Erwartungen zutreffen.`
+      : `${s.resolved} Missionen sind abgeschlossen, aber keine Angabe liegt oft genug vor. Ab ${MIN_FOR_LOW} Missionen mit derselben Vorhersage steht hier eine Aussage.`;
   }
 
   const basis = (n: number) =>

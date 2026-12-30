@@ -50,7 +50,13 @@ describe("describeRetention", () => {
   it("nennt Zahl und was erhalten bleibt", () => {
     const text = describeRetention(12, 42, 90);
     expect(text).toContain("12 von 42");
-    expect(text).toContain("Bewertungen und Kalibrierung bleiben erhalten");
+    expect(text).toContain("Auswertungen und Vorhersagen bleiben erhalten");
+  });
+
+  it("bleibt bei einem einzigen Beitrag in der Einzahl", () => {
+    expect(describeRetention(0, 1, 90)).toBe("1 gespeicherter Beitrag, nicht älter als 90 Tage.");
+    expect(describeRetention(1, 1, 90)).toMatch(/^1 von 1 Beitrag gehört zu einem Gespräch, das /);
+    expect(describeRetention(1, 5, 90)).toMatch(/^1 von 5 Beiträgen gehört zu einem Gespräch, das /);
   });
 });
 

@@ -7,6 +7,7 @@
  * passiert ist, steht ohnehin schon in den Tabellen.
  */
 
+import { anzahl } from "./labels";
 import { tag, tagesnummer } from "./zeit";
 
 export type DailyStepId = "warmup" | "conversation" | "feedback" | "mission";
@@ -50,17 +51,15 @@ export function dailyPlan(input: DailyInput): DailyStep[] {
   return [
     {
       id: "warmup",
-      title: "Aufwärmen und Kalibrierung",
+      title: "Aufwärmen und Ergebnisse nachtragen",
       minutes: 2,
       // Der Warmup selbst wird nicht abgehakt, es gibt nichts zu speichern.
       // Erledigt heißt hier: keine Vorhersage steht mehr offen.
       done: input.unresolvedCalibrations === 0,
       detail:
         input.unresolvedCalibrations === 0
-          ? "Keine offene Vorhersage."
-          : `${input.unresolvedCalibrations} Vorhersage${
-              input.unresolvedCalibrations === 1 ? "" : "n"
-            } noch nicht aufgelöst.`,
+          ? "Kein Ergebnis offen."
+          : `Bei ${anzahl(input.unresolvedCalibrations, "Mission", "Missionen")} fehlt das Ergebnis.`,
     },
     {
       id: "conversation",
@@ -71,7 +70,7 @@ export function dailyPlan(input: DailyInput): DailyStep[] {
     },
     {
       id: "feedback",
-      title: "Feedback und ein Replay",
+      title: "Feedback und ein neuer Versuch",
       minutes: 3,
       done: evaluations > 0 || ended > 0,
       detail:

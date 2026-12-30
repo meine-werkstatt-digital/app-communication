@@ -67,7 +67,7 @@ export function CreateMissionForm({
               .filter((t) => isDatingMission(t.id) === dating)
               .map((t) => (
                 <option key={t.id} value={t.id}>
-                  Level {t.level}: {t.title}
+                  Stufe {t.level}: {t.title}
                 </option>
               ))}
           </optgroup>
@@ -117,8 +117,8 @@ export function CreateMissionForm({
 
       <h3>Vorhersage</h3>
       <p className="muted">
-        Vor der Mission, nicht danach. Gelernt wird durch die Abweichung zwischen Erwartung
-        und Wirklichkeit.
+        Vor der Mission, nicht danach. Du lernst aus dem Unterschied zwischen Erwartung und
+        Wirklichkeit.
       </p>
       {selected && selected.predictionPrompts.length > 0 && (
         <ul className="muted">
@@ -130,11 +130,11 @@ export function CreateMissionForm({
 
       <div className="row">
         <div>
-          <label htmlFor="rej">Geht schief, in Prozent</label>
+          <label htmlFor="rej">Wie wahrscheinlich geht es schief? 0 bis 100 %</label>
           <input id="rej" name="predictedRejectionPct" type="number" min={0} max={100} />
         </div>
         <div>
-          <label htmlFor="dis">Unangenehm, 1 bis 10</label>
+          <label htmlFor="dis">Wie unangenehm? 1 bis 10</label>
           <input id="dis" name="predictedDiscomfort" type="number" min={1} max={10} />
         </div>
       </div>
@@ -220,7 +220,7 @@ export function ResolveMissionForm({
       )}
 
       <p style={{ marginTop: 12 }}>
-        <button type="submit">Auflösen</button>
+        <button type="submit">Ergebnis speichern</button>
       </p>
     </SaveForm>
   );

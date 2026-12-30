@@ -112,10 +112,10 @@ export default async function TrainPage({
         </>
       )}
 
-      <h2>{suggested ? "Oder etwas anderes" : "Szenario wählen"}</h2>
+      <h2>{suggested ? "Oder etwas anderes" : "Situation wählen"}</h2>
       <p className="muted">
-        Das System wählt die Figur. Manche Gespräche sind nicht zu gewinnen. Dort ist die
-        richtige Leistung, das zu erkennen und sauber auszusteigen.
+        Dein Gegenüber sucht die App aus. Manche Gespräche sind nicht zu gewinnen. Dann ist die
+        gute Leistung, das zu merken und freundlich auszusteigen.
       </p>
       {scenarios
         // Der Vorschlag steht schon oben, doppelt braucht ihn niemand.

@@ -23,7 +23,7 @@
     - Eine Veranstaltung verlassen, ohne jemanden angesprochen zu haben.
 
 - id: Z2
-  name: Ambiguitätstoleranz
+  name: Ungewissheit aushalten
   layer: state
   description: Pausen, unklare Signale und Desinteresse aushalten, ohne zu überkompensieren.
   why_it_matters: >
@@ -85,7 +85,7 @@
     - Eigener Beitrag nach fremder Antwort ohne jeden Bezug darauf.
 
 - id: M3
-  name: Fragen kalibrieren
+  name: Fragen dosieren
   layer: mechanics
   description: Offen gegen geschlossen, faktisch gegen persönlich, und wann Tiefe zumutbar ist.
   depends_on: [M2]
@@ -161,7 +161,7 @@
     expert: Beenden, ohne dass es wie Abwendung wirkt.
 
 - id: W0
-  name: Kalibrierung
+  name: Vorhersagen prüfen
   layer: perception
   description: >
     Vorhersagen, wie eine soziale Situation ausgeht, und die Vorhersage mit der
@@ -223,7 +223,7 @@
   mvp_scored: false
 
 - id: B1
-  name: Business Transition
+  name: Übergang zum Geschäftlichen
   layer: goal
   description: Der Übergang vom persönlichen zum geschäftlichen Gespräch.
   why_it_matters: Der ausdrücklich wichtigste Einzelwunsch des Nutzers.
@@ -238,7 +238,7 @@
     - Den Übergang ankündigen statt ihn zu machen.
 
 - id: B2
-  name: Discovery
+  name: Bedarf erfragen
   layer: goal
   description: Ein geschäftliches Problem freilegen, ohne zu verhören.
   why_it_matters: >
@@ -269,7 +269,7 @@
     docs/11-nutzerprofil.md.
 
 - id: B4
-  name: Abschluss und Follow-up
+  name: Abschluss und Nachfassen
   layer: goal
   description: Kontaktdaten, Folgetermin, konkreter nächster Schritt.
   depends_on: [B2, M7]

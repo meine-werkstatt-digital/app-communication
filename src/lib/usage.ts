@@ -10,6 +10,8 @@
  * geglaubt. Gezeigt werden Tokens, umgerechnet wird beim Anbieter.
  */
 
+import { anzahl } from "./labels";
+
 export type UsageRow = { inputTokens: number | null; outputTokens: number | null };
 
 export type UsageSummary = {
@@ -43,7 +45,8 @@ export function summarize(rows: UsageRow[]): UsageSummary {
 /** Grosse Zahlen lesbar machen, ohne sie genauer erscheinen zu lassen als sie sind. */
 export function formatTokens(n: number): string {
   if (n < 1000) return String(n);
-  if (n < 1_000_000) return `${(n / 1000).toFixed(1).replace(".", ",")} Tausend`;
+  // Ab hier rundete die Tausenderangabe auf "1000,0 Tausend".
+  if (n < 999_950) return `${(n / 1000).toFixed(1).replace(".", ",")} Tausend`;
   return `${(n / 1_000_000).toFixed(2).replace(".", ",")} Millionen`;
 }
 
@@ -55,14 +58,14 @@ export function formatTokens(n: number): string {
  */
 export function describeUsage(s: UsageSummary): string {
   if (s.gemessen === 0 && s.ohneAngabe === 0) {
-    return "Noch keine Modellaufrufe.";
+    return "Noch keine Anfragen an die KI.";
   }
   if (s.gemessen === 0) {
-    return `${s.ohneAngabe} Modellaufrufe, aber der Anbieter hat keinen Verbrauch gemeldet. Die tatsächliche Abrechnung steht in der Konsole des Anbieters.`;
+    return `${anzahl(s.ohneAngabe, "Anfrage", "Anfragen")} an die KI, aber der Anbieter hat keinen Verbrauch gemeldet. Was abgerechnet wird, steht beim Anbieter.`;
   }
   const rest =
     s.ohneAngabe > 0
-      ? ` Für ${s.ohneAngabe} weitere Aufrufe hat der Anbieter nichts gemeldet, sie fehlen in dieser Summe.`
+      ? ` Für ${anzahl(s.ohneAngabe, "weitere Anfrage", "weitere Anfragen")} hat der Anbieter nichts gemeldet, das fehlt in dieser Summe.`
       : "";
-  return `${s.gemessen} gemessene Modellaufrufe: ${formatTokens(s.input)} Tokens hinein, ${formatTokens(s.output)} hinaus.${rest}`;
+  return `${anzahl(s.gemessen, "Anfrage", "Anfragen")} an die KI: ${formatTokens(s.input)} Tokens hinein, ${formatTokens(s.output)} hinaus.${rest}`;
 }

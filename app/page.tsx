@@ -204,8 +204,8 @@ export default async function Today() {
           </a>
         ) : (
           <p className="muted">
-            Heute ist alles durch. Mehr ist nicht besser: verteiltes Üben schlägt
-            Wiederholung am Stück.
+            Für heute ist alles geschafft. Mehr ist nicht besser: Jeden Tag ein wenig bringt
+            mehr als alles auf einmal.
           </p>
         )}
       </div>
@@ -221,7 +221,7 @@ export default async function Today() {
         </div>
       )}
 
-      <h2>Kalibrierung</h2>
+      <h2>Erwartung und Wirklichkeit</h2>
       <div className="card">
         <p>{describe(summary)}</p>
         {rejection && <p className="muted">{rejection}</p>}
@@ -252,8 +252,8 @@ export default async function Today() {
       <div className="card">
         {progress.length === 0 ? (
           <p className="muted">
-            Noch keine bewerteten Gespräche. Nach dem ersten Gespräch steht hier, wie es
-            um die einzelnen Fähigkeiten steht, und ab wann das belastbar ist.
+            Noch keine ausgewerteten Gespräche. Nach dem ersten steht hier, wie es um deine
+            Fähigkeiten steht und ab wann das belastbar ist.
           </p>
         ) : (
           <>
@@ -314,9 +314,8 @@ export default async function Today() {
           : openIds.size === 1
             ? "Eine offene Mission"
             : `${openIds.size} offene Missionen`}
-        . Die
-        Zahl abgeschlossener Missionen ist die Hauptmetrik dieser App, nicht die Zahl der
-        Trainingssessions.
+        . Was
+        zählt, sind Missionen in der echten Welt, nicht die Zahl der Übungsgespräche.
       </p>
     </main>
   );
