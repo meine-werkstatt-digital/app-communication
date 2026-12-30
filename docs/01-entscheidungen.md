@@ -1674,7 +1674,11 @@ vor wörtlicher Rede, einmal "du" statt "Sie", schiefe Sätze. Aussage und Wirku
 sind gleich geblieben.
 
 **Tests.** Export und "Alles löschen" werden gegen die Tabellen der Datenbank selbst geprüft. Eine
-neue Tabelle mit eigenen Daten fällt auf, bis sie in beidem steht.
+neue Tabelle mit eigenen Daten fällt auf, bis sie in beidem steht. Anmeldung und `/api/health`
+haben jetzt eigene Unit-Tests.
+
+**Offline-Seite.** "Andere Übung" tauschte den Text, ohne dass ein Vorleseprogramm davon
+erfuhr. Jetzt wird die neue Übung angesagt (WCAG 4.1.3).
 
 ---
 

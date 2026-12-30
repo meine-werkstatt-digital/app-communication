@@ -55,7 +55,9 @@ export function GET() {
       <button class="haupt" id="erneut" type="button">Erneut versuchen</button>
       <h2>Geht auch ohne Internet</h2>
       <p class="leise">Eine Aufwärmübung, laut gesprochen, unter zwei Minuten.</p>
+      <div aria-live="polite">
       ${uebungen}
+      </div>
       <button id="andere" type="button">Andere Übung</button>
     </main>
     <script>

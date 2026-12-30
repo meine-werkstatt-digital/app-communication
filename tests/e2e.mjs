@@ -674,6 +674,8 @@ await step("Offline-Seite zeigt eine Übung und wechselt sie", async () => {
     const erste = await uebung();
     await handy.click("#andere");
     if ((await uebung()) === erste) throw new Error("Andere Übung wechselt nicht");
+    // Ein Vorleseprogramm erfährt nur so, dass eine andere Übung dasteht.
+    if (!(await handy.locator("[aria-live] .uebung:visible").count())) throw new Error("Wechsel wird nicht angesagt");
     await context.setOffline(false);
     await handy.getByRole("heading", { name: "Neue Mission" }).waitFor();
   } finally {
