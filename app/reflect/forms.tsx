@@ -19,10 +19,10 @@ export function CreateReflectionForm() {
       saved="Gespeichert. Der Eintrag steht unten unter Frühere Notizen."
       ohneNamen={OHNE_NAMEN.reflexion}
     >
-      <label htmlFor="situation">Situation</label>
+      <label htmlFor="situation">Situation (Pflicht)</label>
       <input id="situation" name="situation" required pattern={NOT_BLANK} placeholder="Messe Leipzig, Kaffeestand" />
 
-      <label htmlFor="personRole">Person (Rolle, kein Name)</label>
+      <label htmlFor="personRole">Person: nur die Rolle, kein Name (Pflicht)</label>
       <input
         id="personRole"
         name="personRole"

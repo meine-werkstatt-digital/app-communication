@@ -16,7 +16,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    orientation: "portrait",
+    // Bewusst keine feste Ausrichtung: Wer das Handy quer in einer Halterung hat, kann
+    // es nicht drehen (WCAG 1.3.4).
     background_color: "#fbfaf8",
     theme_color: "#2f5d50",
     lang: "de",

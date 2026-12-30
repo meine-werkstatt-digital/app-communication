@@ -184,7 +184,7 @@ export default async function Today() {
 
       <div className="card">
         <h3>15 Minuten Training</h3>
-        <ul style={{ listStyle: "none", padding: 0, margin: "0 0 12px" }}>
+        <ul role="list" style={{ listStyle: "none", padding: 0, margin: "0 0 12px" }}>
           {steps.map((s) => (
             <li key={s.id} style={{ marginBottom: 6 }}>
               <span aria-hidden style={{ marginRight: 8 }}>
@@ -293,7 +293,7 @@ export default async function Today() {
           {talks.length > 3 && (
             <details className="card basis">
               <summary>Ältere Gespräche ({talks.length - 3})</summary>
-              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              <ul role="list" style={{ listStyle: "none", padding: 0, margin: 0 }}>
                 {talks.slice(3).map((s) => (
                   <li key={s.id}>
                     <a className="tap" href={pageOf(s)}>

@@ -23,3 +23,13 @@ export function zuLang(wert: string): string | null {
     ? `Das ist zu lang. Höchstens ${MAX_FELD} Zeichen, gerade sind es ${wert.length}.`
     : null;
 }
+
+/**
+ * Hinweis, wenn nur Leerzeichen dastehen, sonst null. Ohne ihn sagt der Browser
+ * "Bitte das geforderte Format einhalten", und niemand weiß, welches.
+ */
+export function nurLeer(wert: string): string | null {
+  return wert !== "" && !wert.trim()
+    ? "Hier stehen nur Leerzeichen. Bitte etwas eintragen oder das Feld leeren."
+    : null;
+}

@@ -102,6 +102,7 @@ export function PersonaCheck({ personas }: { personas: Persona[] }) {
           </button>
         </p>
         <p role="status" className="muted">
+          {copied && "Der Text ist in der Zwischenablage."}
           {marked && !copied && "Automatisch kopieren geht hier nicht. Der Text ist markiert, bitte von Hand kopieren."}
         </p>
       </div>

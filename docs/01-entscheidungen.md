@@ -1588,6 +1588,27 @@ Für Rückfragen gilt Free Tier (E90, 0 EUR). Das geht der Vorgabe Paid Tier aus
 
 ---
 
+### E92: Barrierefreiheit wird gemessen. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
+Eine fünfte Browsersuite prüft WCAG 2.2 AA, soweit sich das messen lässt: axe-core auf jeder
+Seite und durch ein ganzes Training mit Replay, hell und dunkel, bei 1280 und 360 px. Dazu
+eigene Regeln, die axe nicht kennt. axe-core ist nur eine Entwicklungsabhängigkeit und kommt
+nicht in den Worker.
+
+**Behoben.**
+- Ränder von Eingabefeldern hatten 1,3 zu 1 Kontrast, gefordert sind 3 zu 1 (1.4.11).
+- Beim Fragen an die KI verlor der Knopf den Fokus. Mit Tastatur oder Vorleseprogramm stand
+  man danach am Seitenanfang (2.4.3).
+- Pflichtfelder waren erst beim Absenden zu erkennen (3.3.2).
+- Nur Leerzeichen im Pflichtfeld meldete der Browser als falsches Format, ohne zu sagen,
+  welches gilt (3.3.3).
+- Die installierte App war auf Hochformat festgelegt (1.3.4). Jetzt dreht sie sich mit.
+- Nach einem falschen Zugangscode nennt das Feld selbst den Grund (3.3.1).
+
+**Grenze.** Ein Programm findet nur einen Teil der Hürden. Mit einem echten Vorleseprogramm ist
+die App nie geprüft worden. "Grün" heißt nicht "konform".
+
+---
+
 ## Noch nicht behandelt
 
 - Datenschutzarchitektur im Detail

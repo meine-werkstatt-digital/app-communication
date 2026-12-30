@@ -105,7 +105,9 @@ export function Rueckfrage({
                 key={v}
                 type="button"
                 className="secondary"
-                disabled={laeuft}
+                // Nicht disabled: Dabei verliert der Knopf den Fokus, und mit Tastatur oder
+                // Vorleseprogramm steht man wieder am Seitenanfang. stelle() bremst selbst.
+                aria-disabled={laeuft}
                 onClick={() => void stelle(v, false)}
               >
                 {v}
@@ -120,7 +122,7 @@ export function Rueckfrage({
               rows={2}
               onChange={(e) => writeDraft(schluessel, e.target.value || null)}
             />
-            <button type="submit" disabled={laeuft} style={{ marginTop: 8 }}>
+            <button type="submit" aria-disabled={laeuft} style={{ marginTop: 8 }}>
               Frage stellen
             </button>
           </form>

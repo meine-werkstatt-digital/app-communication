@@ -121,10 +121,10 @@ npx tsc --noEmit
 npm test
 python3 knowledge/validate.py
 npm run seed && npm run build
-npm run e2e:alle              # rund eine Minute, startet eigene Server
+npm run e2e:alle              # rund anderthalb Minuten, startet eigene Server
 ```
 
-`e2e:alle` führt vier Browsersuiten gleichzeitig aus, jede gegen den gebauten
+`e2e:alle` führt fünf Browsersuiten gleichzeitig aus, jede gegen den gebauten
 Worker in Cloudflares Laufzeit und mit eigener Datenbank. `.dev.vars` und deine
 lokalen Daten bleiben unberührt, ein Key ist nicht nötig.
 
@@ -134,7 +134,8 @@ lokalen Daten bleiben unberührt, ein Key ist nicht nötig.
 | `tests/e2e-gespraech.mjs` | Training bis Feedback, Rückfragen, Replay, alle Gespräche einmal durch | `npm run e2e:gespraech`, Server mit `AI_PROVIDER=fake` |
 | `tests/e2e-zugang.mjs` | Zugangsschutz | `npm run e2e:zugang` |
 | `tests/e2e-betrieb.mjs` | Tagesgrenze, Störungen, Serverlog | `npm run e2e:betrieb` |
+| `tests/e2e-barrierefrei.mjs` | WCAG 2.2 AA, soweit messbar (E92) | `npm run e2e:barrierefrei`, Server mit `AI_PROVIDER=fake` |
 
-Für die ersten beiden einzeln muss der Server laufen (`npm start`, in `.dev.vars`
+Für die ersten beiden und die Barrierefreiheit einzeln muss der Server laufen (`npm start`, in `.dev.vars`
 `OHNE_ZUGANGSCODE=1`). Für alle wird Chromium gebraucht:
 `npx playwright install chromium`.

@@ -19,6 +19,7 @@
     "e2e:gespraech": "node tests/e2e-gespraech.mjs",
     "e2e:zugang": "node tests/e2e-zugang.mjs",
     "e2e:betrieb": "node --no-warnings tests/e2e-betrieb.mjs",
+    "e2e:barrierefrei": "node tests/e2e-barrierefrei.mjs",
     "e2e:alle": "node tests/alle.mjs"
   },
   "dependencies": {
@@ -35,6 +36,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "axe-core": "^4.14.1",
     "drizzle-kit": "^0.31.0",
     "playwright": "^1.49.0",
     "tsx": "^4.19.0",

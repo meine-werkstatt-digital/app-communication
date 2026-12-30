@@ -9,7 +9,7 @@ import {
   type RefObject,
 } from "react";
 import { readDraft, writeDraft } from "@/lib/entwurf";
-import { zuLang } from "@/lib/eingabe";
+import { nurLeer, zuLang } from "@/lib/eingabe";
 import { findeNamen, namensHinweis } from "@/lib/rolle";
 
 /** Leerzeichen allein sind keine Angabe. */
@@ -187,7 +187,11 @@ export function SaveForm({
         const field = e.target as HTMLInputElement;
         const name =
           ohneNamen.includes(field.name) && findeNamen(field.value, field.name !== "personRole");
-        field.setCustomValidity(name ? namensHinweis(name) : (zuLang(field.value) ?? ""));
+        field.setCustomValidity(
+          name
+            ? namensHinweis(name)
+            : zuLang(field.value) || (field.pattern && nurLeer(field.value)) || "",
+        );
         remember();
         if (state !== "saving") setState("idle");
       }}

@@ -87,7 +87,7 @@ export function CreateMissionForm({
         </>
       )}
 
-      <label htmlFor="trigger">Wenn ich … (Auslöser)</label>
+      <label htmlFor="trigger">Wenn ich … (Auslöser, Pflicht)</label>
       <input
         id="trigger"
         name="trigger"
@@ -96,7 +96,7 @@ export function CreateMissionForm({
         placeholder="morgen die Messehalle betrete"
       />
 
-      <label htmlFor="location">… bei (Ort)</label>
+      <label htmlFor="location">… bei (Ort, Pflicht)</label>
       <input
         id="location"
         name="location"
@@ -106,7 +106,7 @@ export function CreateMissionForm({
         placeholder="Messe Leipzig, Garderobe"
       />
 
-      <label htmlFor="action">… dann (Handlung)</label>
+      <label htmlFor="action">… dann (Handlung, Pflicht)</label>
       <input
         id="action"
         name="action"
@@ -188,7 +188,7 @@ export function ResolveMissionForm({
       </select>
 
       <label htmlFor={`out-${missionId}`}>
-        {skipped ? "Was kam dazwischen? (freiwillig)" : "Was ist tatsächlich passiert?"}
+        {skipped ? "Was kam dazwischen?" : "Was ist tatsächlich passiert? (Pflicht)"}
       </label>
       <input
         id={`out-${missionId}`}
@@ -205,7 +205,7 @@ export function ResolveMissionForm({
           {predictedFear && (
             <>
               <label htmlFor={`fm-${missionId}`}>
-                Deine Befürchtung war: „{predictedFear}“. Ist das eingetreten?
+                Deine Befürchtung war: „{predictedFear}“. Ist das eingetreten? (Pflicht)
               </label>
               <select id={`fm-${missionId}`} name="fearMaterialized" defaultValue="" required>
                 <option value="" disabled>

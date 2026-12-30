@@ -18,7 +18,7 @@ export function ReplayStatus({ stage }: { stage: ReplayStage | null }) {
   if (stage === null) return null;
   return (
     <div className="replay-status" role="status">
-      <ol className="replay-steps" aria-label="Replay-Fortschritt">
+      <ol role="list" className="replay-steps" aria-label="Replay-Fortschritt">
         {STEPS.map((s) => (
           <li key={s.stage} aria-current={s.stage === stage ? "step" : undefined}>
             {s.label}
