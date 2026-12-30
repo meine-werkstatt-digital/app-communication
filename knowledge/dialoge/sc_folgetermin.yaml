@@ -93,7 +93,7 @@ dialogs:
           - id: a2
             effect: weak
             text: Wunderbar! Dann sind wir uns ja einig. Ich freue mich riesig auf die Zusammenarbeit!
-            reply: „Ich mich auch!“ Er strahlt. Dann, etwas leiser, „Also, wenn mein Vater nichts dagegen hat.“
+            reply: '„Ich mich auch!“ Er strahlt. Dann, etwas leiser: „Also, wenn mein Vater nichts dagegen hat.“'
             why: Es klingt nach Abschluss, aber vereinbart ist nichts. Und das Wichtigste kommt erst im Nebensatz.
             next: b
           - id: a3

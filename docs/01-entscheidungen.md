@@ -1657,6 +1657,27 @@ Browsersuiten.
 
 ---
 
+### E95: Das Zitat kommt aus dem Transkript, und Getipptes bleibt beim Warten auf die KI. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
+**Befund 1.** Das Zitat in der Auswertung kam aus dem Dialog, das Transkript aus der Datenbank.
+Wird ein Dialog überarbeitet, während jemand mittendrin ist, zitierte die Auswertung einen
+Satz, der im Transkript nicht steht. Das verletzt Regel 1.
+
+**Jetzt.** Steht der Beitrag schon im Transkript, gilt dessen Wortlaut.
+
+**Befund 2.** Kam die Antwort der KI, leerte die Seite das Feld, auch wenn dort schon die
+nächste Frage stand. Wer beim Warten weiterging, fand die beantwortete Frage dort noch einmal vor.
+
+**Jetzt.** Geleert wird nur, wenn im Feld noch die beantwortete Frage steht.
+
+**Texte.** Alle 41 Gespräche sind einmal ganz gelesen. 28 Stellen sind berichtigt: Doppelpunkt
+vor wörtlicher Rede, einmal "du" statt "Sie", schiefe Sätze. Aussage und Wirkung der Antworten
+sind gleich geblieben.
+
+**Tests.** Export und "Alles löschen" werden gegen die Tabellen der Datenbank selbst geprüft. Eine
+neue Tabelle mit eigenen Daten fällt auf, bis sie in beidem steht.
+
+---
+
 ## Noch nicht behandelt
 
 - Datenschutzarchitektur im Detail

@@ -49,6 +49,15 @@ describe("Weg speichern", () => {
     expect(t.all("select ended_by from user_sessions")).toEqual([{ ended_by: "user" }]);
   });
 
+  it("zitiert, was im Transkript steht, auch wenn der Text mittendrin überarbeitet wurde", async () => {
+    await speichereWeg("ses_1", ["a2"]);
+    t.run("update dialogs set steps = replace(steps, 'Text a2', 'Neuer Text a2')");
+    await speichereWeg("ses_1", ["a2", "b1"]);
+    const [befund] = t.all("select quote from evaluations");
+    expect(befund?.quote).toBe("Text a2");
+    expect(t.all("select content from session_turns where option_id = 'a2'")).toEqual([{ content: befund?.quote }]);
+  });
+
   it("merkt sich, wenn die Figur das Gespräch beendet", async () => {
     await speichereWeg("ses_1", ["a3"]);
     expect(t.all("select ended_by from user_sessions")).toEqual([{ ended_by: "persona_exit" }]);

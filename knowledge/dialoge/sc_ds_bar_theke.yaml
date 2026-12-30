@@ -132,14 +132,14 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Du wartest, bis das Handy wieder liegt, und fragst dann, „Und, ein guter Abend bisher?“
+            text: 'Du wartest, bis das Handy wieder liegt, und fragst dann: „Und, ein guter Abend bisher?“'
             reply: „Geht so.“ Die Person sieht an dir vorbei zur Tür. „Ich warte noch auf Leute.“
             why: Eine kleine, höfliche Frage zum richtigen Zeitpunkt. Die Antwort ist eine Auskunft, aber keine Einladung.
             next: c
           - id: b2
             effect: ok
             text: Du sagst nichts und trinkst in Ruhe weiter.
-            reply: Ihr sitzt nebeneinander. Nach einer Weile sagt die Person, „Ich warte noch auf Leute.“
+            reply: 'Ihr sitzt nebeneinander. Nach einer Weile sagt die Person: „Ich warte noch auf Leute.“'
             why: Du drängst nicht, das ist angenehm. Ob ein Gespräch möglich gewesen wäre, weißt du damit nicht.
             next: c
           - id: b3

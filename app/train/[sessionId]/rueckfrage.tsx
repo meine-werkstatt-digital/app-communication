@@ -53,6 +53,16 @@ export function Rueckfrage({
     if (feld.current && !feld.current.value) feld.current.value = readDraft<string>(schluessel) ?? "";
   }, [schluessel]);
 
+  /**
+   * Räumt die beantwortete Frage weg, aber nichts, was inzwischen getippt wurde. Das Feld
+   * wird neu gesucht: Wer schon weiter ist, hat ein anderes mit demselben Entwurf (E95).
+   */
+  function raeume(frage: string) {
+    if (readDraft<string>(schluessel) === frage) writeDraft(schluessel, null);
+    const jetzt = document.querySelector<HTMLTextAreaElement>("#frage");
+    if (jetzt?.value === frage) jetzt.value = "";
+  }
+
   async function stelle(frage: string, eigene: boolean) {
     if (laeuft) return;
     const geprueft = pruefeFrage(frage);
@@ -68,10 +78,7 @@ export function Rueckfrage({
       });
       if (!res.ok) return setFehler(await fehlertext(res, "Die Frage kam nicht durch."));
       onAntwort((await res.json()) as GestellteFrage);
-      if (eigene && feld.current) {
-        feld.current.value = "";
-        writeDraft(schluessel, null);
-      }
+      if (eigene) raeume(frage);
     } catch {
       setFehler("Keine Verbindung. Deine Frage steht noch da, das Training läuft weiter.");
     } finally {

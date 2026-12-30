@@ -59,7 +59,7 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Damit es nicht zu höflich bleibt, ich finde dich ziemlich gut. Wenn das für dich ein reiner Treppenabend ist, ist es trotzdem einer meiner besten.
+            text: 'Damit es nicht zu höflich bleibt: Ich finde dich ziemlich gut. Wenn das für dich ein reiner Treppenabend ist, ist es trotzdem einer meiner besten.'
             reply: „Ein Treppenabend.“ Die Person lacht leise. „Bleiben wir mal noch sitzen. Dann sehen wir weiter.“
             why: Deutlich und zugleich leicht abzulehnen. Was die Person daraus macht, liegt bei ihr. Dein Teil war die Klarheit.
             next: d

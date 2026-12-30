@@ -132,7 +132,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Du lässt die Pause stehen, trinkst einen Schluck und sagst dann, „Ich brauche auf Partys immer eine halbe Stunde zum Ankommen.“
+            text: 'Du lässt die Pause stehen, trinkst einen Schluck und sagst dann: „Ich brauche auf Partys immer eine halbe Stunde zum Ankommen.“'
             reply: „Nur eine halbe?“ Zum ersten Mal schaut die Person dich richtig an. „Ich bin seit einer Stunde hier.“
             why: Du hältst die Stille aus und gibst etwas Kleines von dir preis. Das macht es leicht, auch ehrlich zu sein.
             next: c

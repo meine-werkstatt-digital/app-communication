@@ -562,6 +562,40 @@ await step("Neu geladen mitten im Speichern: die Wahl ist genau einmal da", asyn
   );
 });
 
+await step("Rückfrage unterwegs: was währenddessen getippt wird, bleibt stehen", async () => {
+  await imFenster(async (p) => {
+    await starte(p, BASE);
+    await p.getByText("Rückfrage an die KI").click();
+    let durch;
+    await p.route("**/rueckfrage", async (route) => {
+      await new Promise((weiter) => (durch = weiter));
+      await route.continue();
+    });
+    const sende = async (text) => {
+      await p.fill("#frage", text);
+      await p.getByRole("button", { name: "Frage stellen" }).click();
+      await p.getByText("Die KI antwortet").waitFor();
+    };
+
+    await sende("Klingt das zu forsch?");
+    await p.fill("#frage", "Und wenn niemand antwortet?");
+    durch();
+    await p.locator(".ki-antwort").waitFor();
+    gleich(await p.inputValue("#frage"), "Und wenn niemand antwortet?", "Zweite Frage im Feld");
+
+    // Wer schon weiter ist, findet die beantwortete Frage dort nicht noch einmal vor.
+    await sende("Und wenn niemand antwortet?");
+    await waehle(p, "strong");
+    const fertig = p.waitForResponse("**/rueckfrage");
+    durch();
+    await (await fertig).finished();
+    await p.locator(".ki-antwort").nth(1).waitFor();
+    gleich(await p.inputValue("#frage"), "", "Feld nach dem Weitergehen");
+    await p.reload({ waitUntil: "networkidle" });
+    gleich(await p.inputValue("#frage"), "", "Entwurf nach dem Neuladen");
+  });
+});
+
 await step("iPhone: Vorlesen wird mit dem Tipp auf den Schalter freigegeben", async () => {
   // So macht es WebKit auf dem iPhone: Bis einmal direkt nach einem Tipp
   // gesprochen wurde, bleibt jeder Aufruf ohne Fehler stumm.

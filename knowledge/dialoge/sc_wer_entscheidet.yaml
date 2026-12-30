@@ -58,7 +58,7 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Sie kennen ihn am besten. Was müsste er hören, damit er sagt, das schauen wir uns an?
+            text: 'Sie kennen ihn am besten. Was müsste er hören, damit er sagt: ‚Das schauen wir uns an‘?'
             reply: „Dass die Monteure pünktlich Feierabend haben.“ Sie ist sofort bei der Sache. „Büro interessiert ihn nicht. Aber seine Leute, da ist er ganz anders.“
             why: Du nimmst sie als Expertin ernst. Sie gibt dir das eine Argument, das bei ihm wirklich zählt.
             next: d
@@ -146,7 +146,7 @@ dialogs:
             effect: break
             text: Lassen Sie mich raten, der Senior blockiert wieder alles. Den müssen wir irgendwie umgehen.
             reply: „Umgehen?“ Er geht einen Schritt zurück. „Der Senior hat den Laden aufgebaut. So machen wir das nicht.“ Das Gespräch ist beendet.
-            why: Er darf sich über den Vater ärgern, aber er hält zu ihm. Mit deinem Vorschlag sollst du ihn hintergehen helfen, und das will er nicht.
+            why: Er darf sich über den Vater ärgern, aber er hält zu ihm. Du verlangst, dass er ihn hintergeht, und das will er nicht.
             end: persona
       c:
         skill: W3

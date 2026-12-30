@@ -178,7 +178,7 @@ dialogs:
         options:
           - id: d1
             effect: strong
-            text: Wenn von denen im Jahr nur zwei gesagt hätten, ach, Sie wollten doch, was hätte das für Ihre Werkstatt bedeutet?
+            text: Wenn von denen im Jahr nur zwei doch noch Ja gesagt hätten, was hätte das für Ihre Werkstatt bedeutet?
             reply: Er rechnet still. „Zwei Schränke. Das ist ein Monat für einen Gesellen.“ Er nickt langsam. „Hm. Darüber muss ich mal nachdenken.“
             why: Eine Folgefrage in seiner Währung, nämlich Arbeit für seine Leute. Er kommt allein auf den Wert, und du bietest nichts an.
             end: user
