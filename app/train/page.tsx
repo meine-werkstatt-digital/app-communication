@@ -123,6 +123,12 @@ export default async function TrainPage({
         .map((s) => (
           <Card key={s.id} s={s} />
         ))}
+
+      <p>
+        <a className="tap" href="/personas">
+          Kam dir eine Figur falsch vor? Notiere es hier.
+        </a>
+      </p>
     </main>
   );
 }

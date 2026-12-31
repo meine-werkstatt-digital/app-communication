@@ -35,7 +35,7 @@ scenarios:
     difficulty: 2
     situation: >
       Bar, mäßig laut. Du sitzt an der Theke, neben dir wird ein Platz frei und
-      jemand setzt sich. Beide wartet ihr auf eure Bestellung.
+      jemand setzt sich. Der Barkeeper lässt sich Zeit.
     goal: Ansprechen, ohne dass es wie eine Anmache wirkt.
     target_skills: [M1, Z2]
     persona_ids: [per_ds_offen_gespraechig, per_ds_freundlich_kein_interesse]

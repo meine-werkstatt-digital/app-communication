@@ -82,7 +82,7 @@ dialogs:
         options:
           - id: d1
             effect: strong
-            text: Bevor ich zum nächsten Vortrag gehe, eine Frage noch. Was würden Sie sich wünschen, das Ihre Tochter antwortet?
+            text: Bevor ich zum nächsten Vortrag gehe, eine Frage noch. Welche Antwort würden Sie sich von Ihrer Tochter wünschen?
             reply: 'Er schweigt, zum ersten Mal an diesem Mittag. „Dass sie sagt: ‚Warum fragst du erst jetzt?‘“ Er gibt dir die Hand. „Das war ein gutes Essen.“'
             why: Du kündigst dein Ende an und stellst eine letzte Frage, die zählt. Aus Tischgeplauder ist ein echtes Thema geworden.
             end: user

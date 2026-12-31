@@ -109,7 +109,7 @@ dialogs:
           - id: a1
             effect: strong
             text: Die letzte Folie war Ihnen ein Foto wert. Was machen Sie damit?
-            reply: „Die schicke ich gleich meinem Vater.“ Er grinst. „Der sagt dann wieder, das ist nur was für Große.“
+            reply: „Die schicke ich gleich meinem Vater.“ Er grinst. „Mal sehen, ob er sie überhaupt anschaut.“
             why: Du nimmst eine kleine Beobachtung als Aufhänger. Sie zeigt echtes Interesse und lässt ihm viel Raum.
             next: b
           - id: a2
@@ -186,7 +186,7 @@ dialogs:
             effect: ok
             text: Dann noch einen schönen Tag Ihnen.
             reply: „Ihnen auch.“ Er setzt sich und schaut auf seine Fotos.
-            why: Sauber beendet. Nach dem gemeinsamen Lachen klingt es nur etwas förmlich.
+            why: Sauber beendet. Nach diesem Gespräch klingt es nur etwas förmlich.
             end: user
           - id: d3
             effect: weak

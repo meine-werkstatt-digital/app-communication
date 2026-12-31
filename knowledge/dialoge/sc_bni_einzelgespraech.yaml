@@ -61,7 +61,7 @@ dialogs:
             effect: strong
             text: Dass ein Angebot nach einer Woche nicht vergessen ist, sondern jemand nachfragt, ohne dass der Meister daran denken muss. Wäre das ein Thema, das bei Ihnen auf den Tisch gehört?
             reply: „Das wäre eins.“ Er nimmt einen Stift. „Aber keine Werbung. Wenn, dann etwas, das die Leute am selben Abend gebrauchen können.“
-            why: Du nennst ein Ergebnis in seinen Worten und lässt ihn entscheiden, ob es passt. So bleibt er der Fachmann für seine Mitglieder.
+            why: Du nennst ein Ergebnis in einfachen Worten und lässt ihn entscheiden, ob es passt. So bleibt er der Fachmann für seine Mitglieder.
             next: d
           - id: c2
             effect: weak

@@ -81,7 +81,7 @@ dialogs:
         options:
           - id: d1
             effect: strong
-            text: Sie haben mit Software schon einmal Lehrgeld bezahlt. Was müsste dieses Mal anders sein, damit Sie sich das überhaupt ansehen?
+            text: Sie haben mit Software schon einmal Lehrgeld bezahlt. Was müsste dieses Mal anders sein, damit Sie sich überhaupt noch einmal etwas ansehen?
             reply: „Es dürfte für meine Leute nichts ändern. Gar nichts.“ Er schaut dich genauer an. „So etwas gibt es?“
             why: Du achtest seine schlechte Erfahrung und lässt ihn die Bedingung nennen. Jetzt fragt er dich.
             end: user
@@ -184,7 +184,7 @@ dialogs:
             end: user
           - id: d2
             effect: ok
-            text: Interessant. Da sind Sie bestimmt nicht der einzige Tischler.
+            text: Interessant. Da sind Sie bestimmt nicht der Einzige.
             reply: „Na, das will ich hoffen.“ Er lächelt und schaut auf das Programm.
             why: Er fühlt sich nicht allein, das ist angenehm. Der Gedanke, der gerade entstanden ist, verläuft aber im Sand.
             end: user

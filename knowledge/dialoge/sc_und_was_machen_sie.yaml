@@ -35,9 +35,9 @@ dialogs:
         options:
           - id: r1
             effect: strong
-            text: 'Das klang jetzt nach Prospekt. Einfacher gesagt: Wenn ein Kunde sich nach zwei Wochen nicht meldet, fragt bei meinen Betrieben jemand nach. Macht das bei Ihnen jemand?'
-            reply: „Nein, keiner.“ Er überlegt. „Wenn einer nicht will, will er nicht. Oder?“
-            why: Du nimmst den Fachsatz mit einem Lächeln zurück und zeigst eine Szene, die er kennt. Damit ist die Tür wieder offen.
+            text: 'Das klang jetzt nach Prospekt. Einfacher gesagt: Ich sorge dafür, dass kein Angebot liegen bleibt, nur weil abends keiner mehr Zeit hat. Kommt das bei Ihnen vor?'
+            reply: „Kommt vor.“ Er überlegt. „Und wie machen Sie das?“
+            why: Du nimmst den Fachsatz mit einem Lächeln zurück und nennst etwas, das er kennt. Damit ist die Tür wieder offen.
             next: b
           - id: r2
             effect: weak
@@ -122,7 +122,7 @@ dialogs:
           - id: a3
             effect: weak
             text: Also, das ist gar nicht so einfach zu erklären, im Grunde sind wir eine Art Agentur, aber auch ein bisschen Beratung, und wir machen auch viel mit Technik.
-            reply: „Eine Art Agentur.“ Er schaut auf die Uhr. „Und was hat mein Betrieb davon?“
+            reply: „Eine Art Agentur.“ Er schaut auf die Uhr. „Und das braucht mein Betrieb?“
             why: Drei Relativierungen und kein Punkt. Auf ihn wirkt das, als wüsstest du es selbst nicht genau.
             next: b
       b:

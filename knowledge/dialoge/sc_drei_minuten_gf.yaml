@@ -69,9 +69,9 @@ dialogs:
             end: persona
           - id: c3
             effect: ok
-            text: Das hängt vom Betrieb ab. Meist fangen wir bei den Angeboten an, die älter als zwei Wochen sind.
+            text: Das hängt vom Betrieb ab. Ich würde bei den Angeboten anfangen, die älter als zwei Wochen sind.
             reply: „Älter als zwei Wochen.“ Er überlegt. „Davon haben wir einige, fürchte ich.“
-            why: „Das hängt davon ab“ klingt unsicher, der zweite Satz rettet es. Mit einer Frage hättest du ihn stärker beteiligt.
+            why: „Das hängt vom Betrieb ab“ klingt unsicher, der zweite Satz rettet es. Mit einer Frage hättest du ihn stärker beteiligt.
             next: d
       d:
         scene: Draußen fährt sein Wagen vor.

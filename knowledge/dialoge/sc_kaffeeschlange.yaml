@@ -34,7 +34,7 @@ dialogs:
         options:
           - id: r1
             effect: strong
-            text: Verständlich, ich auch. Ist Ihrer hier jedes Jahr so umkämpft?
+            text: Verständlich, ich auch. Ist der hier jedes Jahr so umkämpft?
             reply: Jetzt lacht er doch. „Letztes Jahr war es schlimmer. Da stand ich eine halbe Stunde, mit Sägemehl am Ärmel. Ich bin Tischler.“
             why: Du gibst ihm recht und gehst ohne Rechtfertigung weiter. Damit ist der Fehlstart erledigt.
             next: b

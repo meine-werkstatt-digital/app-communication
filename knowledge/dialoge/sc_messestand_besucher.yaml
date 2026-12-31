@@ -166,7 +166,7 @@ dialogs:
           - id: c3
             effect: weak
             text: Ich beschäftige mich mit der Optimierung von Geschäftsprozessen im Handwerk. Da gibt es für genau solche Fälle sehr interessante Ansätze.
-            reply: „Aha. Ansätze.“ Er schaut zum Ausgang. „Und auf Deutsch?“
+            reply: „Aha. Ansätze.“ Er schaut zum Ausgang. „Das sagt mir jetzt nichts.“
             why: Abstrakte Worte kosten bei ihm Geduld. Eben war es noch ein Gespräch, jetzt ist es ein Vortrag.
             next: d
       d:
@@ -176,19 +176,19 @@ dialogs:
         options:
           - id: d1
             effect: strong
-            text: 'Schätzen Sie mal: Wie viele solcher Leute gehen Ihnen im Monat verloren, ohne dass Sie es merken?'
-            reply: „Fünf? Zehn?“ Er pfeift leise. „Das will ich gar nicht wissen. Doch, eigentlich schon. Kann man da etwas machen?“
+            text: 'Schätzen Sie mal: Wie viele von denen, die Sie vertrösten, melden sich nie wieder?'
+            reply: „Fünf im Monat? Zehn?“ Er pfeift leise. „Das will ich gar nicht wissen. Doch, eigentlich schon. Kann man da etwas machen?“
             why: Er schätzt laut, und die Zahl erschreckt ihn selbst. Dass er danach selbst nach einer Lösung fragt, ist der natürliche Übergang.
             end: user
           - id: d2
             effect: weak
             text: Genau dafür haben wir eine Lösung. Haben Sie zehn Minuten, dann zeige ich Ihnen das auf dem Handy?
             reply: „Zehn Minuten habe ich nicht mal für das Fenster.“ Er nickt dir zu und geht weiter.
-            why: Zu früh. Er hat das Problem gerade erst bemerkt und soll schon eine Vorführung ansehen.
+            why: Zu früh. Er hat noch nicht gesagt, dass er etwas ändern will, und soll schon eine Vorführung ansehen.
             end: user
           - id: d3
             effect: ok
-            text: Ich helfe Betrieben dabei, dass solche Leute nicht verloren gehen. Darf ich Ihnen meine Nummer geben?
+            text: Ich helfe Betrieben dabei, dass vertröstete Kunden nicht verloren gehen. Darf ich Ihnen meine Nummer geben?
             reply: „Geben Sie her.“ Er steckt sie in die Jacke, zu einem Haufen Zettel. Ob er sie wiederfindet, ist offen.
             why: Klar gesagt, ohne Fachwort. Er hat aber noch nicht selbst ausgesprochen, dass es ihn stört.
             end: user

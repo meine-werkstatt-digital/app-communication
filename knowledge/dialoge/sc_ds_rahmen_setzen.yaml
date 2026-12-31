@@ -111,7 +111,7 @@ dialogs:
         options:
           - id: a1
             effect: strong
-            text: Von allem etwas. Es ist das Einzige, was mich runterbringt. Du siehst aus, als hättest du auch so eine Macke.
+            text: Von beidem etwas. Es ist das Einzige, was mich runterbringt. Du siehst aus, als hättest du auch so eine Macke.
             reply: „Eine?“ Die Person grinst. „Ich sortiere Bücher nach Farbe. Es ist furchtbar, man findet nichts.“
             why: Du nimmst den Spaß an und sagst trotzdem etwas Wahres. Das lädt die Person ein, es genauso zu machen.
             next: b
@@ -142,7 +142,7 @@ dialogs:
           - id: b2
             effect: weak
             text: Bei dir weiß man echt nicht, woran man ist. Mal so, mal so.
-            reply: „Mag sein.“ Die Person zuckt mit den Schultern. „Vielleicht weiß ich es auch nicht.“
+            reply: „Mag sein.“ Die Person zuckt mit den Schultern. „Ich weiß es gerade selbst nicht.“
             why: Du beschreibst die Person, und es klingt nach Beschwerde. Was du selbst möchtest, hast du nicht gesagt.
             next: c
           - id: b3
@@ -160,13 +160,13 @@ dialogs:
             effect: strong
             text: Musst du auch nicht. Ich mag dich, und wenn es ein netter Fensterabend bleibt, ist das auch gut. Noch etwas zu trinken?
             reply: Sie atmet hörbar aus. „Gern. Und danke, das macht es irgendwie leichter.“
-            why: Du bleibst bei deinem Satz, ohne etwas zu fordern. Danach geht das Gespräch normal weiter, und so bleibt es leicht abzulehnen.
+            why: Du sagst klar, was du fühlst, ohne etwas zu fordern. Danach geht das Gespräch normal weiter, und so bleibt es leicht abzulehnen.
             end: user
           - id: c2
             effect: ok
             text: Alles gut. Erzähl weiter von den Büchern.
             reply: „Also, das Problem ist Gelb.“ Sie erzählt, und die Stimmung bleibt freundlich.
-            why: Du nimmst den Druck heraus. Ob dein Interesse angekommen ist, bleibt dabei allerdings im Nebel.
+            why: Du nimmst den Druck heraus. Dein Interesse sprichst du dabei allerdings nicht an.
             end: user
           - id: c3
             effect: break

@@ -135,7 +135,7 @@ dialogs:
             effect: strong
             text: Komm gut heim. Das war ein richtig schöner Abend.
             reply: „War es.“ Sie hebt die Hand und lächelt. „Gute Nacht.“
-            why: Du sagst, was wahr ist, und lässt es dabei. Der Abend ist schön, ganz gleich, was aus dem Donnerstag wird.
+            why: Du sagst, was wahr ist, und lässt es dabei. Der Abend ist schön, ganz gleich, was daraus wird.
             end: user
           - id: c2
             effect: ok

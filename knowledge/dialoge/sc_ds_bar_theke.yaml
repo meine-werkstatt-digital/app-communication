@@ -74,7 +74,7 @@ dialogs:
             why: Eine normale, freundliche Frage. Von dir weiß die Person bisher allerdings wenig.
             next: d
       d:
-        scene: Beide Getränke stehen jetzt da.
+        scene: Jetzt steht auch das zweite Getränk da.
         skill: M1
         principle: P5
         tip: Sag schlicht, dass du gern weiterreden würdest, und lass die Wahl.
@@ -169,5 +169,5 @@ dialogs:
             effect: break
             text: Bis die da sind, kann ich dir ja Gesellschaft leisten. Erzähl mal, was machst du so?
             reply: „Ich warte lieber draußen.“ Die Person nimmt das Handy und geht.
-            why: Dreimal kam eine knappe Antwort, und du bleibst dran. Damit nimmst du der Person den Platz an der Theke weg.
+            why: Zweimal kam eine knappe Antwort, und du bleibst dran. Damit nimmst du der Person den Platz an der Theke weg.
             end: persona

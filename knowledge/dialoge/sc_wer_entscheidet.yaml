@@ -13,7 +13,7 @@ dialogs:
           - id: a1
             effect: strong
             text: Was wäre das Erste, das Sie dann abends nicht mehr machen müssten?
-            reply: „Das Hinterhertelefonieren.“ Sie muss nicht nachdenken. „Letzte Woche habe ich vier Stunden damit verbracht, Zettel zu entziffern.“
+            reply: „Das Zettelentziffern.“ Sie muss nicht nachdenken. „Letzte Woche habe ich damit vier Stunden verbracht.“
             why: Du bleibst bei ihr und fragst nach dem Nutzen. Jetzt habt ihr etwas Greifbares statt nur Begeisterung.
             next: b
           - id: a2
@@ -186,7 +186,7 @@ dialogs:
             effect: ok
             text: Reden Sie in Ruhe mit ihm. Ich melde mich Ende nächster Woche bei Ihnen.
             reply: „Gut.“ Er wirkt etwas unsicher. „Ich versuche es am Wochenende.“
-            why: Du hast einen Termin und lässt ihm Zeit. Den Vater muss er aber allein überzeugen, und das versucht er schon seit Jahren.
+            why: Du hast einen Termin und lässt ihm Zeit. Den Vater muss er aber allein überzeugen.
             end: user
           - id: d3
             effect: weak

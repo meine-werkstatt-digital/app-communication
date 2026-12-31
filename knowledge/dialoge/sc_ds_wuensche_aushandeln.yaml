@@ -47,9 +47,9 @@ dialogs:
             end: persona
           - id: r3
             effect: ok
-            text: Ich weiß es noch nicht genau. Darf ich einen Moment überlegen?
-            reply: „Klar, nimm dir Zeit.“ Die Person lehnt sich zurück. „Ich sag dir schon mal meins. Küssen gern, aber langsam.“
-            why: Ehrlich nicht zu wissen ist besser als auszuweichen. Dein eigener Wunsch steht aber noch aus.
+            text: Küssen gern. Beim Rest bin ich mir noch nicht sicher.
+            reply: „Dann lassen wir den Rest.“ Die Person lehnt sich zurück. „Küssen gern, aber langsam.“
+            why: Ehrlich unsicher zu sein ist besser als auszuweichen. Nach dem Wunsch der Person hast du aber nicht gefragt.
             next: b
       b:
         skill: M4

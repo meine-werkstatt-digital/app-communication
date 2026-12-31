@@ -327,64 +327,107 @@ await step("Kontrastmodus von Windows: gewählte Welt und eigene Antwort sind zu
   }
 });
 
+/** Alle Seiten mit Inhalt, dazu ein offenes Gespräch und ein Feedback. */
+let messen;
+await step("Ein offenes Gespräch und ein Feedback für die Messungen", async () => {
+  const fertig = await starte(page, BASE);
+  await bisZumEnde(page, "weak", "ok");
+  await zumFeedback(page);
+  messen = [
+    "/", "/train", "/event", "/missions", "/reflect", "/daten", "/personas", "/login",
+    `/train/${fertig}/feedback`, `/train/${await starte(page, BASE)}`,
+  ];
+});
+
+/** Was breiter ist als die Seite oder als sein eigener Knopf. */
+const zuBreit = () =>
+  page.evaluate(() => {
+    const abgeschnitten = [...document.querySelectorAll("button, .button, .tag, nav a, h2, h3, label, summary")]
+      .filter((el) => el.checkVisibility() && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1)
+      .map((el) => `abgeschnitten: ${el.textContent.slice(0, 40)}`);
+    const rand = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    return rand > 0 ? [`${rand} px Überlauf`, ...abgeschnitten] : abgeschnitten;
+  });
+const klappeAuf = () =>
+  page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+
 await step("Größere Zeichen- und Zeilenabstände: nichts läuft über (WCAG 1.4.12)", async () => {
-  for (const pfad of ["/", "/train", "/event", "/missions", "/reflect", "/daten", "/personas"]) {
+  for (const pfad of messen) {
     await oeffne(pfad);
-    const zuBreit = await page.evaluate(() => {
+    await klappeAuf();
+    await page.evaluate(() => {
       const blatt = new CSSStyleSheet();
       blatt.replaceSync(
         "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }" +
           " p { margin-bottom: 2em !important }",
       );
       document.adoptedStyleSheets = [blatt];
-      const abgeschnitten = [...document.querySelectorAll("button, .button, .tag, nav a, h2, h3, label")]
-        .filter((el) => el.checkVisibility() && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1)
-        .map((el) => el.textContent.slice(0, 40));
-      const rand = document.documentElement.scrollWidth - document.documentElement.clientWidth;
-      return rand > 0 ? [`${rand} px Überlauf`, ...abgeschnitten] : abgeschnitten;
     });
-    if (zuBreit.length) throw new Error(`${pfad}: ${zuBreit[0]}`);
-  }
-});
-
-await step("Schrift auf 200 Prozent: alles wächst mit, nichts läuft über (WCAG 1.4.4)", async () => {
-  for (const pfad of ["/", "/train", "/event", "/missions", "/reflect", "/daten", "/personas"]) {
-    await oeffne(pfad);
-    const funde = await page.evaluate(() => {
-      document.querySelectorAll("details").forEach((d) => (d.open = true));
-      const texte = [...document.querySelectorAll("body *")].filter(
-        (el) => el.checkVisibility() && [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.data.trim()),
-      );
-      const groesse = (el) => parseFloat(getComputedStyle(el).fontSize);
-      const vorher = texte.map(groesse);
-      document.documentElement.style.fontSize = "200%";
-      const starr = texte.filter((el, i) => groesse(el) < vorher[i] * 1.9).map((el) => `wächst nicht mit: ${el.textContent.trim().slice(0, 40)}`);
-      const rand = document.documentElement.scrollWidth - document.documentElement.clientWidth;
-      return rand > 0 ? [`${rand} px Überlauf`, ...starr] : starr;
-    });
+    const funde = await zuBreit();
     if (funde.length) throw new Error(`${pfad}: ${funde[0]}`);
   }
 });
 
-await step("Mit der Tastatur ist immer zu sehen, wo man ist (WCAG 2.4.7)", async () => {
-  for (const pfad of ["/", "/train", "/event", "/missions", "/reflect", "/daten", "/personas"]) {
+await step("Schrift auf 200 Prozent: alles wächst mit, nichts läuft über (WCAG 1.4.4)", async () => {
+  for (const pfad of messen) {
     await oeffne(pfad);
+    await klappeAuf();
+    const starr = await page.evaluate(() => {
+      const texte = [...document.querySelectorAll("body *")].filter(
+        (el) =>
+          el.checkVisibility() &&
+          (el.matches("input:not([type=checkbox], [type=radio]), textarea, select") ||
+            [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.data.trim())),
+      );
+      const groesse = (el) => parseFloat(getComputedStyle(el).fontSize);
+      const vorher = texte.map(groesse);
+      document.documentElement.style.fontSize = "200%";
+      return texte
+        .filter((el, i) => groesse(el) < vorher[i] * 1.9)
+        .map((el) => `wächst nicht mit: ${el.textContent.trim().slice(0, 40) || el.id}`);
+    });
+    const funde = [...starr, ...(await zuBreit())];
+    if (funde.length) throw new Error(`${pfad}: ${funde[0]}`);
+  }
+});
+
+await step("Mit der Tastatur ist immer zu sehen, wo man ist, und man kommt überall hin (WCAG 2.1.2, 2.4.7)", async () => {
+  for (const pfad of messen) {
+    await oeffne(pfad);
+    // Die Anmeldung setzt den Fokus selbst ins Feld. Gezählt wird immer ab dem Seitenanfang.
+    await page.locator(".skip").focus();
+    await page.keyboard.press("Shift+Tab");
+    const erwartet = await page.evaluate(
+      () =>
+        [...document.querySelectorAll("a[href], button, input, textarea, select, summary")].filter(
+          (el) => el.checkVisibility() && !el.disabled && el.type !== "hidden" && el.tabIndex >= 0,
+        ).length,
+    );
     let besucht = 0;
-    for (; besucht < 80; besucht++) {
+    for (let tab = 0; tab < 200; tab++) {
       await page.keyboard.press("Tab");
       const fund = await page.evaluate(() => {
         const el = document.activeElement;
-        if (!el || el === document.body || el.dataset.besucht) return "ende";
+        if (!el || el === document.body) return "ende";
+        // Tag, Monat, Jahr und Kalender sind eigene Halte in einem Feld.
+        if (el.dataset.besucht) return el.type === "date" ? "nochmal" : "ende";
         el.dataset.besucht = "1";
         const stil = getComputedStyle(el);
         const { top, bottom } = el.getBoundingClientRect();
         const ring = stil.outlineStyle !== "none" && parseFloat(stil.outlineWidth) >= 2;
-        return ring && bottom > 0 && top < innerHeight ? "" : (el.textContent || el.id).trim().slice(0, 40) || el.tagName;
+        return ring && bottom > 0 && top < innerHeight ? "" : `unsichtbar: ${el.textContent.trim().slice(0, 40) || el.id}`;
       });
       if (fund === "ende") break;
-      if (fund) throw new Error(`${pfad}: Fokus nicht zu sehen auf ${fund}`);
+      if (fund === "nochmal") continue;
+      if (fund) throw new Error(`${pfad}: Fokus ${fund}`);
+      besucht++;
     }
-    if (besucht < 7) throw new Error(`${pfad}: nur ${besucht} Elemente erreicht`);
+    // Von einer Gruppe Auswahlknöpfe hält die Tabtaste nur einmal.
+    const gruppen = await page.evaluate(() => {
+      const radios = [...document.querySelectorAll("input[type=radio]")].filter((el) => el.checkVisibility());
+      return radios.length - new Set(radios.map((el) => el.name)).size;
+    });
+    if (besucht !== erwartet - gruppen) throw new Error(`${pfad}: ${besucht} von ${erwartet - gruppen} Elementen erreicht`);
   }
 });
 

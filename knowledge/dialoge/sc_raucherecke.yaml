@@ -60,7 +60,7 @@ dialogs:
             effect: strong
             text: Ich gehe wieder rein. Genießen Sie die Ruhe noch.
             reply: „Mache ich. Danke.“ Die Schultern sinken ein Stück, das Lächeln ist jetzt echt.
-            why: Knappe Antworten, der Blick zur Uhr, keine Gegenfrage. Du ziehst den richtigen Schluss und gehst freundlich.
+            why: Knappe Antworten, keine Gegenfrage. Du ziehst den richtigen Schluss und gehst freundlich.
             end: user
           - id: c2
             effect: ok

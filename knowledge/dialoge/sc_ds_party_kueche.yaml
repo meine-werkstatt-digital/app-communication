@@ -178,7 +178,7 @@ dialogs:
         options:
           - id: d1
             effect: strong
-            text: Ein Modellschiff. Ich verstehe nichts davon, aber ich will jetzt wissen, wie man einen Mast baut. Wollen wir uns da drüben hinsetzen?
+            text: Ein Modellschiff. Ich verstehe nichts davon, aber ich will jetzt wissen, wie man einen Mast baut. Wollen wir uns dafür an den Tisch setzen?
             reply: „Das interessiert dich wirklich?“ Die Person nimmt ihr Glas. „Okay. Also, zuerst brauchst du Geduld.“
             why: Ehrliche Neugier und ein ruhiger Platz. Du passt dich dem Tempo an, und das Gespräch wird länger statt lauter.
             end: user
