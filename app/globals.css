@@ -145,7 +145,7 @@ button, .button {
 @media (forced-colors: active) { .button[aria-current="page"] { border-width: 3px; font-weight: 600; } }
 label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; margin: 0; }
 label.check input { width: 1.25rem; height: 1.25rem; min-height: 0; flex: none; }
-button:disabled, button[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+button:disabled, button[aria-disabled="true"], button[data-gemerkt] { opacity: 0.5; cursor: default; }
 button.secondary, .button.secondary {
   background: transparent; color: var(--text); border: 1px solid var(--border);
 }

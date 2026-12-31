@@ -5,6 +5,8 @@ import type { Effect } from "@/engine/dialog";
 import { readDraft, writeDraft } from "@/lib/entwurf";
 import { fehlertext } from "@/lib/fehlertext";
 import { pruefeFrage } from "@/lib/frage";
+import { tippAngekommen } from "../../frueh";
+import { useEarlySubmit } from "../../save-form";
 
 export type GestellteFrage = { id: string; stepId: string; question: string; answer: string };
 
@@ -47,7 +49,9 @@ export function Rueckfrage({
   // Bewusst ohne React-Zustand: Was vor dem Laden von React getippt wurde, steht im
   // Feld und zählt trotzdem (E62).
   const feld = useRef<HTMLTextAreaElement>(null);
+  const formular = useRef<HTMLFormElement>(null);
   const schluessel = `frage:${sessionId}`;
+  useEarlySubmit(formular);
 
   useEffect(() => {
     if (feld.current && !feld.current.value) feld.current.value = readDraft<string>(schluessel) ?? "";
@@ -115,13 +119,17 @@ export function Rueckfrage({
                 // Nicht disabled: Dabei verliert der Knopf den Fokus, und mit Tastatur oder
                 // Vorleseprogramm steht man wieder am Seitenanfang. stelle() bremst selbst.
                 aria-disabled={laeuft}
-                onClick={() => void stelle(v, false)}
+                data-frueh
+                onClick={() => {
+                  tippAngekommen();
+                  void stelle(v, false);
+                }}
               >
                 {v}
               </button>
             ))}
           </div>
-          <form onSubmit={absenden}>
+          <form ref={formular} data-frueh onSubmit={absenden}>
             <label htmlFor="frage">Oder eigene kurze Frage</label>
             <textarea
               id="frage"

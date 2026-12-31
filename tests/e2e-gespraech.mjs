@@ -633,6 +633,56 @@ await step("Doppeltipp: der zweite Tipp wählt keine Antwort und überspringt ni
   });
 });
 
+await step("Langsames Netz: ein Tipp vor dem Laden der Skripte zählt, und zwar einmal", async () => {
+  // Der Service Worker lieferte die Skripte sonst an der Sperre vorbei.
+  await imFenster(async (p) => {
+    const offen = [];
+    let zu = false;
+    await p.route("**/*.js", async (route) => {
+      if (zu) await new Promise((weiter) => offen.push(weiter));
+      await route.continue();
+    });
+    let gefragt = 0;
+    p.on("request", (r) => (gefragt += r.url().endsWith("/rueckfrage") ? 1 : 0));
+    /** Lädt neu, tippt, bevor die Skripte da sind, und lässt sie dann durch. */
+    const frueh = async (tippe) => {
+      zu = true;
+      await p.reload({ waitUntil: "commit" });
+      await p.locator("button.antwort").first().waitFor();
+      await tippe();
+      zu = false;
+      for (const weiter of offen.splice(0)) weiter();
+    };
+
+    await starte(p, BASE);
+    await frueh(async () => {
+      await p.locator(".rueckfrage summary").click();
+      await p.fill("#frage", "Klingt das zu forsch?");
+      await p.getByRole("button", { name: "Frage stellen" }).click();
+    });
+    await p.locator(".ki-antwort").first().waitFor();
+    gleich(await p.locator(".gefragt strong").first().innerText(), "Klingt das zu forsch?", "Früh gestellte Frage");
+
+    await frueh(() => p.getByRole("button", { name: "Was könnte ich hier sagen?" }).dblclick());
+    await p.locator(".ki-antwort").nth(1).waitFor();
+    await p.waitForLoadState("networkidle");
+    gleich(gefragt, 2, "Fragen an die KI");
+    gleich(await p.locator("[data-gemerkt]").count(), 0, "Noch als gemerkt gezeigt");
+
+    const text = await p.locator("button.antwort").nth(1).innerText();
+    await frueh(async () => {
+      // Umentschieden: Es gilt der letzte Tipp.
+      await p.locator("button.antwort").first().click();
+      await p.locator("button.antwort").nth(1).dblclick();
+      gleich(await p.locator("[data-gemerkt]").allInnerTexts().then(String), text, "Sichtbar gemerkt");
+    });
+    await p.locator(".wirkung").waitFor();
+    await p.waitForLoadState("networkidle");
+    gleich(await p.locator(".bubble.user").count(), 1, "Eigene Beiträge");
+    if (!(await p.locator(".bubble.user").innerText()).includes(text)) throw new Error("Falsche Antwort gewählt");
+  }, { serviceWorkers: "block" });
+});
+
 await step("iPhone: Vorlesen wird mit dem Tipp auf den Schalter freigegeben", async () => {
   // So macht es WebKit auf dem iPhone: Bis einmal direkt nach einem Tipp
   // gesprochen wurde, bleibt jeder Aufruf ohne Fehler stumm.

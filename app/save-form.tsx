@@ -42,7 +42,7 @@ const touched = (field: Field) =>
     : field.value !== field.defaultValue;
 
 /** Holt ein Senden nach, das auf einem langsamen Gerät vor React kam (E62). */
-function useEarlySubmit(ref: RefObject<HTMLFormElement | null>) {
+export function useEarlySubmit(ref: RefObject<HTMLFormElement | null>) {
   useEffect(() => {
     const form = ref.current as EarlyForm | null;
     if (!form) return;

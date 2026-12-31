@@ -1700,6 +1700,13 @@ eigene Antwort haben dort jetzt einen eigenen Rahmen.
 **Pakete.** `npm audit` meldete am 31.12.2026 neue Funde in `ws` und `glob`. Beide stecken nur in
 Werkzeugen für Entwicklung und Build. Zwei Einträge unter `overrides` heben sie auf behobene Fassungen.
 
+### E97: Auch im Training zählt ein Tipp, bevor die Seite bereit ist. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Beim ersten Besuch über ein nachgestelltes langsames Netz standen die Antworten nach
+1,2 Sekunden da, reagierten aber erst nach 4,9. Ein Tipp dazwischen blieb ohne jede Wirkung.
+
+**Jetzt.** Der letzte Tipp wird gemerkt, der Knopf zeigt es, und die Wahl wird nachgeholt. Dasselbe
+gilt für Rückfragen. Es ist der Weg, den die Formulare seit E62 gehen (`app/frueh.ts`).
+
 ---
 
 ## Noch nicht behandelt

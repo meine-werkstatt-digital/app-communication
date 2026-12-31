@@ -55,7 +55,11 @@ export async function waehle(p, ...wirkungen) {
   const da = alle.filter((o) => texte.includes(o.text));
   const option =
     wirkungen.map((w) => da.find((o) => o.effect === w)).find(Boolean) ?? da.find((o) => o.effect !== "break");
-  await p.getByRole("button", { name: option.text, exact: true }).click();
+  // Am rechten Rand: Die Knöpfe davor liegen links. So schnell, wie der Test tippt, gälte
+  // ein Klick in ihrer Nähe je nach Schriftart als Doppeltipp (E96).
+  const knopf = p.getByRole("button", { name: option.text, exact: true });
+  const { width } = await knopf.boundingBox();
+  await knopf.click({ position: { x: width - 12, y: 12 } });
   await p.locator(".wirkung").waitFor();
   return option;
 }

@@ -16,6 +16,7 @@ import { readDraft, writeDraft } from "@/lib/entwurf";
 import { fehlertext } from "@/lib/fehlertext";
 import { replayStage } from "@/lib/replay";
 import { istDoppeltipp } from "../../doppeltipp";
+import { holeTippNach, tippAngekommen } from "../../frueh";
 import { ReplayStatus } from "./replay-status";
 import { Rueckfrage, type GestellteFrage } from "./rueckfrage";
 import { Beitraege } from "./verlauf";
@@ -96,6 +97,12 @@ export function Training({
     // Nur beim Öffnen der Seite.
   }, []);
 
+  // Erst wenn die Seite den Stand von oben zeigt, sonst träfe der Tipp den alten.
+  useEffect(() => {
+    const timer = setTimeout(holeTippNach, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Manche Browser nennen ihre Stimmen erst kurz nach dem Laden. Ist eine da,
   // muss niemand mehr nachsehen: Sonst liefe die Uhr, solange die Seite offen ist.
   useEffect(() => {
@@ -146,6 +153,7 @@ export function Training({
   };
 
   const waehle = (event: MouseEvent, optionId: string) => {
+    tippAngekommen();
     if (istDoppeltipp(event)) return;
     const neu = [...weg, optionId];
     bewegt.current = true;
@@ -230,7 +238,12 @@ export function Training({
           </h3>
           <div className="antworten">
             {gemischt(schritt.options, `${sessionId}:${schritt.id}`).map((o) => (
-              <button key={o.id} className="secondary antwort" onClick={(e) => waehle(e, o.id)}>
+              <button
+                key={o.id}
+                className="secondary antwort"
+                data-frueh
+                onClick={(e) => waehle(e, o.id)}
+              >
                 {o.text}
               </button>
             ))}
