@@ -125,7 +125,8 @@ p { margin: 0 0 12px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 a.tap { display: inline-flex; align-items: center; min-height: 44px; }
 .tag {
-  display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 20px;
+  display: inline-block; font-size: 0.75rem; padding: 1px 7px; border-radius: 20px;
+  border: 1px solid transparent;
   background: var(--accent-soft); color: var(--accent); margin-right: 6px;
 }
 .tag.warn { background: var(--warn-soft); color: var(--warn); }
@@ -140,6 +141,8 @@ button, .button {
   /* Fingergroß auf dem Handy. */
   min-height: 44px;
 }
+/* Dort ist die Füllung weg, an der man die gewählte Trainingswelt sonst erkennt. */
+@media (forced-colors: active) { .button[aria-current="page"] { border-width: 3px; font-weight: 600; } }
 label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; margin: 0; }
 label.check input { width: 1.25rem; height: 1.25rem; min-height: 0; flex: none; }
 button:disabled, button[aria-disabled="true"] { opacity: 0.5; cursor: default; }
@@ -166,7 +169,7 @@ textarea { min-height: 4.625rem; resize: vertical; }
 .chat { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
 .bubble { padding: 10px 14px; border-radius: 14px; max-width: 82%; scroll-margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bubble.persona { background: var(--panel); border: 1px solid var(--border); align-self: flex-start; }
-.bubble.user { background: var(--accent-soft); align-self: flex-end; }
+.bubble.user { background: var(--accent-soft); border: 1px solid transparent; align-self: flex-end; }
 .bubble.scene { align-self: stretch; max-width: none; padding: 0 2px; color: var(--muted); font-size: 0.875rem; }
 .bubble .idx { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
 

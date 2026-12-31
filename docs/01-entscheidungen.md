@@ -1684,6 +1684,20 @@ erfuhr. Jetzt wird die neue Übung angesagt (WCAG 4.1.3).
 statt "kleiner gleich". 81 davon bemerkte kein Unit-Test. Die Stellen, die zählen, prüft jetzt
 `src/engine/__tests__/luecken.test.ts`. Ein Fehler in der App war nicht dabei.
 
+### E96: Ein Doppeltipp zählt im Training einmal. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Nach "Weiter" stehen die nächsten Antworten sofort unter dem Finger. Ein Doppeltipp
+wählte im Browsertest fast immer eine davon ungewollt. Im Gespräch lässt sich das nicht
+zurücknehmen, und die Auswertung zitiert dann etwas, das niemand sagen wollte.
+
+**Jetzt.** Ein zweiter Tipp innerhalb einer halben Sekunde an derselben Stelle zählt nicht. Halbe
+Sekunde und 40 Pixel sind geschätzt, nicht gemessen. Tastatur und Vorleseprogramm sind nicht betroffen.
+
+**Kontrastmodus von Windows.** Er blendet Hintergründe aus. Die gewählte Trainingswelt und die
+eigene Antwort haben dort jetzt einen eigenen Rahmen.
+
+**Pakete.** `npm audit` meldete am 31.12.2026 neue Funde in `ws` und `glob`. Beide stecken nur in
+Werkzeugen für Entwicklung und Build. Zwei Einträge unter `overrides` heben sie auf behobene Fassungen.
+
 ---
 
 ## Noch nicht behandelt

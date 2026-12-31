@@ -116,7 +116,7 @@ const REMINDERS: Array<{ text: string; principleId: string; forTypes?: EventType
     principleId: "P2",
   },
   {
-    text: "Beende Gespräche selbst, statt sie auslaufen zu lassen. Nur etwa 15 Prozent der Gespräche enden, wenn jemand es will.",
+    text: "Beende Gespräche selbst, statt sie auslaufen zu lassen. Nur etwa 16 Prozent der Gespräche enden, wenn jemand es will.",
     principleId: "P9",
   },
   {

@@ -596,6 +596,31 @@ await step("Rückfrage unterwegs: was währenddessen getippt wird, bleibt stehen
   });
 });
 
+await step("Doppeltipp: der zweite Tipp wählt keine Antwort und überspringt nichts", async () => {
+  await imFenster(async (p) => {
+    // Ohne weiches Rollen liegt das Neue sofort unter dem Finger.
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await starte(p, BASE);
+    const doppelt = async (knopf) => {
+      await knopf.scrollIntoViewIfNeeded();
+      const { x, y, width, height } = await knopf.boundingBox();
+      for (const pause of [120, 700]) {
+        await p.mouse.click(x + Math.min(60, width / 2), y + height / 2);
+        await p.waitForTimeout(pause);
+      }
+    };
+    for (let runde = 1; runde <= 2; runde++) {
+      const steps = schritte(sessionId(p));
+      const offen = await p.locator("button.antwort").allInnerTexts();
+      const gut = Object.values(steps).flatMap((s) => s.options).find((o) => o.next && offen.includes(o.text));
+      await doppelt(p.getByRole("button", { name: gut.text, exact: true }));
+      gleich(await p.locator(".wirkung").count(), 1, `Rückmeldung nach Doppeltipp auf eine Antwort, Runde ${runde}`);
+      await doppelt(p.getByRole("button", { name: "Weiter", exact: true }));
+      gleich(await p.locator(".bubble.user").count(), runde, `Eigene Beiträge nach Doppeltipp auf „Weiter“, Runde ${runde}`);
+    }
+  });
+});
+
 await step("iPhone: Vorlesen wird mit dem Tipp auf den Schalter freigegeben", async () => {
   // So macht es WebKit auf dem iPhone: Bis einmal direkt nach einem Tipp
   // gesprochen wurde, bleibt jeder Aufruf ohne Fehler stumm.

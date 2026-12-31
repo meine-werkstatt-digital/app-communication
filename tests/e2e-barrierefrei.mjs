@@ -238,6 +238,28 @@ await step("Installierte App dreht sich mit dem Handy", async () => {
   if (manifest.orientation && manifest.orientation !== "any") throw new Error(manifest.orientation);
 });
 
+await step("Kontrastmodus von Windows: gewählte Welt und eigene Antwort sind zu erkennen", async () => {
+  const kontrast = await browser.newContext({ viewport: { width: 390, height: 844 }, forcedColors: "active" });
+  try {
+    const p = await kontrast.newPage();
+    const rand = (stelle) =>
+      p.locator(stelle).first().evaluate((el) => {
+        const { borderTopWidth, borderTopColor } = getComputedStyle(el);
+        return { breite: parseFloat(borderTopWidth), farbe: borderTopColor };
+      });
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    const gewaehlt = await rand(".actions .button[aria-current]");
+    const andere = await rand(".actions .button:not([aria-current])");
+    if (gewaehlt.breite <= andere.breite) throw new Error("Gewählte Welt sieht aus wie die andere");
+    await starte(p, BASE);
+    await waehle(p, "strong");
+    const blase = await rand(".bubble.user");
+    if (blase.breite < 1 || /^rgba.*, 0\)$/.test(blase.farbe)) throw new Error(`Eigene Antwort ohne Rahmen: ${blase.farbe}`);
+  } finally {
+    await kontrast.close();
+  }
+});
+
 await step("Größere Zeichen- und Zeilenabstände: nichts läuft über (WCAG 1.4.12)", async () => {
   for (const pfad of ["/", "/train", "/event", "/missions", "/reflect", "/daten", "/personas"]) {
     await oeffne(pfad);

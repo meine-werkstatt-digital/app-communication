@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   WIRKUNG,
   auftakt,
@@ -37,6 +37,10 @@ const VERWORFEN = [400, 404, 409, 412];
 
 /** Der Zugang ist abgelaufen. Wiederholen hilft erst nach dem Anmelden. */
 const ABGEMELDET = 401;
+
+/** Zwei Tipps so kurz nacheinander an derselben Stelle sind ein Doppeltipp. */
+const DOPPELTIPP_MS = 500;
+const DOPPELTIPP_PX = 40;
 
 type Entwurf = { weg: string[]; replayVon: number | null };
 
@@ -76,6 +80,7 @@ export function Training({
   const ziel = useRef<HTMLHeadingElement>(null);
   const gespraech = useRef<HTMLDivElement>(null);
   const bewegt = useRef(false);
+  const doppeltipp = useDoppeltipp();
 
   // Eine Wahl, die den Server nicht erreicht hat, übersteht das Neuladen (E55).
   // Nach einem Replay gilt sie nicht mehr, sonst käme der verworfene Teil zurück.
@@ -144,7 +149,8 @@ export function Training({
     if (vorlesen && text) speak(text);
   };
 
-  const waehle = (optionId: string) => {
+  const waehle = (event: MouseEvent, optionId: string) => {
+    if (doppeltipp(event)) return;
     const neu = [...weg, optionId];
     bewegt.current = true;
     setWeg(neu);
@@ -153,7 +159,8 @@ export function Training({
     speichern(neu);
   };
 
-  const weiter = () => {
+  const weiter = (event: MouseEvent) => {
+    if (doppeltipp(event)) return;
     bewegt.current = true;
     setRueckmeldung(false);
     vorlesenWennAn(schritt?.line);
@@ -205,7 +212,11 @@ export function Training({
                   : "Damit ist das Gespräch zu Ende."}
               </p>
               {stand === "gespeichert" ? (
-                <a className="button" href={`/train/${sessionId}/feedback`}>
+                <a
+                  className="button"
+                  href={`/train/${sessionId}/feedback`}
+                  onClick={(e) => doppeltipp(e) && e.preventDefault()}
+                >
                   Feedback ansehen
                 </a>
               ) : (
@@ -223,7 +234,7 @@ export function Training({
           </h3>
           <div className="antworten">
             {gemischt(schritt.options, `${sessionId}:${schritt.id}`).map((o) => (
-              <button key={o.id} className="secondary antwort" onClick={() => waehle(o.id)}>
+              <button key={o.id} className="secondary antwort" onClick={(e) => waehle(e, o.id)}>
                 {o.text}
               </button>
             ))}
@@ -294,6 +305,25 @@ export function Training({
       )}
     </>
   );
+}
+
+/**
+ * Erkennt den zweiten Tipp eines Doppeltipps. Nach dem ersten liegt schon etwas anderes
+ * unter dem Finger: Nach "Weiter" war das eine Antwort, und die lässt sich im Gespräch
+ * nicht zurücknehmen (E96). Tastatur und Vorleseprogramm haben keine Stelle und zählen nie.
+ */
+function useDoppeltipp() {
+  const letzter = useRef<{ x: number; y: number; um: number } | null>(null);
+  return useCallback((event: MouseEvent): boolean => {
+    if (event.detail === 0) return false;
+    const vorher = letzter.current;
+    letzter.current = { x: event.clientX, y: event.clientY, um: event.timeStamp };
+    return (
+      vorher !== null &&
+      event.timeStamp - vorher.um < DOPPELTIPP_MS &&
+      Math.hypot(event.clientX - vorher.x, event.clientY - vorher.y) < DOPPELTIPP_PX
+    );
+  }, []);
 }
 
 /**
