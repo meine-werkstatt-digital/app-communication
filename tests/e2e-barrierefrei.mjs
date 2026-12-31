@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
-import { bisZumEnde, starte, waehle, weiter, zumFeedback } from "./training.mjs";
+import { bisZumEnde, schritte, sessionId, starte, waehle, weiter, zumFeedback } from "./training.mjs";
 
 const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const EXECUTABLE = process.env.PLAYWRIGHT_CHROMIUM ?? undefined;
@@ -236,6 +236,73 @@ await step("Falscher Zugangscode: Das Feld nennt den Grund", async () => {
 await step("Installierte App dreht sich mit dem Handy", async () => {
   const manifest = await (await page.request.get(`${BASE}/manifest.webmanifest`)).json();
   if (manifest.orientation && manifest.orientation !== "any") throw new Error(manifest.orientation);
+});
+
+await step("Ein ganzes Training mit neuem Versuch nur mit der Tastatur, bei 320 px", async () => {
+  const schmal = await browser.newContext({ viewport: { width: 320, height: 640 } });
+  try {
+    const p = await schmal.newPage();
+    /** Tabulator, bis der Fokus auf einem Element mit diesem Text steht. */
+    const tab = async (text, hoechstens) => {
+      for (let i = 0; i < hoechstens; i++) {
+        await p.keyboard.press("Tab");
+        const jetzt = await p.evaluate(() => {
+          const el = document.activeElement;
+          return { text: el.textContent.trim(), umriss: getComputedStyle(el).outlineStyle };
+        });
+        if (!(Array.isArray(text) ? text.includes(jetzt.text) : text.test(jetzt.text))) continue;
+        if (jetzt.umriss === "none") throw new Error(`Fokus nicht zu sehen: ${jetzt.text.slice(0, 40)}`);
+        return jetzt.text;
+      }
+      throw new Error(`Mit ${hoechstens} Tabs nicht erreicht: ${text}`);
+    };
+    const passt = async (wo) => {
+      const rand = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (rand > 0) throw new Error(`${wo}: ${rand} px Überlauf`);
+    };
+    const ueberschrift = async (soll) => {
+      const ist = await p.evaluate(() => document.activeElement.tagName);
+      if (ist !== "H3") throw new Error(`${soll}: Fokus steht auf ${ist}`);
+    };
+    const bisZumFeedback = async () => {
+      // Keine starke Antwort: Sind alle stark, bietet das Feedback keinen neuen Versuch an.
+      const mittlere = Object.values(schritte(sessionId(p)))
+        .flatMap((s) => s.options)
+        .filter((o) => o.effect === "weak" || o.effect === "ok")
+        .map((o) => o.text);
+      for (;;) {
+        await tab(mittlere, 30);
+        await p.keyboard.press("Enter");
+        await p.locator(".wirkung").waitFor();
+        await ueberschrift("Nach der Antwort");
+        await passt("Rückmeldung");
+        await p.getByText("Wird gespeichert").waitFor({ state: "detached" });
+        // Überschrift, dann "Warum die anderen", dann der Knopf.
+        const knopf = await tab(/^(Weiter|Feedback ansehen)$/, 2);
+        await p.keyboard.press("Enter");
+        if (knopf !== "Weiter") break;
+        await p.locator("button.antwort").first().waitFor();
+        await ueberschrift("Nach Weiter");
+      }
+      await p.waitForURL("**/feedback");
+      await p.waitForLoadState("networkidle");
+      await passt("Feedback");
+    };
+
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await tab(/^Dieses Training starten$/, 30);
+    await p.keyboard.press("Enter");
+    await p.waitForURL("**/train/ses_*");
+    await p.waitForLoadState("networkidle");
+    await bisZumFeedback();
+    await tab(/^Diese Stelle neu spielen/, 30);
+    await p.keyboard.press("Enter");
+    await p.waitForURL(/\/train\/ses_\w+$/);
+    await p.locator("button.antwort").first().waitFor();
+    await bisZumFeedback();
+  } finally {
+    await schmal.close();
+  }
 });
 
 await step("Kontrastmodus von Windows: gewählte Welt und eigene Antwort sind zu erkennen", async () => {
