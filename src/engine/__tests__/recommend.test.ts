@@ -94,7 +94,7 @@ describe("recommend", () => {
       ],
     });
     expect(r?.scenario.id).toBe("a");
-    expect(r?.reason).toContain("längsten zurück");
+    expect(r?.reason).toContain("am längsten nicht geübt");
   });
 
   it("bevorzugt nie Geübtes vor lange Zurückliegendem", () => {
@@ -125,7 +125,7 @@ describe("recommend", () => {
       ],
     });
     expect(r?.scenario.id).toBe("alt");
-    expect(r?.reason).toContain("am längsten zurück");
+    expect(r?.reason).toContain("am längsten nicht geübt");
   });
 
   it("geht bei offener Mission alle passenden Szenarien durch, statt zu pendeln", () => {

@@ -4,7 +4,7 @@ dialogs:
   - persona: per_ds_gemischte_signale
     steps:
       a:
-        scene: Ihr redet seit einer Weile. Die Person hat dir eben die Hand auf den Arm gelegt, danach zehn Minuten aufs Handy geschaut und jetzt fragt sie nach deinem Lieblingsfilm.
+        scene: Ihr redet seit einer Weile. Die Person hat dir vorhin die Hand auf den Arm gelegt, danach zehn Minuten aufs Handy geschaut, und jetzt fragt sie nach deinem Lieblingsfilm.
         skill: W1
         principle: P13
         tip: Nimm dir vor zu fragen, statt Gesten zusammenzuzählen.
@@ -18,7 +18,7 @@ dialogs:
           - id: a2
             effect: weak
             text: Du bringst mich ganz durcheinander. Erst berührst du mich, dann bist du am Handy. Was soll ich davon halten?
-            reply: „Das war nur mein Arm, glaube ich.“ Sie verschränkt die Arme. „Zählst du mit?“
+            reply: „Das war nur meine Hand, glaube ich.“ Sie verschränkt die Arme. „Zählst du mit?“
             why: Du legst eine Liste von Gesten vor und verlangst eine Erklärung. Dabei kann beides ganz ohne Bedeutung gewesen sein.
             next: b
           - id: a3
@@ -58,7 +58,7 @@ dialogs:
           - id: c1
             effect: strong
             text: Danke, das reicht mir. Dann genießen wir den Abend, und wenn sich bei dir etwas klärt, sagst du es einfach.
-            reply: „Abgemacht.“ Sie wirkt gelöster als vorher. „Also, jetzt musst du mir aber erklären, was an schlechten Dialogen gut ist.“
+            reply: „Abgemacht.“ Sie wirkt gelöster als vorher. „Und jetzt will ich alles über deinen Lieblingsfilm wissen.“
             why: Du nimmst die Antwort an, wie sie ist. Der Rahmen ist klar, und niemand muss sich beeilen.
             end: user
           - id: c2

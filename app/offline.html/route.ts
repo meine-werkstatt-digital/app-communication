@@ -55,7 +55,9 @@ export function GET() {
       <button class="haupt" id="erneut" type="button">Erneut versuchen</button>
       <h2>Geht auch ohne Internet</h2>
       <p class="leise">Eine Aufwärmübung, laut gesprochen, unter zwei Minuten.</p>
+      <div aria-live="polite">
       ${uebungen}
+      </div>
       <button id="andere" type="button">Andere Übung</button>
     </main>
     <script>
@@ -68,7 +70,16 @@ export function GET() {
       const weiter = () => location.pathname.startsWith("/api/") ? location.replace("/daten") : location.reload();
       document.getElementById("erneut").onclick = weiter;
       // Das Netz ist oft gemeldet, bevor es trägt. Deshalb nachfragen, bis der Server antwortet.
-      const pruefe = () => fetch("/manifest.webmanifest", { cache: "no-store" }).then((r) => r.ok && weiter(), () => {});
+      // Nur einmal: Ein zweites Laden bräche das erste ab, auf trägem Netz ohne Ende (E98).
+      // Scheitert es, kommt diese Seite neu und fragt wieder. Bleibt es still stehen, gilt
+      // es nach 20 Sekunden als verloren.
+      let laedt = false;
+      const pruefe = () => laedt || fetch("/manifest.webmanifest", { cache: "no-store" }).then((r) => {
+        if (!r.ok || laedt) return;
+        laedt = true;
+        setTimeout(() => (laedt = false), 20000);
+        weiter();
+      }, () => {});
       addEventListener("online", pruefe);
       setInterval(pruefe, 4000);
     </script>

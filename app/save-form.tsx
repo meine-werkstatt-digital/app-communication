@@ -8,9 +8,11 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { useFormStatus } from "react-dom";
 import { readDraft, writeDraft } from "@/lib/entwurf";
-import { zuLang } from "@/lib/eingabe";
+import { nurLeer, zuLang } from "@/lib/eingabe";
 import { findeNamen, namensHinweis } from "@/lib/rolle";
+import { HaengtFest } from "./haengt-fest";
 
 /** Leerzeichen allein sind keine Angabe. */
 export const NOT_BLANK = ".*\\S.*";
@@ -42,7 +44,7 @@ const touched = (field: Field) =>
     : field.value !== field.defaultValue;
 
 /** Holt ein Senden nach, das auf einem langsamen Gerät vor React kam (E62). */
-function useEarlySubmit(ref: RefObject<HTMLFormElement | null>) {
+export function useEarlySubmit(ref: RefObject<HTMLFormElement | null>) {
   useEffect(() => {
     const form = ref.current as EarlyForm | null;
     if (!form) return;
@@ -60,7 +62,7 @@ function useEarlySubmit(ref: RefObject<HTMLFormElement | null>) {
  * am Seitenanfang. So geht er auf die Überschrift darüber, und ein
  * Vorleseprogramm nennt gleich den neuen Stand, etwa "Offen (0)".
  */
-function useFocusAfterRemoval(ref: RefObject<HTMLFormElement | null>) {
+function useFocusAfterRemoval(ref: RefObject<HTMLFormElement | null>, zeigen = false) {
   const heading = useRef<HTMLHeadingElement | null>(null);
   useEffect(
     () => () => {
@@ -68,8 +70,9 @@ function useFocusAfterRemoval(ref: RefObject<HTMLFormElement | null>) {
       if (!target?.isConnected || document.activeElement !== document.body) return;
       target.tabIndex = -1;
       target.focus({ preventScroll: true });
+      if (zeigen) target.scrollIntoView({ block: "center" });
     },
-    [],
+    [zeigen],
   );
   /** Vor dem Speichern aufrufen, solange das Formular noch da ist. */
   return () => {
@@ -87,13 +90,17 @@ const newVorgang = () => Date.now().toString(36) + Math.random().toString(36).sl
 
 export function SaveForm({
   save,
+  saving = "Wird gespeichert …",
   saved,
   onSaved,
   ohneNamen = [],
   entwurf,
+  ersetzt,
   children,
 }: {
   save: (formData: FormData) => Promise<void>;
+  /** Meldung, solange der Server arbeitet. */
+  saving?: string;
   /** Meldung nach dem Speichern. */
   saved?: string;
   onSaved?: () => void;
@@ -101,6 +108,8 @@ export function SaveForm({
   ohneNamen?: readonly string[];
   /** Eindeutiger Name, unter dem der angefangene Text gemerkt wird. */
   entwurf?: string;
+  /** Tritt nach dem Speichern das Ergebnis an die Stelle des Formulars, kommt es ins Bild. */
+  ersetzt?: boolean;
   children: ReactNode;
 }) {
   const [state, setState] = useState<"idle" | "restored" | "saving" | "saved" | "failed">("idle");
@@ -108,7 +117,7 @@ export function SaveForm({
   const running = useRef(false);
   /** Bleibt bis zum Speichern gleich, damit ein Eintrag nur einmal entsteht. */
   const vorgang = useRef("");
-  const rememberHeading = useFocusAfterRemoval(form);
+  const rememberHeading = useFocusAfterRemoval(form, ersetzt);
 
   useEffect(() => {
     const draft = entwurf ? readDraft<Record<string, string>>(entwurf) : null;
@@ -144,9 +153,7 @@ export function SaveForm({
   }
 
   async function run(formData: FormData) {
-    if (running.current) return;
     running.current = true;
-    setState("saving");
     rememberHeading();
     formData.set("vorgang", vorgang.current);
     const sent = new Map(form.current ? ownFields(form.current).map((f) => [f, f.value]) : []);
@@ -180,14 +187,21 @@ export function SaveForm({
       action={run}
       onSubmit={(e) => {
         e.preventDefault();
+        if (running.current) return;
         const formData = new FormData(e.currentTarget);
+        // Vor der Transition: Was darin gesetzt wird, zeigt React erst, wenn sie fertig ist.
+        setState("saving");
         startTransition(() => run(formData));
       }}
       onInput={(e) => {
         const field = e.target as HTMLInputElement;
         const name =
           ohneNamen.includes(field.name) && findeNamen(field.value, field.name !== "personRole");
-        field.setCustomValidity(name ? namensHinweis(name) : (zuLang(field.value) ?? ""));
+        field.setCustomValidity(
+          name
+            ? namensHinweis(name)
+            : zuLang(field.value) || (field.pattern && nurLeer(field.value)) || "",
+        );
         remember();
         if (state !== "saving") setState("idle");
       }}
@@ -200,8 +214,12 @@ export function SaveForm({
           {entwurf && " Hilft das nicht, lade die Seite neu. Dein Text bleibt erhalten."}
         </div>
       )}
+      <HaengtFest aktiv={state === "saving"}>
+        Lade die Seite neu. Ist es danach nicht erledigt, sende noch einmal.
+        {entwurf && " Dein Text bleibt erhalten."}
+      </HaengtFest>
       <p role="status" className="muted">
-        {state === "saving" && "Wird gespeichert …"}
+        {state === "saving" && saving}
         {state === "saved" && saved}
         {state === "restored" && "Dein angefangener Text ist noch da."}
       </p>
@@ -248,11 +266,21 @@ export function DeleteForm({
       <button className="secondary" type="submit" aria-label={`${label}: ${title}`}>
         {label}
       </button>
+      <LoeschenHaengt />
       {failed && (
         <p className="muted" role="alert">
           Nicht gelöscht. Prüfe die Verbindung und versuche es noch einmal.
         </p>
       )}
     </form>
+  );
+}
+
+function LoeschenHaengt() {
+  const { pending } = useFormStatus();
+  return (
+    <HaengtFest aktiv={pending}>
+      Lade die Seite neu, dann siehst du, ob es gelöscht ist.
+    </HaengtFest>
   );
 }

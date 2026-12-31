@@ -81,8 +81,8 @@ dialogs:
         options:
           - id: d1
             effect: strong
-            text: Hier wird es eng. Auf dem Balkon ist noch Platz, kommst du mit? Den Rest der Hausgeschichten will ich noch hören.
-            reply: „Balkon ist gut.“ Die Person nimmt die Limo. „Aber dann erzählst du, warum du die Bälle holen musst.“
+            text: Hier wird es eng. Auf dem Balkon ist noch Platz, kommst du mit? Ich will noch hören, was man unter so einer Wohnung alles erlebt.
+            reply: „Balkon ist gut.“ Die Person nimmt die Limo. „Aber dann erzählst du auch etwas von dir.“
             why: Ein klares, kleines Angebot mit einem Anlass aus eurem Gespräch. Ja und Nein wären gleich leicht gewesen.
             end: user
           - id: d2
@@ -132,8 +132,8 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Du lässt die Pause stehen, trinkst einen Schluck und sagst dann, „Ich brauche auf Partys immer eine halbe Stunde zum Ankommen.“
-            reply: „Nur eine halbe?“ Zum ersten Mal schaut die Person dich richtig an. „Ich bin seit einer Stunde hier.“
+            text: 'Du lässt die Pause stehen, trinkst einen Schluck und sagst dann: „Ich brauche auf Partys immer eine halbe Stunde zum Ankommen.“'
+            reply: „Nur eine halbe?“ Zum ersten Mal schaut die Person dich richtig an. „Ich bin seit einer Stunde hier und will schon auf mein Sofa.“
             why: Du hältst die Stille aus und gibst etwas Kleines von dir preis. Das macht es leicht, auch ehrlich zu sein.
             next: c
           - id: b2
@@ -178,7 +178,7 @@ dialogs:
         options:
           - id: d1
             effect: strong
-            text: Ein Modellschiff. Ich verstehe nichts davon, aber ich will jetzt wissen, wie man einen Mast baut. Wollen wir uns da drüben hinsetzen?
+            text: Ein Modellschiff. Ich verstehe nichts davon, aber ich will jetzt wissen, wie man einen Mast baut. Wollen wir uns dafür an den Tisch setzen?
             reply: „Das interessiert dich wirklich?“ Die Person nimmt ihr Glas. „Okay. Also, zuerst brauchst du Geduld.“
             why: Ehrliche Neugier und ein ruhiger Platz. Du passt dich dem Tempo an, und das Gespräch wird länger statt lauter.
             end: user

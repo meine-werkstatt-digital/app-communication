@@ -65,13 +65,13 @@ dialogs:
           - id: b2
             effect: ok
             text: Wie lange im Voraus sind Sie denn ausgebucht?
-            reply: „Bis weit ins nächste Jahr.“ Er sagt es nicht stolz, eher müde. „Und der Stapel mit den Anfragen wächst trotzdem.“
+            reply: „Bis weit ins nächste Jahr.“ Er sagt es nicht stolz, eher müde. „Und der Stapel mit den unbeantworteten Anfragen wächst trotzdem.“
             why: Interesse an seiner Lage ist richtig. Die Frage bringt aber nur eine Angabe, die er dauernd machen muss.
             next: c
           - id: b3
             effect: weak
             text: Haben Sie schon einmal überlegt, mehr Leute einzustellen oder die Preise zu erhöhen?
-            reply: „Nein, darauf wäre ich nie gekommen.“ Es klingt sehr trocken. „Wenn ich Leute fände, läge hier kein Stapel Anfragen.“
+            reply: „Nein, darauf wäre ich nie gekommen.“ Es klingt sehr trocken. „Wenn ich Leute fände, läge hier kein Stapel unbeantworteter Anfragen.“
             why: Zwei Ratschläge, die ihm schon jeder gegeben hat. Er braucht keinen Tipp, sondern jemanden, der versteht.
             next: c
       c:
@@ -110,7 +110,7 @@ dialogs:
             end: user
           - id: d2
             effect: ok
-            text: Wenn Sie mögen, erzähle ich Ihnen einmal, wie andere Dachdecker das gelöst haben. Heute oder ein anderes Mal.
+            text: Wenn Sie mögen, erzähle ich Ihnen einmal, wie ein Dachdecker das lösen kann. Heute oder ein anderes Mal.
             reply: „Ein anderes Mal gern.“ Er gibt dir die Hand. „Heute habe ich den Kopf voll.“
             why: Ohne Druck und mit Bezug zu seinem Gewerk. Was es ihm bringen würde, hat er aber noch nicht selbst gesagt.
             end: user

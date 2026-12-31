@@ -35,7 +35,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Du lässt drei Sekunden Stille und fragst dann, „Gehen Sie nachher noch in den Praxisteil?“
+            text: 'Du lässt drei Sekunden Stille und fragst dann: „Gehen Sie nachher noch in den Praxisteil?“'
             reply: „Mal sehen. Eher nicht.“ Die Person schaut auf die Uhr. Es kommt keine Frage zurück.
             why: Du hältst die Pause aus und machst ein leichtes Angebot. Nun weißt du mehr, ohne gedrängt zu haben.
             next: c
@@ -48,7 +48,7 @@ dialogs:
           - id: b3
             effect: ok
             text: Na ja. Schön ruhig hier draußen.
-            reply: „Stimmt.“ Beide schaut ihr auf den Parkplatz.
+            reply: „Stimmt.“ Ihr schaut beide auf den Parkplatz.
             why: Kein Druck, das passt. Es klärt aber nicht, ob die Person überhaupt reden möchte.
             next: c
       c:
@@ -60,7 +60,7 @@ dialogs:
             effect: strong
             text: Ich gehe wieder rein. Genießen Sie die Ruhe noch.
             reply: „Mache ich. Danke.“ Die Schultern sinken ein Stück, das Lächeln ist jetzt echt.
-            why: Knappe Antworten, der Blick zur Uhr, keine Gegenfrage. Du ziehst den richtigen Schluss und gehst freundlich.
+            why: Knappe Antworten, keine Gegenfrage. Du ziehst den richtigen Schluss und gehst freundlich.
             end: user
           - id: c2
             effect: ok
@@ -137,8 +137,8 @@ dialogs:
             next: d
           - id: c2
             effect: weak
-            text: Und wie viele Leute haben Sie, was für Dächer machen Sie, und in welcher Region sind Sie unterwegs?
-            reply: „Fünfzehn, zu wenig. Alles. Umkreis fünfzig Kilometer.“ Sein Handy vibriert wieder.
+            text: Und wie viele Leute haben Sie, was bauen Sie so, und in welcher Region sind Sie unterwegs?
+            reply: „Fünfzehn, zu wenig. Dächer. Umkreis fünfzig Kilometer.“ Sein Handy vibriert wieder.
             why: Drei Fragen am Stück klingen nach Formular. Seine Aufmerksamkeit geht zurück zum Telefon.
             next: d
           - id: c3

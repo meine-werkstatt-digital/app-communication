@@ -45,6 +45,13 @@ describe("formatTokens", () => {
   it("kuerzt Millionen", () => {
     expect(formatTokens(2_340_000)).toBe("2,34 Millionen");
   });
+
+  it("springt an der Grenze sauber um", () => {
+    expect(formatTokens(999)).toBe("999");
+    expect(formatTokens(1000)).toBe("1,0 Tausend");
+    expect(formatTokens(999_949)).toBe("999,9 Tausend");
+    expect(formatTokens(999_950)).toBe("1,00 Millionen");
+  });
 });
 
 describe("describeUsage", () => {
@@ -65,6 +72,11 @@ describe("describeUsage", () => {
         { inputTokens: null, outputTokens: null },
       ]),
     );
-    expect(text).toMatch(/1 weitere/);
+    expect(text).toMatch(/1 weitere Anfrage hat/);
+  });
+
+  it("nennt eine einzelne Anfrage in der Einzahl", () => {
+    const text = describeUsage(summarize([{ inputTokens: 120, outputTokens: 40 }]));
+    expect(text).toBe("1 Anfrage an die KI: 120 Tokens hinein, 40 hinaus.");
   });
 });

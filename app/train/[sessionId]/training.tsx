@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   WIRKUNG,
   auftakt,
@@ -15,6 +15,8 @@ import {
 import { readDraft, writeDraft } from "@/lib/entwurf";
 import { fehlertext } from "@/lib/fehlertext";
 import { replayStage } from "@/lib/replay";
+import { istDoppeltipp } from "../../doppeltipp";
+import { holeTippNach, tippAngekommen } from "../../frueh";
 import { ReplayStatus } from "./replay-status";
 import { Rueckfrage, type GestellteFrage } from "./rueckfrage";
 import { Beitraege } from "./verlauf";
@@ -69,8 +71,12 @@ export function Training({
     () => beendetVon(steps, gespeichert) !== null,
   );
   const [fragen, setFragen] = useState(rueckfragen);
+  /** Ein Entwurf ist übernommen oder verworfen, die Seite zeigt den geltenden Stand. */
+  const [bereit, setBereit] = useState(false);
   const [stimme, setStimme] = useState<ReturnType<typeof voiceSource>>("none");
   const [vorlesen, setVorlesen] = useState(false);
+  /** Der Schalter bleibt dann bis zuletzt: Auch die letzte Antwort muss man abstellen können. */
+  const [vorlesenBenutzt, setVorlesenBenutzt] = useState(false);
   const { stand, fehler, speichern } = useSpeichern(sessionId, gespeichert, replay?.fromTurn ?? null);
 
   const ziel = useRef<HTMLHeadingElement>(null);
@@ -92,8 +98,15 @@ export function Training({
       setRueckmeldung(true);
       speichern(entwurf.weg);
     } else writeDraft(`gespraech:${sessionId}`, null);
+    setBereit(true);
     // Nur beim Öffnen der Seite.
   }, []);
+
+  // Erst nach dem Entwurf von oben. Sonst träfe der Tipp auf einem langsamen Gerät noch
+  // die alten Antworten und überschriebe die wiederhergestellte Wahl (E97).
+  useEffect(() => {
+    if (bereit) holeTippNach();
+  }, [bereit]);
 
   // Manche Browser nennen ihre Stimmen erst kurz nach dem Laden. Ist eine da,
   // muss niemand mehr nachsehen: Sonst liefe die Uhr, solange die Seite offen ist.
@@ -144,7 +157,9 @@ export function Training({
     if (vorlesen && text) speak(text);
   };
 
-  const waehle = (optionId: string) => {
+  const waehle = (event: MouseEvent, optionId: string) => {
+    tippAngekommen();
+    if (istDoppeltipp(event)) return;
     const neu = [...weg, optionId];
     bewegt.current = true;
     setWeg(neu);
@@ -153,7 +168,8 @@ export function Training({
     speichern(neu);
   };
 
-  const weiter = () => {
+  const weiter = (event: MouseEvent) => {
+    if (istDoppeltipp(event)) return;
     bewegt.current = true;
     setRueckmeldung(false);
     vorlesenWennAn(schritt?.line);
@@ -205,7 +221,11 @@ export function Training({
                   : "Damit ist das Gespräch zu Ende."}
               </p>
               {stand === "gespeichert" ? (
-                <a className="button" href={`/train/${sessionId}/feedback`}>
+                <a
+                  className="button"
+                  href={`/train/${sessionId}/feedback`}
+                  onClick={(e) => istDoppeltipp(e) && e.preventDefault()}
+                >
                   Feedback ansehen
                 </a>
               ) : (
@@ -223,7 +243,12 @@ export function Training({
           </h3>
           <div className="antworten">
             {gemischt(schritt.options, `${sessionId}:${schritt.id}`).map((o) => (
-              <button key={o.id} className="secondary antwort" onClick={() => waehle(o.id)}>
+              <button
+                key={o.id}
+                className="secondary antwort"
+                data-frueh
+                onClick={(e) => waehle(e, o.id)}
+              >
                 {o.text}
               </button>
             ))}
@@ -273,7 +298,7 @@ export function Training({
           Onlinestimmen nutzt die App nicht, sie würden den Text übertragen.
         </p>
       )}
-      {stimme === "device" && !ende && (
+      {stimme === "device" && (!ende || vorlesenBenutzt) && (
         <div className="muted">
           <label className="check">
             <input
@@ -281,6 +306,7 @@ export function Training({
               checked={vorlesen}
               onChange={(e) => {
                 setVorlesen(e.target.checked);
+                setVorlesenBenutzt(true);
                 // Das iPhone liest nur vor, wenn einmal direkt nach einem Tipp
                 // gesprochen wurde (E86).
                 if (e.target.checked) speak("Vorlesen ist an.");

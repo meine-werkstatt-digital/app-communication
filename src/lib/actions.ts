@@ -341,7 +341,7 @@ export async function startReplay(formData: FormData) {
 export async function deleteAllUserData(formData: FormData) {
   const word = klartext(formData.get("confirm")).toUpperCase().replace("Ö", "OE");
   if (word !== "LOESCHEN") {
-    throw new Error('Zum Löschen bitte LOESCHEN eintippen.');
+    throw new Error("Zum Löschen bitte LÖSCHEN eintippen.");
   }
   const database = db();
   const sessions = database

@@ -13,13 +13,15 @@ export function CreateEventForm() {
       saved="Gespeichert."
       ohneNamen={OHNE_NAMEN.veranstaltung}
       entwurf="veranstaltung"
+      // Nur bei der ersten Veranstaltung: Dann steht hier danach der Plan.
+      ersetzt
     >
-      <label htmlFor="title">Was steht an?</label>
+      <label htmlFor="title">Was steht an? (Pflicht)</label>
       <input id="title" name="title" required pattern={NOT_BLANK} placeholder="Ostdeutscher Unternehmertag" />
 
       <div className="row">
         <div>
-          <label htmlFor="eventDate">Wann</label>
+          <label htmlFor="eventDate">Wann (Pflicht)</label>
           <input id="eventDate" name="eventDate" type="date" min={tag(new Date())} max={LETZTER_TAG} required />
         </div>
         <div>
@@ -37,7 +39,7 @@ export function CreateEventForm() {
       <label htmlFor="goal">Was willst du dort erreichen?</label>
       <input id="goal" name="goal" placeholder="Drei Betriebe kennenlernen, ein Folgetermin" />
 
-      <label htmlFor="audience">Wer ist da, worum geht es? (freiwillig, keine Namen)</label>
+      <label htmlFor="audience">Wer ist da, worum geht es? (keine Namen)</label>
       <textarea
         id="audience"
         name="audience"

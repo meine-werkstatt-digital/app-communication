@@ -12,13 +12,13 @@ dialogs:
           - id: a1
             effect: strong
             text: Eine Stunde Vortrag und nur ein Wort auf dem Block. Darf ich fragen, welches?
-            reply: Er dreht den Block um. „Mitarbeiter.“ Ein trockenes Lächeln. „Davon hat er nämlich keinen Ton gesagt.“
+            reply: Er dreht den Block um. „Mitarbeiter.“ Ein trockenes Lächeln. „Von denen hat er keinen Ton gesagt. Bei uns benutzt so ein System nämlich keiner.“
             why: Du hast etwas gesehen, das nur ihr beide gerade teilt, und fragst freundlich danach. So beginnt ein Gespräch, das kein anderer führt.
             next: b
           - id: a2
             effect: ok
             text: Und, wie fanden Sie den Vortrag?
-            reply: „Schöne Bilder.“ Er steckt den Stift ein. „Von den Mitarbeitern hat er nichts gesagt.“
+            reply: „Schöne Bilder.“ Er steckt den Stift ein. „Von den Mitarbeitern hat er nichts gesagt. Unsere benutzen so ein System nämlich nicht.“
             why: Die übliche Frage. Sie lädt zu einer Note ein, mehr hat er dir aus eigenem Antrieb gegeben.
             next: b
           - id: a3
@@ -35,7 +35,7 @@ dialogs:
           - id: b1
             effect: strong
             text: Wie war das denn bei Ihnen mit den Mitarbeitern?
-            reply: Er setzt sich wieder. „Vor zwei Jahren haben wir ein System gekauft. Die Monteure haben es genau drei Wochen benutzt.“
+            reply: Er nimmt sich Zeit. „Vor zwei Jahren haben wir ein System gekauft. Die Monteure haben es genau drei Wochen benutzt.“
             why: Kurz, ohne Urteil und direkt an seinem Wort. Du fragst nach der Geschichte, nicht nach der Technik.
             next: c
           - id: b2
@@ -109,7 +109,7 @@ dialogs:
           - id: a1
             effect: strong
             text: Die letzte Folie war Ihnen ein Foto wert. Was machen Sie damit?
-            reply: „Die schicke ich gleich meinem Vater.“ Er grinst. „Der sagt dann wieder, das ist nur was für Große.“
+            reply: „Die schicke ich gleich meinem Vater.“ Er grinst. „Mal sehen, ob er sie überhaupt anschaut.“
             why: Du nimmst eine kleine Beobachtung als Aufhänger. Sie zeigt echtes Interesse und lässt ihm viel Raum.
             next: b
           - id: a2
@@ -186,11 +186,11 @@ dialogs:
             effect: ok
             text: Dann noch einen schönen Tag Ihnen.
             reply: „Ihnen auch.“ Er setzt sich und schaut auf seine Fotos.
-            why: Sauber beendet. Nach dem gemeinsamen Lachen klingt es nur etwas förmlich.
+            why: Sauber beendet. Nach diesem Gespräch klingt es nur etwas förmlich.
             end: user
           - id: d3
             effect: weak
-            text: Warten Sie, eins noch. Und noch etwas. Wo steht Ihre Tischlerei eigentlich?
+            text: Warten Sie, eins noch. Und noch etwas. Wo ist Ihr Betrieb eigentlich?
             reply: „Äh, in Süddeutschland.“ Er schaut zur Bühne. „Ich glaube, es geht los.“
             why: Das Gespräch war rund, und du ziehst es in die Länge. Hör auf, solange es am schönsten ist.
             end: user

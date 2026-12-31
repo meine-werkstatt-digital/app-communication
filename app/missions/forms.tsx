@@ -67,7 +67,7 @@ export function CreateMissionForm({
               .filter((t) => isDatingMission(t.id) === dating)
               .map((t) => (
                 <option key={t.id} value={t.id}>
-                  Level {t.level}: {t.title}
+                  Stufe {t.level}: {t.title}
                 </option>
               ))}
           </optgroup>
@@ -87,7 +87,7 @@ export function CreateMissionForm({
         </>
       )}
 
-      <label htmlFor="trigger">Wenn ich … (Auslöser)</label>
+      <label htmlFor="trigger">Wenn ich … (Auslöser, Pflicht)</label>
       <input
         id="trigger"
         name="trigger"
@@ -96,7 +96,7 @@ export function CreateMissionForm({
         placeholder="morgen die Messehalle betrete"
       />
 
-      <label htmlFor="location">… bei (Ort)</label>
+      <label htmlFor="location">… bei (Ort, Pflicht)</label>
       <input
         id="location"
         name="location"
@@ -106,7 +106,7 @@ export function CreateMissionForm({
         placeholder="Messe Leipzig, Garderobe"
       />
 
-      <label htmlFor="action">… dann (Handlung)</label>
+      <label htmlFor="action">… dann (Handlung, Pflicht)</label>
       <input
         id="action"
         name="action"
@@ -117,8 +117,8 @@ export function CreateMissionForm({
 
       <h3>Vorhersage</h3>
       <p className="muted">
-        Vor der Mission, nicht danach. Gelernt wird durch die Abweichung zwischen Erwartung
-        und Wirklichkeit.
+        Vor der Mission, nicht danach. Du lernst aus dem Unterschied zwischen Erwartung und
+        Wirklichkeit.
       </p>
       {selected && selected.predictionPrompts.length > 0 && (
         <ul className="muted">
@@ -130,11 +130,11 @@ export function CreateMissionForm({
 
       <div className="row">
         <div>
-          <label htmlFor="rej">Geht schief, in Prozent</label>
+          <label htmlFor="rej">Wie wahrscheinlich geht es schief? 0 bis 100 %</label>
           <input id="rej" name="predictedRejectionPct" type="number" min={0} max={100} />
         </div>
         <div>
-          <label htmlFor="dis">Unangenehm, 1 bis 10</label>
+          <label htmlFor="dis">Wie unangenehm? 1 bis 10</label>
           <input id="dis" name="predictedDiscomfort" type="number" min={1} max={10} />
         </div>
       </div>
@@ -188,7 +188,7 @@ export function ResolveMissionForm({
       </select>
 
       <label htmlFor={`out-${missionId}`}>
-        {skipped ? "Was kam dazwischen? (freiwillig)" : "Was ist tatsächlich passiert?"}
+        {skipped ? "Was kam dazwischen?" : "Was ist tatsächlich passiert? (Pflicht)"}
       </label>
       <input
         id={`out-${missionId}`}
@@ -205,7 +205,7 @@ export function ResolveMissionForm({
           {predictedFear && (
             <>
               <label htmlFor={`fm-${missionId}`}>
-                Deine Befürchtung war: „{predictedFear}“. Ist das eingetreten?
+                Deine Befürchtung war: „{predictedFear}“. Ist das eingetreten? (Pflicht)
               </label>
               <select id={`fm-${missionId}`} name="fearMaterialized" defaultValue="" required>
                 <option value="" disabled>
@@ -220,7 +220,7 @@ export function ResolveMissionForm({
       )}
 
       <p style={{ marginTop: 12 }}>
-        <button type="submit">Auflösen</button>
+        <button type="submit">Ergebnis speichern</button>
       </p>
     </SaveForm>
   );

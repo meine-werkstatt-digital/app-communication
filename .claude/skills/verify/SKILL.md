@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Prüft app-communication vor einem Pull Request. Typprüfung, Wissensbasis, Unit-Tests, Regelkatalog, Build, alle vier Browsersuiten, 360 px und Desktop, Fake-Anbieter, keine echten Keys.
+description: Prüft app-communication vor einem Pull Request. Typprüfung, Wissensbasis, Unit-Tests, Regelkatalog, Build, alle fünf Browsersuiten, 360 px und Desktop, Fake-Anbieter, keine echten Keys.
 ---
 
 # verify
@@ -61,7 +61,7 @@ Skill.
 npm run build
 ```
 
-## 5. Alle vier Browsersuiten
+## 5. Alle fünf Browsersuiten
 
 Ein Befehl, nach dem Build. Er startet eigene Server in Cloudflares Laufzeit
 (`wrangler dev`), jeder mit einer Kopie der lokalen Datenbank, und räumt am
@@ -77,8 +77,9 @@ npm run e2e:alle
 | Gesprächsweg | `AI_PROVIDER=fake` | Training ohne KI, Rückfragen, Feedback, Replay |
 | Zugangsschutz | eigene Server | Zugangscode, geschlossene App |
 | Betrieb und Störungen | eigene Server | Aussetzer, Tagesgrenze, Sperre nach falschen Codes |
+| Barrierefreiheit | `AI_PROVIDER=fake` | axe-core nach WCAG 2.2 AA, Feldränder, Pflichtfelder, Fokus, alle Seiten neu geladen |
 
-Erwartet: Exitcode 0 und unter `=== Ergebnis` viermal `ok`. Ein einzelner
+Erwartet: Exitcode 0 und unter `=== Ergebnis` fünfmal `ok`. Ein einzelner
 Fehlschlag gilt, auch wenn er beim zweiten Lauf verschwindet: Ursache suchen.
 
 ## 6. Einzelne Suite
@@ -90,8 +91,8 @@ Test, es läuft in Node und verhält sich an einigen Stellen anders.
 
 ## 7. Seiten, 360 px und Desktop
 
-Die Browsersuiten decken den Kern ab. Zusätzlich im Browser, gegen einen
-Server mit `AI_PROVIDER=fake`:
+Die Suite Barrierefreiheit prüft diese Punkte bei 1280 und 360 px. Von Hand nur,
+wenn eine neue Seite dazukommt, die dort noch nicht in `SEITEN` steht:
 
 1. Jede Seite direkt aufrufen und neu laden: `/`, `/train`,
    `/train?welt=dating_social`, `/event`, `/missions`, `/reflect`, `/daten`,

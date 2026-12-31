@@ -58,7 +58,7 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Dann hab noch einen schönen Abend. Und grüß die Arbeit von den Nachbarn.
+            text: Dann hab noch einen schönen Abend. Und grüß mir die Arbeit.
             reply: „Mache ich!“ Ein richtiges Lachen. „Dir auch einen schönen Abend.“
             why: Leicht, warm und ohne Haken. Wenn ihr euch später am Buffet trefft, ist das für beide angenehm.
             end: user
@@ -70,7 +70,7 @@ dialogs:
             end: user
           - id: c3
             effect: break
-            text: Eins noch, hast du Instagram? Dann können wir ja da weiterreden, ganz ohne den Lärm hier.
+            text: 'Eins noch: Hast du Instagram? Dann können wir ja da weiterreden, ganz ohne den Lärm hier.'
             reply: „Nutze ich kaum.“ Die Person dreht sich weg. „Tschüss.“
             why: Das Gespräch wollte die Person nicht, also will sie es auch nicht online. Der Abschied wird dadurch kühl.
             end: persona

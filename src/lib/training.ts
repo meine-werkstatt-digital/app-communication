@@ -127,7 +127,7 @@ export async function speichereWeg(sessionId: string, weg: string[]): Promise<Sp
       where ${schema.sessionTurns.id} = ${erste.id})`;
 
     const ende = beendetVon(steps, weg);
-    const befunde = ende ? auswertung(steps, weg, await bewerteteFaehigkeiten()) : [];
+    const befunde = ende ? auswertung(steps, weg, await bewerteteFaehigkeiten(), turns) : [];
 
     const [erster] = await database.batch([
       database

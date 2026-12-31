@@ -4,7 +4,7 @@ dialogs:
   - persona: per_ds_grenzen_setzend
     steps:
       a:
-        scene: Ihr redet seit einer halben Stunde auf dem Sofa, es ist lustig und vertraut. Du hast gefragt, ob ihr zusammen tanzen wollt, eng, so wie die anderen.
+        scene: Ihr redet seit einer halben Stunde auf dem Sofa, es ist lustig und vertraut. Gerade ging es um einen Hund, der allein in den Bus gestiegen ist. Du hast gefragt, ob ihr zusammen tanzen wollt, eng, so wie die anderen.
         line: „Ich rede sehr gern mit dir. Aber eng tanzen möchte ich nicht.“
         skill: W2
         principle: P9
@@ -13,7 +13,7 @@ dialogs:
           - id: a1
             effect: strong
             text: Alles klar, danke fürs Sagen. Du wolltest gerade erzählen, wie das mit dem Hund ausgegangen ist.
-            reply: Ein kurzer, prüfender Blick, dann ein Lächeln. „Stimmt, der Hund! Also, der saß dann im Bus.“
+            reply: Ein kurzer, prüfender Blick, dann ein Lächeln. „Stimmt, der Hund! Also, der saß dann ganz vorn.“
             why: Ein Satz, und es ist gut. Du behandelst die Grenze als das, was sie ist, nämlich eine normale Auskunft.
             next: b
           - id: a2
@@ -29,7 +29,7 @@ dialogs:
             why: Die Frage klingt harmlos, verlangt aber eine Rechtfertigung. Ein Nein braucht keinen Grund.
             next: b
       b:
-        scene: Das Gespräch geht weiter. Nach ein paar Minuten läuft ein Lied, bei dem alle auf die Tanzfläche gehen.
+        scene: Die Person erzählt weiter von dem Hund. Nach ein paar Minuten läuft ein Lied, bei dem alle auf die Tanzfläche gehen.
         skill: W2
         principle: P9
         tip: Komm auf den Punkt nicht noch einmal zurück, auch nicht im Spaß.

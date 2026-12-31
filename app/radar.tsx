@@ -34,7 +34,7 @@ export function Radar({
               <p className="lead">{scenarioTitle(lever.scenarioId)}</p>
               <p className="muted">
                 {lever.next === "say"
-                  ? "Du hast ein Replay angefangen. Antworte an der Stelle neu."
+                  ? "Du hast einen neuen Versuch angefangen. Antworte an der Stelle anders."
                   : "Neu geantwortet, noch nicht zu Ende geführt. Dann kannst du vergleichen."}
               </p>
               <a className="button" href={`/train/${lever.sessionId}`}>

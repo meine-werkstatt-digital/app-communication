@@ -18,19 +18,19 @@ dialogs:
           - id: a2
             effect: ok
             text: Guten Tag. Sind Sie auch Tischler?
-            reply: „Seit vierzig Jahren.“ Er schiebt die Schublade zu. „Sie nicht, oder?“
+            reply: „Seit vierzig Jahren.“ Er schiebt die Schublade zu. „Die hier bremst zu früh. Das merkt ein Kunde nach einem Jahr.“
             why: Das passt zum Ort, ist aber nur eine Ja-Nein-Frage. Das Spannende passiert gerade in seiner Hand.
             next: b
           - id: a3
             effect: weak
             text: Schöne Sachen hier. Auf der Messe gibt es ja dieses Jahr auch viel zum Thema Digitalisierung, waren Sie da schon?
-            reply: „In der Halle mit den Bildschirmen?“ Er schnaubt. „Ich bin wegen der Schubladen hier.“
+            reply: „In der Halle mit den Bildschirmen?“ Er schnaubt. „Ich bin wegen der Schubladen hier. Die bremst zu früh, das merkt ein Kunde nach einem Jahr.“
             why: Er ist ganz bei der Sache, und du ziehst ihn davon weg. Dein Lieblingsthema ist nicht seins.
             next: b
       b:
         skill: M2
         principle: P1
-        tip: Eine Frage zum Handwerk selbst öffnet mehr als eine Frage zur Firma.
+        tip: Frag nach dem Handwerk selbst, nicht nach der Firma.
         options:
           - id: b1
             effect: strong
@@ -86,7 +86,7 @@ dialogs:
             end: user
           - id: d2
             effect: ok
-            text: Damit beschäftige ich mich beruflich. Darf ich Ihnen sagen, wie andere das lösen?
+            text: Damit beschäftige ich mich beruflich. Darf ich Ihnen sagen, wie man das lösen kann?
             reply: „Na gut, zwei Minuten.“ Er stellt sich hin, höflich, die Hände in den Taschen.
             why: Du fragst um Erlaubnis, das ist fair. Noch hat er aber gar nicht gesagt, dass ihn etwas stört.
             end: user
@@ -130,7 +130,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Und was machen Sie, wenn die zwei Mann fehlen?
+            text: Und was machen Sie, wenn die Leute fehlen?
             reply: „Absagen. Oder vertrösten.“ Er verzieht das Gesicht. „Letzte Woche habe ich drei Leuten gesagt, sie sollen im Herbst noch mal anrufen.“
             why: Eine einfache Frage nach dem Alltag. Er erzählt dir von Kunden, die schon da sind und wieder gehen.
             next: c
@@ -142,7 +142,7 @@ dialogs:
             end: persona
           - id: b3
             effect: ok
-            text: Das höre ich heute überall. Wie viele sind Sie denn?
+            text: Damit sind Sie hier bestimmt nicht allein. Wie viele sind Sie denn?
             reply: „Fünfzehn. Bräuchte zwanzig.“ Er stellt sich etwas bequemer hin. „Ich muss dauernd Kunden auf den Herbst vertrösten.“
             why: Du bleibst beim Thema Personal. Was der Mangel im Alltag bedeutet, bringt mehr als die Zahl.
             next: c
@@ -166,7 +166,7 @@ dialogs:
           - id: c3
             effect: weak
             text: Ich beschäftige mich mit der Optimierung von Geschäftsprozessen im Handwerk. Da gibt es für genau solche Fälle sehr interessante Ansätze.
-            reply: „Aha. Ansätze.“ Er schaut zum Ausgang. „Und auf Deutsch?“
+            reply: „Aha. Ansätze.“ Er schaut zum Ausgang. „Das sagt mir jetzt nichts.“
             why: Abstrakte Worte kosten bei ihm Geduld. Eben war es noch ein Gespräch, jetzt ist es ein Vortrag.
             next: d
       d:
@@ -176,19 +176,19 @@ dialogs:
         options:
           - id: d1
             effect: strong
-            text: Schätzen Sie mal, wie viele solcher Leute gehen Ihnen im Monat verloren, ohne dass Sie es merken?
-            reply: „Fünf? Zehn?“ Er pfeift leise. „Das will ich gar nicht wissen. Doch, eigentlich schon. Machen Sie so was beruflich?“
-            why: Er schätzt laut, und die Zahl erschreckt ihn selbst. Dass er danach fragt, was du machst, ist der natürliche Übergang.
+            text: 'Schätzen Sie mal: Wie viele von denen, die Sie vertrösten, melden sich nie wieder?'
+            reply: „Fünf im Monat? Zehn?“ Er pfeift leise. „Das will ich gar nicht wissen. Doch, eigentlich schon. Kann man da etwas machen?“
+            why: Er schätzt laut, und die Zahl erschreckt ihn selbst. Dass er danach selbst nach einer Lösung fragt, ist der natürliche Übergang.
             end: user
           - id: d2
             effect: weak
             text: Genau dafür haben wir eine Lösung. Haben Sie zehn Minuten, dann zeige ich Ihnen das auf dem Handy?
             reply: „Zehn Minuten habe ich nicht mal für das Fenster.“ Er nickt dir zu und geht weiter.
-            why: Zu früh. Er hat das Problem gerade erst bemerkt und soll schon eine Vorführung ansehen.
+            why: Zu früh. Er hat noch nicht gesagt, dass er etwas ändern will, und soll schon eine Vorführung ansehen.
             end: user
           - id: d3
             effect: ok
-            text: Ich helfe Betrieben dabei, dass solche Leute nicht verloren gehen. Darf ich Ihnen meine Nummer geben?
-            reply: „Geben Sie her.“ Er steckt sie zu den Zetteln in die Jacke. Ob er sie wiederfindet, ist offen.
+            text: Ich helfe Betrieben dabei, dass vertröstete Kunden nicht verloren gehen. Darf ich Ihnen meine Nummer geben?
+            reply: „Geben Sie her.“ Er steckt sie in die Jacke, zu einem Haufen Zettel. Ob er sie wiederfindet, ist offen.
             why: Klar gesagt, ohne Fachwort. Er hat aber noch nicht selbst ausgesprochen, dass es ihn stört.
             end: user

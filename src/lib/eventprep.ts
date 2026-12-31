@@ -104,7 +104,7 @@ const VENUE: Partial<Record<EventType, string>> = {
 
 const REMINDERS: Array<{ text: string; principleId: string; forTypes?: EventType[] }> = [
   {
-    text: "Die Ablehnungswahrscheinlichkeit ist niedriger, als sie sich anfühlt. In einer Interventionsstudie kamen 87 Prozent der Gespräche bei der ersten angesprochenen Person zustande.",
+    text: "Du wirst seltener abgewiesen, als es sich vorher anfühlt. In einer Studie kamen 87 Prozent der Gespräche gleich mit der ersten angesprochenen Person zustande.",
     principleId: "P4",
   },
   {
@@ -116,7 +116,7 @@ const REMINDERS: Array<{ text: string; principleId: string; forTypes?: EventType
     principleId: "P2",
   },
   {
-    text: "Beende Gespräche selbst, statt sie auslaufen zu lassen. Nur etwa 15 Prozent der Gespräche enden, wenn jemand es will.",
+    text: "Beende Gespräche selbst, statt sie auslaufen zu lassen. Nur etwa 16 Prozent der Gespräche enden, wenn jemand es will.",
     principleId: "P9",
   },
   {

@@ -7,6 +7,7 @@
  * passiert ist, steht ohnehin schon in den Tabellen.
  */
 
+import { anzahl } from "./labels";
 import { tag, tagesnummer } from "./zeit";
 
 export type DailyStepId = "warmup" | "conversation" | "feedback" | "mission";
@@ -21,46 +22,48 @@ export type DailyStep = {
 
 export type DailyInput = {
   now: Date;
-  /** Startzeitpunkte der Gespräche mit mindestens einem eigenen Beitrag. */
-  sessionStarts: Date[];
+  /** Geübte Gespräche: wann begonnen und, falls zu Ende geführt, wann. */
+  talks: Array<{ startedAt: Date; endedAt: Date | null }>;
   /** Zeitpunkte der erstellten Bewertungen. */
   evaluationTimes: Date[];
-  /** Zeitpunkte zu Ende geführter Gespräche. Damit steht auch das Feedback. */
-  endedTimes: Date[];
   /** Zeitpunkte der angelegten Missionen. */
   missionTimes: Date[];
   /** Offene Missionen, deren Vorhersage noch nicht aufgelöst ist. */
   unresolvedCalibrations: number;
 };
 
-export function isSameDay(a: Date, b: Date): boolean {
-  return tag(a) === tag(b);
-}
+const ZWEI_TAGE = 2 * 86400000;
 
-function countToday(dates: Date[], now: Date): number {
-  return dates.filter((d) => isSameDay(d, now)).length;
+/**
+ * Die Startseite zählt hier jeden Eintrag seit Beginn. Der Kalendertag ist teuer,
+ * deshalb nur für die, die überhaupt von heute sein können (E94).
+ */
+function vonHeute(now: Date): (d: Date | null) => boolean {
+  const heute = tag(now);
+  return (d) =>
+    d !== null && Math.abs(d.getTime() - now.getTime()) < ZWEI_TAGE && tag(d) === heute;
 }
 
 export function dailyPlan(input: DailyInput): DailyStep[] {
-  const sessions = countToday(input.sessionStarts, input.now);
-  const evaluations = countToday(input.evaluationTimes, input.now);
-  const ended = countToday(input.endedTimes, input.now);
-  const missions = countToday(input.missionTimes, input.now);
+  const heute = vonHeute(input.now);
+  // Auch ein gestern begonnenes Gespräch, das heute zu Ende ging, ist heute geübt.
+  const sessions = input.talks.filter((t) => heute(t.startedAt) || heute(t.endedAt)).length;
+  const evaluations = input.evaluationTimes.filter(heute).length;
+  const ended = input.talks.filter((t) => heute(t.endedAt)).length;
+  const missions = input.missionTimes.filter(heute).length;
 
   return [
     {
       id: "warmup",
-      title: "Aufwärmen und Kalibrierung",
+      title: "Aufwärmen und Ergebnisse nachtragen",
       minutes: 2,
       // Der Warmup selbst wird nicht abgehakt, es gibt nichts zu speichern.
       // Erledigt heißt hier: keine Vorhersage steht mehr offen.
       done: input.unresolvedCalibrations === 0,
       detail:
         input.unresolvedCalibrations === 0
-          ? "Keine offene Vorhersage."
-          : `${input.unresolvedCalibrations} Vorhersage${
-              input.unresolvedCalibrations === 1 ? "" : "n"
-            } noch nicht aufgelöst.`,
+          ? "Kein Ergebnis offen."
+          : `Bei ${anzahl(input.unresolvedCalibrations, "Mission", "Missionen")} fehlt das Ergebnis.`,
     },
     {
       id: "conversation",
@@ -71,7 +74,7 @@ export function dailyPlan(input: DailyInput): DailyStep[] {
     },
     {
       id: "feedback",
-      title: "Feedback und ein Replay",
+      title: "Feedback und ein neuer Versuch",
       minutes: 3,
       done: evaluations > 0 || ended > 0,
       detail:
@@ -79,7 +82,7 @@ export function dailyPlan(input: DailyInput): DailyStep[] {
           ? ended > 0
             ? "Zu Ende geführt, ohne bewertete Fähigkeit."
             : "Noch kein Gespräch zu Ende geführt."
-          : `${evaluations} ${evaluations === 1 ? "Befund" : "Befunde"} heute.`,
+          : `Feedback zu ${anzahl(evaluations, "Stelle", "Stellen")}.`,
     },
     {
       id: "mission",

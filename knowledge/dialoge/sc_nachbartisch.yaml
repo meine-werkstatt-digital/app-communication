@@ -19,7 +19,7 @@ dialogs:
           - id: a2
             effect: ok
             text: Und, wie ist das so auf dem Bau zurzeit?
-            reply: „Ach, wo soll ich anfangen!“ Er erzählt von Lieferzeiten, Bürgermeistern und einem Bagger im Graben. Am Ende sagt er leiser, „Leute fehlen halt. Einer, der so eine Halle leiten kann.“
+            reply: '„Ach, wo soll ich anfangen!“ Er erzählt von Lieferzeiten, Bürgermeistern und einem Bagger im Graben. Am Ende sagt er leiser: „Leute fehlen halt. Einer, der so eine Halle leiten kann.“'
             why: Für ihn ist jede offene Frage eine Einladung zum Vortrag. Es kommt etwas dabei heraus, aber du hast es nicht gelenkt.
             next: b
           - id: a3
@@ -36,13 +36,13 @@ dialogs:
           - id: b1
             effect: strong
             text: Niemand, der es übernehmen kann. Wie lange schieben Sie das schon vor sich her?
-            reply: Er legt die Gabel weg. „Seit meinem sechzigsten. Meine Tochter könnte es. Ich habe sie nur nie gefragt.“
+            reply: Er legt die Gabel weg. „Seit meinem Sechzigsten. Meine Tochter könnte es. Ich habe sie nur nie gefragt.“
             why: Du bist bei dem Satz geblieben, der ihm schwerfiel. Eine kurze, gezielte Frage bringt ihn auf den Punkt.
             next: c
           - id: b2
             effect: weak
             text: Ja, Fachkräftemangel, das hört man ja überall. Das ist wirklich ein großes Thema.
-            reply: „Genau, überall!“ Er ist sofort beim Arbeitsamt, beim Zoll und bei seinem Schwager. „Dabei hätte ich ja eine Tochter.“
+            reply: „Genau, überall!“ Er ist sofort beim Arbeitsamt, beim Zoll und bei seinem Schwager. „Dabei hätte ich ja eine Tochter. Gefragt habe ich sie nie.“
             why: Das Schlagwort macht aus seinem Problem ein allgemeines. Er folgt dir dorthin und redet wieder über alles.
             next: c
           - id: b3
@@ -78,25 +78,25 @@ dialogs:
         scene: Der Kaffee ist getrunken, er holt Luft für die nächste Geschichte.
         skill: M3
         principle: P3
-        tip: Eine persönliche Frage am Ende bleibt mehr in Erinnerung als eine nette Floskel.
+        tip: Stell am Ende lieber eine persönliche Frage, statt eine nette Floskel zu sagen.
         options:
           - id: d1
             effect: strong
-            text: Bevor ich zum nächsten Vortrag gehe, eine Frage noch. Was würden Sie sich wünschen, das Ihre Tochter antwortet?
-            reply: Er schweigt, zum ersten Mal an diesem Mittag. „Dass sie sagt, warum fragst du erst jetzt.“ Er gibt dir die Hand. „Das war ein gutes Essen.“
+            text: Bevor ich zum nächsten Vortrag gehe, eine Frage noch. Welche Antwort würden Sie sich von Ihrer Tochter wünschen?
+            reply: 'Er schweigt, zum ersten Mal an diesem Mittag. „Dass sie sagt: ‚Warum fragst du erst jetzt?‘“ Er gibt dir die Hand. „Das war ein gutes Essen.“'
             why: Du kündigst dein Ende an und stellst eine letzte Frage, die zählt. Aus Tischgeplauder ist ein echtes Thema geworden.
             end: user
           - id: d2
             effect: ok
-            text: Das war sehr unterhaltsam. Ich muss leider weiter, guten Appetit noch.
-            reply: „Schon? Ich wollte Ihnen noch vom Elefantenhaus erzählen!“ Er winkt gut gelaunt.
+            text: Das war sehr unterhaltsam. Ich muss leider weiter, einen schönen Tag noch.
+            reply: „Schon? Ich wollte Ihnen noch von unserer Brücke erzählen!“ Er winkt gut gelaunt.
             why: Bei einem Vielredner ist ein klares Ende eine Leistung. Zum eigentlichen Thema hast du aber nichts mehr gesagt.
             end: user
           - id: d3
             effect: break
             text: Du schaust auf dein Handy und nickst weiter, während er redet.
             reply: Er merkt es nach zwei Sätzen. „Na, ich halte Sie auf.“ Er nimmt sein Tablett und steht auf.
-            why: Nicken ohne Zuhören merkt jeder. Ein klarer Satz zum Abschied wäre höflicher gewesen als dieses halbe Dabeisein.
+            why: Du nickst, ohne zuzuhören, und das merkt er. Ein klarer Satz zum Abschied wäre höflicher gewesen als dieses halbe Dabeisein.
             end: persona
 
   - persona: per_nachfolger_offen
@@ -122,7 +122,7 @@ dialogs:
           - id: a3
             effect: weak
             text: Hallo, ich bin Unternehmer und helfe Handwerksbetrieben. Und Sie?
-            reply: „Ah, ja, offiziell bin ich Juniorchef in einer Tischlerei. Was helfen Sie denn so?“ Er meint es ehrlich, wirkt aber vorsichtig.
+            reply: „Ah, ja. Offiziell bin ich Juniorchef in der Tischlerei von meinem Vater.“ Er bleibt freundlich, wirkt aber vorsichtig.
             why: Hier geht es um ein Mittagessen, nicht um dein Geschäft. Mit so einem Anfang sitzt er sofort einem Verkäufer gegenüber.
             next: b
       b:
@@ -139,13 +139,13 @@ dialogs:
           - id: b2
             effect: weak
             text: Seit wann gibt es den Betrieb, und wie viele Leute arbeiten da?
-            reply: „Seit 1961, zwölf Leute.“ Er zählt es brav auf und wartet auf die nächste Frage.
+            reply: „Seit 1961, zwölf Leute.“ Er zählt es brav auf. „Und gefragt wird immer erst mein Vater.“
             why: Das sind Daten, die er jedem nennt. Für ein echtes Thema musst du nach Erleben fragen, nicht nach Zahlen.
             next: c
           - id: b3
             effect: ok
             text: Wollten Sie den Betrieb schon immer übernehmen?
-            reply: „Eigentlich ja.“ Er überlegt. „Nur habe ich mir das Übernehmen anders vorgestellt. Schneller vor allem.“
+            reply: „Eigentlich ja.“ Er überlegt. „Nur habe ich mir das anders vorgestellt. Gefragt wird immer noch erst mein Vater.“
             why: Eine persönliche Frage, das geht in die richtige Richtung. Näher an seinem Wort „offiziell“ wäre sie noch stärker gewesen.
             next: c
       c:
@@ -191,7 +191,7 @@ dialogs:
             end: user
           - id: d3
             effect: ok
-            text: Oh ja, meinen Steuerberater. Aber erzählen Sie ruhig weiter von der Werkstatt.
+            text: Oh ja, meinen Steuerberater. Aber erzählen Sie ruhig weiter vom Betrieb.
             reply: Er lacht. „Steuerberater, die sind alle gleich.“ Dann erzählt er weiter, gern sogar.
             why: Leicht und freundlich, aber du weichst aus. Er redet weiter, weiß danach aber wenig über dich.
             end: user

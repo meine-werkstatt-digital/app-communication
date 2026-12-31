@@ -4,7 +4,7 @@ dialogs:
   - persona: per_shk_verbrannt
     steps:
       a:
-        scene: Ihr steht am Rand der Veranstaltung. Er führt einen Heizungsbetrieb mit 25 Leuten und hat eben beiläufig gesagt, dass er abends noch Angebote schreibt.
+        scene: Ihr steht am Rand der Veranstaltung. Er führt einen Heizungsbetrieb mit 25 Leuten. Vorhin hat er von einer teuren Software erzählt, die keiner benutzt, und eben beiläufig gesagt, dass er abends noch Angebote schreibt.
         line: „Na ja, irgendwann muss man es ja machen.“
         skill: M2
         principle: P1
@@ -42,7 +42,7 @@ dialogs:
           - id: b2
             effect: weak
             text: Wie viele Angebote schreiben Sie im Monat, wie hoch ist Ihre Quote, und wer macht bei Ihnen die Kalkulation?
-            reply: „So zwanzig, zwei Stunden das Stück. Quote weiß ich nicht. Ich.“ Er schaut sich um. „Wird das eine Umfrage?“
+            reply: „So zwanzig, zwei Stunden das Stück. Quote weiß ich nicht, viele melden sich nie. Und rechnen tue ich.“ Er schaut sich um. „Wird das eine Umfrage?“
             why: Drei Fragen auf einmal, und keine davon handelt von ihm. Aus dem Gespräch wird ein Verhör.
             next: c
           - id: b3
@@ -58,7 +58,7 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Was heißt das für Sie, wenn auf zwei Stunden Arbeit am Küchentisch keine Antwort kommt?
+            text: Was heißt das für Sie, wenn auf zwei Stunden Arbeit am Abend keine Antwort kommt?
             reply: Er antwortet nicht sofort. „Dass ich den Abend auch mit den Kindern hätte verbringen können.“ Dann rechnet er. „Bei zwanzig im Monat sind das bestimmt zehn Abende.“
             why: Eine Frage nach der Folge, und danach Stille. Die Zahl hat er selbst gefunden, deshalb glaubt er sie.
             next: d
@@ -81,7 +81,7 @@ dialogs:
         options:
           - id: d1
             effect: strong
-            text: Sie haben mit Software schon einmal Lehrgeld bezahlt. Was müsste dieses Mal anders sein, damit Sie sich das überhaupt ansehen?
+            text: Sie haben mit Software schon einmal Lehrgeld bezahlt. Was müsste dieses Mal anders sein, damit Sie sich überhaupt noch einmal etwas ansehen?
             reply: „Es dürfte für meine Leute nichts ändern. Gar nichts.“ Er schaut dich genauer an. „So etwas gibt es?“
             why: Du achtest seine schlechte Erfahrung und lässt ihn die Bedingung nennen. Jetzt fragt er dich.
             end: user
@@ -145,7 +145,7 @@ dialogs:
           - id: b3
             effect: weak
             text: Drei Stunden! Mit einer Vorlage auf dem Computer wäre das in zwanzig Minuten erledigt.
-            reply: „Dann sieht es auch aus wie zwanzig Minuten.“ Er verschränkt die Arme. „Aus der Hälfte wird sowieso nichts.“
+            reply: „Dann sieht es auch aus wie zwanzig Minuten.“ Er verschränkt die Arme. „Aus der Hälfte wird sowieso nichts, die melden sich nie wieder.“
             why: Du machst aus seiner Sorgfalt einen Zeitfehler. Damit verteidigt er die drei Stunden, statt über den Rest zu reden.
             next: c
       c:
@@ -178,14 +178,14 @@ dialogs:
         options:
           - id: d1
             effect: strong
-            text: Wenn von denen im Jahr nur zwei gesagt hätten, ach, Sie wollten doch, was hätte das für Ihre Werkstatt bedeutet?
+            text: Wenn von denen im Jahr nur zwei doch noch Ja gesagt hätten, was hätte das für Ihre Werkstatt bedeutet?
             reply: Er rechnet still. „Zwei Schränke. Das ist ein Monat für einen Gesellen.“ Er nickt langsam. „Hm. Darüber muss ich mal nachdenken.“
             why: Eine Folgefrage in seiner Währung, nämlich Arbeit für seine Leute. Er kommt allein auf den Wert, und du bietest nichts an.
             end: user
           - id: d2
             effect: ok
-            text: Interessant. Das höre ich von vielen Tischlern so.
-            reply: „Na, dann sind wir wenigstens viele.“ Er lächelt und schaut auf das Programm.
+            text: Interessant. Da sind Sie bestimmt nicht der Einzige.
+            reply: „Na, das will ich hoffen.“ Er lächelt und schaut auf das Programm.
             why: Er fühlt sich nicht allein, das ist angenehm. Der Gedanke, der gerade entstanden ist, verläuft aber im Sand.
             end: user
           - id: d3

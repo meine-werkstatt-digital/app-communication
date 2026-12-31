@@ -12,7 +12,7 @@ dialogs:
         options:
           - id: a1
             effect: strong
-            text: Mache ich gern, wenn es Ihnen etwas bringt. Ganz ehrlich gefragt, ist das ein Thema bei Ihnen, oder eher nicht?
+            text: 'Mache ich gern, wenn es Ihnen etwas bringt. Ganz ehrlich gefragt: Ist das ein Thema bei Ihnen, oder eher nicht?'
             reply: Er ist kurz überrascht. „Im Moment eher nicht.“ Er sagt es freundlich, fast erleichtert.
             why: Ein einziger, freundlicher Klärungsversuch, der ein Nein leicht macht. Jetzt weißt du, woran du bist.
             next: b
@@ -25,7 +25,7 @@ dialogs:
           - id: a3
             effect: weak
             text: Sehr gern! Ich schicke Ihnen heute Abend noch unsere Broschüre, die Preisliste und drei ausführliche Beispiele aus dem Bau.
-            reply: „Wunderbar.“ Er hat den Schal gefunden und schon die Hand an der Tür.
+            reply: „Machen Sie das.“ Er hat den Schal gefunden und schon die Hand an der Tür.
             why: Du freust dich über eine Absage. Der Aufwand am Abend ist umsonst, und das Warten danach auch.
             next: b
       b:
@@ -35,7 +35,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Alles klar, dann schicke ich nichts und spare uns beiden die Zeit. Wenn sich das einmal ändert, wissen Sie, wer ich bin.
+            text: Das klingt nach einem freundlichen Nein, und das ist in Ordnung. Dann schicke ich nichts. Wenn sich das einmal ändert, wissen Sie, wer ich bin.
             reply: Er lacht und bleibt doch noch kurz stehen. „Das hat mir auch noch keiner gesagt. Sehr angenehm.“
             why: Du nimmst die Absage an, ohne beleidigt zu sein. Damit bleibst du in guter Erinnerung, und mehr war hier nicht drin.
             next: c
@@ -58,7 +58,7 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Kommen Sie gut nach Hause. Und viel Erfolg mit der Baustelle.
+            text: Kommen Sie gut nach Hause. Und viel Erfolg auf dem Bau.
             reply: „Danke. Ihnen auch.“ Er hält dir die Tür auf.
             why: Kurz, warm und ohne Hintergedanken. Ein sauberes Ende ist hier das beste Ergebnis.
             end: user

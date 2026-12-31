@@ -4,7 +4,7 @@ dialogs:
   - persona: per_shk_verbrannt
     steps:
       a:
-        scene: Zwanzig gute Minuten mit dem Inhaber eines Heizungsbetriebs. Er hat erzählt, dass etwa die Hälfte seiner Angebote ohne Antwort bleibt. Jetzt schaut ihr beide in den leerer werdenden Raum.
+        scene: Zwanzig gute Minuten mit dem Inhaber eines Heizungsbetriebs. Er hat erzählt, dass etwa die Hälfte seiner Angebote ohne Antwort bleibt und dass seine Leute die letzte Software nie benutzt haben. Jetzt schaut ihr beide in den leerer werdenden Raum.
         line: „Tja. War interessant.“
         skill: B4
         principle: P20
@@ -14,7 +14,7 @@ dialogs:
             effect: strong
             text: Fand ich auch. Bei mir bleibt hängen, dass jedes zweite Angebot ohne Antwort bleibt und keiner weiß, warum.
             reply: „Ja.“ Er nickt langsam. „Wenn man es so sagt, ist das eigentlich nicht in Ordnung.“
-            why: Du holst den Kern zurück, mit seinen eigenen Worten. Damit gibt es wieder einen Grund, weiterzureden.
+            why: Du holst den Kern zurück, in einem Satz. Damit gibt es wieder einen Grund, weiterzureden.
             next: b
           - id: a2
             effect: weak
@@ -35,7 +35,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Suchen Sie zehn alte Angebote heraus, auf die nie eine Antwort kam. Ich rufe Sie an, und wir schauen gemeinsam, was die gemeinsam haben. Ganz ohne Software.
+            text: Suchen Sie zehn alte Angebote heraus, auf die nie eine Antwort kam. Ich rufe Sie an, und wir schauen zusammen, was sie gemeinsam haben. Ganz ohne Software.
             reply: „Ohne Software.“ Das gefällt ihm sichtlich. „Zehn finde ich in fünf Minuten.“
             why: Ein Schritt, der ihm auch dann etwas bringt, wenn nichts daraus wird. Und du achtest seine schlechte Erfahrung mit Software.
             next: c
@@ -58,15 +58,15 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Donnerstag um halb acht, bevor der Tag losgeht? Legen Sie ein paar alte Angebote bereit. Und jetzt lasse ich Sie nach Hause.
+            text: Donnerstag um halb acht, bevor der Tag losgeht? Legen Sie ein paar alte Angebote bereit, dann schauen wir, warum keine Antwort kam. Und jetzt lasse ich Sie nach Hause.
             reply: „Halb acht passt.“ Er gibt dir die Hand, fester als am Anfang. „Bis Donnerstag.“
             why: Tag, Uhrzeit und Anlass stehen, und du beendest das Gespräch. Mehr braucht ein Folgetermin nicht.
             end: user
           - id: c2
             effect: ok
-            text: Ich melde mich in den nächsten Tagen. Kommen Sie gut heim.
+            text: Ich melde mich dann bei Ihnen. Kommen Sie gut heim.
             reply: „Danke, Sie auch.“ Er winkt noch einmal von der Tür.
-            why: Ein freundliches Ende. „In den nächsten Tagen“ ist aber kein Termin, und er kann sich nicht darauf einstellen.
+            why: Ein freundliches Ende. „Ich melde mich“ ist aber kein Termin, und er kann sich nicht darauf einstellen.
             end: user
           - id: c3
             effect: weak
@@ -78,7 +78,7 @@ dialogs:
   - persona: per_nachfolger_offen
     steps:
       a:
-        scene: Du hast lange mit dem Juniorchef einer Tischlerei gesprochen. Er sagt, beide Bürokräfte seien am Anschlag. Der Saal leert sich.
+        scene: Du hast lange mit dem Juniorchef einer Tischlerei gesprochen. Sein Vater ist noch mit im Betrieb, und beide Bürokräfte sind am Anschlag. Der Saal leert sich.
         line: „Das müssen wir unbedingt machen! Ich bin dabei, bei allem!“
         skill: B4
         principle: P20
@@ -93,7 +93,7 @@ dialogs:
           - id: a2
             effect: weak
             text: Wunderbar! Dann sind wir uns ja einig. Ich freue mich riesig auf die Zusammenarbeit!
-            reply: „Ich mich auch!“ Er strahlt. Dann, etwas leiser, „Also, wenn mein Vater nichts dagegen hat.“
+            reply: '„Ich mich auch!“ Er strahlt. Dann, etwas leiser: „Also, wenn zu Hause alle mitziehen.“'
             why: Es klingt nach Abschluss, aber vereinbart ist nichts. Und das Wichtigste kommt erst im Nebensatz.
             next: b
           - id: a3
@@ -109,7 +109,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Ich komme einen Vormittag vorbei und schaue dem Büro über die Schulter. Wer sollte davon wissen, damit sich keiner überfahren fühlt?
+            text: Ich komme an einem Vormittag vorbei und schaue dem Büro über die Schulter. Wer sollte davon wissen, damit sich keiner überfahren fühlt?
             reply: „Mein Vater.“ Er nickt. „Wenn er vorher gefragt wird, ist er meistens gar nicht so.“
             why: Ein greifbarer Schritt, und der Vater kommt mit Respekt ins Spiel. So platzt der Termin nicht am Vorabend.
             next: c
@@ -128,13 +128,13 @@ dialogs:
       c:
         skill: M7
         principle: P9
-        tip: Wiederhole die Vereinbarung in einem Satz und beende dann.
+        tip: Fass Tag, Ort und Aufgabe in einem Satz zusammen und beende dann.
         options:
           - id: c1
             effect: strong
-            text: Also Dienstag um neun, zwei Stunden im Büro, und Sie sagen es Ihrem Vater morgen beim Frühstück. Dann bis Dienstag!
-            reply: „Beim Frühstück, ja.“ Er lacht. „Da kann er nicht weg. Bis Dienstag!“
-            why: Wer, was, wann, in einem Satz, und dann ein klares Ende. Beide wissen, was jetzt zu tun ist.
+            text: Machen wir es fest. Dienstag um neun, zwei Stunden im Büro, und Sie sagen es Ihrem Vater morgen beim Frühstück. Abgemacht?
+            reply: „Abgemacht.“ Er lacht. „Beim Frühstück kann er nicht weg. Bis Dienstag!“
+            why: Wer, was, wann, in einem Satz, und er sagt klar Ja. Beide wissen, was jetzt zu tun ist.
             end: user
           - id: c2
             effect: ok
@@ -183,7 +183,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Ich schreibe eine Seite, fünf Punkte, ohne Werbung. Sie lesen sie zuerst und streichen, was nicht taugt. Erst danach reden wir, ob sie jemand bekommt.
+            text: Ich schreibe eine Seite, fünf Punkte, die ein Betrieb am nächsten Morgen anwenden kann, ohne Werbung. Sie lesen sie zuerst und streichen, was nicht taugt. Erst danach reden wir, ob sie jemand bekommt.
             reply: „Streichen kann ich gut.“ Er lacht. „So herum gefällt mir das.“
             why: Er behält die Kontrolle und riskiert nichts. So entsteht Vertrauen, bevor sein Name im Spiel ist.
             next: c

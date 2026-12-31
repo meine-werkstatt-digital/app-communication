@@ -1,11 +1,11 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { istAltesGespraech } from "@/engine/dialog";
 import { isFake } from "@/engine/providers";
 import { describe, describeRejection, isApproach, summarise } from "@/lib/calibration";
 import { daysUntil, describeTiming } from "@/lib/eventprep";
 import { endedByLabel, minutesLabel } from "@/lib/labels";
-import { upcomingEvents } from "@/lib/lesen";
+import { bewertungswerte, eigeneBeitraegeOffen, upcomingEvents } from "@/lib/lesen";
 import { describeBasis, describeProgress, progressFromEvaluations } from "@/lib/progress";
 import { dailyPlan, nextStep, warmupForDay } from "@/lib/daily";
 import { practised, strongestGrowth, todaysLever } from "@/lib/radar";
@@ -15,6 +15,9 @@ import { Missionssatz } from "./missions/satz";
 import { Radar } from "./radar";
 
 export const dynamic = "force-dynamic";
+
+/** So viele offene Missionen stehen da, die übrigen sind eingeklappt. Alle zeigt /missions. */
+const OFFENE = 3;
 // Die Vorlage aus dem Layout gilt erst für Unterseiten, deshalb hier ausgeschrieben.
 export const metadata = { title: { absolute: "Heute · Kommunikationstraining" } };
 
@@ -39,24 +42,13 @@ export default async function Today() {
       .from(schema.userSessions)
       .orderBy(desc(schema.userSessions.startedAt)),
     database.select().from(schema.skills),
-    database.select().from(schema.evaluations),
+    bewertungswerte(),
     database.select().from(schema.warmups).orderBy(asc(schema.warmups.id)),
     database
       .select()
       .from(schema.scenarios)
       .orderBy(asc(schema.scenarios.difficulty), asc(schema.scenarios.id)),
-    // Nur die eigenen Beiträge und nur diese Spalten. Alles wäre nach drei Monaten bei
-    // jedem Aufruf sehr viel.
-    database
-      .select({
-        sessionId: schema.sessionTurns.sessionId,
-        turnIndex: schema.sessionTurns.turnIndex,
-        speaker: schema.sessionTurns.speaker,
-        content: schema.sessionTurns.content,
-        optionId: schema.sessionTurns.optionId,
-      })
-      .from(schema.sessionTurns)
-      .where(eq(schema.sessionTurns.speaker, "user")),
+    eigeneBeitraegeOffen(),
     // Mit den anderen zusammen, nicht danach: Sonst wartet die Startseite bei
     // jedem Aufruf einen Weg zur Datenbank länger.
     upcomingEvents(),
@@ -80,13 +72,13 @@ export default async function Today() {
   const now = new Date();
   const steps = dailyPlan({
     now,
-    sessionStarts: talks.map((s) => new Date(s.startedAt)),
-    evaluationTimes: evaluations.map((e) => new Date(e.createdAt)),
     // Abgelaufener Wortlaut beendet ein Gespräch auch, ist aber keine Übung.
-    endedTimes: talks.flatMap((s) =>
-      s.endedAt && s.endedBy !== "timeout" ? [new Date(s.endedAt)] : [],
-    ),
-    missionTimes: allMissions.map((m) => new Date(m.createdAt)),
+    talks: talks.map((s) => ({
+      startedAt: s.startedAt,
+      endedAt: s.endedBy === "timeout" ? null : s.endedAt,
+    })),
+    evaluationTimes: evaluations.map((e) => e.createdAt),
+    missionTimes: allMissions.map((m) => m.createdAt),
     unresolvedCalibrations: calibrations.filter((c) => c.resolvedAt === null).length,
   });
   const open = nextStep(steps);
@@ -129,6 +121,21 @@ export default async function Today() {
     const cal = calibrations.find((c) => c.missionId === m.id);
     return cal && cal.resolvedAt === null;
   });
+
+  const ergebnis = (m: (typeof missions)[number]) => (
+    <div className="card" key={m.id}>
+      <Missionssatz
+        trigger={m.trigger}
+        location={m.location}
+        action={m.action}
+        createdAt={m.createdAt}
+      />
+      <ResolveMissionForm
+        missionId={m.id}
+        predictedFear={calibrations.find((c) => c.missionId === m.id)?.predictedFear ?? null}
+      />
+    </div>
+  );
 
   // Schwächste zuerst. Der Wert selbst steht nur eingeklappt (E14).
   const standings = progress
@@ -184,7 +191,7 @@ export default async function Today() {
 
       <div className="card">
         <h3>15 Minuten Training</h3>
-        <ul style={{ listStyle: "none", padding: 0, margin: "0 0 12px" }}>
+        <ul role="list" style={{ listStyle: "none", padding: 0, margin: "0 0 12px" }}>
           {steps.map((s) => (
             <li key={s.id} style={{ marginBottom: 6 }}>
               <span aria-hidden style={{ marginRight: 8 }}>
@@ -204,8 +211,10 @@ export default async function Today() {
           </a>
         ) : (
           <p className="muted">
-            Heute ist alles durch. Mehr ist nicht besser: verteiltes Üben schlägt
-            Wiederholung am Stück.
+            Für heute ist alles geschafft. Mehr ist nicht besser: Jeden Tag ein wenig bringt
+            mehr als alles auf einmal.
+            {steps.some((s) => !s.done) &&
+              " Ein fehlendes Ergebnis trägst du nach, sobald die Mission hinter dir liegt."}
           </p>
         )}
       </div>
@@ -221,7 +230,7 @@ export default async function Today() {
         </div>
       )}
 
-      <h2>Kalibrierung</h2>
+      <h2>Erwartung und Wirklichkeit</h2>
       <div className="card">
         <p>{describe(summary)}</p>
         {rejection && <p className="muted">{rejection}</p>}
@@ -233,27 +242,20 @@ export default async function Today() {
           Keine offene Mission. <a href="/missions">Eine anlegen.</a>
         </p>
       )}
-      {dueForResolution.map((m) => (
-        <div className="card" key={m.id}>
-          <Missionssatz
-            trigger={m.trigger}
-            location={m.location}
-            action={m.action}
-            createdAt={m.createdAt}
-          />
-          <ResolveMissionForm
-            missionId={m.id}
-            predictedFear={calibrations.find((c) => c.missionId === m.id)?.predictedFear ?? null}
-          />
-        </div>
-      ))}
+      {dueForResolution.slice(0, OFFENE).map(ergebnis)}
+      {dueForResolution.length > OFFENE && (
+        <details className="basis">
+          <summary>Weitere offene Missionen ({dueForResolution.length - OFFENE})</summary>
+          {dueForResolution.slice(OFFENE).map(ergebnis)}
+        </details>
+      )}
 
       <h2>Fähigkeiten</h2>
       <div className="card">
         {progress.length === 0 ? (
           <p className="muted">
-            Noch keine bewerteten Gespräche. Nach dem ersten Gespräch steht hier, wie es
-            um die einzelnen Fähigkeiten steht, und ab wann das belastbar ist.
+            Noch keine ausgewerteten Gespräche. Nach dem ersten steht hier, wie es um deine
+            Fähigkeiten steht und ab wann das belastbar ist.
           </p>
         ) : (
           <>
@@ -293,7 +295,7 @@ export default async function Today() {
           {talks.length > 3 && (
             <details className="card basis">
               <summary>Ältere Gespräche ({talks.length - 3})</summary>
-              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              <ul role="list" style={{ listStyle: "none", padding: 0, margin: 0 }}>
                 {talks.slice(3).map((s) => (
                   <li key={s.id}>
                     <a className="tap" href={pageOf(s)}>
@@ -314,9 +316,8 @@ export default async function Today() {
           : openIds.size === 1
             ? "Eine offene Mission"
             : `${openIds.size} offene Missionen`}
-        . Die
-        Zahl abgeschlossener Missionen ist die Hauptmetrik dieser App, nicht die Zahl der
-        Trainingssessions.
+        . Was
+        zählt, sind Missionen in der echten Welt, nicht die Zahl der Übungsgespräche.
       </p>
     </main>
   );

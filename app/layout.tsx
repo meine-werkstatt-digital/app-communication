@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { MerktTipps } from "./doppeltipp";
+import { FRUEH } from "./frueh";
 import { Nav } from "./nav";
 import { RegisterServiceWorker } from "./register-sw";
 import { FrischNachZurueck } from "./zurueck";
@@ -33,18 +35,11 @@ export const viewport: Viewport = {
   ],
 };
 
-/**
- * Auf einem langsamen Gerät ist die Seite bedienbar, bevor React es ist. Wer
- * dann schon speichert, dessen Klick wird vermerkt und nachgeholt, sobald das
- * Formular bereit ist (useEarlySubmit in save-form.tsx).
- */
-const EARLY_SUBMIT = `addEventListener("submit",function(e){var f=e.target;if(f.hasAttribute("data-frueh")&&!f.bereit){e.preventDefault();e.stopImmediatePropagation();f.fruehGesendet=true}},true)`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="de">
       <body>
-        <script dangerouslySetInnerHTML={{ __html: EARLY_SUBMIT }} />
+        <script dangerouslySetInnerHTML={{ __html: FRUEH }} />
         <a className="skip" href="#inhalt">
           Zum Inhalt springen
         </a>
@@ -59,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <RegisterServiceWorker />
         <FrischNachZurueck />
+        <MerktTipps />
       </body>
     </html>
   );

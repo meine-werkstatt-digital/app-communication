@@ -6,6 +6,8 @@
   --border: #e4e0d8;
   --text: #1c1a17;
   --muted: #6b655c;
+  /* Rand von Eingabefeldern: mindestens 3 zu 1, sonst sieht man das Feld kaum (WCAG 1.4.11). */
+  --feld: #857e72;
   --accent: #2f5d50;
   --on-accent: #ffffff;
   --accent-soft: #eaf1ee;
@@ -21,6 +23,7 @@
     --border: #34322d;
     --text: #eceae6;
     --muted: #9d968b;
+    --feld: #827c70;
     --accent: #7fb8a4;
     --on-accent: #161513;
     --accent-soft: #22302b;
@@ -116,26 +119,33 @@ p { margin: 0 0 12px; }
 .card form h3 { margin-top: 20px; }
 
 .muted { color: var(--muted); font-size: 0.875rem; }
+/* Ein Hinweis unter einem Feld gehört dazu, klebt aber nicht daran. */
+:is(input, textarea) + .muted { margin-top: 6px; }
 .lead { font-size: 1.125rem; margin-bottom: 6px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 a.tap { display: inline-flex; align-items: center; min-height: 44px; }
 .tag {
-  display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 20px;
+  display: inline-block; font-size: 0.75rem; padding: 1px 7px; border-radius: 20px;
+  border: 1px solid transparent;
   background: var(--accent-soft); color: var(--accent); margin-right: 6px;
 }
 .tag.warn { background: var(--warn-soft); color: var(--warn); }
 
 button, .button {
   font: inherit; font-size: 0.9375rem;
-  background: var(--accent); color: var(--on-accent); border: 0;
-  padding: 10px 16px; border-radius: 8px; cursor: pointer;
+  background: var(--accent); color: var(--on-accent);
+  /* Unsichtbar, außer im Kontrastmodus von Windows. Der blendet Hintergründe aus. */
+  border: 1px solid transparent;
+  padding: 9px 15px; border-radius: 8px; cursor: pointer;
   text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
   /* Fingergroß auf dem Handy. */
   min-height: 44px;
 }
+/* Dort ist die Füllung weg, an der man die gewählte Trainingswelt sonst erkennt. */
+@media (forced-colors: active) { .button[aria-current="page"] { border-width: 3px; font-weight: 600; } }
 label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; margin: 0; }
 label.check input { width: 1.25rem; height: 1.25rem; min-height: 0; flex: none; }
-button:disabled { opacity: 0.5; cursor: default; }
+button:disabled, button[aria-disabled="true"], button[data-gemerkt] { opacity: 0.5; cursor: default; }
 button.secondary, .button.secondary {
   background: transparent; color: var(--text); border: 1px solid var(--border);
 }
@@ -146,7 +156,7 @@ input, textarea, select {
   max-width: 100%;
   font: inherit; width: 100%;
   background: var(--bg); color: var(--text);
-  border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+  border: 1px solid var(--feld); border-radius: 8px; padding: 9px 11px;
   min-height: 44px;
 }
 /* Der Browser nimmt sonst ein Grau, das im Dunkeln zu schwach ist. */
@@ -159,7 +169,7 @@ textarea { min-height: 4.625rem; resize: vertical; }
 .chat { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
 .bubble { padding: 10px 14px; border-radius: 14px; max-width: 82%; scroll-margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bubble.persona { background: var(--panel); border: 1px solid var(--border); align-self: flex-start; }
-.bubble.user { background: var(--accent-soft); align-self: flex-end; }
+.bubble.user { background: var(--accent-soft); border: 1px solid transparent; align-self: flex-end; }
 .bubble.scene { align-self: stretch; max-width: none; padding: 0 2px; color: var(--muted); font-size: 0.875rem; }
 .bubble .idx { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
 
@@ -194,7 +204,7 @@ details.note summary {
 /* Replay-Fortschritt: drei Schritte, der aktuelle ist hervorgehoben. */
 .replay-steps { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 8px; }
 .replay-steps li { font-size: 0.8125rem; color: var(--muted); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; }
-.replay-steps li[aria-current="step"] { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+.replay-steps li[aria-current="step"] { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 600; }
 
 .notice {
   background: var(--warn-soft); color: var(--warn);

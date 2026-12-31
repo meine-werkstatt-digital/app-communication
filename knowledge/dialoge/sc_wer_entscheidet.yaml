@@ -13,7 +13,7 @@ dialogs:
           - id: a1
             effect: strong
             text: Was wäre das Erste, das Sie dann abends nicht mehr machen müssten?
-            reply: „Das Hinterhertelefonieren.“ Sie muss nicht nachdenken. „Letzte Woche habe ich vier Stunden damit verbracht, Zettel zu entziffern.“
+            reply: „Das Zettelentziffern.“ Sie muss nicht nachdenken. „Letzte Woche habe ich damit vier Stunden verbracht.“
             why: Du bleibst bei ihr und fragst nach dem Nutzen. Jetzt habt ihr etwas Greifbares statt nur Begeisterung.
             next: b
           - id: a2
@@ -58,7 +58,7 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Sie kennen ihn am besten. Was müsste er hören, damit er sagt, das schauen wir uns an?
+            text: 'Sie kennen ihn am besten. Was müsste er hören, damit er sagt: ‚Das schauen wir uns an‘?'
             reply: „Dass die Monteure pünktlich Feierabend haben.“ Sie ist sofort bei der Sache. „Büro interessiert ihn nicht. Aber seine Leute, da ist er ganz anders.“
             why: Du nimmst sie als Expertin ernst. Sie gibt dir das eine Argument, das bei ihm wirklich zählt.
             next: d
@@ -146,7 +146,7 @@ dialogs:
             effect: break
             text: Lassen Sie mich raten, der Senior blockiert wieder alles. Den müssen wir irgendwie umgehen.
             reply: „Umgehen?“ Er geht einen Schritt zurück. „Der Senior hat den Laden aufgebaut. So machen wir das nicht.“ Das Gespräch ist beendet.
-            why: Er darf sich über den Vater ärgern, aber er hält zu ihm. Mit deinem Vorschlag sollst du ihn hintergehen helfen, und das will er nicht.
+            why: Er darf sich über den Vater ärgern, aber er hält zu ihm. Du verlangst, dass er ihn hintergeht, und das will er nicht.
             end: persona
       c:
         skill: W3
@@ -167,8 +167,8 @@ dialogs:
             next: d
           - id: c3
             effect: ok
-            text: Was hat er denn beim letzten Mal gesagt?
-            reply: „Dass wir seit dreißig Jahren ohne auskommen.“ Er lächelt. „Und dass er erst sehen will, ob es hält.“
+            text: Haben Sie ihm so etwas schon einmal vorgeschlagen?
+            reply: „Ja. Er sagt, wir kommen seit dreißig Jahren ohne aus.“ Er lächelt. „Und dass er erst sehen will, ob es hält.“
             why: Du erfährst seine Haltung. Nach seinen Maßstäben zu fragen hätte dir gleich gezeigt, wie man ihn gewinnt.
             next: d
       d:
@@ -186,7 +186,7 @@ dialogs:
             effect: ok
             text: Reden Sie in Ruhe mit ihm. Ich melde mich Ende nächster Woche bei Ihnen.
             reply: „Gut.“ Er wirkt etwas unsicher. „Ich versuche es am Wochenende.“
-            why: Du hast einen Termin und lässt ihm Zeit. Den Vater muss er aber allein überzeugen, und das versucht er schon seit Jahren.
+            why: Du hast einen Termin und lässt ihm Zeit. Den Vater muss er aber allein überzeugen.
             end: user
           - id: d3
             effect: weak

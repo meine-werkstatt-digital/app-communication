@@ -34,20 +34,20 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Sie sagten, zwischen Büro und Baustelle geht am meisten verloren. Bei Betrieben Ihrer Größe sehe ich das eine Stufe früher, bei Angeboten, denen niemand nachgeht. Das stelle ich ab.
-            reply: „Angebote.“ Er nimmt den Arm wieder aus dem Mantel. „Wie stellen Sie das ab?“
+            text: 'Sie sagten, zwischen Büro und Baustelle geht am meisten verloren. Mein Thema liegt eine Stufe früher: Angebote, denen niemand nachgeht. Das stelle ich ab.'
+            reply: „Angebote.“ Er hält inne. „Wie stellen Sie das ab?“
             why: Du knüpfst an seinen eigenen Satz an und nennst ein Ergebnis. Zwei Gedanken, kein Fachwort, und er fragt weiter.
             next: c
           - id: b2
             effect: ok
             text: Ich helfe Baubetrieben, dass kein Angebot untergeht. Ich glaube, das könnte bei Ihnen auch ein Thema sein.
-            reply: „Könnte.“ Er wägt ab. „Wie kommen Sie darauf?“
+            reply: „Könnte.“ Er wägt ab. „Und wie machen Sie das?“
             why: Kurz und verständlich. Das „ich glaube“ und „könnte“ nimmt dem Satz aber die Kraft.
             next: c
           - id: b3
             effect: weak
             text: Wir sind ein junges Unternehmen im Bereich digitale Lösungen und haben ein sehr spannendes Konzept für den Mittelstand entwickelt, das ich Ihnen gern einmal in Ruhe vorstellen würde.
-            reply: „Ein Konzept.“ Der zweite Ärmel ist an. „Und was habe ich davon?“
+            reply: „Ein Konzept.“ Er zieht den Mantel an. „Und was habe ich davon?“
             why: Ein langer Satz über dich und keiner über ihn. Nach dem Ergebnis muss er selbst fragen.
             next: c
       c:
@@ -64,14 +64,14 @@ dialogs:
           - id: c2
             effect: break
             text: Da muss ich etwas ausholen. Im Grunde besteht der Ansatz aus vier Phasen, und die erste davon ist die Bestandsaufnahme.
-            reply: „Ausholen ist jetzt schlecht.“ Er knöpft den Mantel zu. „Schönen Abend noch.“
+            reply: „Ausholen ist jetzt schlecht.“ Er schaut zur Tür. „Schönen Abend noch.“
             why: Er hat drei Minuten, und du kündigst vier Phasen an. Mehr Gründe zum Gehen braucht er nicht.
             end: persona
           - id: c3
             effect: ok
-            text: Das hängt vom Betrieb ab. Meist fangen wir bei den Angeboten an, die älter als zwei Wochen sind.
+            text: Das hängt vom Betrieb ab. Ich würde bei den Angeboten anfangen, die älter als zwei Wochen sind.
             reply: „Älter als zwei Wochen.“ Er überlegt. „Davon haben wir einige, fürchte ich.“
-            why: „Das hängt davon ab“ klingt unsicher, der zweite Satz rettet es. Mit einer Frage hättest du ihn stärker beteiligt.
+            why: „Das hängt vom Betrieb ab“ klingt unsicher, der zweite Satz rettet es. Mit einer Frage hättest du ihn stärker beteiligt.
             next: d
       d:
         scene: Draußen fährt sein Wagen vor.

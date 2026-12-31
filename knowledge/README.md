@@ -52,6 +52,10 @@ dialogs:
 
 `validate.py` prüft alle Regeln. Danach `npm run seed`.
 
+Eins prüft `validate.py` nicht: Ein Schritt muss zu **jeder** Antwort passen, die
+zu ihm führt. Kommt der Hund nur nach a1 vor, darf b nicht nach dem Hund fragen.
+Was alle Wege brauchen, gehört in `scene` oder in jede `reply` davor.
+
 ## Kennzeichnung von Annahmen
 
 Alles, was nicht aus einer Quelle stammt, sondern aus einer Annahme über den

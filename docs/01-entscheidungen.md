@@ -1588,6 +1588,174 @@ Für Rückfragen gilt Free Tier (E90, 0 EUR). Das geht der Vorgabe Paid Tier aus
 
 ---
 
+### E92: Barrierefreiheit wird gemessen. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
+Eine fünfte Browsersuite prüft WCAG 2.2 AA, soweit sich das messen lässt: axe-core auf jeder
+Seite und durch ein ganzes Training mit Replay, hell und dunkel, bei 1280 und 360 px. Dazu
+eigene Regeln, die axe nicht kennt. axe-core ist nur eine Entwicklungsabhängigkeit und kommt
+nicht in den Worker.
+
+**Behoben.**
+- Ränder von Eingabefeldern hatten 1,3 zu 1 Kontrast, gefordert sind 3 zu 1 (1.4.11).
+- Beim Fragen an die KI verlor der Knopf den Fokus. Mit Tastatur oder Vorleseprogramm stand
+  man danach am Seitenanfang (2.4.3).
+- Pflichtfelder waren erst beim Absenden zu erkennen (3.3.2).
+- Nur Leerzeichen im Pflichtfeld meldete der Browser als falsches Format, ohne zu sagen,
+  welches gilt (3.3.3).
+- Die installierte App war auf Hochformat festgelegt (1.3.4). Jetzt dreht sie sich mit.
+- Nach einem falschen Zugangscode nennt das Feld selbst den Grund (3.3.1).
+
+**Grenze.** Ein Programm findet nur einen Teil der Hürden. Mit einem echten Vorleseprogramm ist
+die App nie geprüft worden. "Grün" heißt nicht "konform".
+
+**Durchgang durch alle Kriterien, 31.12.2026.** Ein Fund: Mit der letzten Antwort verschwand der
+Schalter zum Vorlesen, während die Figur noch sprach (1.4.2). Er bleibt jetzt stehen. Beim
+Gegenlesen fielen neun vergessene Kriterien auf, darunter ein zweiter Fund: Zu den
+Trainingsfiguren führte nur ein einziger Weg (2.4.5). Jetzt geht es auch von "Training" dorthin.
+
+| Wie geprüft | Kriterien |
+|---|---|
+| axe, auf jeder Seite | was axe zu A und AA kennt, etwa Kontrast, Namen, Rollen, Sprache, Zielgröße |
+| eigener Browsertest | 1.3.4, 1.4.2, 1.4.4, 1.4.10, 1.4.11 (Feldränder), 1.4.12, 2.1.1, 2.1.2, 2.4.2, 2.4.3, 2.4.7, 3.3.1 bis 3.3.4 |
+| am Code gelesen, kein Test | 1.3.3 (Hinweise nennen auch den Namen, nicht nur "unten"), 1.4.1 (Farbe steht nie allein), 1.4.13 (nichts klappt beim Darüberfahren auf), 2.1.4 (keine Tastenkürzel), 2.2.1 (keine Zeitgrenze bei der Eingabe), 2.4.5, 2.4.6, 2.4.11 (nichts Schwebendes verdeckt den Fokus), 2.5.1 (keine Gesten), 2.5.2, 2.5.3, 2.5.7 (kein Ziehen), 3.2.1 bis 3.2.4, 3.3.7 (nichts wird zweimal gefragt), 3.3.8 (Passwortmanager und Einfügen gehen) |
+| trifft nicht zu | 1.2 (keine Videos oder Aufnahmen), 1.4.5 (keine Textbilder), 2.3.1 (nichts blinkt), 2.5.4, 3.2.6 (keine Hilfefunktion) |
+| offen | 1.3.1, 1.3.2 und 4.1.3 mit einem echten Vorleseprogramm, alles auf einem echten Handy |
+
+---
+
+### E93: Deutsche Wörter in der Oberfläche. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
+Fachwörter und Anglizismen sind ersetzt, wo es ein gebräuchliches deutsches Wort gibt. Ein
+Browsertest sucht auf allen Seiten und durch ein ganzes Training nach den alten Wörtern.
+
+| Vorher | Jetzt |
+|---|---|
+| Replay | neuer Versuch, neu spielen |
+| Transkript | Gesprächsverlauf |
+| Kalibrierung | Erwartung und Wirklichkeit, Vorhersagen |
+| Auflösen (Mission) | Ergebnis speichern |
+| Level | Stufe |
+| Business Transition, Discovery, Follow-up | Übergang zum Geschäftlichen, Bedarf erfragen, Nachfassen |
+| Ambiguitätstoleranz, Fragen kalibrieren | Ungewissheit aushalten, Fragen dosieren |
+| Modellaufrufe | Anfragen an die KI |
+| Befund | Stelle, Feedback |
+
+**Bleibt.** "Feedback" und "Networking" sind geläufig. "Event" bleibt nur in der Navigation:
+Mit "Veranstaltung" bräche sie bei 360 px in eine zweite Zeile. Im Code und in dieser
+Dokumentation heißen die Dinge weiter wie bisher, die Kennungen ändern sich nie (Regel 6).
+
+**Auch behoben.** Die Reflexionsseite erklärte sich mit einer "Simulation", die es seit E89
+nicht mehr gibt. Missionsvorlagen zeigten interne Notizen mit Verweis auf eine Datei im
+Repository. Einzahlfehler wie "1 gemessene Modellaufrufe" sind weg.
+
+**Wirkt erst nach dem Deployment.** Namen von Fähigkeiten, Missionen und Szenarien liegen in
+der Datenbank und kommen mit `npm run deploy` dorthin.
+
+---
+
+### E94: Übersichten laden nur, was sie zeigen, und Regeln mit echter Datenbank im Unit-Test. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Gemessen mit 365 erfundenen Gesprächen im gebauten Worker, lokal: Die Startseite
+brauchte im Median 80 ms. Sie lud bei jedem Aufruf jeden eigenen Satz und die Texte aller
+Auswertungen, baute für jedes Datum einen neuen Formatierer und rechnete "heute" für jeden
+Eintrag neu aus.
+
+**Jetzt.** Start- und Trainingsseite holen nur Werte und die Beiträge noch offener Gespräche.
+Formatierer entstehen einmal. Lokal gemessen: Startseite 43 statt 80 ms, Training 29 statt
+42 ms. Wie viel es bei Cloudflare ausmacht, ist nicht gemessen.
+
+**Auch behoben.** Ein gestern begonnenes Gespräch, das heute zu Ende ging, zählt im Tagesplan
+als heute geübt.
+
+**Tests.** `src/engine/__tests__/testdatenbank.ts` stellt eine SQLite im Arbeitsspeicher mit den
+echten Migrationen bereit. Damit laufen Speichern, Rückfragen, Aufbewahrungsfrist, Missionen,
+Reflexion und Löschen jetzt auch als Unit-Tests. Die Eigenheiten von D1 prüfen weiter die
+Browsersuiten.
+
+---
+
+### E95: Das Zitat kommt aus dem Transkript, und Getipptes bleibt beim Warten auf die KI. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
+**Befund 1.** Das Zitat in der Auswertung kam aus dem Dialog, das Transkript aus der Datenbank.
+Wird ein Dialog überarbeitet, während jemand mittendrin ist, zitierte die Auswertung einen
+Satz, der im Transkript nicht steht. Das verletzt Regel 1.
+
+**Jetzt.** Steht der Beitrag schon im Transkript, gilt dessen Wortlaut.
+
+**Befund 2.** Kam die Antwort der KI, leerte die Seite das Feld, auch wenn dort schon die
+nächste Frage stand. Wer beim Warten weiterging, fand die beantwortete Frage dort noch einmal vor.
+
+**Jetzt.** Geleert wird nur, wenn im Feld noch die beantwortete Frage steht.
+
+**Texte.** Alle 41 Gespräche sind einmal ganz gelesen. 28 Stellen sind berichtigt: Doppelpunkt
+vor wörtlicher Rede, einmal "du" statt "Sie", schiefe Sätze. Aussage und Wirkung der Antworten
+sind gleich geblieben.
+
+**Tests.** Export und "Alles löschen" werden gegen die Tabellen der Datenbank selbst geprüft. Eine
+neue Tabelle mit eigenen Daten fällt auf, bis sie in beidem steht. Anmeldung und `/api/health`
+haben jetzt eigene Unit-Tests.
+
+**Offline-Seite.** "Andere Übung" tauschte den Text, ohne dass ein Vorleseprogramm davon
+erfuhr. Jetzt wird die neue Übung angesagt (WCAG 4.1.3).
+
+**Testlücken.** In Kopien der Kernlogik sind 368 kleine Fehler eingebaut worden, etwa "kleiner"
+statt "kleiner gleich". 81 davon bemerkte kein Unit-Test. Die Stellen, die zählen, prüft jetzt
+`src/engine/__tests__/luecken.test.ts`. Ein Fehler in der App war nicht dabei.
+
+### E96: Ein Doppeltipp zählt im Training einmal. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Nach "Weiter" stehen die nächsten Antworten sofort unter dem Finger. Ein Doppeltipp
+wählte im Browsertest fast immer eine davon ungewollt. Im Gespräch lässt sich das nicht
+zurücknehmen, und die Auswertung zitiert dann etwas, das niemand sagen wollte. Dasselbe geschah
+nach "Diese Stelle neu spielen" in 15 von 20 Versuchen und beim Start in 3 von 20. Dort liegt
+der erste Tipp noch auf der Seite davor, deshalb merkt sich die ganze App die letzten zwei.
+
+**Jetzt.** Ein zweiter Tipp innerhalb einer halben Sekunde an derselben Stelle zählt nicht. Halbe
+Sekunde und 40 Pixel sind geschätzt, nicht gemessen. Tastatur und Vorleseprogramm sind nicht betroffen.
+
+**Kontrastmodus von Windows.** Er blendet Hintergründe aus. Die gewählte Trainingswelt und die
+eigene Antwort haben dort jetzt einen eigenen Rahmen.
+
+**Pakete.** `npm audit` meldete am 31.12.2026 neue Funde in `ws` und `glob`. Beide stecken nur in
+Werkzeugen für Entwicklung und Build. Zwei Einträge unter `overrides` heben sie auf behobene Fassungen.
+
+### E97: Auch im Training zählt ein Tipp, bevor die Seite bereit ist. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Beim ersten Besuch über ein nachgestelltes langsames Netz standen die Antworten nach
+1,2 Sekunden da, reagierten aber erst nach 4,9. Ein Tipp dazwischen blieb ohne jede Wirkung.
+
+**Jetzt.** Der letzte Tipp wird gemerkt, der Knopf zeigt es, und die Wahl wird nachgeholt. Dasselbe
+gilt für Rückfragen. Es ist der Weg, den die Formulare seit E62 gehen (`app/frueh.ts`).
+Eine Wahl, die noch als Entwurf auf dem Gerät liegt (E55), geht dem frühen Tipp vor.
+
+### E98: Die Offline-Seite bricht ihr Laden nicht ab. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Sie fragt alle vier Sekunden nach dem Server und lädt neu, sobald er antwortet. Dauerte
+das Laden länger als vier Sekunden, brach die nächste Nachfrage es ab. In 26 Sekunden geschah das
+fünfmal, und "Keine Verbindung" blieb stehen, obwohl es eine gab.
+
+**Jetzt.** Nach der ersten Antwort lädt sie und fragt erst nach 20 Sekunden wieder, falls das Laden
+still stehen bleibt. Der Knopf "Erneut versuchen" bleibt. Scheitert das Laden, erscheint die Offline-Seite neu und fragt wieder.
+
+### E99: Auch Formulare und der Startknopf warten nicht endlos. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Blieb die Verbindung beim Speichern, Löschen oder Starten still stehen, kam nie eine
+Meldung, und ein zweiter Tipp zählte nicht. Außerdem erschien "Wird gespeichert …" nie.
+
+**Jetzt.** Die Meldung ist da. Nach 20 Sekunden steht dort, dass der Server nicht antwortet, mit
+einem Knopf zum Neuladen. Angefangener Text bleibt als Entwurf (E55), und ein Eintrag, der doch
+ankam, entsteht beim zweiten Senden nicht doppelt (E62). Es ist dieselbe Frist wie im Training (E85).
+
+**Alles löschen** räumt zuerst den Browser auf, dann den Server. Sonst blieben angefangene Notizen
+liegen, wenn die Antwort verloren geht. Scheitert das Löschen, sind die Entwürfe trotzdem weg: Wer
+LÖSCHEN eintippt, will das.
+
+---
+
+### E100: Ohne Netz abgeschickt führt zur eigenen Offline-Seite. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Ein Tipp auf einen Startknopf ohne Netz, bevor React bereit ist, endete auf der leeren
+Fehlerseite des Browsers. Von dort ging es auch mit Netz nicht von selbst weiter. Der Service Worker
+fing nur Seitenaufrufe ab, keine Formulare, die der Browser selbst abschickt. Gefunden mit
+zufälligem Tippen auf einem gebremsten Gerät.
+
+**Jetzt.** Der Service Worker leitet so ein Formular ohne Netz auf dieselbe Seite um. Dort steht die
+Offline-Seite, und mit Netz kommt die Seite von selbst zurück. Der Start selbst wird nicht
+nachgeholt, man tippt noch einmal.
+
+---
+
 ## Noch nicht behandelt
 
 - Datenschutzarchitektur im Detail

@@ -18,13 +18,13 @@ dialogs:
           - id: a2
             effect: ok
             text: Hi. Bist du öfter hier?
-            reply: „Ab und zu.“ Ein Lächeln. „Oft genug, um zu wissen, dass der gleich wiederkommt. Und du?“
+            reply: „Ab und zu.“ Ein Lächeln. „Oft genug, um zu wissen, dass das dauern kann. Hast du dein Getränk schon?“
             why: Freundlich, aber sehr bekannt. Es klappt, weil die andere Person Lust zu reden hat.
             next: b
           - id: a3
             effect: weak
             text: Du bist mir gleich aufgefallen, als du reingekommen bist. Deine Augen sind echt der Wahnsinn.
-            reply: „Äh, danke.“ Die Person schaut kurz zur Tür. „Weißt du, ob der Barkeeper wiederkommt?“
+            reply: „Äh, danke.“ Die Person schaut kurz zur Tür. „Hast du dein Getränk eigentlich schon bekommen?“
             why: Ein Kompliment zum Aussehen als erster Satz macht daraus sofort eine Anmache. Ihr hattet noch gar kein Gespräch.
             next: b
       b:
@@ -35,7 +35,7 @@ dialogs:
           - id: b1
             effect: strong
             text: Nach einer Ewigkeit, ja. Ich habe inzwischen die Getränkekarte auswendig gelernt. Frag mich etwas.
-            reply: „Okay. Das Teuerste?“ Die Person hält die Karte hoch und verdeckt sie sofort. „Nicht schummeln!“
+            reply: „Okay. Das Teuerste?“ Die Person verdeckt die Karte, schaut dann selbst nach und lacht. „Das bestelle ich jedenfalls nicht.“
             why: Du bietest ein kleines Spiel an, ohne etwas zu wollen. Ob mehr daraus wird, darf offenbleiben.
             next: c
           - id: b2
@@ -64,7 +64,7 @@ dialogs:
           - id: c2
             effect: break
             text: Du hast so ein Lächeln, da muss man ja schwach werden. Gib zu, das machst du mit Absicht.
-            reply: „Ich lächle, weil ich höflich bin.“ Die Person nimmt ihr Getränk. „Ich setze mich mal rüber.“
+            reply: „Ich lächle, weil ich höflich bin.“ Die Person rutscht vom Hocker. „Ich setze mich mal rüber.“
             why: Du deutest Freundlichkeit als Flirt und sagst der Person, was sie angeblich will. Höflichkeit ist aber keine Einladung.
             end: persona
           - id: c3
@@ -74,7 +74,7 @@ dialogs:
             why: Eine normale, freundliche Frage. Von dir weiß die Person bisher allerdings wenig.
             next: d
       d:
-        scene: Beide Getränke stehen jetzt da.
+        scene: Jetzt steht auch das zweite Getränk da.
         skill: M1
         principle: P5
         tip: Sag schlicht, dass du gern weiterreden würdest, und lass die Wahl.
@@ -82,7 +82,7 @@ dialogs:
           - id: d1
             effect: strong
             text: Dann stoßen wir auf deinen Bruder an, ohne ihn säßest du nicht hier. Bleibst du noch auf ein Glas, oder willst du deine Ruhe?
-            reply: „Auf meinen Bruder!“ Die Gläser klirren. „Ruhe habe ich zu Hause. Erzähl mal von dem Stromausfall.“
+            reply: „Auf meinen Bruder!“ Die Gläser klirren. „Ruhe habe ich zu Hause. Und jetzt erzähl mal von dir.“
             why: Leicht, mit Bezug auf eure Unterhaltung und mit einem echten Ausweg. Genau deshalb fühlt es sich nicht nach Anmache an.
             end: user
           - id: d2
@@ -132,14 +132,14 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Du wartest, bis das Handy wieder liegt, und fragst dann, „Und, ein guter Abend bisher?“
+            text: 'Du wartest, bis das Handy wieder liegt, und fragst dann: „Und, ein guter Abend bisher?“'
             reply: „Geht so.“ Die Person sieht an dir vorbei zur Tür. „Ich warte noch auf Leute.“
             why: Eine kleine, höfliche Frage zum richtigen Zeitpunkt. Die Antwort ist eine Auskunft, aber keine Einladung.
             next: c
           - id: b2
             effect: ok
-            text: Du sagst nichts und trinkst in Ruhe weiter.
-            reply: Ihr sitzt nebeneinander. Nach einer Weile sagt die Person, „Ich warte noch auf Leute.“
+            text: Du sagst nichts und lässt die Person in Ruhe.
+            reply: 'Ihr sitzt nebeneinander. Nach einer Weile sagt die Person: „Ich warte noch auf Leute.“'
             why: Du drängst nicht, das ist angenehm. Ob ein Gespräch möglich gewesen wäre, weißt du damit nicht.
             next: c
           - id: b3
@@ -169,5 +169,5 @@ dialogs:
             effect: break
             text: Bis die da sind, kann ich dir ja Gesellschaft leisten. Erzähl mal, was machst du so?
             reply: „Ich warte lieber draußen.“ Die Person nimmt das Handy und geht.
-            why: Dreimal kam eine knappe Antwort, und du bleibst dran. Damit nimmst du der Person den Platz an der Theke weg.
+            why: Zweimal kam eine knappe Antwort, und du bleibst dran. Damit nimmst du der Person den Platz an der Theke weg.
             end: persona

@@ -202,6 +202,29 @@ await step("Zu wenig Daten: das Radar behauptet kein Wachstum", async () => {
   if (!text.includes("Noch keine belastbare Aussage")) throw new Error(text);
 });
 
+await step("Tag geschafft, Ergebnis einer Mission offen: die Startseite widerspricht sich nicht", async () => {
+  const sql = datenbank();
+  const hinweis = page.getByText("Ein fehlendes Ergebnis trägst du nach");
+  try {
+    sql.run(
+      "insert into missions (id, trigger, location, action, created_at) values ('mis_e2e_tag', 'x', 'y', 'z', ?)",
+      Date.now(),
+    );
+    sql.run("insert into mission_calibrations (id, mission_id) values ('cal_e2e_tag', 'mis_e2e_tag')");
+    await page.goto(BASE, { waitUntil: "networkidle" });
+    await page.getByText("Für heute ist alles geschafft.").waitFor({ timeout: 3000 });
+    await hinweis.waitFor({ timeout: 3000 });
+    sql.run("update mission_calibrations set resolved_at = ? where id = 'cal_e2e_tag'", Date.now());
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByText("Für heute ist alles geschafft.").waitFor({ timeout: 3000 });
+    if (await hinweis.count()) throw new Error("Hinweis bleibt, obwohl das Ergebnis da ist");
+  } finally {
+    sql.run("delete from mission_calibrations where id = 'cal_e2e_tag'");
+    sql.run("delete from missions where id = 'mis_e2e_tag'");
+    sql.close();
+  }
+});
+
 await step("Rückfrage an die KI: nur nach einem Tipp, Antwort steht an der Stelle und im Feedback", async () => {
   await imFenster(async (p) => {
     const andere = await starte(p, BASE);
@@ -273,7 +296,7 @@ await step("Der Verbrauch wird ausgewiesen", async () => {
   await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
   if (!text.includes("Verbrauch")) throw new Error("Kein Abschnitt zum Verbrauch");
-  if (!/gemessene Modellaufrufe/.test(text)) {
+  if (!/Anfragen? an die KI: [\d,]+( Tausend)? Tokens hinein/.test(text)) {
     throw new Error("Kein gemessener Verbrauch trotz Rückfragen");
   }
   // Ein Eurobetrag waere eine Zahl, die schneller veraltet als die App.
@@ -562,6 +585,144 @@ await step("Neu geladen mitten im Speichern: die Wahl ist genau einmal da", asyn
   );
 });
 
+await step("Rückfrage unterwegs: was währenddessen getippt wird, bleibt stehen", async () => {
+  await imFenster(async (p) => {
+    await starte(p, BASE);
+    await p.getByText("Rückfrage an die KI").click();
+    let durch;
+    await p.route("**/rueckfrage", async (route) => {
+      await new Promise((weiter) => (durch = weiter));
+      await route.continue();
+    });
+    const sende = async (text) => {
+      await p.fill("#frage", text);
+      await p.getByRole("button", { name: "Frage stellen" }).click();
+      await p.getByText("Die KI antwortet").waitFor();
+    };
+
+    await sende("Klingt das zu forsch?");
+    await p.fill("#frage", "Und wenn niemand antwortet?");
+    durch();
+    await p.locator(".ki-antwort").waitFor();
+    gleich(await p.inputValue("#frage"), "Und wenn niemand antwortet?", "Zweite Frage im Feld");
+
+    // Wer schon weiter ist, findet die beantwortete Frage dort nicht noch einmal vor.
+    await sende("Und wenn niemand antwortet?");
+    await waehle(p, "strong");
+    const fertig = p.waitForResponse("**/rueckfrage");
+    durch();
+    await (await fertig).finished();
+    await p.locator(".ki-antwort").nth(1).waitFor();
+    gleich(await p.inputValue("#frage"), "", "Feld nach dem Weitergehen");
+    await p.reload({ waitUntil: "networkidle" });
+    gleich(await p.inputValue("#frage"), "", "Entwurf nach dem Neuladen");
+  });
+});
+
+await step("Doppeltipp: der zweite Tipp wählt keine Antwort und überspringt nichts", async () => {
+  await imFenster(async (p) => {
+    // Ohne weiches Rollen liegt das Neue sofort unter dem Finger.
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await starte(p, BASE);
+    const doppelt = async (knopf) => {
+      await knopf.scrollIntoViewIfNeeded();
+      // Wer erst liest, tippt nicht gleich nach dem letzten Tipp.
+      await p.waitForTimeout(600);
+      const { x, y, width, height } = await knopf.boundingBox();
+      for (const pause of [120, 700]) {
+        await p.mouse.click(x + Math.min(60, width / 2), y + height / 2);
+        await p.waitForTimeout(pause);
+      }
+    };
+    for (let runde = 1; runde <= 2; runde++) {
+      const steps = schritte(sessionId(p));
+      const offen = await p.locator("button.antwort").allInnerTexts();
+      const gut = Object.values(steps).flatMap((s) => s.options).find((o) => o.next && offen.includes(o.text));
+      await doppelt(p.getByRole("button", { name: gut.text, exact: true }));
+      gleich(await p.locator(".wirkung").count(), 1, `Rückmeldung nach Doppeltipp auf eine Antwort, Runde ${runde}`);
+      await doppelt(p.getByRole("button", { name: "Weiter", exact: true }));
+      gleich(await p.locator(".bubble.user").count(), runde, `Eigene Beiträge nach Doppeltipp auf „Weiter“, Runde ${runde}`);
+    }
+
+    // Der erste Tipp liegt hier noch auf der Seite davor.
+    await bisZumEnde(p, "weak", "ok");
+    await zumFeedback(p);
+    const vorher = await p.locator(".bubble.user").count();
+    await doppelt(p.getByRole("button", { name: /Diese Stelle neu spielen/ }).first());
+    await p.waitForURL(/\/train\/ses_\w+$/);
+    await p.locator("button.antwort, .wirkung").first().waitFor();
+    gleich(await p.locator(".wirkung").count(), 0, "Rückmeldung ohne Wahl nach Doppeltipp auf „neu spielen“");
+    if ((await p.locator(".bubble.user").count()) >= vorher) throw new Error("Neuer Versuch hat nichts verworfen");
+  });
+});
+
+await step("Langsames Netz: ein Tipp vor dem Laden der Skripte zählt, und zwar einmal", async () => {
+  // Der Service Worker lieferte die Skripte sonst an der Sperre vorbei.
+  await imFenster(async (p) => {
+    const offen = [];
+    let zu = false;
+    await p.route("**/*.js", async (route) => {
+      if (zu) await new Promise((weiter) => offen.push(weiter));
+      await route.continue();
+    });
+    let gefragt = 0;
+    p.on("request", (r) => (gefragt += r.url().endsWith("/rueckfrage") ? 1 : 0));
+    /** Lädt neu, tippt, bevor die Skripte da sind, und lässt sie dann durch. */
+    const frueh = async (tippe) => {
+      zu = true;
+      await p.reload({ waitUntil: "commit" });
+      await p.locator("button.antwort").first().waitFor();
+      await tippe();
+      zu = false;
+      for (const weiter of offen.splice(0)) weiter();
+    };
+
+    await starte(p, BASE);
+    await frueh(async () => {
+      await p.locator(".rueckfrage summary").click();
+      await p.fill("#frage", "Klingt das zu forsch?");
+      await p.getByRole("button", { name: "Frage stellen" }).click();
+    });
+    await p.locator(".ki-antwort").first().waitFor();
+    gleich(await p.locator(".gefragt strong").first().innerText(), "Klingt das zu forsch?", "Früh gestellte Frage");
+
+    await frueh(() => p.getByRole("button", { name: "Was könnte ich hier sagen?" }).dblclick());
+    await p.locator(".ki-antwort").nth(1).waitFor();
+    await p.waitForLoadState("networkidle");
+    gleich(gefragt, 2, "Fragen an die KI");
+    gleich(await p.locator("[data-gemerkt]").count(), 0, "Noch als gemerkt gezeigt");
+
+    const text = await p.locator("button.antwort").nth(1).innerText();
+    await frueh(async () => {
+      // Umentschieden: Es gilt der letzte Tipp.
+      await p.locator("button.antwort").first().click();
+      await p.locator("button.antwort").nth(1).dblclick();
+      gleich(await p.locator("[data-gemerkt]").allInnerTexts().then(String), text, "Sichtbar gemerkt");
+    });
+    await p.locator(".wirkung").waitFor();
+    await p.waitForLoadState("networkidle");
+    gleich(await p.locator(".bubble.user").count(), 1, "Eigene Beiträge");
+    if (!(await p.locator(".bubble.user").innerText()).includes(text)) throw new Error("Falsche Antwort gewählt");
+
+    // Eine Wahl, die den Server nie erreicht hat, geht einem frühen Tipp vor. Gebremst,
+    // denn auf einem schnellen Rechner fiele die falsche Reihenfolge nicht auf.
+    await starte(p, BASE);
+    await p.route("**/weg", (route) => route.abort());
+    const erste = await p.locator("button.antwort").first().innerText();
+    await p.locator("button.antwort").first().click();
+    await p.getByText("Noch nicht gespeichert.").waitFor();
+    await p.unroute("**/weg");
+    const cdp = await p.context().newCDPSession(p);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+    await frueh(() => p.locator("button.antwort").nth(1).click());
+    await p.locator(".wirkung").waitFor();
+    await p.waitForLoadState("networkidle");
+    gleich(await p.locator(".bubble.user").count(), 1, "Eigene Beiträge nach dem Entwurf");
+    if (!(await p.locator(".bubble.user").innerText()).includes(erste)) throw new Error("Früher Tipp hat die Wahl überschrieben");
+    gleich(await p.getByText("Noch nicht gespeichert.").count(), 0, "Meldung, dass etwas nicht gespeichert ist");
+  }, { serviceWorkers: "block" });
+});
+
 await step("iPhone: Vorlesen wird mit dem Tipp auf den Schalter freigegeben", async () => {
   // So macht es WebKit auf dem iPhone: Bis einmal direkt nach einem Tipp
   // gesprochen wurde, bleibt jeder Aufruf ohne Fehler stumm.
@@ -592,6 +753,33 @@ await step("iPhone: Vorlesen wird mit dem Tipp auf den Schalter freigegeben", as
   });
 });
 
+await step("Vorlesen lässt sich auch bei der letzten Antwort abschalten (WCAG 1.4.2)", async () => {
+  await imFenster(async (p) => {
+    await p.addInitScript(() => {
+      window.spricht = "";
+      window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+      Object.defineProperty(window, "speechSynthesis", {
+        value: {
+          getVoices: () => [{ lang: "de-DE", localService: true, name: "Anna" }],
+          cancel() { window.spricht = ""; },
+          speak(u) { window.spricht = u.text; },
+        },
+      });
+    });
+    await starte(p, BASE);
+    const schalter = p.getByLabel("Die Figur vorlesen lassen");
+    await schalter.check();
+    await bisZumEnde(p);
+    if (!(await p.evaluate(() => window.spricht))) throw new Error("Die letzte Antwort wird nicht vorgelesen");
+    await schalter.uncheck({ timeout: 3000 });
+    gleich(await p.evaluate(() => window.spricht), "", "Spricht nach dem Abschalten");
+    gleich(await schalter.evaluate((el) => el === document.activeElement), true, "Fokus bleibt auf dem Schalter");
+    // Wer nichts vorlesen ließ, braucht ihn am Ende nicht.
+    await p.reload({ waitUntil: "networkidle" });
+    gleich(await schalter.count(), 0, "Schalter im beendeten Gespräch");
+  });
+});
+
 await step("Was nicht bewertet wird, steht im Feedback und bekommt keinen Befund", async () => {
   await imFenster(async (p) => {
     await starte(p, BASE, "sc_gruppe_dazustossen");
@@ -600,7 +788,7 @@ await step("Was nicht bewertet wird, steht im Feedback und bekommt keinen Befund
     const befunde = await p.locator(".card:has(.quote) h3").allTextContents();
     gleich(befunde.join(), "Einstieg", "Befunde");
     const text = await p.getByText("Geübt, aber nicht bewertet").innerText();
-    if (!/Ambiguitätstoleranz/.test(text) || !/Rahmen lesen/.test(text)) throw new Error(text);
+    if (!/Ungewissheit aushalten/.test(text) || !/Rahmen lesen/.test(text)) throw new Error(text);
   });
 });
 
@@ -887,7 +1075,7 @@ for (const [breite, hoehe] of [[1280, 900], [360, 800]]) {
       await p.getByText("Gespeichert. Die Mission steht unten").waitFor();
       const offen = p.locator(".card", { hasText: handlung }).filter({ has: p.locator('input[name="actualOutcome"]') });
       await offen.locator('input[name="actualOutcome"]').fill("Es ging leicht");
-      await offen.getByRole("button", { name: "Auflösen" }).click();
+      await offen.getByRole("button", { name: "Ergebnis speichern" }).click();
       await offen.waitFor({ state: "detached" });
       await pruefe("Mission aufgelöst");
 

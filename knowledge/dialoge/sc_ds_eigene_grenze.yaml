@@ -19,7 +19,7 @@ dialogs:
           - id: a2
             effect: ok
             text: Oh, eher nicht. Ich muss morgen früh raus, und mein Rücken macht auch gerade Probleme, und eigentlich bin ich auch ziemlich müde.
-            reply: „Ein Nein reicht mir.“ Es klingt freundlich. „Du musst mir keine Gründe aufzählen.“
+            reply: „Ein Nein reicht mir.“ Es klingt freundlich. „Du musst mir keine Gründe aufzählen. Noch ein Wasser?“
             why: Das Nein ist da, aber es versteckt sich hinter Ausreden. Drei Gründe klingen nach schlechtem Gewissen, das brauchst du nicht.
             next: b
           - id: a3
@@ -65,7 +65,7 @@ dialogs:
           - id: b2
             effect: ok
             text: Ja, gern. Und, was machst du morgen so?
-            reply: „Ausschlafen.“ Die Person lehnt sich zurück. „Und du?“
+            reply: „Ausschlafen.“ Die Person lehnt sich zurück. „Und dann lange frühstücken.“
             why: Du machst normal weiter, das ist gut. Von dir kommt nach dem Nein aber wenig, und es wird ein bisschen förmlich.
             next: c
           - id: b3

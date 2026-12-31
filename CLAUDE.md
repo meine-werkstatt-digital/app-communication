@@ -17,7 +17,7 @@ Rückfrage abschickt.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 91 Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 100 Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
@@ -74,7 +74,9 @@ src/lib/ratenlimit.ts      Erkennt, wenn der Anbieter bremst
 src/lib/usage.ts           Tokenverbrauch zusammenrechnen
 src/lib/recommend.ts       Welches Szenario als Nächstes
 src/lib/radar.ts           Heute üben und zuletzt gewachsen (E50)
+src/engine/__tests__/testdatenbank.ts  Echte SQLite im Speicher für Unit-Tests (E94)
 tests/mobil.mjs            Handyprüfung für die Browsersuiten
+tests/e2e-barrierefrei.mjs WCAG 2.2 AA mit axe-core, dazu eigene Regeln und deutsche Wörter (E92, E93)
 tests/training.mjs         Handgriffe für das Training in den Browsersuiten
 tests/server.mjs           Startet den Worker für Tests, mit eigener Datenbank
 src/lib/eventprep.ts       Vorbereitung auf eine Veranstaltung
@@ -90,6 +92,9 @@ src/lib/actions.ts         Server Actions: nur Schreiben. Jeder Export ist vom B
 src/lib/lesen.ts           Lesende Abfragen für mehrere Seiten, bewusst keine Server Actions (E91)
 public/_headers            Statische Dateien darf der Browser behalten (E91)
 app/zurueck.tsx            Zurück und Vor zeigen den heutigen Stand (E67, E86)
+app/doppeltipp.tsx         Der zweite Tipp eines Doppeltipps zählt im Training nicht (E96)
+app/frueh.ts               Tipps, bevor React bereit ist, werden nachgeholt (E62, E97)
+app/haengt-fest.tsx        Meldung und Ausweg, wenn der Server nicht antwortet (E99)
 app/save-form.tsx          Alle Eingabeformulare: nichts geht verloren (E54)
 knowledge/*.yaml           Wissensbasis, mit validate.py geprüft
 knowledge/scenarios-*.yaml Eine Datei je Trainingswelt
@@ -103,7 +108,7 @@ npm test
 npm run check:regeln
 python3 knowledge/validate.py
 npm run seed && npm run build
-npm run e2e:alle     # alle vier Browsersuiten, startet eigene Server
+npm run e2e:alle     # alle fünf Browsersuiten, startet eigene Server
 ```
 
 `npm start` startet den gebauten Worker in Cloudflares Laufzeit. Nur das zählt

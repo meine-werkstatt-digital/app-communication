@@ -134,6 +134,7 @@ export default async function FeedbackPage({
               <StartKnopf
                 className="secondary"
                 label={`Diese Stelle neu spielen: ${skillName(f.skillId)}`}
+                haengt="Lade die Seite neu. Steht dort „Gespräch fortsetzen“, geht es damit weiter."
               >
                 Diese Stelle neu spielen
               </StartKnopf>
@@ -155,7 +156,7 @@ export default async function FeedbackPage({
 
       {findings.length > 0 && withoutFinding.length > 0 && (
         <p className="muted">
-          Ohne belegten Befund: {names(withoutFinding)}. Das ist weder Lob noch Kritik.
+          Kein Feedback gibt es zu: {names(withoutFinding)}. Das ist weder Lob noch Kritik.
         </p>
       )}
       {findings.length > 0 && notScored.length > 0 && (
@@ -178,7 +179,7 @@ export default async function FeedbackPage({
         </details>
       )}
 
-      <h2>Transkript</h2>
+      <h2>Gesprächsverlauf</h2>
       {turns.length === 0 ? (
         <p className="empty">
           {expired

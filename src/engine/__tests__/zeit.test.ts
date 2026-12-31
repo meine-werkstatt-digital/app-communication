@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { datumUhrzeit, tag, tagesnummer } from "@/lib/zeit";
+import { datum, datumUhrzeit, tag, tagesnummer } from "@/lib/zeit";
 
 describe("deutsche Zeit, egal wo der Server steht", () => {
   it("wechselt den Tag um Mitternacht in Berlin, nicht in UTC", () => {
@@ -16,5 +16,11 @@ describe("deutsche Zeit, egal wo der Server steht", () => {
 
   it("zeigt die Uhrzeit wie auf der Uhr des Nutzers", () => {
     expect(datumUhrzeit(new Date("2026-12-24T18:30:00Z"))).toBe("24.12.2026, 19:30");
+  });
+
+  it("schreibt ein Datum mit und ohne eigene Angaben in deutscher Zeit", () => {
+    const silvester = new Date("2026-12-31T23:30:00Z");
+    expect(datum(silvester)).toBe("1.1.2027");
+    expect(datum(silvester, { day: "numeric", month: "long" })).toBe("1. Januar");
   });
 });

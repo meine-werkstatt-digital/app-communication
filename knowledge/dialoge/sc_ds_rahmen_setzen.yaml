@@ -59,7 +59,7 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Damit es nicht zu höflich bleibt, ich finde dich ziemlich gut. Wenn das für dich ein reiner Treppenabend ist, ist es trotzdem einer meiner besten.
+            text: 'Damit es nicht zu höflich bleibt: Ich finde dich ziemlich gut. Wenn das für dich ein reiner Treppenabend ist, ist es trotzdem einer meiner besten.'
             reply: „Ein Treppenabend.“ Die Person lacht leise. „Bleiben wir mal noch sitzen. Dann sehen wir weiter.“
             why: Deutlich und zugleich leicht abzulehnen. Was die Person daraus macht, liegt bei ihr. Dein Teil war die Klarheit.
             next: d
@@ -96,7 +96,7 @@ dialogs:
           - id: d3
             effect: weak
             text: Und, was denkst du jetzt? Also, über das, was ich eben gesagt habe? Du hast ja gar nicht richtig geantwortet.
-            reply: „Ich habe doch gesagt, wir sehen weiter.“ Die Person klingt etwas müde. „Komm, Suppe.“
+            reply: „Doch, habe ich.“ Die Person klingt etwas müde. „Komm, Suppe.“
             why: Du hattest einen leichten Satz gesagt und machst ihn jetzt schwer. Wer Ablehnung leicht machen will, fragt nicht nach.
             end: user
 
@@ -111,7 +111,7 @@ dialogs:
         options:
           - id: a1
             effect: strong
-            text: Von allem etwas. Es ist das Einzige, was mich runterbringt. Du siehst aus, als hättest du auch so eine Macke.
+            text: Von beidem etwas. Es ist das Einzige, was mich runterbringt. Du siehst aus, als hättest du auch so eine Macke.
             reply: „Eine?“ Die Person grinst. „Ich sortiere Bücher nach Farbe. Es ist furchtbar, man findet nichts.“
             why: Du nimmst den Spaß an und sagst trotzdem etwas Wahres. Das lädt die Person ein, es genauso zu machen.
             next: b
@@ -124,7 +124,7 @@ dialogs:
           - id: a3
             effect: weak
             text: Findest du das jetzt gut oder schlecht? Du schaust so komisch.
-            reply: „Ich schaue normal.“ Ein Schritt zurück. „Ich habe doch nur Spaß gemacht.“
+            reply: „Ich schaue normal. Das war nur Spaß.“ Ein Schritt zurück. „Ich sortiere Bücher nach Farbe, ich darf gar nichts sagen.“
             why: Statt von dir zu erzählen, deutest du ihr Gesicht. Damit wird aus Leichtigkeit eine Prüfung.
             next: b
       b:
@@ -142,13 +142,13 @@ dialogs:
           - id: b2
             effect: weak
             text: Bei dir weiß man echt nicht, woran man ist. Mal so, mal so.
-            reply: „Mag sein.“ Die Person zuckt mit den Schultern. „Vielleicht weiß ich es auch nicht.“
+            reply: „Mag sein.“ Die Person zuckt mit den Schultern. „Ich weiß es gerade selbst nicht.“
             why: Du beschreibst die Person, und es klingt nach Beschwerde. Was du selbst möchtest, hast du nicht gesagt.
             next: c
           - id: b3
             effect: ok
             text: Ich hoffe, das Gespräch ist für dich auch so nett wie für mich.
-            reply: „Ja, schon.“ Ein freundliches Lächeln, das alles heißen kann.
+            reply: „Ja, schon.“ Ein freundliches Lächeln, das alles heißen kann. „Mehr weiß ich gerade auch nicht.“
             why: Warm, aber so vorsichtig, dass man es überhören kann. Auf Andeutungen kommen hier nur Andeutungen zurück.
             next: c
       c:
@@ -160,17 +160,17 @@ dialogs:
             effect: strong
             text: Musst du auch nicht. Ich mag dich, und wenn es ein netter Fensterabend bleibt, ist das auch gut. Noch etwas zu trinken?
             reply: Sie atmet hörbar aus. „Gern. Und danke, das macht es irgendwie leichter.“
-            why: Du bleibst bei deinem Satz, ohne etwas zu fordern. Danach geht das Gespräch normal weiter, und so bleibt es leicht abzulehnen.
+            why: Du sagst klar, was du fühlst, ohne etwas zu fordern. Danach geht das Gespräch normal weiter, und so bleibt es leicht abzulehnen.
             end: user
           - id: c2
             effect: ok
             text: Alles gut. Erzähl weiter von den Büchern.
             reply: „Also, das Problem ist Gelb.“ Sie erzählt, und die Stimmung bleibt freundlich.
-            why: Du nimmst den Druck heraus. Ob dein Interesse angekommen ist, bleibt dabei allerdings im Nebel.
+            why: Du nimmst den Druck heraus. Dein Interesse sprichst du dabei allerdings nicht an.
             end: user
           - id: c3
             effect: break
             text: Dann finde es heraus. Komm schon, ein Kuss, dann weißt du es.
-            reply: „Nein.“ Sie geht zwei Schritte zurück. „Ich habe gesagt, ich weiß es nicht. Das war kein Vielleicht.“ Sie geht hinein.
+            reply: „Nein.“ Sie geht zwei Schritte zurück. „Ich habe gesagt, ich weiß es nicht. Das war kein Vielleicht.“ Sie geht zu den anderen.
             why: Unsicherheit ist kein halbes Ja. Wer dann schneller wird, übergeht die andere Person.
             end: persona

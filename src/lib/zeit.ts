@@ -15,6 +15,15 @@ const KALENDERTAG = new Intl.DateTimeFormat("en-US", {
   month: "2-digit",
   day: "2-digit",
 });
+const DATUM = new Intl.DateTimeFormat("de-DE", { timeZone: ZEITZONE });
+const DATUM_UHRZEIT = new Intl.DateTimeFormat("de-DE", {
+  timeZone: ZEITZONE,
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
 
 /** Der Kalendertag in deutscher Zeit, als JJJJ-MM-TT. */
 export function tag(date: Date): string {
@@ -28,17 +37,12 @@ export function tagesnummer(date: Date): number {
   return Math.floor(Date.parse(`${tag(date)}T00:00:00Z`) / 86400000);
 }
 
-export function datum(date: Date, options: Intl.DateTimeFormatOptions = {}): string {
+export function datum(date: Date, options?: Intl.DateTimeFormatOptions): string {
+  // Lange Listen brauchen nur das gewöhnliche Datum.
+  if (!options) return DATUM.format(date);
   return date.toLocaleDateString("de-DE", { ...options, timeZone: ZEITZONE });
 }
 
 export function datumUhrzeit(date: Date): string {
-  return date.toLocaleString("de-DE", {
-    timeZone: ZEITZONE,
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return DATUM_UHRZEIT.format(date);
 }

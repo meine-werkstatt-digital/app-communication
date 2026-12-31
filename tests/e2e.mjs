@@ -179,7 +179,7 @@ await step("Dashboard lädt", async () => {
 await step("Tagesplan zeigt vier Schritte mit Zustand", async () => {
   await page.goto(BASE, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
-  for (const title of ["Aufwärmen und Kalibrierung", "Gespräch", "Feedback und ein Replay", "Mission für die echte Welt"]) {
+  for (const title of ["Aufwärmen und Ergebnisse nachtragen", "Gespräch", "Feedback und ein neuer Versuch", "Mission für die echte Welt"]) {
     if (!text.includes(title)) throw new Error(`Schritt fehlt: ${title}`);
   }
   if (!text.includes("Weiter:")) throw new Error("Kein Hinweis auf den nächsten Schritt");
@@ -233,7 +233,7 @@ await step("Mission auflösen schreibt die Realität", async () => {
   const frage = page.getByLabel(/Deine Befürchtung war: „Sie antwortet einsilbig/);
   if (await frage.evaluate((el) => el.checkValidity())) throw new Error("Antwort ist vorausgefüllt");
   await frage.selectOption("nein");
-  await page.click('button:has-text("Auflösen")');
+  await page.click('button:has-text("Ergebnis speichern")');
   await page.waitForTimeout(1200);
   await page.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
   if (!(await page.getByText("Erwartet: 8 / Erlebt: 3").first().isVisible())) {
@@ -257,7 +257,7 @@ await step("Nicht gemachte Mission zählt nicht als ausgebliebene Befürchtung",
     throw new Error("Frage nach einer Befürchtung, die niemand genannt hat");
   }
   await page.selectOption('select[name="status"]', "skipped");
-  await page.click('button:has-text("Auflösen")');
+  await page.click('button:has-text("Ergebnis speichern")');
   await page.getByText("Abgeschlossen (2)").waitFor();
   // Nur die Karte unter "Abgeschlossen": genau dieser Absatz, ohne Formular.
   const card = page.locator("div.card").filter({
@@ -278,7 +278,7 @@ await step("Doppelklick speichert eine Mission nur einmal", async () => {
   await page.reload({ waitUntil: "networkidle" });
   if (!(await page.getByText("Offen (1)").isVisible())) throw new Error("Mehr als eine Mission");
   await page.selectOption('select[name="status"]', "skipped");
-  await page.click('button:has-text("Auflösen")');
+  await page.click('button:has-text("Ergebnis speichern")');
   await page.getByText("Abgeschlossen (3)").waitFor();
 });
 
@@ -346,7 +346,7 @@ await step("Eine Mission lässt sich mit Rückfrage löschen, samt Vorhersage", 
 await step("Kalibrierung nennt Unsicherheit statt Trend", async () => {
   await page.goto(BASE, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
-  if (!text.includes("reichen")) throw new Error("Keine Unsicherheitsangabe");
+  if (!text.includes("reicht noch nicht für eine Aussage")) throw new Error("Keine Unsicherheitsangabe");
 });
 
 await step("Reflexion speichert Rolle statt Name", async () => {
@@ -377,7 +377,7 @@ await step("Vorschlag folgt einer offenen Mission", async () => {
   // Die erste Mission wurde oben aufgeloest und ist damit nicht mehr offen.
   // Für diesen Test braucht es eine, die offen bleibt.
   await page.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
-  await page.selectOption("#template", { label: "Level 4: Bei einem Thema bleiben" });
+  await page.selectOption("#template", { label: "Stufe 4: Bei einem Thema bleiben" });
   await page.fill("#trigger", "beim nächsten Gespräch merke, dass ich abschweife");
   await page.fill("#location", "egal wo");
   await page.fill("#action", "bleibe ich drei Fragen lang beim selben Thema");
@@ -399,7 +399,7 @@ await step("Vorschlag folgt einer offenen Mission", async () => {
 await step("Fähigkeiten melden fehlende Datenbasis", async () => {
   await page.goto(BASE, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
-  if (!text.includes("Noch keine bewerteten Gespräche")) {
+  if (!text.includes("Noch keine ausgewerteten Gespräche")) {
     throw new Error("Keine Aussage zur Datenlage der Fähigkeiten");
   }
 });
@@ -410,8 +410,15 @@ await step("Veranstaltung anlegen erzeugt eine Vorbereitung", async () => {
   await page.fill("#eventDate", inTagen(5));
   await page.selectOption("#type", "unternehmertag");
   await page.fill("#goal", "Drei Betriebe kennenlernen, ein Folgetermin");
-  await page.click('button:has-text("Vorbereitung erzeugen")');
-  await page.waitForTimeout(1200);
+  // Auf dem Handy: Der Plan ersetzt das Formular. Sein Anfang ist die Bestätigung.
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.getByRole("button", { name: "Vorbereitung erzeugen" }).click();
+  const titel = page.getByRole("heading", { name: "Ostdeutscher Unternehmertag" });
+  await titel.waitFor();
+  await page.waitForTimeout(500);
+  const oben = await titel.evaluate((h) => h.getBoundingClientRect().top);
+  await page.setViewportSize({ width: 900, height: 1200 });
+  if (oben < 0 || oben > 640) throw new Error(`Titel nicht im Bild, oberer Rand bei ${Math.round(oben)}`);
   await page.goto(`${BASE}/event`, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
   if (!text.includes("Ostdeutscher Unternehmertag")) throw new Error("Veranstaltung fehlt");
@@ -625,10 +632,93 @@ await step("Offline-Seite kommt von selbst zurück, sobald der Server antwortet"
   }
 });
 
+await step("Ohne Netz starten, bevor React bereit ist: eigene Offline-Seite, danach geht es weiter", async () => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 800 } });
+  const p = await context.newPage();
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.waitForFunction(() => navigator.serviceWorker.controller);
+    // Die Seite steht da, ihre Skripte kommen aber nicht an.
+    await p.addInitScript(() => {
+      if (sessionStorage.getItem("react")) return;
+      new MutationObserver((liste) => {
+        for (const n of liste.flatMap((m) => [...m.addedNodes])) if (n.tagName === "SCRIPT" && n.src) n.type = "text/plain";
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await p.reload({ waitUntil: "load" });
+    await context.setOffline(true);
+    await p.getByRole("button", { name: "Dieses Training starten" }).first().click({ noWaitAfter: true });
+    await p.getByRole("heading", { name: "Keine Verbindung" }).waitFor({ timeout: 5000 });
+    if (new URL(p.url()).pathname !== "/train") throw new Error(`Falsche Adresse: ${p.url()}`);
+    await p.evaluate(() => sessionStorage.setItem("react", "1"));
+    await context.setOffline(false);
+    // Von selbst zurück, ohne Nachfrage des Browsers zum erneuten Senden.
+    const start = p.getByRole("button", { name: "Dieses Training starten" }).first();
+    await start.waitFor({ timeout: 10000 });
+    await p.waitForLoadState("networkidle");
+    await start.click();
+    await p.waitForURL("**/train/ses_*", { timeout: 15000 });
+  } finally {
+    await context.close();
+  }
+});
+
+await step("Anmelden ohne Netz: danach steht wieder die Anmeldung da, mit demselben Ziel", async () => {
+  const context = await browser.newContext();
+  const p = await context.newPage();
+  const seite = `${BASE}/login?weiter=%2Ftrain`;
+  try {
+    await p.goto(seite, { waitUntil: "networkidle" });
+    await p.waitForFunction(() => navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await p.fill("#code", "irgendwas");
+    await p.getByRole("button", { name: "Öffnen" }).click({ noWaitAfter: true });
+    await p.getByRole("heading", { name: "Keine Verbindung" }).waitFor({ timeout: 5000 });
+    await context.setOffline(false);
+    await p.getByRole("heading", { name: "Keine Verbindung" }).waitFor({ state: "detached", timeout: 10000 });
+    await p.waitForLoadState("networkidle");
+    if (p.url() !== seite) throw new Error(`Gelandet auf ${p.url()}`);
+  } finally {
+    await context.close();
+  }
+});
+
+await step("Offline-Seite: träges Laden bricht sie nicht ab, hängendes versucht sie neu", async () => {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const p = await context.newPage();
+  try {
+    // Alle Fristen der Seite zehnmal kürzer: Nachfrage alle 0,4 Sekunden, verloren nach 2.
+    await p.addInitScript(() => {
+      for (const name of ["setTimeout", "setInterval"]) {
+        const echt = window[name].bind(window);
+        window[name] = (fn, ms) => echt(fn, ms / 10);
+      }
+    });
+    await p.goto(`${BASE}/offline.html`);
+    const geladen = [];
+    // Das erste Laden bekommt nie eine Antwort. Bis zum zweiten lässt sich die Seite von
+    // hier aus nicht ansprechen, deshalb zählen die Zeitpunkte.
+    const zweites = new Promise((fertig) => {
+      void p.route("**/offline.html", async (route) => {
+        geladen.push(Date.now());
+        if (geladen.length === 1) return;
+        await route.continue();
+        fertig(true);
+      });
+    });
+    const zuSpaet = new Promise((fertig) => setTimeout(fertig, 8000, false));
+    if (!(await Promise.race([zweites, zuSpaet]))) throw new Error(`Nach dem Hängen kein neuer Versuch (${geladen.length})`);
+    const abstand = geladen[1] - geladen[0];
+    if (abstand < 1800) throw new Error(`Laden schon nach ${abstand} ms abgebrochen`);
+  } finally {
+    await context.close();
+  }
+});
+
 await step("Ohne Key: Training läuft ganz durch, nur die Rückfrage erklärt, was fehlt", async () => {
   const id = await starte(page, BASE);
   await page.getByText("Rückfrage an die KI").click();
-  await page.locator(".rueckfrage").getByText("Dafür fehlt ein GEMINI_API_KEY").waitFor();
+  await page.locator(".rueckfrage").getByText("Dafür fehlt noch der Zugang zur KI (GEMINI_API_KEY)").waitFor();
   if (await page.locator("#frage").count()) throw new Error("Fragefeld ohne Key");
   const res = await page.request.post(`${BASE}/api/sessions/${id}/rueckfrage`, {
     data: { weg: [], gewaehlt: false, frage: "Was könnte ich hier sagen?" },
@@ -674,6 +764,8 @@ await step("Offline-Seite zeigt eine Übung und wechselt sie", async () => {
     const erste = await uebung();
     await handy.click("#andere");
     if ((await uebung()) === erste) throw new Error("Andere Übung wechselt nicht");
+    // Ein Vorleseprogramm erfährt nur so, dass eine andere Übung dasteht.
+    if (!(await handy.locator("[aria-live] .uebung:visible").count())) throw new Error("Wechsel wird nicht angesagt");
     await context.setOffline(false);
     await handy.getByRole("heading", { name: "Neue Mission" }).waitFor();
   } finally {
@@ -759,6 +851,103 @@ await step("Beim Speichern weitergetippt: der neue Text bleibt", async () => {
   } finally {
     await p.close();
   }
+});
+
+await step("Verbindung bleibt still stehen: das Warten ist zu sehen und hat einen Ausweg", async () => {
+  await Promise.all(
+    [
+      { pfad: "reflect", knopf: "Speichern", felder: { "#situation": "Still geblieben", "#personRole": "Rolle" }, zeigt: "Wird gespeichert …" },
+      { pfad: "train", knopf: "Dieses Training starten", felder: {}, zeigt: "Wird gestartet …" },
+    ].map(async ({ pfad, knopf, felder, zeigt }) => {
+      const p = await browser.newPage();
+      try {
+        // Die Uhr der Seite, damit niemand 20 Sekunden warten muss.
+        await p.clock.install();
+        await p.goto(`${BASE}/${pfad}`, { waitUntil: "networkidle" });
+        for (const [feld, wert] of Object.entries(felder)) await p.fill(feld, wert);
+        let still = true;
+        await p.route("**/*", (route) => (still && route.request().method() === "POST" ? null : route.continue()));
+        await p.getByRole("button", { name: knopf }).first().click();
+        await p.getByText(zeigt).waitFor({ timeout: 3000 });
+        await p.clock.fastForward(15000);
+        if (await p.getByText("Der Server antwortet nicht.").count()) throw new Error("Meldung zu früh");
+        await p.clock.fastForward(6000);
+        await p.getByText("Der Server antwortet nicht.").waitFor({ timeout: 3000 });
+        // Nicht unroute: Das ließe die hängende Anfrage doch noch durch.
+        still = false;
+        await p.getByRole("button", { name: "Seite neu laden" }).click();
+        await p.getByText("Der Server antwortet nicht.").waitFor({ state: "detached" });
+        await p.waitForLoadState("networkidle");
+        for (const [feld, wert] of Object.entries(felder)) {
+          if ((await p.inputValue(feld)) !== wert) throw new Error(`Text weg: ${feld}`);
+        }
+        // Danach geht es wieder.
+        await p.getByRole("button", { name: knopf }).first().click();
+        if (pfad === "train") await p.waitForURL("**/train/ses_*");
+        else await p.getByText("Gespeichert. Der Eintrag").waitFor();
+      } finally {
+        await p.close();
+      }
+    }),
+  );
+});
+
+await step("Verbindung bleibt beim Löschen und Neuspielen stehen: der Hinweis stimmt", async () => {
+  /** Hält Anfragen an. `ankommen`: Der Server führt sie aus, nur die Antwort bleibt aus. */
+  const haenge = async (p, ankommen, tippe) => {
+    let still = true;
+    await p.route("**/*", async (route) => {
+      if (!still || route.request().method() !== "POST") return route.continue();
+      if (ankommen) await route.fetch({ maxRedirects: 0 });
+    });
+    await tippe();
+    await p.waitForTimeout(500);
+    await p.clock.fastForward(21000);
+    await p.getByText("Der Server antwortet nicht.").waitFor({ timeout: 3000 });
+    still = false;
+    await p.getByRole("button", { name: "Seite neu laden" }).click();
+    await p.getByText("Der Server antwortet nicht.").waitFor({ state: "detached" });
+    await p.waitForLoadState("networkidle");
+  };
+  const fenster = async (work) => {
+    const p = await browser.newPage();
+    try {
+      await p.clock.install();
+      await work(p);
+    } finally {
+      await p.close();
+    }
+  };
+  await Promise.all(
+    [false, true].flatMap((ankommen) => [
+      fenster(async (p) => {
+        p.on("dialog", (d) => d.accept());
+        const name = `Hängt beim Löschen, ${ankommen ? "kommt an" : "kommt nicht an"}`;
+        await p.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+        await p.fill("#situation", name);
+        await p.fill("#personRole", "Rolle");
+        await p.getByRole("button", { name: "Speichern" }).click();
+        const knopf = p.getByRole("button", { name: `Notiz löschen: ${name}`, exact: true });
+        await knopf.waitFor();
+        await haenge(p, ankommen, () => knopf.click());
+        if ((await knopf.count()) !== (ankommen ? 0 : 1)) throw new Error(`${name}: falscher Stand nach dem Neuladen`);
+        if (ankommen) return;
+        await knopf.click();
+        await knopf.waitFor({ state: "detached", timeout: 5000 });
+      }),
+      fenster(async (p) => {
+        await starte(p, BASE);
+        await bisZumEnde(p, "weak", "ok");
+        await zumFeedback(p);
+        const knopf = p.getByRole("button", { name: /Diese Stelle neu spielen/ });
+        await haenge(p, ankommen, () => knopf.first().click());
+        const [neu, fortsetzen] = [await knopf.count(), await p.getByRole("link", { name: "Gespräch fortsetzen" }).count()];
+        if (ankommen ? neu || !fortsetzen : !neu || fortsetzen) {
+          throw new Error(`Neu spielen, ${ankommen ? "kam an" : "kam nicht an"}: Knöpfe ${neu}, fortsetzen ${fortsetzen}`);
+        }
+      }),
+    ]),
+  );
 });
 
 await step("Antwort verloren, noch einmal gespeichert: ein Eintrag, nicht zwei", async () => {
@@ -873,6 +1062,22 @@ await step("Zu langer Text: Hinweis mit Grenze, nichts wird abgeschnitten", asyn
     if (!(await page.$eval(feld, (el) => el.checkValidity()))) throw new Error(`/${seite}: Sperre bleibt`);
     await page.fill(feld, "");
   }
+});
+
+await step("Viele Zeilenumbrüche knapp unter der Grenze: gespeichert, wie eingegeben", async () => {
+  // Beim Senden macht der Browser aus jedem Umbruch zwei Zeichen.
+  const text = `${"Stichpunkt\n".repeat(180)}Ende`;
+  await page.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+  await page.fill("#situation", "Viele Umbrüche");
+  await page.fill("#personRole", "Inhaber Tischlerei");
+  await page.fill("#whatWorked", text);
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await page.getByText("Gespeichert. Der Eintrag").or(page.getByText("Nicht gespeichert.")).waitFor();
+  const { reflections } = await (await page.request.get(`${BASE}/api/export`)).json();
+  const notiz = reflections.find((e) => e.situation === "Viele Umbrüche");
+  await page.evaluate(() => sessionStorage.clear());
+  if (!notiz) throw new Error("Nicht gespeichert");
+  if (notiz.whatWorked !== text) throw new Error(`${notiz.whatWorked.length} statt ${text.length} Zeichen`);
 });
 
 await step("Hell und dunkel: Text und Platzhalter sind lesbar", async () => {
@@ -1018,13 +1223,79 @@ await step("Veranstaltung mit unbekannter Art: die Seite bleibt benutzbar, Lösc
   }
 });
 
+await step("Viele offene Einträge: drei stehen da, der Rest ist eingeklappt und lässt sich ausfüllen", async () => {
+  const sql = datenbank();
+  const nummern = [1, 2, 3, 4, 5];
+  try {
+    for (const i of nummern) {
+      // Älter als alles, was die Schritte davor angelegt haben.
+      const zeit = Date.parse("2026-01-10") - i * 86400000;
+      sql.run("insert into missions (id, trigger, location, action, created_at) values (?, 'x', 'y', 'z', ?)", `mis_viele_${i}`, zeit);
+      sql.run("insert into mission_calibrations (id, mission_id) values (?, ?)", `cal_viele_${i}`, `mis_viele_${i}`);
+      sql.run(
+        "insert into reflections (id, situation, person_role, read_interest_estimate, occurred_at) values (?, 'Viele', 'Rolle', 5, ?)",
+        `ref_viele_${i}`,
+        zeit,
+      );
+    }
+    for (const [pfad, knopf, mehr, feld, wert] of [
+      ["/", "Ergebnis speichern", "Weitere offene Missionen", "out-mis_viele_5", "Kurzes Gespräch"],
+      ["/reflect", "Nachtragen", "Weitere Einschätzungen", "act-ref_viele_5", "4"],
+    ]) {
+      await page.goto(BASE + pfad, { waitUntil: "networkidle" });
+      const knoepfe = page.getByRole("button", { name: knopf, exact: true });
+      if ((await knoepfe.count()) !== 3) throw new Error(`${pfad}: ${await knoepfe.count()} Formulare offen statt 3`);
+      const rest = page.locator("summary", { hasText: mehr });
+      const zahl = async () => Number(/\((\d+)\)/.exec(await rest.innerText())[1]);
+      const vorher = await zahl();
+      await rest.click();
+      await page.locator(`[id="${feld}"]`).fill(wert);
+      await page.locator(`form:has([id="${feld}"]) button[type=submit]`).click();
+      await page.locator(`[id="${feld}"]`).waitFor({ state: "detached", timeout: 8000 });
+      if ((await zahl()) !== vorher - 1) throw new Error(`${pfad}: Zahl stimmt nach dem Speichern nicht`);
+      if ((await knoepfe.count()) !== vorher + 2) throw new Error(`${pfad}: Liste klappt nach dem Speichern zu`);
+    }
+    // Eine Einschätzung ist weg, die vierte rückt aus der Klappe nach oben. Ihr Text bleibt.
+    const felder = page.locator('[id^="act-"]:not(p)');
+    const [erste, vierte] = await Promise.all([0, 3].map((n) => felder.nth(n).getAttribute("id")));
+    await page.locator(`[id="${vierte}"]`).fill("7");
+    await page.locator(`[id="${erste}"]`).fill("3");
+    await page.locator(`form:has([id="${erste}"]) button[type=submit]`).click();
+    await page.locator(`[id="${erste}"]`).waitFor({ state: "detached", timeout: 8000 });
+    await page.waitForTimeout(300);
+    const text = await page.locator(`[id="${vierte}"]`).inputValue();
+    if (text !== "7") throw new Error(`Angefangene Einschätzung weg: "${text}"`);
+  } finally {
+    for (const i of nummern) {
+      sql.run("delete from mission_calibrations where id = ?", `cal_viele_${i}`);
+      sql.run("delete from missions where id = ?", `mis_viele_${i}`);
+      sql.run("delete from reflections where id = ?", `ref_viele_${i}`);
+    }
+    sql.close();
+  }
+});
+
 // Bewusst als letzter Schritt: er raeumt die Daten der vorherigen Schritte ab.
 await step("Löschen entfernt tatsächlich alle eigenen Daten", async () => {
   const before = await (await page.request.get(`${BASE}/api/export`)).json();
   if (before.missions.length === 0) throw new Error("Testdaten fehlen, Löschen wäre aussagelos");
 
+  // Der Browser räumt vor dem Senden auf. Geht die Antwort verloren, läge sonst eine
+  // angefangene Notiz noch da, obwohl auf dem Server alles gelöscht ist.
+  await page.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+  await page.fill("#whatWorked", "Darf nicht bleiben");
   await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
+  await page.evaluate(() => localStorage.setItem("persona-pruefung", "{}"));
   await page.fill("#confirm", "LOESCHEN");
+  await page.route("**/daten", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  await page.click('button:has-text("Alle eigenen Daten löschen")');
+  await page.getByText("Nicht gespeichert.").or(page.getByText("Nicht gelöscht.")).first().waitFor();
+  const rest = await page.evaluate(() =>
+    [...Object.keys(sessionStorage), ...Object.keys(localStorage)].filter((k) => /^entwurf:|^persona/.test(k)),
+  );
+  if (rest.length) throw new Error(`Noch im Browser: ${rest.join(", ")}`);
+  await page.unroute("**/daten");
+
   await page.click('button:has-text("Alle eigenen Daten löschen")');
   await page.waitForTimeout(1500);
 

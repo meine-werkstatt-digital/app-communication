@@ -34,8 +34,8 @@ dialogs:
         options:
           - id: r1
             effect: strong
-            text: Verständlich, ich auch. Ist Ihrer hier jedes Jahr so umkämpft?
-            reply: Jetzt lacht er doch. „Letztes Jahr war es schlimmer. Da stand ich eine halbe Stunde, mit Sägemehl am Ärmel, direkt aus der Werkstatt.“
+            text: Verständlich, ich auch. Ist der hier jedes Jahr so umkämpft?
+            reply: Jetzt lacht er doch. „Letztes Jahr war es schlimmer. Da stand ich eine halbe Stunde, mit Sägemehl am Ärmel. Ich bin Tischler.“
             why: Du gibst ihm recht und gehst ohne Rechtfertigung weiter. Damit ist der Fehlstart erledigt.
             next: b
           - id: r2
@@ -57,7 +57,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Direkt aus der Werkstatt. Woran arbeiten Sie denn gerade?
+            text: Tischler, schön. Woran arbeiten Sie denn gerade?
             reply: Seine Miene hellt sich auf. „An einer Treppe aus Eiche, für ein Haus von 1890. Da ist keine Stufe wie die andere.“
             why: Du bleibst bei seiner Welt und fragst nach etwas Konkretem. Über die eigene Arbeit erzählt er gern.
             next: c
@@ -154,9 +154,9 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Dann haben Sie ja schon etwas hinter sich. War etwas Gutes dabei?
+            text: Haben Sie heute schon etwas Gutes gehört?
             reply: „Ging so.“ Der Blick wandert an dir vorbei zum Tresen. Keine Gegenfrage.
-            why: Du hast angeknüpft und eine ehrliche Chance gegeben. Mehr war nicht zu tun, die Antwort zeigt dir jetzt etwas.
+            why: Eine leichte Frage und eine ehrliche Chance. Mehr war nicht zu tun, die Antwort zeigt dir jetzt etwas.
             next: c
           - id: b2
             effect: weak
@@ -177,19 +177,19 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Dann lasse ich Sie mal in Ruhe ankommen. Guten Kaffee und einen schönen Tag.
+            text: Dann lasse ich Sie mal in Ruhe. Guten Kaffee und einen schönen Tag.
             reply: „Danke, Ihnen auch.“ Zum ersten Mal schaut die Person dich richtig an und lächelt.
             why: Du hast früh gemerkt, dass gerade kein Gespräch gewünscht ist, und gehst warm heraus. Besser kann dieses Gespräch nicht enden.
             end: user
           - id: c2
             effect: ok
             text: Du nickst freundlich und schaust selbst nach vorn, ohne noch etwas zu sagen.
-            reply: Die Person nickt zurück. Beide wartet ihr schweigend, es ist in Ordnung.
+            reply: Die Person nickt zurück. Ihr wartet beide schweigend, es ist in Ordnung.
             why: Kein Druck, das ist gut. Ein kurzer Satz zum Abschluss hätte es aber runder gemacht als ein stilles Ende.
             end: user
           - id: c3
             effect: break
-            text: Verwaltung, spannend! Was genau machen Sie da, und kommen Sie hier aus der Gegend?
+            text: Und was genau machen Sie beruflich? Kommen Sie hier aus der Gegend?
             reply: „Ich muss kurz telefonieren.“ Die Person verlässt sogar die Schlange.
             why: Zwei knappe Antworten waren ein deutliches Zeichen. Zwei weitere Fragen auf einmal machen Weggehen zum einzigen Ausweg.
             end: persona

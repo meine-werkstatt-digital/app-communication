@@ -54,7 +54,7 @@ Mit `GEMINI_API_KEY` kommen die Rückfragen an die KI dazu. Das Modell ist
 | `npm run check:regeln` | Lint-Katalog: Secrets, Kundendaten, Gedankenstriche, Platzhalter, Audit |
 | `npm run typecheck` | TypeScript prüfen |
 | `npm test` | Unit-Tests, darunter jeder Weg durch jedes Gespräch |
-| `npm run e2e:alle` | Alle vier Browsersuiten, startet eigene Server (nach `seed` und `build`) |
+| `npm run e2e:alle` | Alle fünf Browsersuiten, startet eigene Server (nach `seed` und `build`) |
 | `npm run e2e` | Browserdurchlauf gegen einen laufenden Server ohne Key |
 | `npm run e2e:gespraech` | Training bis Feedback gegen einen Server mit Fake-KI |
 | `npm run e2e:zugang` | Zugangsschutz, startet eigene Server |

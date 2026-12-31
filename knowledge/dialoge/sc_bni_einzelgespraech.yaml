@@ -25,7 +25,7 @@ dialogs:
           - id: a3
             effect: weak
             text: Sie kennen ja hier in der Region wirklich jeden, das ist beeindruckend. Genau so jemanden habe ich gesucht.
-            reply: „Das glaube ich Ihnen.“ Er lächelt dünn. „Mich sucht hier jeder zweite. Die Betriebe haben übrigens ganz andere Sorgen.“
+            reply: „Das glaube ich Ihnen.“ Er lächelt dünn. „Mich sucht hier jeder zweite. Die Betriebe haben andere Sorgen. Da sitzt der Meister abends im Büro.“
             why: Schmeichelei erkennt er sofort. Und du verrätst, dass es dir um seine Kontakte geht.
             next: b
       b:
@@ -61,12 +61,12 @@ dialogs:
             effect: strong
             text: Dass ein Angebot nach einer Woche nicht vergessen ist, sondern jemand nachfragt, ohne dass der Meister daran denken muss. Wäre das ein Thema, das bei Ihnen auf den Tisch gehört?
             reply: „Das wäre eins.“ Er nimmt einen Stift. „Aber keine Werbung. Wenn, dann etwas, das die Leute am selben Abend gebrauchen können.“
-            why: Du nennst ein Ergebnis in seinen Worten und lässt ihn entscheiden, ob es passt. So bleibt er der Fachmann für seine Mitglieder.
+            why: Du nennst ein Ergebnis in einfachen Worten und lässt ihn entscheiden, ob es passt. So bleibt er der Fachmann für seine Mitglieder.
             next: d
           - id: c2
             effect: weak
             text: Wir sind auf Automatisierung mit KI spezialisiert, eine komplette Plattform für Vertrieb, Kommunikation und Terminplanung, alles aus einer Hand.
-            reply: „Hm. Eine Plattform.“ Er legt den Stift wieder hin. „Das müssten Sie so sagen, dass es ein Zimmerer versteht.“
+            reply: „Hm. Eine Plattform.“ Er lehnt sich zurück. „Das müssten Sie so sagen, dass es ein Zimmerer versteht.“
             why: Du beschreibst Technik statt Nutzen. Er hat aber gefragt, was seine Mitglieder davon haben.
             next: d
           - id: c3
@@ -89,7 +89,7 @@ dialogs:
           - id: d2
             effect: ok
             text: Dürfte ich Sie nächste Woche einmal anrufen, um das zu vertiefen?
-            reply: „Rufen Sie im Büro an, die schaut nach einem Termin.“ Freundlich, aber ohne Eile.
+            reply: „Rufen Sie im Büro an, da findet sich ein Termin.“ Freundlich, aber ohne Eile.
             why: Es gibt einen nächsten Schritt, aber ohne Anlass. Was er davon hätte, muss er sich selbst denken.
             end: user
           - id: d3
@@ -116,14 +116,14 @@ dialogs:
           - id: a2
             effect: ok
             text: 25 Leute, das ist ordentlich. Wer sind denn so Ihre typischen Kunden?
-            reply: „Einfamilienhäuser, ein paar Hausverwaltungen.“ Er rührt im Kaffee. „Das Büro ist der Engpass, nicht die Kunden.“
+            reply: „Einfamilienhäuser, ein paar Hausverwaltungen.“ Er rührt im Kaffee. „Der Engpass ist das Büro. Wir haben dafür ein System, aber das benutzt keiner.“
             why: Für ein Empfehlungsgespräch eine sinnvolle Frage. Persönlicher und näher an ihm wäre der Satz über seine Frau gewesen.
             next: b
           - id: a3
             effect: weak
             text: Darf ich Ihnen kurz erzählen, was wir machen? Ich glaube, das passt perfekt zu einem Betrieb wie Ihrem.
             reply: „Bitte.“ Er verschränkt die Arme. „Aber falls es Software ist, wir haben schon eine. Die benutzt nur keiner.“
-            why: Du kündigst einen Pitch an, bevor du irgendetwas über ihn weißt. Er geht in Deckung, denn das hat er schon erlebt.
+            why: Du kündigst ein Verkaufsgespräch an, bevor du irgendetwas über ihn weißt. Er geht in Deckung, denn das hat er schon erlebt.
             next: b
       b:
         skill: B2
@@ -133,7 +133,7 @@ dialogs:
           - id: b1
             effect: strong
             text: Woran hat es gelegen, dass das System nicht angekommen ist?
-            reply: „Die Monteure sollten abends alles eintippen.“ Er schüttelt den Kopf. „Nach neun Stunden im Heizungskeller. Hat keiner gefragt, ob die das wollen. Jetzt tippt meine Frau die Zettel ab.“
+            reply: „Die Monteure sollten abends alles eintippen.“ Er schüttelt den Kopf. „Nach neun Stunden im Heizungskeller. Hat keiner gefragt, ob die das wollen. Jetzt tippt meine Frau abends die Zettel ab.“
             why: Eine offene Frage ohne Vorwurf. Er erzählt dir genau das, was der letzte Anbieter nie hören wollte.
             next: c
           - id: b2
@@ -145,7 +145,7 @@ dialogs:
           - id: b3
             effect: ok
             text: Was macht Ihre Frau denn alles im Büro?
-            reply: „Fragen Sie lieber, was nicht.“ Er zählt auf. „Und die Zettel der Monteure abtippen. Eigentlich sollten die das im System machen.“
+            reply: „Fragen Sie lieber, was nicht.“ Er zählt auf. „Und abends die Zettel der Monteure abtippen. Eigentlich sollten die das im System machen.“
             why: Du bekommst ein Bild vom Büro. Woran die Einführung gescheitert ist, weißt du damit noch nicht.
             next: c
       c:
@@ -163,7 +163,7 @@ dialogs:
             effect: weak
             text: Das könnte man alles automatisieren. Die Zettel, die Angebote, die Erinnerungen, das läuft dann von allein.
             reply: „Von allein.“ Er lächelt höflich. „Genau das stand damals auch im Prospekt.“
-            why: Eine Lösung, bevor der Schmerz ausgesprochen ist. Große Versprechen sind hier verbrannt.
+            why: Eine Lösung, bevor das Problem ausgesprochen ist. Große Versprechen sind hier verbrannt.
             next: d
           - id: c3
             effect: ok
@@ -186,8 +186,8 @@ dialogs:
           - id: d2
             effect: weak
             text: Wir sollten unbedingt in Kontakt bleiben. Ich denke bei Heizungen auf jeden Fall an Sie.
-            reply: „Gleichfalls.“ Ihr tauscht Karten. Beide wisst ihr, dass wahrscheinlich nichts passiert.
-            why: Freundlich, aber ohne Tag und ohne Anlass. So versanden die meisten guten Gespräche.
+            reply: „Gleichfalls.“ Ihr tauscht Karten. Ihr wisst beide, dass wahrscheinlich nichts passiert.
+            why: Freundlich, aber ohne Tag und ohne Anlass. So kann auch ein gutes Gespräch versanden.
             end: user
           - id: d3
             effect: ok

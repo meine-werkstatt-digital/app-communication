@@ -35,9 +35,9 @@ dialogs:
         options:
           - id: r1
             effect: strong
-            text: Das klang jetzt nach Prospekt. Einfacher gesagt, wenn ein Kunde sich nach zwei Wochen nicht meldet, fragt bei meinen Betrieben jemand nach. Bei den meisten fragt keiner.
-            reply: „Bei mir auch nicht.“ Er überlegt. „Wenn einer nicht will, will er nicht. Oder?“
-            why: Du nimmst den Fachsatz mit einem Lächeln zurück und zeigst eine Szene, die er kennt. Damit ist die Tür wieder offen.
+            text: 'Das klang jetzt nach Prospekt. Einfacher gesagt: Ich sorge dafür, dass kein Angebot liegen bleibt, nur weil abends keiner mehr Zeit hat. Kommt das bei Ihnen vor?'
+            reply: „Kommt vor.“ Er überlegt. „Und wie machen Sie das?“
+            why: Du nimmst den Fachsatz mit einem Lächeln zurück und nennst etwas, das er kennt. Damit ist die Tür wieder offen.
             next: b
           - id: r2
             effect: weak
@@ -82,13 +82,13 @@ dialogs:
           - id: c1
             effect: strong
             text: Sie warten also. Wissen Sie, wie viele sich gar nicht mehr melden?
-            reply: Er schaut an die Decke und rechnet. „Gezählt habe ich das nie.“ Dann leiser, „Einige.“
+            reply: 'Er schaut an die Decke und rechnet. „Gezählt habe ich das nie.“ Dann leiser: „Einige.“'
             why: Du lässt dein Thema los und bleibst bei seinem Satz. Jetzt denkt er über seinen Betrieb nach statt über deinen.
             end: user
           - id: c2
             effect: ok
-            text: Das geht vielen so. Die meisten Meister, mit denen ich spreche, warten einfach ab.
-            reply: „Beruhigend.“ Er grinst. „Dann bin ich ja nicht der Einzige.“
+            text: Kann ich verstehen. Nachfragen ist ja auch unangenehm.
+            reply: „Eben.“ Er grinst. „Ich bin Tischler, kein Vertreter.“
             why: Er fühlt sich nicht vorgeführt, das ist gut. Weiter führt es aber nicht, weil keine Frage kommt.
             end: user
           - id: c3
@@ -102,14 +102,14 @@ dialogs:
     steps:
       a:
         scene: Empfang am Abend. Ein Bauunternehmer, um die 50, vierzig Leute, hat dir kurz von seiner neuen Halle erzählt.
-        line: „Kurz gesagt, was machen Sie?“
+        line: '„Kurz gesagt: Was machen Sie?“'
         skill: B3
         principle: P16
         tip: Sag in einem Satz, was sich für einen Betrieb ändert, und hör dann auf.
         options:
           - id: a1
             effect: strong
-            text: Betriebe wie Ihrer schreiben jedes Jahr viele Angebote, auf die nie wieder jemand antwortet. Ich sorge dafür, dass keines davon vergessen wird.
+            text: Angebote gehen raus, und auf manche antwortet nie wieder jemand. Ich sorge dafür, dass keines davon vergessen wird.
             reply: „Das kenne ich.“ Er bleibt stehen. „Und woher wollen Sie wissen, dass das bei uns so ist?“
             why: Ein Satz Problem, ein Satz Ergebnis, fertig. Seine Rückfrage ist kritisch, aber sie ist eine Rückfrage.
             next: b
@@ -122,7 +122,7 @@ dialogs:
           - id: a3
             effect: weak
             text: Also, das ist gar nicht so einfach zu erklären, im Grunde sind wir eine Art Agentur, aber auch ein bisschen Beratung, und wir machen auch viel mit Technik.
-            reply: „Eine Art Agentur.“ Er schaut auf die Uhr. „Und was hat mein Betrieb davon?“
+            reply: „Eine Art Agentur.“ Er schaut auf die Uhr. „Und das braucht mein Betrieb?“
             why: Drei Relativierungen und kein Punkt. Auf ihn wirkt das, als wüsstest du es selbst nicht genau.
             next: b
       b:
@@ -132,19 +132,19 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Weiß ich nicht. Wie viele Ihrer Angebote vom letzten Quartal haben noch keine Antwort?
+            text: Das weiß ich noch nicht. Wie viele Ihrer Angebote vom letzten Quartal haben noch keine Antwort?
             reply: Er zieht eine Augenbraue hoch. „Das müsste ich fragen. Und dass ich es nicht weiß, gefällt mir nicht.“
             why: Du behauptest nichts, was du nicht wissen kannst. Die Frage trifft, weil er sie selbst nicht beantworten kann.
             next: c
           - id: b2
             effect: weak
-            text: Doch, ganz sicher. Studien zeigen, dass die meisten Betriebe da enorm viel Potenzial verschenken.
+            text: Offene Angebote bringen Geld, ganz sicher. Studien zeigen, dass die meisten Betriebe da enorm viel Potenzial verschenken.
             reply: „Studien.“ Er lächelt knapp. „Mein Betrieb steht in keiner Studie. Bei uns macht das der Kalkulator.“
             why: Du weichst auf eine Behauptung aus, die du nicht belegen kannst. Er merkt so etwas schnell.
             next: c
           - id: b3
             effect: ok
-            text: Wer kümmert sich bei Ihnen darum, wenn der Kunde sich nicht meldet?
+            text: Wer kümmert sich bei Ihnen darum, wenn ein Kunde auf ein Angebot nicht antwortet?
             reply: „Der Kalkulator.“ Er überlegt. „Theoretisch. Ob der das macht, müsste ich fragen.“
             why: Eine sachliche, gute Frage. Eine nach der Zahl hätte ihn noch schneller zum Kern gebracht.
             next: c
@@ -156,7 +156,7 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Dann fragen Sie im Büro nach. Wenn die Zahl Sie ärgert, reden wir. Wenn nicht, haben Sie Ruhe vor mir.
+            text: Fragen Sie im Büro nach, wie viele Angebote offen sind. Wenn die Zahl Sie ärgert, reden wir. Wenn nicht, haben Sie Ruhe vor mir.
             reply: Er lacht. „Das ist mal ein Angebot.“ Er gibt dir seine Karte. „Rufen Sie mich Mittwoch an.“
             why: Selbstbewusst, kurz und mit einem echten Ausweg. Er entscheidet anhand seiner eigenen Zahl.
             end: user
