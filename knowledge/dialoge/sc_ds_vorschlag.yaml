@@ -26,7 +26,7 @@ dialogs:
             effect: weak
             text: Ja. Na ja, man sieht sich ja immer zweimal im Leben. Wir sollten unbedingt mal was machen.
             reply: „Unbedingt!“ Die Person lächelt und schaut zu den anderen. „Was denn?“
-            why: Eine Redensart und ein „unbedingt mal“. Daraus wird fast nie etwas, weil niemand weiß, wozu er Ja sagen soll.
+            why: Eine Redensart und ein „unbedingt mal“. Es bleibt offen, wozu die Person Ja sagen soll.
             next: b
       b:
         skill: D3

@@ -187,7 +187,7 @@ dialogs:
             effect: weak
             text: Wir sollten unbedingt in Kontakt bleiben. Ich denke bei Heizungen auf jeden Fall an Sie.
             reply: „Gleichfalls.“ Ihr tauscht Karten. Ihr wisst beide, dass wahrscheinlich nichts passiert.
-            why: Freundlich, aber ohne Tag und ohne Anlass. So versanden die meisten guten Gespräche.
+            why: Freundlich, aber ohne Tag und ohne Anlass. So kann auch ein gutes Gespräch versanden.
             end: user
           - id: d3
             effect: ok

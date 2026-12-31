@@ -58,7 +58,7 @@
   success_criterion: Dreimal nachgefragt, ohne Themenwechsel dazwischen.
   prediction_prompts:
     - Wie wahrscheinlich geht dem Gegenüber vorher der Stoff aus, in Prozent?
-  note: Nachfragen ist die Fähigkeit, an der die meisten Gespräche hängen.
+  note: Eine Anschlussfrage hält das Thema und geht tiefer, statt zu wechseln (P1).
 
 - id: mi_l4b_selbstoffenbarung
   level: 4

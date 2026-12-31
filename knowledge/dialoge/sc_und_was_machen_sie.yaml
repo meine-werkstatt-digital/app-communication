@@ -35,8 +35,8 @@ dialogs:
         options:
           - id: r1
             effect: strong
-            text: 'Das klang jetzt nach Prospekt. Einfacher gesagt: Wenn ein Kunde sich nach zwei Wochen nicht meldet, fragt bei meinen Betrieben jemand nach. Bei den meisten fragt keiner.'
-            reply: „Bei mir auch nicht.“ Er überlegt. „Wenn einer nicht will, will er nicht. Oder?“
+            text: 'Das klang jetzt nach Prospekt. Einfacher gesagt: Wenn ein Kunde sich nach zwei Wochen nicht meldet, fragt bei meinen Betrieben jemand nach. Macht das bei Ihnen jemand?'
+            reply: „Nein, keiner.“ Er überlegt. „Wenn einer nicht will, will er nicht. Oder?“
             why: Du nimmst den Fachsatz mit einem Lächeln zurück und zeigst eine Szene, die er kennt. Damit ist die Tür wieder offen.
             next: b
           - id: r2

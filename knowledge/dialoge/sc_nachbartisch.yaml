@@ -78,7 +78,7 @@ dialogs:
         scene: Der Kaffee ist getrunken, er holt Luft für die nächste Geschichte.
         skill: M3
         principle: P3
-        tip: Eine persönliche Frage am Ende bleibt mehr in Erinnerung als eine nette Floskel.
+        tip: Stell am Ende lieber eine persönliche Frage, statt eine nette Floskel zu sagen.
         options:
           - id: d1
             effect: strong
@@ -96,7 +96,7 @@ dialogs:
             effect: break
             text: Du schaust auf dein Handy und nickst weiter, während er redet.
             reply: Er merkt es nach zwei Sätzen. „Na, ich halte Sie auf.“ Er nimmt sein Tablett und steht auf.
-            why: Nicken ohne Zuhören merkt jeder. Ein klarer Satz zum Abschied wäre höflicher gewesen als dieses halbe Dabeisein.
+            why: Du nickst, ohne zuzuhören, und das merkt er. Ein klarer Satz zum Abschied wäre höflicher gewesen als dieses halbe Dabeisein.
             end: persona
 
   - persona: per_nachfolger_offen

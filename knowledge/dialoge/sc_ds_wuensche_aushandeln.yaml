@@ -37,7 +37,7 @@ dialogs:
             effect: strong
             text: Stimmt, das war ausgewichen. Ich möchte dich gern küssen und heute nicht mehr als das. Was möchtest du?
             reply: „Siehst du, geht doch.“ Ein warmes Lachen. „Küssen gern. Und langsam bitte.“
-            why: Du gibst das Ausweichen zu und wirst klar. Es noch einmal richtig zu sagen, wirkt sicherer als jeder perfekte Satz.
+            why: Du gibst das Ausweichen zu und wirst klar. Perfekt muss der Satz dafür nicht sein.
             next: b
           - id: r2
             effect: break

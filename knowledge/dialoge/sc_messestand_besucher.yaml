@@ -30,7 +30,7 @@ dialogs:
       b:
         skill: M2
         principle: P1
-        tip: Eine Frage zum Handwerk selbst öffnet mehr als eine Frage zur Firma.
+        tip: Frag nach dem Handwerk selbst, nicht nach der Firma.
         options:
           - id: b1
             effect: strong

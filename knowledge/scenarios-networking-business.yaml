@@ -109,8 +109,8 @@ scenarios:
     is_winnable: true
     difficulty: 5
     situation: >
-      Das Gespräch ist geschäftlich geworden. Dann kommt der Satz, der die
-      meisten Gespräche in dieser Branche beendet.
+      Das Gespräch ist geschäftlich geworden. Dann kommt ein Satz, der
+      das Gespräch schnell beenden kann.
     goal: >
       Nicht dagegen argumentieren, sondern herausfinden, ob dahinter ein
       anderes Problem liegt, ohne zu drängen.
@@ -214,8 +214,8 @@ scenarios:
     is_winnable: false
     difficulty: 4
     situation: >
-      Das Gespräch war kurz und oberflächlich. Dann kommt der Satz, der wie
-      Interesse klingt und meistens keines ist.
+      Das Gespräch war kurz und oberflächlich. Dann kommt ein Satz, der wie
+      Interesse klingt, hier aber keines ist.
     goal: >
       Erkennen, dass das eine höfliche Absage ist. Entweder einmal freundlich
       konkretisieren oder sauber annehmen. Kein zweiter Versuch.
