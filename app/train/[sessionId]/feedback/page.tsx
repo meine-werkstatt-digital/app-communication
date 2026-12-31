@@ -156,7 +156,7 @@ export default async function FeedbackPage({
 
       {findings.length > 0 && withoutFinding.length > 0 && (
         <p className="muted">
-          Ohne belegten Befund: {names(withoutFinding)}. Das ist weder Lob noch Kritik.
+          Keine passende Stelle gab es für: {names(withoutFinding)}. Das ist weder Lob noch Kritik.
         </p>
       )}
       {findings.length > 0 && notScored.length > 0 && (

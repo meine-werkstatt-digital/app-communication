@@ -82,7 +82,7 @@ export function dailyPlan(input: DailyInput): DailyStep[] {
           ? ended > 0
             ? "Zu Ende geführt, ohne bewertete Fähigkeit."
             : "Noch kein Gespräch zu Ende geführt."
-          : `${evaluations} ${evaluations === 1 ? "Befund" : "Befunde"} heute.`,
+          : `Feedback zu ${anzahl(evaluations, "Stelle", "Stellen")}.`,
     },
     {
       id: "mission",

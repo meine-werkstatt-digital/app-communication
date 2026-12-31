@@ -232,8 +232,8 @@ describe("Texte zum Stand", () => {
         unresolvedCalibrations: 0,
       }).slice(2).map((s) => s.detail);
     expect(plan(0, 0)).toEqual(["Noch kein Gespräch zu Ende geführt.", "Heute noch keine."]);
-    expect(plan(1, 1)).toEqual(["1 Befund heute.", "1 heute angelegt."]);
-    expect(plan(2, 0)[0]).toBe("2 Befunde heute.");
+    expect(plan(1, 1)).toEqual(["Feedback zu 1 Stelle.", "1 heute angelegt."]);
+    expect(plan(2, 0)[0]).toBe("Feedback zu 2 Stellen.");
   });
 
   it("beugt die Datenbasis und übersetzt die Belastbarkeit", () => {

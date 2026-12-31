@@ -1623,6 +1623,7 @@ Browsertest sucht auf allen Seiten und durch ein ganzes Training nach den alten 
 | Business Transition, Discovery, Follow-up | Übergang zum Geschäftlichen, Bedarf erfragen, Nachfassen |
 | Ambiguitätstoleranz, Fragen kalibrieren | Ungewissheit aushalten, Fragen dosieren |
 | Modellaufrufe | Anfragen an die KI |
+| Befund | Stelle, Feedback |
 
 **Bleibt.** "Feedback" und "Networking" sind geläufig. "Event" bleibt nur in der Navigation:
 Mit "Veranstaltung" bräche sie bei 360 px in eine zweite Zeile. Im Code und in dieser

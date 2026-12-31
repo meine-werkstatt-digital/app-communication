@@ -62,7 +62,7 @@
 
 - id: mi_l4b_selbstoffenbarung
   level: 4
-  title: Etwas von sich erzählen, ohne gefragt zu werden
+  title: Etwas von dir erzählen, ohne gefragt zu werden
   skill_ids: [M4]
   template: >
     Wenn ich [Auslöser] ein Gespräch führe, dann erzähle ich mindestens

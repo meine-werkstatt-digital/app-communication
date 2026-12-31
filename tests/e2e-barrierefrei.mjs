@@ -42,7 +42,7 @@ async function step(name, fn) {
  * dort bei 360 px nicht hin.
  */
 const FACHWOERTER =
-  /\b(Replay|Transkript|Levels?|Discovery|Follow-up|Simulation|Skills?|Sessions?|Dashboard|Repository|YAML|Business Transition|Kalibrierung\w*|Szenari\w+|Modellaufruf\w*|[Pp]itch\w*)\b/;
+  /\b(Replay|Transkript|Levels?|Discovery|Follow-up|Simulation|Skills?|Sessions?|Dashboard|Repository|YAML|Business Transition|Kalibrierung\w*|Szenari\w+|Modellaufruf\w*|[Pp]itch\w*|Befunde?)\b/;
 
 /** Was axe auf der Seite findet, so wie sie gerade dasteht. */
 async function axe(p, wo) {
