@@ -110,7 +110,7 @@ dialogs:
             end: user
           - id: d2
             effect: ok
-            text: Wenn Sie mögen, erzähle ich Ihnen einmal, wie andere Dachdecker das gelöst haben. Heute oder ein anderes Mal.
+            text: Wenn Sie mögen, erzähle ich Ihnen einmal, wie ein Dachdecker das lösen kann. Heute oder ein anderes Mal.
             reply: „Ein anderes Mal gern.“ Er gibt dir die Hand. „Heute habe ich den Kopf voll.“
             why: Ohne Druck und mit Bezug zu seinem Gewerk. Was es ihm bringen würde, hat er aber noch nicht selbst gesagt.
             end: user

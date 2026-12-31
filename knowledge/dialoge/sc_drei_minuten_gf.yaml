@@ -34,7 +34,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Sie sagten, zwischen Büro und Baustelle geht am meisten verloren. Bei Betrieben Ihrer Größe sehe ich das eine Stufe früher, bei Angeboten, denen niemand nachgeht. Das stelle ich ab.
+            text: 'Sie sagten, zwischen Büro und Baustelle geht am meisten verloren. Mein Thema liegt eine Stufe früher: Angebote, denen niemand nachgeht. Das stelle ich ab.'
             reply: „Angebote.“ Er nimmt den Arm wieder aus dem Mantel. „Wie stellen Sie das ab?“
             why: Du knüpfst an seinen eigenen Satz an und nennst ein Ergebnis. Zwei Gedanken, kein Fachwort, und er fragt weiter.
             next: c

@@ -86,7 +86,7 @@ dialogs:
             end: user
           - id: d2
             effect: ok
-            text: Damit beschäftige ich mich beruflich. Darf ich Ihnen sagen, wie andere das lösen?
+            text: Damit beschäftige ich mich beruflich. Darf ich Ihnen sagen, wie man das lösen kann?
             reply: „Na gut, zwei Minuten.“ Er stellt sich hin, höflich, die Hände in den Taschen.
             why: Du fragst um Erlaubnis, das ist fair. Noch hat er aber gar nicht gesagt, dass ihn etwas stört.
             end: user
@@ -142,7 +142,7 @@ dialogs:
             end: persona
           - id: b3
             effect: ok
-            text: Das höre ich heute überall. Wie viele sind Sie denn?
+            text: Damit sind Sie hier bestimmt nicht allein. Wie viele sind Sie denn?
             reply: „Fünfzehn. Bräuchte zwanzig.“ Er stellt sich etwas bequemer hin. „Ich muss dauernd Kunden auf den Herbst vertrösten.“
             why: Du bleibst beim Thema Personal. Was der Mangel im Alltag bedeutet, bringt mehr als die Zahl.
             next: c

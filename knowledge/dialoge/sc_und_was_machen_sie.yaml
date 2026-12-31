@@ -87,8 +87,8 @@ dialogs:
             end: user
           - id: c2
             effect: ok
-            text: Das geht vielen so. Die meisten Meister, mit denen ich spreche, warten einfach ab.
-            reply: „Beruhigend.“ Er grinst. „Dann bin ich ja nicht der Einzige.“
+            text: Kann ich verstehen. Nachfragen ist ja auch unangenehm.
+            reply: „Eben.“ Er grinst. „Ich bin Tischler, kein Vertreter.“
             why: Er fühlt sich nicht vorgeführt, das ist gut. Weiter führt es aber nicht, weil keine Frage kommt.
             end: user
           - id: c3
@@ -109,7 +109,7 @@ dialogs:
         options:
           - id: a1
             effect: strong
-            text: Betriebe wie Ihrer schreiben jedes Jahr viele Angebote, auf die nie wieder jemand antwortet. Ich sorge dafür, dass keines davon vergessen wird.
+            text: Angebote gehen raus, und auf manche antwortet nie wieder jemand. Ich sorge dafür, dass keines davon vergessen wird.
             reply: „Das kenne ich.“ Er bleibt stehen. „Und woher wollen Sie wissen, dass das bei uns so ist?“
             why: Ein Satz Problem, ein Satz Ergebnis, fertig. Seine Rückfrage ist kritisch, aber sie ist eine Rückfrage.
             next: b

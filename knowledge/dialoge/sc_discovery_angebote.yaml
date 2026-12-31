@@ -184,8 +184,8 @@ dialogs:
             end: user
           - id: d2
             effect: ok
-            text: Interessant. Das höre ich von vielen Tischlern so.
-            reply: „Na, dann sind wir wenigstens viele.“ Er lächelt und schaut auf das Programm.
+            text: Interessant. Da sind Sie bestimmt nicht der einzige Tischler.
+            reply: „Na, das will ich hoffen.“ Er lächelt und schaut auf das Programm.
             why: Er fühlt sich nicht allein, das ist angenehm. Der Gedanke, der gerade entstanden ist, verläuft aber im Sand.
             end: user
           - id: d3
