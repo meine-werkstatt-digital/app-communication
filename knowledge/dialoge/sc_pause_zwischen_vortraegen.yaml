@@ -12,13 +12,13 @@ dialogs:
           - id: a1
             effect: strong
             text: Eine Stunde Vortrag und nur ein Wort auf dem Block. Darf ich fragen, welches?
-            reply: Er dreht den Block um. „Mitarbeiter.“ Ein trockenes Lächeln. „Davon hat er nämlich keinen Ton gesagt.“
+            reply: Er dreht den Block um. „Mitarbeiter.“ Ein trockenes Lächeln. „Von denen hat er keinen Ton gesagt. Bei uns benutzt so ein System nämlich keiner.“
             why: Du hast etwas gesehen, das nur ihr beide gerade teilt, und fragst freundlich danach. So beginnt ein Gespräch, das kein anderer führt.
             next: b
           - id: a2
             effect: ok
             text: Und, wie fanden Sie den Vortrag?
-            reply: „Schöne Bilder.“ Er steckt den Stift ein. „Von den Mitarbeitern hat er nichts gesagt.“
+            reply: „Schöne Bilder.“ Er steckt den Stift ein. „Von den Mitarbeitern hat er nichts gesagt. Unsere benutzen so ein System nämlich nicht.“
             why: Die übliche Frage. Sie lädt zu einer Note ein, mehr hat er dir aus eigenem Antrieb gegeben.
             next: b
           - id: a3

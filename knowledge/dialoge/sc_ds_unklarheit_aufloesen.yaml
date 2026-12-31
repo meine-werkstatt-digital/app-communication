@@ -58,7 +58,7 @@ dialogs:
           - id: c1
             effect: strong
             text: Danke, das reicht mir. Dann genießen wir den Abend, und wenn sich bei dir etwas klärt, sagst du es einfach.
-            reply: „Abgemacht.“ Sie wirkt gelöster als vorher. „Also, jetzt musst du mir aber erklären, was an schlechten Dialogen gut ist.“
+            reply: „Abgemacht.“ Sie wirkt gelöster als vorher. „Und jetzt will ich alles über deinen Lieblingsfilm wissen.“
             why: Du nimmst die Antwort an, wie sie ist. Der Rahmen ist klar, und niemand muss sich beeilen.
             end: user
           - id: c2

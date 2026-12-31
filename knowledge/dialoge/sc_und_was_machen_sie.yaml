@@ -132,19 +132,19 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Weiß ich nicht. Wie viele Ihrer Angebote vom letzten Quartal haben noch keine Antwort?
+            text: Das weiß ich noch nicht. Wie viele Ihrer Angebote vom letzten Quartal haben noch keine Antwort?
             reply: Er zieht eine Augenbraue hoch. „Das müsste ich fragen. Und dass ich es nicht weiß, gefällt mir nicht.“
             why: Du behauptest nichts, was du nicht wissen kannst. Die Frage trifft, weil er sie selbst nicht beantworten kann.
             next: c
           - id: b2
             effect: weak
-            text: Doch, ganz sicher. Studien zeigen, dass die meisten Betriebe da enorm viel Potenzial verschenken.
+            text: Da bin ich ganz sicher. Studien zeigen, dass die meisten Betriebe da enorm viel Potenzial verschenken.
             reply: „Studien.“ Er lächelt knapp. „Mein Betrieb steht in keiner Studie. Bei uns macht das der Kalkulator.“
             why: Du weichst auf eine Behauptung aus, die du nicht belegen kannst. Er merkt so etwas schnell.
             next: c
           - id: b3
             effect: ok
-            text: Wer kümmert sich bei Ihnen darum, wenn der Kunde sich nicht meldet?
+            text: Wer kümmert sich bei Ihnen darum, wenn ein Kunde auf ein Angebot nicht antwortet?
             reply: „Der Kalkulator.“ Er überlegt. „Theoretisch. Ob der das macht, müsste ich fragen.“
             why: Eine sachliche, gute Frage. Eine nach der Zahl hätte ihn noch schneller zum Kern gebracht.
             next: c
@@ -156,7 +156,7 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Dann fragen Sie im Büro nach. Wenn die Zahl Sie ärgert, reden wir. Wenn nicht, haben Sie Ruhe vor mir.
+            text: Fragen Sie im Büro nach, wie viele Angebote offen sind. Wenn die Zahl Sie ärgert, reden wir. Wenn nicht, haben Sie Ruhe vor mir.
             reply: Er lacht. „Das ist mal ein Angebot.“ Er gibt dir seine Karte. „Rufen Sie mich Mittwoch an.“
             why: Selbstbewusst, kurz und mit einem echten Ausweg. Er entscheidet anhand seiner eigenen Zahl.
             end: user

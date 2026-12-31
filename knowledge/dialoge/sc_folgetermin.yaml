@@ -4,7 +4,7 @@ dialogs:
   - persona: per_shk_verbrannt
     steps:
       a:
-        scene: Zwanzig gute Minuten mit dem Inhaber eines Heizungsbetriebs. Er hat erzählt, dass etwa die Hälfte seiner Angebote ohne Antwort bleibt. Jetzt schaut ihr beide in den leerer werdenden Raum.
+        scene: Zwanzig gute Minuten mit dem Inhaber eines Heizungsbetriebs. Er hat erzählt, dass etwa die Hälfte seiner Angebote ohne Antwort bleibt und dass seine Leute die letzte Software nie benutzt haben. Jetzt schaut ihr beide in den leerer werdenden Raum.
         line: „Tja. War interessant.“
         skill: B4
         principle: P20
@@ -35,7 +35,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Suchen Sie zehn alte Angebote heraus, auf die nie eine Antwort kam. Ich rufe Sie an, und wir schauen gemeinsam, was die gemeinsam haben. Ganz ohne Software.
+            text: Suchen Sie zehn alte Angebote heraus, auf die nie eine Antwort kam. Ich rufe Sie an, und wir schauen zusammen, was sie gemeinsam haben. Ganz ohne Software.
             reply: „Ohne Software.“ Das gefällt ihm sichtlich. „Zehn finde ich in fünf Minuten.“
             why: Ein Schritt, der ihm auch dann etwas bringt, wenn nichts daraus wird. Und du achtest seine schlechte Erfahrung mit Software.
             next: c
@@ -78,7 +78,7 @@ dialogs:
   - persona: per_nachfolger_offen
     steps:
       a:
-        scene: Du hast lange mit dem Juniorchef einer Tischlerei gesprochen. Er sagt, beide Bürokräfte seien am Anschlag. Der Saal leert sich.
+        scene: Du hast lange mit dem Juniorchef einer Tischlerei gesprochen. Sein Vater ist noch mit im Betrieb, und beide Bürokräfte sind am Anschlag. Der Saal leert sich.
         line: „Das müssen wir unbedingt machen! Ich bin dabei, bei allem!“
         skill: B4
         principle: P20

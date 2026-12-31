@@ -18,13 +18,13 @@ dialogs:
           - id: a2
             effect: ok
             text: Guten Tag. Sind Sie auch Tischler?
-            reply: „Seit vierzig Jahren.“ Er schiebt die Schublade zu. „Sie nicht, oder?“
+            reply: „Seit vierzig Jahren.“ Er schiebt die Schublade zu. „Die hier bremst zu früh. Das merkt ein Kunde nach einem Jahr.“
             why: Das passt zum Ort, ist aber nur eine Ja-Nein-Frage. Das Spannende passiert gerade in seiner Hand.
             next: b
           - id: a3
             effect: weak
             text: Schöne Sachen hier. Auf der Messe gibt es ja dieses Jahr auch viel zum Thema Digitalisierung, waren Sie da schon?
-            reply: „In der Halle mit den Bildschirmen?“ Er schnaubt. „Ich bin wegen der Schubladen hier.“
+            reply: „In der Halle mit den Bildschirmen?“ Er schnaubt. „Ich bin wegen der Schubladen hier. Die bremst zu früh, das merkt ein Kunde nach einem Jahr.“
             why: Er ist ganz bei der Sache, und du ziehst ihn davon weg. Dein Lieblingsthema ist nicht seins.
             next: b
       b:
@@ -130,7 +130,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Und was machen Sie, wenn die zwei Mann fehlen?
+            text: Und was machen Sie, wenn die Leute fehlen?
             reply: „Absagen. Oder vertrösten.“ Er verzieht das Gesicht. „Letzte Woche habe ich drei Leuten gesagt, sie sollen im Herbst noch mal anrufen.“
             why: Eine einfache Frage nach dem Alltag. Er erzählt dir von Kunden, die schon da sind und wieder gehen.
             next: c

@@ -58,7 +58,7 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Dann hab noch einen schönen Abend. Und grüß die Arbeit von den Nachbarn.
+            text: Dann hab noch einen schönen Abend. Und grüß mir die Arbeit.
             reply: „Mache ich!“ Ein richtiges Lachen. „Dir auch einen schönen Abend.“
             why: Leicht, warm und ohne Haken. Wenn ihr euch später am Buffet trefft, ist das für beide angenehm.
             end: user

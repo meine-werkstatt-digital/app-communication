@@ -96,7 +96,7 @@ dialogs:
           - id: d3
             effect: weak
             text: Und, was denkst du jetzt? Also, über das, was ich eben gesagt habe? Du hast ja gar nicht richtig geantwortet.
-            reply: „Ich habe doch gesagt, wir sehen weiter.“ Die Person klingt etwas müde. „Komm, Suppe.“
+            reply: „Doch, habe ich.“ Die Person klingt etwas müde. „Komm, Suppe.“
             why: Du hattest einen leichten Satz gesagt und machst ihn jetzt schwer. Wer Ablehnung leicht machen will, fragt nicht nach.
             end: user
 
@@ -124,7 +124,7 @@ dialogs:
           - id: a3
             effect: weak
             text: Findest du das jetzt gut oder schlecht? Du schaust so komisch.
-            reply: „Ich schaue normal.“ Ein Schritt zurück. „Ich habe doch nur Spaß gemacht.“
+            reply: „Ich schaue normal. Das war nur Spaß.“ Ein Schritt zurück. „Ich sortiere Bücher nach Farbe, ich darf gar nichts sagen.“
             why: Statt von dir zu erzählen, deutest du ihr Gesicht. Damit wird aus Leichtigkeit eine Prüfung.
             next: b
       b:
@@ -148,7 +148,7 @@ dialogs:
           - id: b3
             effect: ok
             text: Ich hoffe, das Gespräch ist für dich auch so nett wie für mich.
-            reply: „Ja, schon.“ Ein freundliches Lächeln, das alles heißen kann.
+            reply: „Ja, schon.“ Ein freundliches Lächeln, das alles heißen kann. „Mehr weiß ich gerade auch nicht.“
             why: Warm, aber so vorsichtig, dass man es überhören kann. Auf Andeutungen kommen hier nur Andeutungen zurück.
             next: c
       c:

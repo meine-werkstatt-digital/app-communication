@@ -122,7 +122,7 @@ dialogs:
           - id: a3
             effect: weak
             text: Hallo, ich bin Unternehmer und helfe Handwerksbetrieben. Und Sie?
-            reply: „Ah, ja, offiziell bin ich Juniorchef in einer Tischlerei. Was helfen Sie denn so?“ Er meint es ehrlich, wirkt aber vorsichtig.
+            reply: „Ah, ja, offiziell bin ich Juniorchef in der Tischlerei von meinem Vater. Was helfen Sie denn so?“ Er meint es ehrlich, wirkt aber vorsichtig.
             why: Hier geht es um ein Mittagessen, nicht um dein Geschäft. Mit so einem Anfang sitzt er sofort einem Verkäufer gegenüber.
             next: b
       b:
@@ -139,13 +139,13 @@ dialogs:
           - id: b2
             effect: weak
             text: Seit wann gibt es den Betrieb, und wie viele Leute arbeiten da?
-            reply: „Seit 1961, zwölf Leute.“ Er zählt es brav auf und wartet auf die nächste Frage.
+            reply: „Seit 1961, zwölf Leute.“ Er zählt es brav auf. „Und gefragt wird immer erst mein Vater.“
             why: Das sind Daten, die er jedem nennt. Für ein echtes Thema musst du nach Erleben fragen, nicht nach Zahlen.
             next: c
           - id: b3
             effect: ok
             text: Wollten Sie den Betrieb schon immer übernehmen?
-            reply: „Eigentlich ja.“ Er überlegt. „Nur habe ich mir das Übernehmen anders vorgestellt. Schneller vor allem.“
+            reply: „Eigentlich ja.“ Er überlegt. „Nur habe ich mir das anders vorgestellt. Gefragt wird immer noch erst mein Vater.“
             why: Eine persönliche Frage, das geht in die richtige Richtung. Näher an seinem Wort „offiziell“ wäre sie noch stärker gewesen.
             next: c
       c:

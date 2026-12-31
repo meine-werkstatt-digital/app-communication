@@ -41,7 +41,7 @@ dialogs:
           - id: b2
             effect: ok
             text: Ich helfe Baubetrieben, dass kein Angebot untergeht. Ich glaube, das könnte bei Ihnen auch ein Thema sein.
-            reply: „Könnte.“ Er wägt ab. „Wie kommen Sie darauf?“
+            reply: „Könnte.“ Er wägt ab. „Und wie machen Sie das?“
             why: Kurz und verständlich. Das „ich glaube“ und „könnte“ nimmt dem Satz aber die Kraft.
             next: c
           - id: b3

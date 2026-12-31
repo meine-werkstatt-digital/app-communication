@@ -35,7 +35,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Alles klar, dann schicke ich nichts und spare uns beiden die Zeit. Wenn sich das einmal ändert, wissen Sie, wer ich bin.
+            text: Das klingt nach einem freundlichen Nein, und das ist in Ordnung. Dann schicke ich nichts. Wenn sich das einmal ändert, wissen Sie, wer ich bin.
             reply: Er lacht und bleibt doch noch kurz stehen. „Das hat mir auch noch keiner gesagt. Sehr angenehm.“
             why: Du nimmst die Absage an, ohne beleidigt zu sein. Damit bleibst du in guter Erinnerung, und mehr war hier nicht drin.
             next: c

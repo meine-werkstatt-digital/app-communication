@@ -18,13 +18,13 @@ dialogs:
           - id: a2
             effect: ok
             text: Hi. Bist du öfter hier?
-            reply: „Ab und zu.“ Ein Lächeln. „Oft genug, um zu wissen, dass der gleich wiederkommt. Und du?“
+            reply: „Ab und zu.“ Ein Lächeln. „Oft genug, um zu wissen, dass das dauern kann. Hast du dein Getränk schon?“
             why: Freundlich, aber sehr bekannt. Es klappt, weil die andere Person Lust zu reden hat.
             next: b
           - id: a3
             effect: weak
             text: Du bist mir gleich aufgefallen, als du reingekommen bist. Deine Augen sind echt der Wahnsinn.
-            reply: „Äh, danke.“ Die Person schaut kurz zur Tür. „Weißt du, ob der Barkeeper wiederkommt?“
+            reply: „Äh, danke.“ Die Person schaut kurz zur Tür. „Hast du dein Getränk eigentlich schon bekommen?“
             why: Ein Kompliment zum Aussehen als erster Satz macht daraus sofort eine Anmache. Ihr hattet noch gar kein Gespräch.
             next: b
       b:
@@ -82,7 +82,7 @@ dialogs:
           - id: d1
             effect: strong
             text: Dann stoßen wir auf deinen Bruder an, ohne ihn säßest du nicht hier. Bleibst du noch auf ein Glas, oder willst du deine Ruhe?
-            reply: „Auf meinen Bruder!“ Die Gläser klirren. „Ruhe habe ich zu Hause. Erzähl mal von dem Stromausfall.“
+            reply: „Auf meinen Bruder!“ Die Gläser klirren. „Ruhe habe ich zu Hause. Und jetzt erzähl mal von dir.“
             why: Leicht, mit Bezug auf eure Unterhaltung und mit einem echten Ausweg. Genau deshalb fühlt es sich nicht nach Anmache an.
             end: user
           - id: d2

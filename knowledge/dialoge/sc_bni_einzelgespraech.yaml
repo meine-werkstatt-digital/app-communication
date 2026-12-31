@@ -25,7 +25,7 @@ dialogs:
           - id: a3
             effect: weak
             text: Sie kennen ja hier in der Region wirklich jeden, das ist beeindruckend. Genau so jemanden habe ich gesucht.
-            reply: „Das glaube ich Ihnen.“ Er lächelt dünn. „Mich sucht hier jeder zweite. Die Betriebe haben übrigens ganz andere Sorgen.“
+            reply: „Das glaube ich Ihnen.“ Er lächelt dünn. „Mich sucht hier jeder zweite. Die Betriebe haben andere Sorgen. Da sitzt der Meister abends im Büro.“
             why: Schmeichelei erkennt er sofort. Und du verrätst, dass es dir um seine Kontakte geht.
             next: b
       b:
@@ -116,7 +116,7 @@ dialogs:
           - id: a2
             effect: ok
             text: 25 Leute, das ist ordentlich. Wer sind denn so Ihre typischen Kunden?
-            reply: „Einfamilienhäuser, ein paar Hausverwaltungen.“ Er rührt im Kaffee. „Das Büro ist der Engpass, nicht die Kunden.“
+            reply: „Einfamilienhäuser, ein paar Hausverwaltungen.“ Er rührt im Kaffee. „Der Engpass ist das Büro. Wir haben dafür ein System, aber das benutzt keiner.“
             why: Für ein Empfehlungsgespräch eine sinnvolle Frage. Persönlicher und näher an ihm wäre der Satz über seine Frau gewesen.
             next: b
           - id: a3

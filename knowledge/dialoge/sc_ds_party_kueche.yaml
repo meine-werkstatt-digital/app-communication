@@ -81,8 +81,8 @@ dialogs:
         options:
           - id: d1
             effect: strong
-            text: Hier wird es eng. Auf dem Balkon ist noch Platz, kommst du mit? Den Rest der Hausgeschichten will ich noch hören.
-            reply: „Balkon ist gut.“ Die Person nimmt die Limo. „Aber dann erzählst du, warum du die Bälle holen musst.“
+            text: Hier wird es eng. Auf dem Balkon ist noch Platz, kommst du mit? Die Hausgeschichten will ich noch hören.
+            reply: „Balkon ist gut.“ Die Person nimmt die Limo. „Aber dann erzählst du auch etwas von dir.“
             why: Ein klares, kleines Angebot mit einem Anlass aus eurem Gespräch. Ja und Nein wären gleich leicht gewesen.
             end: user
           - id: d2
