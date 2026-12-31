@@ -35,7 +35,7 @@ dialogs:
           - id: b1
             effect: strong
             text: Wie war das denn bei Ihnen mit den Mitarbeitern?
-            reply: Er setzt sich wieder. „Vor zwei Jahren haben wir ein System gekauft. Die Monteure haben es genau drei Wochen benutzt.“
+            reply: Er nimmt sich Zeit. „Vor zwei Jahren haben wir ein System gekauft. Die Monteure haben es genau drei Wochen benutzt.“
             why: Kurz, ohne Urteil und direkt an seinem Wort. Du fragst nach der Geschichte, nicht nach der Technik.
             next: c
           - id: b2
@@ -190,7 +190,7 @@ dialogs:
             end: user
           - id: d3
             effect: weak
-            text: Warten Sie, eins noch. Und noch etwas. Wo steht Ihre Tischlerei eigentlich?
+            text: Warten Sie, eins noch. Und noch etwas. Wo ist Ihr Betrieb eigentlich?
             reply: „Äh, in Süddeutschland.“ Er schaut zur Bühne. „Ich glaube, es geht los.“
             why: Das Gespräch war rund, und du ziehst es in die Länge. Hör auf, solange es am schönsten ist.
             end: user

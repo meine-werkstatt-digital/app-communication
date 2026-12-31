@@ -64,9 +64,9 @@ dialogs:
             end: user
           - id: c2
             effect: ok
-            text: Ich melde mich in den nächsten Tagen. Kommen Sie gut heim.
+            text: Ich melde mich dann bei Ihnen. Kommen Sie gut heim.
             reply: „Danke, Sie auch.“ Er winkt noch einmal von der Tür.
-            why: Ein freundliches Ende. „In den nächsten Tagen“ ist aber kein Termin, und er kann sich nicht darauf einstellen.
+            why: Ein freundliches Ende. „Ich melde mich“ ist aber kein Termin, und er kann sich nicht darauf einstellen.
             end: user
           - id: c3
             effect: weak

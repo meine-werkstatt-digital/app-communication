@@ -81,7 +81,7 @@ dialogs:
         options:
           - id: d1
             effect: strong
-            text: Hier wird es eng. Auf dem Balkon ist noch Platz, kommst du mit? Die Hausgeschichten will ich noch hören.
+            text: Hier wird es eng. Auf dem Balkon ist noch Platz, kommst du mit? Ich will noch hören, was man unter so einer Wohnung alles erlebt.
             reply: „Balkon ist gut.“ Die Person nimmt die Limo. „Aber dann erzählst du auch etwas von dir.“
             why: Ein klares, kleines Angebot mit einem Anlass aus eurem Gespräch. Ja und Nein wären gleich leicht gewesen.
             end: user
@@ -133,7 +133,7 @@ dialogs:
           - id: b1
             effect: strong
             text: 'Du lässt die Pause stehen, trinkst einen Schluck und sagst dann: „Ich brauche auf Partys immer eine halbe Stunde zum Ankommen.“'
-            reply: „Nur eine halbe?“ Zum ersten Mal schaut die Person dich richtig an. „Ich bin seit einer Stunde hier.“
+            reply: „Nur eine halbe?“ Zum ersten Mal schaut die Person dich richtig an. „Ich bin seit einer Stunde hier und will schon auf mein Sofa.“
             why: Du hältst die Stille aus und gibst etwas Kleines von dir preis. Das macht es leicht, auch ehrlich zu sein.
             next: c
           - id: b2

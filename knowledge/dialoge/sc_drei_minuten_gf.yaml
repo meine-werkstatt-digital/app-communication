@@ -35,7 +35,7 @@ dialogs:
           - id: b1
             effect: strong
             text: 'Sie sagten, zwischen Büro und Baustelle geht am meisten verloren. Mein Thema liegt eine Stufe früher: Angebote, denen niemand nachgeht. Das stelle ich ab.'
-            reply: „Angebote.“ Er nimmt den Arm wieder aus dem Mantel. „Wie stellen Sie das ab?“
+            reply: „Angebote.“ Er hält inne. „Wie stellen Sie das ab?“
             why: Du knüpfst an seinen eigenen Satz an und nennst ein Ergebnis. Zwei Gedanken, kein Fachwort, und er fragt weiter.
             next: c
           - id: b2
@@ -47,7 +47,7 @@ dialogs:
           - id: b3
             effect: weak
             text: Wir sind ein junges Unternehmen im Bereich digitale Lösungen und haben ein sehr spannendes Konzept für den Mittelstand entwickelt, das ich Ihnen gern einmal in Ruhe vorstellen würde.
-            reply: „Ein Konzept.“ Der zweite Ärmel ist an. „Und was habe ich davon?“
+            reply: „Ein Konzept.“ Er zieht den Mantel an. „Und was habe ich davon?“
             why: Ein langer Satz über dich und keiner über ihn. Nach dem Ergebnis muss er selbst fragen.
             next: c
       c:
@@ -64,7 +64,7 @@ dialogs:
           - id: c2
             effect: break
             text: Da muss ich etwas ausholen. Im Grunde besteht der Ansatz aus vier Phasen, und die erste davon ist die Bestandsaufnahme.
-            reply: „Ausholen ist jetzt schlecht.“ Er knöpft den Mantel zu. „Schönen Abend noch.“
+            reply: „Ausholen ist jetzt schlecht.“ Er schaut zur Tür. „Schönen Abend noch.“
             why: Er hat drei Minuten, und du kündigst vier Phasen an. Mehr Gründe zum Gehen braucht er nicht.
             end: persona
           - id: c3

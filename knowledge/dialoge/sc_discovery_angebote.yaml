@@ -42,7 +42,7 @@ dialogs:
           - id: b2
             effect: weak
             text: Wie viele Angebote schreiben Sie im Monat, wie hoch ist Ihre Quote, und wer macht bei Ihnen die Kalkulation?
-            reply: „So zwanzig, zwei Stunden das Stück. Quote weiß ich nicht. Ich.“ Er schaut sich um. „Wird das eine Umfrage?“
+            reply: „So zwanzig, zwei Stunden das Stück. Quote weiß ich nicht, viele melden sich nie. Und rechnen tue ich.“ Er schaut sich um. „Wird das eine Umfrage?“
             why: Drei Fragen auf einmal, und keine davon handelt von ihm. Aus dem Gespräch wird ein Verhör.
             next: c
           - id: b3
@@ -145,7 +145,7 @@ dialogs:
           - id: b3
             effect: weak
             text: Drei Stunden! Mit einer Vorlage auf dem Computer wäre das in zwanzig Minuten erledigt.
-            reply: „Dann sieht es auch aus wie zwanzig Minuten.“ Er verschränkt die Arme. „Aus der Hälfte wird sowieso nichts.“
+            reply: „Dann sieht es auch aus wie zwanzig Minuten.“ Er verschränkt die Arme. „Aus der Hälfte wird sowieso nichts, die melden sich nie wieder.“
             why: Du machst aus seiner Sorgfalt einen Zeitfehler. Damit verteidigt er die drei Stunden, statt über den Rest zu reden.
             next: c
       c:

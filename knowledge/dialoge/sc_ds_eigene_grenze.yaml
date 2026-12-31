@@ -65,7 +65,7 @@ dialogs:
           - id: b2
             effect: ok
             text: Ja, gern. Und, was machst du morgen so?
-            reply: „Ausschlafen.“ Die Person lehnt sich zurück. „Und du?“
+            reply: „Ausschlafen.“ Die Person lehnt sich zurück. „Und dann lange frühstücken.“
             why: Du machst normal weiter, das ist gut. Von dir kommt nach dem Nein aber wenig, und es wird ein bisschen förmlich.
             next: c
           - id: b3

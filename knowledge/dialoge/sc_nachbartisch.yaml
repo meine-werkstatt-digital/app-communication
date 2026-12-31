@@ -42,7 +42,7 @@ dialogs:
           - id: b2
             effect: weak
             text: Ja, Fachkräftemangel, das hört man ja überall. Das ist wirklich ein großes Thema.
-            reply: „Genau, überall!“ Er ist sofort beim Arbeitsamt, beim Zoll und bei seinem Schwager. „Dabei hätte ich ja eine Tochter.“
+            reply: „Genau, überall!“ Er ist sofort beim Arbeitsamt, beim Zoll und bei seinem Schwager. „Dabei hätte ich ja eine Tochter. Gefragt habe ich sie nie.“
             why: Das Schlagwort macht aus seinem Problem ein allgemeines. Er folgt dir dorthin und redet wieder über alles.
             next: c
           - id: b3
@@ -88,7 +88,7 @@ dialogs:
             end: user
           - id: d2
             effect: ok
-            text: Das war sehr unterhaltsam. Ich muss leider weiter, guten Appetit noch.
+            text: Das war sehr unterhaltsam. Ich muss leider weiter, einen schönen Tag noch.
             reply: „Schon? Ich wollte Ihnen noch vom Elefantenhaus erzählen!“ Er winkt gut gelaunt.
             why: Bei einem Vielredner ist ein klares Ende eine Leistung. Zum eigentlichen Thema hast du aber nichts mehr gesagt.
             end: user
@@ -122,7 +122,7 @@ dialogs:
           - id: a3
             effect: weak
             text: Hallo, ich bin Unternehmer und helfe Handwerksbetrieben. Und Sie?
-            reply: „Ah, ja, offiziell bin ich Juniorchef in der Tischlerei von meinem Vater. Was helfen Sie denn so?“ Er meint es ehrlich, wirkt aber vorsichtig.
+            reply: „Ah, ja. Offiziell bin ich Juniorchef in der Tischlerei von meinem Vater.“ Er bleibt freundlich, wirkt aber vorsichtig.
             why: Hier geht es um ein Mittagessen, nicht um dein Geschäft. Mit so einem Anfang sitzt er sofort einem Verkäufer gegenüber.
             next: b
       b:
@@ -191,7 +191,7 @@ dialogs:
             end: user
           - id: d3
             effect: ok
-            text: Oh ja, meinen Steuerberater. Aber erzählen Sie ruhig weiter von der Werkstatt.
+            text: Oh ja, meinen Steuerberater. Aber erzählen Sie ruhig weiter vom Betrieb.
             reply: Er lacht. „Steuerberater, die sind alle gleich.“ Dann erzählt er weiter, gern sogar.
             why: Leicht und freundlich, aber du weichst aus. Er redet weiter, weiß danach aber wenig über dich.
             end: user

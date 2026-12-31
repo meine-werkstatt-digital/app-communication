@@ -171,6 +171,6 @@ dialogs:
           - id: c3
             effect: break
             text: Dann finde es heraus. Komm schon, ein Kuss, dann weißt du es.
-            reply: „Nein.“ Sie geht zwei Schritte zurück. „Ich habe gesagt, ich weiß es nicht. Das war kein Vielleicht.“ Sie geht hinein.
+            reply: „Nein.“ Sie geht zwei Schritte zurück. „Ich habe gesagt, ich weiß es nicht. Das war kein Vielleicht.“ Sie geht zu den anderen.
             why: Unsicherheit ist kein halbes Ja. Wer dann schneller wird, übergeht die andere Person.
             end: persona

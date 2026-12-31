@@ -35,7 +35,7 @@ dialogs:
           - id: b1
             effect: strong
             text: Nach einer Ewigkeit, ja. Ich habe inzwischen die Getränkekarte auswendig gelernt. Frag mich etwas.
-            reply: „Okay. Das Teuerste?“ Die Person hält die Karte hoch und verdeckt sie sofort. „Nicht schummeln!“
+            reply: „Okay. Das Teuerste?“ Die Person verdeckt die Karte, schaut dann selbst nach und lacht. „Das bestelle ich jedenfalls nicht.“
             why: Du bietest ein kleines Spiel an, ohne etwas zu wollen. Ob mehr daraus wird, darf offenbleiben.
             next: c
           - id: b2
@@ -64,7 +64,7 @@ dialogs:
           - id: c2
             effect: break
             text: Du hast so ein Lächeln, da muss man ja schwach werden. Gib zu, das machst du mit Absicht.
-            reply: „Ich lächle, weil ich höflich bin.“ Die Person nimmt ihr Getränk. „Ich setze mich mal rüber.“
+            reply: „Ich lächle, weil ich höflich bin.“ Die Person rutscht vom Hocker. „Ich setze mich mal rüber.“
             why: Du deutest Freundlichkeit als Flirt und sagst der Person, was sie angeblich will. Höflichkeit ist aber keine Einladung.
             end: persona
           - id: c3
@@ -138,7 +138,7 @@ dialogs:
             next: c
           - id: b2
             effect: ok
-            text: Du sagst nichts und trinkst in Ruhe weiter.
+            text: Du sagst nichts und lässt die Person in Ruhe.
             reply: 'Ihr sitzt nebeneinander. Nach einer Weile sagt die Person: „Ich warte noch auf Leute.“'
             why: Du drängst nicht, das ist angenehm. Ob ein Gespräch möglich gewesen wäre, weißt du damit nicht.
             next: c

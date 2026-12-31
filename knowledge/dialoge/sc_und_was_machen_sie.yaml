@@ -138,7 +138,7 @@ dialogs:
             next: c
           - id: b2
             effect: weak
-            text: Da bin ich ganz sicher. Studien zeigen, dass die meisten Betriebe da enorm viel Potenzial verschenken.
+            text: Offene Angebote bringen Geld, ganz sicher. Studien zeigen, dass die meisten Betriebe da enorm viel Potenzial verschenken.
             reply: „Studien.“ Er lächelt knapp. „Mein Betrieb steht in keiner Studie. Bei uns macht das der Kalkulator.“
             why: Du weichst auf eine Behauptung aus, die du nicht belegen kannst. Er merkt so etwas schnell.
             next: c

@@ -25,8 +25,8 @@ dialogs:
           - id: a3
             effect: ok
             text: Ich würde dich gern küssen.
-            reply: „Gern.“ Ein Lächeln. „Und gibt es etwas, das du nicht möchtest?“
-            why: Klar und respektvoll gesagt. Die eigene Grenze und die Frage nach ihrer Sicht fehlen noch, sie muss sie erst holen.
+            reply: „Gern.“ Ein Lächeln. „Aber langsam, bitte.“
+            why: Klar und respektvoll gesagt. Die eigene Grenze und die Frage nach ihrer Sicht fehlen noch. Was sie braucht, sagt sie von selbst.
             next: b
       r:
         skill: D2
@@ -71,7 +71,7 @@ dialogs:
           - id: b3
             effect: weak
             text: Ich habe da schon viel Erfahrung, keine Sorge. Bei mir hat sich wirklich noch nie jemand beschwert, eher im Gegenteil.
-            reply: „Das war nicht meine Frage.“ Die Person schmunzelt, aber der Ton ist kühler. „Mich interessiert, wie es dir geht.“
+            reply: „Darum geht es mir nicht.“ Die Person schmunzelt, aber der Ton ist kühler. „Mich interessiert, wie es dir geht.“
             why: Du wirbst für dich, statt etwas von dir zu zeigen. Und dass sich niemand beschwert hat, beruhigt niemanden.
             next: c
       c:

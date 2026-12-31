@@ -137,8 +137,8 @@ dialogs:
             next: d
           - id: c2
             effect: weak
-            text: Und wie viele Leute haben Sie, was für Dächer machen Sie, und in welcher Region sind Sie unterwegs?
-            reply: „Fünfzehn, zu wenig. Alles. Umkreis fünfzig Kilometer.“ Sein Handy vibriert wieder.
+            text: Und wie viele Leute haben Sie, was bauen Sie so, und in welcher Region sind Sie unterwegs?
+            reply: „Fünfzehn, zu wenig. Dächer. Umkreis fünfzig Kilometer.“ Sein Handy vibriert wieder.
             why: Drei Fragen am Stück klingen nach Formular. Seine Aufmerksamkeit geht zurück zum Telefon.
             next: d
           - id: c3

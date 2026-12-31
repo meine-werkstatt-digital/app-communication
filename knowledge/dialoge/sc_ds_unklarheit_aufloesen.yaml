@@ -18,7 +18,7 @@ dialogs:
           - id: a2
             effect: weak
             text: Du bringst mich ganz durcheinander. Erst berührst du mich, dann bist du am Handy. Was soll ich davon halten?
-            reply: „Das war nur mein Arm, glaube ich.“ Sie verschränkt die Arme. „Zählst du mit?“
+            reply: „Das war nur meine Hand, glaube ich.“ Sie verschränkt die Arme. „Zählst du mit?“
             why: Du legst eine Liste von Gesten vor und verlangst eine Erklärung. Dabei kann beides ganz ohne Bedeutung gewesen sein.
             next: b
           - id: a3

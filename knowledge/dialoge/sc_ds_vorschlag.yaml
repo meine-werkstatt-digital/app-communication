@@ -110,7 +110,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Dann mach es dir einfach. Ich gebe dir meine Nummer, und wenn du am Donnerstag Lust auf die Band im Kulturhof hast, schreibst du. Wenn nicht, auch gut.
+            text: Ganz einfach. Donnerstag, Kulturhof, eine kleine Band. Ich gebe dir meine Nummer, und wenn du Lust hast, schreibst du. Wenn nicht, auch gut.
             reply: „Das ist fair.“ Sie speichert die Nummer. „Du hörst von mir, so oder so.“
             why: Die Entscheidung liegt ganz bei ihr, und du musst nicht hinterherfragen. Klar und ohne Druck zugleich.
             next: c
@@ -122,8 +122,8 @@ dialogs:
             next: c
           - id: b3
             effect: break
-            text: Ach komm, ein Konzert mit mir, sag schon Ja. Was soll denn passieren? Ich merke doch, dass du willst.
-            reply: „Merkst du das.“ Sie zieht den zweiten Handschuh an. „Dann merk dir bitte auch das hier. Nein.“
+            text: Ach komm, geh mit mir auf ein Konzert, sag schon Ja. Was soll denn passieren? Ich merke doch, dass du willst.
+            reply: „Merkst du das.“ Sie nimmt ihre Jacke. „Dann merk dir bitte auch das hier. Nein.“
             why: Du drängst und erklärst ihr ihre eigenen Gefühle. Aus einem offenen Vielleicht machst du damit ein klares Nein.
             end: persona
       c:
@@ -134,7 +134,7 @@ dialogs:
           - id: c1
             effect: strong
             text: Komm gut heim. Das war ein richtig schöner Abend.
-            reply: „War es.“ Sie hebt die Hand mit dem Handschuh. „Gute Nacht.“
+            reply: „War es.“ Sie hebt die Hand und lächelt. „Gute Nacht.“
             why: Du sagst, was wahr ist, und lässt es dabei. Der Abend ist schön, ganz gleich, was aus dem Donnerstag wird.
             end: user
           - id: c2

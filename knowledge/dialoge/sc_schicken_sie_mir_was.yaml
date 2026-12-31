@@ -25,7 +25,7 @@ dialogs:
           - id: a3
             effect: weak
             text: Sehr gern! Ich schicke Ihnen heute Abend noch unsere Broschüre, die Preisliste und drei ausführliche Beispiele aus dem Bau.
-            reply: „Wunderbar.“ Er hat den Schal gefunden und schon die Hand an der Tür.
+            reply: „Machen Sie das.“ Er hat den Schal gefunden und schon die Hand an der Tür.
             why: Du freust dich über eine Absage. Der Aufwand am Abend ist umsonst, und das Warten danach auch.
             next: b
       b:
@@ -58,7 +58,7 @@ dialogs:
         options:
           - id: c1
             effect: strong
-            text: Kommen Sie gut nach Hause. Und viel Erfolg mit der Baustelle.
+            text: Kommen Sie gut nach Hause. Und viel Erfolg auf dem Bau.
             reply: „Danke. Ihnen auch.“ Er hält dir die Tür auf.
             why: Kurz, warm und ohne Hintergedanken. Ein sauberes Ende ist hier das beste Ergebnis.
             end: user

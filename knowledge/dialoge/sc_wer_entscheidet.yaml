@@ -167,8 +167,8 @@ dialogs:
             next: d
           - id: c3
             effect: ok
-            text: Was hat er denn beim letzten Mal gesagt?
-            reply: „Dass wir seit dreißig Jahren ohne auskommen.“ Er lächelt. „Und dass er erst sehen will, ob es hält.“
+            text: Haben Sie ihm so etwas schon einmal vorgeschlagen?
+            reply: „Ja. Er sagt, wir kommen seit dreißig Jahren ohne aus.“ Er lächelt. „Und dass er erst sehen will, ob es hält.“
             why: Du erfährst seine Haltung. Nach seinen Maßstäben zu fragen hätte dir gleich gezeigt, wie man ihn gewinnt.
             next: d
       d:

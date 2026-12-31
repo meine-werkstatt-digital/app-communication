@@ -66,7 +66,7 @@ dialogs:
           - id: c2
             effect: weak
             text: Wir sind auf Automatisierung mit KI spezialisiert, eine komplette Plattform für Vertrieb, Kommunikation und Terminplanung, alles aus einer Hand.
-            reply: „Hm. Eine Plattform.“ Er legt den Stift wieder hin. „Das müssten Sie so sagen, dass es ein Zimmerer versteht.“
+            reply: „Hm. Eine Plattform.“ Er lehnt sich zurück. „Das müssten Sie so sagen, dass es ein Zimmerer versteht.“
             why: Du beschreibst Technik statt Nutzen. Er hat aber gefragt, was seine Mitglieder davon haben.
             next: d
           - id: c3
@@ -89,7 +89,7 @@ dialogs:
           - id: d2
             effect: ok
             text: Dürfte ich Sie nächste Woche einmal anrufen, um das zu vertiefen?
-            reply: „Rufen Sie im Büro an, die schaut nach einem Termin.“ Freundlich, aber ohne Eile.
+            reply: „Rufen Sie im Büro an, da findet sich ein Termin.“ Freundlich, aber ohne Eile.
             why: Es gibt einen nächsten Schritt, aber ohne Anlass. Was er davon hätte, muss er sich selbst denken.
             end: user
           - id: d3
@@ -133,7 +133,7 @@ dialogs:
           - id: b1
             effect: strong
             text: Woran hat es gelegen, dass das System nicht angekommen ist?
-            reply: „Die Monteure sollten abends alles eintippen.“ Er schüttelt den Kopf. „Nach neun Stunden im Heizungskeller. Hat keiner gefragt, ob die das wollen. Jetzt tippt meine Frau die Zettel ab.“
+            reply: „Die Monteure sollten abends alles eintippen.“ Er schüttelt den Kopf. „Nach neun Stunden im Heizungskeller. Hat keiner gefragt, ob die das wollen. Jetzt tippt meine Frau abends die Zettel ab.“
             why: Eine offene Frage ohne Vorwurf. Er erzählt dir genau das, was der letzte Anbieter nie hören wollte.
             next: c
           - id: b2
@@ -145,7 +145,7 @@ dialogs:
           - id: b3
             effect: ok
             text: Was macht Ihre Frau denn alles im Büro?
-            reply: „Fragen Sie lieber, was nicht.“ Er zählt auf. „Und die Zettel der Monteure abtippen. Eigentlich sollten die das im System machen.“
+            reply: „Fragen Sie lieber, was nicht.“ Er zählt auf. „Und abends die Zettel der Monteure abtippen. Eigentlich sollten die das im System machen.“
             why: Du bekommst ein Bild vom Büro. Woran die Einführung gescheitert ist, weißt du damit noch nicht.
             next: c
       c:
