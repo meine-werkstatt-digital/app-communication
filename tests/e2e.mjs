@@ -834,6 +834,64 @@ await step("Verbindung bleibt still stehen: das Warten ist zu sehen und hat eine
   );
 });
 
+await step("Verbindung bleibt beim Löschen und Neuspielen stehen: der Hinweis stimmt", async () => {
+  /** Hält Anfragen an. `ankommen`: Der Server führt sie aus, nur die Antwort bleibt aus. */
+  const haenge = async (p, ankommen, tippe) => {
+    let still = true;
+    await p.route("**/*", async (route) => {
+      if (!still || route.request().method() !== "POST") return route.continue();
+      if (ankommen) await route.fetch({ maxRedirects: 0 });
+    });
+    await tippe();
+    await p.waitForTimeout(500);
+    await p.clock.fastForward(21000);
+    await p.getByText("Der Server antwortet nicht.").waitFor({ timeout: 3000 });
+    still = false;
+    await p.getByRole("button", { name: "Seite neu laden" }).click();
+    await p.getByText("Der Server antwortet nicht.").waitFor({ state: "detached" });
+    await p.waitForLoadState("networkidle");
+  };
+  const fenster = async (work) => {
+    const p = await browser.newPage();
+    try {
+      await p.clock.install();
+      await work(p);
+    } finally {
+      await p.close();
+    }
+  };
+  await Promise.all(
+    [false, true].flatMap((ankommen) => [
+      fenster(async (p) => {
+        p.on("dialog", (d) => d.accept());
+        const name = `Hängt beim Löschen, ${ankommen ? "kommt an" : "kommt nicht an"}`;
+        await p.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+        await p.fill("#situation", name);
+        await p.fill("#personRole", "Rolle");
+        await p.getByRole("button", { name: "Speichern" }).click();
+        const knopf = p.getByRole("button", { name: `Notiz löschen: ${name}`, exact: true });
+        await knopf.waitFor();
+        await haenge(p, ankommen, () => knopf.click());
+        if ((await knopf.count()) !== (ankommen ? 0 : 1)) throw new Error(`${name}: falscher Stand nach dem Neuladen`);
+        if (ankommen) return;
+        await knopf.click();
+        await knopf.waitFor({ state: "detached", timeout: 5000 });
+      }),
+      fenster(async (p) => {
+        await starte(p, BASE);
+        await bisZumEnde(p, "weak", "ok");
+        await zumFeedback(p);
+        const knopf = p.getByRole("button", { name: /Diese Stelle neu spielen/ });
+        await haenge(p, ankommen, () => knopf.first().click());
+        const [neu, fortsetzen] = [await knopf.count(), await p.getByRole("link", { name: "Gespräch fortsetzen" }).count()];
+        if (ankommen ? neu || !fortsetzen : !neu || fortsetzen) {
+          throw new Error(`Neu spielen, ${ankommen ? "kam an" : "kam nicht an"}: Knöpfe ${neu}, fortsetzen ${fortsetzen}`);
+        }
+      }),
+    ]),
+  );
+});
+
 await step("Antwort verloren, noch einmal gespeichert: ein Eintrag, nicht zwei", async () => {
   const p = await browser.newPage();
   const anzahl = async (art, feld, wert) =>
