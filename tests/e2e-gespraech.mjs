@@ -202,6 +202,29 @@ await step("Zu wenig Daten: das Radar behauptet kein Wachstum", async () => {
   if (!text.includes("Noch keine belastbare Aussage")) throw new Error(text);
 });
 
+await step("Tag geschafft, Ergebnis einer Mission offen: die Startseite widerspricht sich nicht", async () => {
+  const sql = datenbank();
+  const hinweis = page.getByText("Ein fehlendes Ergebnis trägst du nach");
+  try {
+    sql.run(
+      "insert into missions (id, trigger, location, action, created_at) values ('mis_e2e_tag', 'x', 'y', 'z', ?)",
+      Date.now(),
+    );
+    sql.run("insert into mission_calibrations (id, mission_id) values ('cal_e2e_tag', 'mis_e2e_tag')");
+    await page.goto(BASE, { waitUntil: "networkidle" });
+    await page.getByText("Für heute ist alles geschafft.").waitFor({ timeout: 3000 });
+    await hinweis.waitFor({ timeout: 3000 });
+    sql.run("update mission_calibrations set resolved_at = ? where id = 'cal_e2e_tag'", Date.now());
+    await page.reload({ waitUntil: "networkidle" });
+    await page.getByText("Für heute ist alles geschafft.").waitFor({ timeout: 3000 });
+    if (await hinweis.count()) throw new Error("Hinweis bleibt, obwohl das Ergebnis da ist");
+  } finally {
+    sql.run("delete from mission_calibrations where id = 'cal_e2e_tag'");
+    sql.run("delete from missions where id = 'mis_e2e_tag'");
+    sql.close();
+  }
+});
+
 await step("Rückfrage an die KI: nur nach einem Tipp, Antwort steht an der Stelle und im Feedback", async () => {
   await imFenster(async (p) => {
     const andere = await starte(p, BASE);

@@ -195,6 +195,8 @@ export default async function Today() {
           <p className="muted">
             Für heute ist alles geschafft. Mehr ist nicht besser: Jeden Tag ein wenig bringt
             mehr als alles auf einmal.
+            {steps.some((s) => !s.done) &&
+              " Ein fehlendes Ergebnis trägst du nach, sobald die Mission hinter dir liegt."}
           </p>
         )}
       </div>
