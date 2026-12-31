@@ -92,6 +92,7 @@ src/lib/actions.ts         Server Actions: nur Schreiben. Jeder Export ist vom B
 src/lib/lesen.ts           Lesende Abfragen für mehrere Seiten, bewusst keine Server Actions (E91)
 public/_headers            Statische Dateien darf der Browser behalten (E91)
 app/zurueck.tsx            Zurück und Vor zeigen den heutigen Stand (E67, E86)
+app/doppeltipp.tsx         Der zweite Tipp eines Doppeltipps zählt im Training nicht (E96)
 app/save-form.tsx          Alle Eingabeformulare: nichts geht verloren (E54)
 knowledge/*.yaml           Wissensbasis, mit validate.py geprüft
 knowledge/scenarios-*.yaml Eine Datei je Trainingswelt

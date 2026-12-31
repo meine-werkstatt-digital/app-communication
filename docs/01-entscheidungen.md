@@ -1687,7 +1687,9 @@ statt "kleiner gleich". 81 davon bemerkte kein Unit-Test. Die Stellen, die zähl
 ### E96: Ein Doppeltipp zählt im Training einmal. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
 **Befund.** Nach "Weiter" stehen die nächsten Antworten sofort unter dem Finger. Ein Doppeltipp
 wählte im Browsertest fast immer eine davon ungewollt. Im Gespräch lässt sich das nicht
-zurücknehmen, und die Auswertung zitiert dann etwas, das niemand sagen wollte.
+zurücknehmen, und die Auswertung zitiert dann etwas, das niemand sagen wollte. Dasselbe geschah
+nach "Diese Stelle neu spielen" in 15 von 20 Versuchen und beim Start in 3 von 20. Dort liegt
+der erste Tipp noch auf der Seite davor, deshalb merkt sich die ganze App die letzten zwei.
 
 **Jetzt.** Ein zweiter Tipp innerhalb einer halben Sekunde an derselben Stelle zählt nicht. Halbe
 Sekunde und 40 Pixel sind geschätzt, nicht gemessen. Tastatur und Vorleseprogramm sind nicht betroffen.

@@ -603,6 +603,8 @@ await step("Doppeltipp: der zweite Tipp wählt keine Antwort und überspringt ni
     await starte(p, BASE);
     const doppelt = async (knopf) => {
       await knopf.scrollIntoViewIfNeeded();
+      // Wer erst liest, tippt nicht gleich nach dem letzten Tipp.
+      await p.waitForTimeout(600);
       const { x, y, width, height } = await knopf.boundingBox();
       for (const pause of [120, 700]) {
         await p.mouse.click(x + Math.min(60, width / 2), y + height / 2);
@@ -618,6 +620,16 @@ await step("Doppeltipp: der zweite Tipp wählt keine Antwort und überspringt ni
       await doppelt(p.getByRole("button", { name: "Weiter", exact: true }));
       gleich(await p.locator(".bubble.user").count(), runde, `Eigene Beiträge nach Doppeltipp auf „Weiter“, Runde ${runde}`);
     }
+
+    // Der erste Tipp liegt hier noch auf der Seite davor.
+    await bisZumEnde(p, "weak", "ok");
+    await zumFeedback(p);
+    const vorher = await p.locator(".bubble.user").count();
+    await doppelt(p.getByRole("button", { name: /Diese Stelle neu spielen/ }).first());
+    await p.waitForURL(/\/train\/ses_\w+$/);
+    await p.locator("button.antwort, .wirkung").first().waitFor();
+    gleich(await p.locator(".wirkung").count(), 0, "Rückmeldung ohne Wahl nach Doppeltipp auf „neu spielen“");
+    if ((await p.locator(".bubble.user").count()) >= vorher) throw new Error("Neuer Versuch hat nichts verworfen");
   });
 });
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { MerktTipps } from "./doppeltipp";
 import { Nav } from "./nav";
 import { RegisterServiceWorker } from "./register-sw";
 import { FrischNachZurueck } from "./zurueck";
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <RegisterServiceWorker />
         <FrischNachZurueck />
+        <MerktTipps />
       </body>
     </html>
   );
