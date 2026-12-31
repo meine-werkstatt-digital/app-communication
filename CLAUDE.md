@@ -17,7 +17,7 @@ Rückfrage abschickt.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 98 Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 99 Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 
@@ -94,6 +94,7 @@ public/_headers            Statische Dateien darf der Browser behalten (E91)
 app/zurueck.tsx            Zurück und Vor zeigen den heutigen Stand (E67, E86)
 app/doppeltipp.tsx         Der zweite Tipp eines Doppeltipps zählt im Training nicht (E96)
 app/frueh.ts               Tipps, bevor React bereit ist, werden nachgeholt (E62, E97)
+app/haengt-fest.tsx        Meldung und Ausweg, wenn der Server nicht antwortet (E99)
 app/save-form.tsx          Alle Eingabeformulare: nichts geht verloren (E54)
 knowledge/*.yaml           Wissensbasis, mit validate.py geprüft
 knowledge/scenarios-*.yaml Eine Datei je Trainingswelt

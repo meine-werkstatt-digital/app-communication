@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { HaengtFest } from "./haengt-fest";
 
 /**
  * Knopf, der ein Gespräch startet. Nach einer Pause braucht der Server beim ersten
@@ -35,6 +36,7 @@ export function StartKnopf({
       >
         {pending ? "Wird gestartet …" : children}
       </button>
+      <HaengtFest aktiv={pending}>Lade die Seite neu und tippe noch einmal.</HaengtFest>
       {ohneNetz && (
         <p className="muted" role="alert">
           Keine Verbindung. Bitte später noch einmal tippen.

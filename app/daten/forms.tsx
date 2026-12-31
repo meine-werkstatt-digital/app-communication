@@ -30,6 +30,7 @@ export function DeleteAllForm() {
   return (
     <SaveForm
       save={deleteAllUserData}
+      saving="Wird gelöscht …"
       saved="Alle eigenen Daten sind gelöscht."
       onSaved={raeumeBrowser}
     >

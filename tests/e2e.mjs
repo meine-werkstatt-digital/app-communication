@@ -783,6 +783,45 @@ await step("Beim Speichern weitergetippt: der neue Text bleibt", async () => {
   }
 });
 
+await step("Verbindung bleibt still stehen: das Warten ist zu sehen und hat einen Ausweg", async () => {
+  await Promise.all(
+    [
+      { pfad: "reflect", knopf: "Speichern", felder: { "#situation": "Still geblieben", "#personRole": "Rolle" }, zeigt: "Wird gespeichert …" },
+      { pfad: "train", knopf: "Dieses Training starten", felder: {}, zeigt: "Wird gestartet …" },
+    ].map(async ({ pfad, knopf, felder, zeigt }) => {
+      const p = await browser.newPage();
+      try {
+        // Die Uhr der Seite, damit niemand 20 Sekunden warten muss.
+        await p.clock.install();
+        await p.goto(`${BASE}/${pfad}`, { waitUntil: "networkidle" });
+        for (const [feld, wert] of Object.entries(felder)) await p.fill(feld, wert);
+        let still = true;
+        await p.route("**/*", (route) => (still && route.request().method() === "POST" ? null : route.continue()));
+        await p.getByRole("button", { name: knopf }).first().click();
+        await p.getByText(zeigt).waitFor({ timeout: 3000 });
+        await p.clock.fastForward(15000);
+        if (await p.getByText("Der Server antwortet nicht.").count()) throw new Error("Meldung zu früh");
+        await p.clock.fastForward(6000);
+        await p.getByText("Der Server antwortet nicht.").waitFor({ timeout: 3000 });
+        // Nicht unroute: Das ließe die hängende Anfrage doch noch durch.
+        still = false;
+        await p.getByRole("button", { name: "Seite neu laden" }).click();
+        await p.getByText("Der Server antwortet nicht.").waitFor({ state: "detached" });
+        await p.waitForLoadState("networkidle");
+        for (const [feld, wert] of Object.entries(felder)) {
+          if ((await p.inputValue(feld)) !== wert) throw new Error(`Text weg: ${feld}`);
+        }
+        // Danach geht es wieder.
+        await p.getByRole("button", { name: knopf }).first().click();
+        if (pfad === "train") await p.waitForURL("**/train/ses_*");
+        else await p.getByText("Gespeichert. Der Eintrag").waitFor();
+      } finally {
+        await p.close();
+      }
+    }),
+  );
+});
+
 await step("Antwort verloren, noch einmal gespeichert: ein Eintrag, nicht zwei", async () => {
   const p = await browser.newPage();
   const anzahl = async (art, feld, wert) =>

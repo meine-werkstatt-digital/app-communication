@@ -1716,6 +1716,14 @@ fünfmal, und "Keine Verbindung" blieb stehen, obwohl es eine gab.
 **Jetzt.** Nach der ersten Antwort lädt sie und fragt nicht weiter. Der Knopf "Erneut versuchen"
 bleibt. Scheitert das Laden, erscheint die Offline-Seite neu und fragt wieder.
 
+### E99: Auch Formulare und der Startknopf warten nicht endlos. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Blieb die Verbindung beim Speichern, Löschen oder Starten still stehen, kam nie eine
+Meldung, und ein zweiter Tipp zählte nicht. Außerdem erschien "Wird gespeichert …" nie.
+
+**Jetzt.** Die Meldung ist da. Nach 20 Sekunden steht dort, dass der Server nicht antwortet, mit
+einem Knopf zum Neuladen. Angefangener Text bleibt als Entwurf (E55), und ein Eintrag, der doch
+ankam, entsteht beim zweiten Senden nicht doppelt (E62). Es ist dieselbe Frist wie im Training (E85).
+
 ---
 
 ## Noch nicht behandelt

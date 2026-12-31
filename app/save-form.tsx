@@ -8,9 +8,11 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { useFormStatus } from "react-dom";
 import { readDraft, writeDraft } from "@/lib/entwurf";
 import { nurLeer, zuLang } from "@/lib/eingabe";
 import { findeNamen, namensHinweis } from "@/lib/rolle";
+import { HaengtFest } from "./haengt-fest";
 
 /** Leerzeichen allein sind keine Angabe. */
 export const NOT_BLANK = ".*\\S.*";
@@ -87,6 +89,7 @@ const newVorgang = () => Date.now().toString(36) + Math.random().toString(36).sl
 
 export function SaveForm({
   save,
+  saving = "Wird gespeichert …",
   saved,
   onSaved,
   ohneNamen = [],
@@ -94,6 +97,8 @@ export function SaveForm({
   children,
 }: {
   save: (formData: FormData) => Promise<void>;
+  /** Meldung, solange der Server arbeitet. */
+  saving?: string;
   /** Meldung nach dem Speichern. */
   saved?: string;
   onSaved?: () => void;
@@ -144,9 +149,7 @@ export function SaveForm({
   }
 
   async function run(formData: FormData) {
-    if (running.current) return;
     running.current = true;
-    setState("saving");
     rememberHeading();
     formData.set("vorgang", vorgang.current);
     const sent = new Map(form.current ? ownFields(form.current).map((f) => [f, f.value]) : []);
@@ -180,7 +183,10 @@ export function SaveForm({
       action={run}
       onSubmit={(e) => {
         e.preventDefault();
+        if (running.current) return;
         const formData = new FormData(e.currentTarget);
+        // Vor der Transition: Was darin gesetzt wird, zeigt React erst, wenn sie fertig ist.
+        setState("saving");
         startTransition(() => run(formData));
       }}
       onInput={(e) => {
@@ -204,8 +210,12 @@ export function SaveForm({
           {entwurf && " Hilft das nicht, lade die Seite neu. Dein Text bleibt erhalten."}
         </div>
       )}
+      <HaengtFest aktiv={state === "saving"}>
+        Lade die Seite neu. Ist es danach nicht erledigt, sende noch einmal.
+        {entwurf && " Dein Text bleibt erhalten."}
+      </HaengtFest>
       <p role="status" className="muted">
-        {state === "saving" && "Wird gespeichert …"}
+        {state === "saving" && saving}
         {state === "saved" && saved}
         {state === "restored" && "Dein angefangener Text ist noch da."}
       </p>
@@ -252,11 +262,21 @@ export function DeleteForm({
       <button className="secondary" type="submit" aria-label={`${label}: ${title}`}>
         {label}
       </button>
+      <LoeschenHaengt />
       {failed && (
         <p className="muted" role="alert">
           Nicht gelöscht. Prüfe die Verbindung und versuche es noch einmal.
         </p>
       )}
     </form>
+  );
+}
+
+function LoeschenHaengt() {
+  const { pending } = useFormStatus();
+  return (
+    <HaengtFest aktiv={pending}>
+      Lade die Seite neu, dann siehst du, ob es gelöscht ist.
+    </HaengtFest>
   );
 }
