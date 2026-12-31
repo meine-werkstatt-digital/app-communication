@@ -8,6 +8,8 @@
  * (docs/07-architektur.md).
  */
 
+import { anzahl } from "./labels";
+
 export const DEFAULT_RETENTION_DAYS = 90;
 
 /**
@@ -49,7 +51,14 @@ export function expiredTurns<T extends TurnLike>(turns: T[], days: number, now =
 export function describeRetention(expired: number, total: number, days: number): string {
   if (total === 0) return "Noch keine Gesprächsverläufe gespeichert.";
   if (expired === 0) {
-    return `${total} gespeicherte Beiträge, keiner älter als ${days} Tage.`;
+    return total === 1
+      ? `1 gespeicherter Beitrag, nicht älter als ${days} Tage.`
+      : `${total} gespeicherte Beiträge, keiner älter als ${days} Tage.`;
   }
-  return `${expired} von ${total} Beiträgen gehören zu Gesprächen, die vor mehr als ${days} Tagen begonnen haben, und können gelöscht werden. Bewertungen und Kalibrierung bleiben erhalten.`;
+  const anteil = `${expired} von ${anzahl(total, "Beitrag", "Beiträgen")}`;
+  const bleibt = "Auswertungen und Vorhersagen bleiben erhalten.";
+  if (expired === 1) {
+    return `${anteil} gehört zu einem Gespräch, das vor mehr als ${days} Tagen begonnen hat, und kann gelöscht werden. ${bleibt}`;
+  }
+  return `${anteil} gehören zu Gesprächen, die vor mehr als ${days} Tagen begonnen haben, und können gelöscht werden. ${bleibt}`;
 }

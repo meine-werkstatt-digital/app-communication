@@ -273,7 +273,7 @@ await step("Der Verbrauch wird ausgewiesen", async () => {
   await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
   if (!text.includes("Verbrauch")) throw new Error("Kein Abschnitt zum Verbrauch");
-  if (!/gemessene Modellaufrufe/.test(text)) {
+  if (!/Anfragen? an die KI: [\d,]+( Tausend)? Tokens hinein/.test(text)) {
     throw new Error("Kein gemessener Verbrauch trotz Rückfragen");
   }
   // Ein Eurobetrag waere eine Zahl, die schneller veraltet als die App.
@@ -562,6 +562,40 @@ await step("Neu geladen mitten im Speichern: die Wahl ist genau einmal da", asyn
   );
 });
 
+await step("Rückfrage unterwegs: was währenddessen getippt wird, bleibt stehen", async () => {
+  await imFenster(async (p) => {
+    await starte(p, BASE);
+    await p.getByText("Rückfrage an die KI").click();
+    let durch;
+    await p.route("**/rueckfrage", async (route) => {
+      await new Promise((weiter) => (durch = weiter));
+      await route.continue();
+    });
+    const sende = async (text) => {
+      await p.fill("#frage", text);
+      await p.getByRole("button", { name: "Frage stellen" }).click();
+      await p.getByText("Die KI antwortet").waitFor();
+    };
+
+    await sende("Klingt das zu forsch?");
+    await p.fill("#frage", "Und wenn niemand antwortet?");
+    durch();
+    await p.locator(".ki-antwort").waitFor();
+    gleich(await p.inputValue("#frage"), "Und wenn niemand antwortet?", "Zweite Frage im Feld");
+
+    // Wer schon weiter ist, findet die beantwortete Frage dort nicht noch einmal vor.
+    await sende("Und wenn niemand antwortet?");
+    await waehle(p, "strong");
+    const fertig = p.waitForResponse("**/rueckfrage");
+    durch();
+    await (await fertig).finished();
+    await p.locator(".ki-antwort").nth(1).waitFor();
+    gleich(await p.inputValue("#frage"), "", "Feld nach dem Weitergehen");
+    await p.reload({ waitUntil: "networkidle" });
+    gleich(await p.inputValue("#frage"), "", "Entwurf nach dem Neuladen");
+  });
+});
+
 await step("iPhone: Vorlesen wird mit dem Tipp auf den Schalter freigegeben", async () => {
   // So macht es WebKit auf dem iPhone: Bis einmal direkt nach einem Tipp
   // gesprochen wurde, bleibt jeder Aufruf ohne Fehler stumm.
@@ -600,7 +634,7 @@ await step("Was nicht bewertet wird, steht im Feedback und bekommt keinen Befund
     const befunde = await p.locator(".card:has(.quote) h3").allTextContents();
     gleich(befunde.join(), "Einstieg", "Befunde");
     const text = await p.getByText("Geübt, aber nicht bewertet").innerText();
-    if (!/Ambiguitätstoleranz/.test(text) || !/Rahmen lesen/.test(text)) throw new Error(text);
+    if (!/Ungewissheit aushalten/.test(text) || !/Rahmen lesen/.test(text)) throw new Error(text);
   });
 });
 
@@ -887,7 +921,7 @@ for (const [breite, hoehe] of [[1280, 900], [360, 800]]) {
       await p.getByText("Gespeichert. Die Mission steht unten").waitFor();
       const offen = p.locator(".card", { hasText: handlung }).filter({ has: p.locator('input[name="actualOutcome"]') });
       await offen.locator('input[name="actualOutcome"]').fill("Es ging leicht");
-      await offen.getByRole("button", { name: "Auflösen" }).click();
+      await offen.getByRole("button", { name: "Ergebnis speichern" }).click();
       await offen.waitFor({ state: "detached" });
       await pruefe("Mission aufgelöst");
 

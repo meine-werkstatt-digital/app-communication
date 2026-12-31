@@ -5,7 +5,7 @@
  * exportierte Funktion zu einem Endpunkt, den der Browser aufrufen kann. Lesen
  * soll nur der Server beim Rendern (E91).
  */
-import { and, asc, desc, eq, gte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { USER } from "./access-control";
 import { daysUntil } from "./eventprep";
@@ -29,11 +29,41 @@ export async function openMissions() {
     .orderBy(desc(schema.missions.createdAt));
 }
 
-/** Kennungen der Gespräche mit mindestens einem eigenen Beitrag. */
-export async function sessionIdsWithOwnTurn(): Promise<Set<string>> {
-  const rows = await db()
-    .selectDistinct({ sessionId: schema.sessionTurns.sessionId })
-    .from(schema.sessionTurns)
-    .where(eq(schema.sessionTurns.speaker, "user"));
-  return new Set(rows.map((r) => r.sessionId));
+/**
+ * Die eigenen Beiträge der noch offenen Gespräche.
+ *
+ * Mehr braucht keine Übersicht: Ein beendetes Gespräch zählt auch ohne seine
+ * Beiträge als geübt (`practised`), und nur ein offenes lässt sich fortsetzen. Alle
+ * Beiträge zu laden, hieße den Wortlaut von drei Monaten bei jedem Aufruf (E94).
+ */
+export async function eigeneBeitraegeOffen() {
+  return db()
+    .select({
+      sessionId: schema.sessionTurns.sessionId,
+      turnIndex: schema.sessionTurns.turnIndex,
+      speaker: schema.sessionTurns.speaker,
+      content: schema.sessionTurns.content,
+      optionId: schema.sessionTurns.optionId,
+    })
+    .from(schema.userSessions)
+    .innerJoin(schema.sessionTurns, eq(schema.sessionTurns.sessionId, schema.userSessions.id))
+    .where(
+      and(
+        eq(schema.userSessions.userId, USER),
+        isNull(schema.userSessions.endedAt),
+        eq(schema.sessionTurns.speaker, "user"),
+      ),
+    );
+}
+
+/** Alle Bewertungen als Werte. Die Texte dazu zeigt nur die Seite mit dem Feedback (E94). */
+export async function bewertungswerte() {
+  return db()
+    .select({
+      sessionId: schema.evaluations.sessionId,
+      skillId: schema.evaluations.skillId,
+      score: schema.evaluations.score,
+      createdAt: schema.evaluations.createdAt,
+    })
+    .from(schema.evaluations);
 }

@@ -87,7 +87,7 @@ dialogs:
         options:
           - id: a1
             effect: strong
-            text: Bevor du gehst, am Donnerstag spielt eine kleine Band im Kulturhof. Ich würde gern mit dir hingehen. Und ein Nein ist völlig in Ordnung.
+            text: 'Bevor du gehst: Am Donnerstag spielt eine kleine Band im Kulturhof. Ich würde gern mit dir hingehen. Und ein Nein ist völlig in Ordnung.'
             reply: Sie überlegt. „Donnerstag.“ Sie schaut dich an. „Ich weiß es noch nicht. Aber ich finde es schön, dass du fragst.“
             why: Du fragst klar und nimmst der Antwort die Schwere. Ob daraus etwas wird, hängt nicht an deinem Satz.
             next: b

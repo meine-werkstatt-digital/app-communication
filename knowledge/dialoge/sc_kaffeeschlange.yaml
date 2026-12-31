@@ -184,7 +184,7 @@ dialogs:
           - id: c2
             effect: ok
             text: Du nickst freundlich und schaust selbst nach vorn, ohne noch etwas zu sagen.
-            reply: Die Person nickt zurück. Beide wartet ihr schweigend, es ist in Ordnung.
+            reply: Die Person nickt zurück. Ihr wartet beide schweigend, es ist in Ordnung.
             why: Kein Druck, das ist gut. Ein kurzer Satz zum Abschluss hätte es aber runder gemacht als ein stilles Ende.
             end: user
           - id: c3

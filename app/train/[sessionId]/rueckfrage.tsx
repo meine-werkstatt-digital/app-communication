@@ -53,6 +53,16 @@ export function Rueckfrage({
     if (feld.current && !feld.current.value) feld.current.value = readDraft<string>(schluessel) ?? "";
   }, [schluessel]);
 
+  /**
+   * Räumt die beantwortete Frage weg, aber nichts, was inzwischen getippt wurde. Das Feld
+   * wird neu gesucht: Wer schon weiter ist, hat ein anderes mit demselben Entwurf (E95).
+   */
+  function raeume(frage: string) {
+    if (readDraft<string>(schluessel) === frage) writeDraft(schluessel, null);
+    const jetzt = document.querySelector<HTMLTextAreaElement>("#frage");
+    if (jetzt?.value === frage) jetzt.value = "";
+  }
+
   async function stelle(frage: string, eigene: boolean) {
     if (laeuft) return;
     const geprueft = pruefeFrage(frage);
@@ -68,10 +78,7 @@ export function Rueckfrage({
       });
       if (!res.ok) return setFehler(await fehlertext(res, "Die Frage kam nicht durch."));
       onAntwort((await res.json()) as GestellteFrage);
-      if (eigene && feld.current) {
-        feld.current.value = "";
-        writeDraft(schluessel, null);
-      }
+      if (eigene) raeume(frage);
     } catch {
       setFehler("Keine Verbindung. Deine Frage steht noch da, das Training läuft weiter.");
     } finally {
@@ -105,7 +112,9 @@ export function Rueckfrage({
                 key={v}
                 type="button"
                 className="secondary"
-                disabled={laeuft}
+                // Nicht disabled: Dabei verliert der Knopf den Fokus, und mit Tastatur oder
+                // Vorleseprogramm steht man wieder am Seitenanfang. stelle() bremst selbst.
+                aria-disabled={laeuft}
                 onClick={() => void stelle(v, false)}
               >
                 {v}
@@ -120,7 +129,7 @@ export function Rueckfrage({
               rows={2}
               onChange={(e) => writeDraft(schluessel, e.target.value || null)}
             />
-            <button type="submit" disabled={laeuft} style={{ marginTop: 8 }}>
+            <button type="submit" aria-disabled={laeuft} style={{ marginTop: 8 }}>
               Frage stellen
             </button>
           </form>
@@ -137,7 +146,8 @@ export function Rueckfrage({
         </>
       ) : (
         <p className="muted">
-          Dafür fehlt ein <code>GEMINI_API_KEY</code>. Das Training läuft ohne ihn.
+          Dafür fehlt noch der Zugang zur KI (<code>GEMINI_API_KEY</code>). Das Training läuft auch
+          ohne.
         </p>
       )}
     </details>

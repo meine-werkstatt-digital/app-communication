@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { klartext, MAX_FELD, zuLang } from "@/lib/eingabe";
+import { klartext, MAX_FELD, nurLeer, zuLang } from "@/lib/eingabe";
 
 describe("klartext", () => {
   it("entfernt unsichtbare Steuerzeichen", () => {
@@ -18,5 +18,11 @@ describe("klartext", () => {
   it("nennt bei zu langem Text die Grenze, statt still zu kürzen", () => {
     expect(zuLang("x".repeat(MAX_FELD))).toBeNull();
     expect(zuLang("x".repeat(MAX_FELD + 1))).toContain("2001");
+  });
+
+  it("erklärt ein Feld voller Leerzeichen, ein leeres nicht", () => {
+    expect(nurLeer("  \t ")).toContain("Leerzeichen");
+    expect(nurLeer("")).toBeNull();
+    expect(nurLeer(" ja ")).toBeNull();
   });
 });

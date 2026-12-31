@@ -35,7 +35,7 @@ dialogs:
         options:
           - id: r1
             effect: strong
-            text: Das klang jetzt nach Prospekt. Einfacher gesagt, wenn ein Kunde sich nach zwei Wochen nicht meldet, fragt bei meinen Betrieben jemand nach. Bei den meisten fragt keiner.
+            text: 'Das klang jetzt nach Prospekt. Einfacher gesagt: Wenn ein Kunde sich nach zwei Wochen nicht meldet, fragt bei meinen Betrieben jemand nach. Bei den meisten fragt keiner.'
             reply: „Bei mir auch nicht.“ Er überlegt. „Wenn einer nicht will, will er nicht. Oder?“
             why: Du nimmst den Fachsatz mit einem Lächeln zurück und zeigst eine Szene, die er kennt. Damit ist die Tür wieder offen.
             next: b
@@ -82,7 +82,7 @@ dialogs:
           - id: c1
             effect: strong
             text: Sie warten also. Wissen Sie, wie viele sich gar nicht mehr melden?
-            reply: Er schaut an die Decke und rechnet. „Gezählt habe ich das nie.“ Dann leiser, „Einige.“
+            reply: 'Er schaut an die Decke und rechnet. „Gezählt habe ich das nie.“ Dann leiser: „Einige.“'
             why: Du lässt dein Thema los und bleibst bei seinem Satz. Jetzt denkt er über seinen Betrieb nach statt über deinen.
             end: user
           - id: c2
@@ -102,7 +102,7 @@ dialogs:
     steps:
       a:
         scene: Empfang am Abend. Ein Bauunternehmer, um die 50, vierzig Leute, hat dir kurz von seiner neuen Halle erzählt.
-        line: „Kurz gesagt, was machen Sie?“
+        line: '„Kurz gesagt: Was machen Sie?“'
         skill: B3
         principle: P16
         tip: Sag in einem Satz, was sich für einen Betrieb ändert, und hör dann auf.

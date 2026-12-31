@@ -82,7 +82,7 @@ jobs:
       - name: Browser installieren
         run: npx playwright install --with-deps chromium
 
-      # Alle vier Browsersuiten gegen wrangler dev, also in Cloudflares Laufzeit.
+      # Alle fünf Browsersuiten gegen wrangler dev, also in Cloudflares Laufzeit.
       # Startet eigene Server. Die KI ist die Attrappe oder fehlt absichtlich.
       - name: Browsertests
         run: npm run e2e:alle

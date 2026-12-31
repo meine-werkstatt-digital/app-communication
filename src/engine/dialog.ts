@@ -167,8 +167,16 @@ export type Befund = {
 /**
  * Auswertung nach festen Regeln: je Fähigkeit ein Befund, belegt mit der
  * schwächsten Wahl. War alles stark, mit der letzten.
+ *
+ * `gespeichert`: was schon im Transkript steht. Wurde der Dialog seitdem überarbeitet,
+ * gilt dessen Wortlaut, sonst stünde das Zitat nirgends (Regel 1 in CLAUDE.md, E95).
  */
-export function auswertung(steps: DialogSteps, weg: string[], bewertet: ReadonlySet<string>): Befund[] {
+export function auswertung(
+  steps: DialogSteps,
+  weg: string[],
+  bewertet: ReadonlySet<string>,
+  gespeichert: ReadonlyArray<{ content: string }> = [],
+): Befund[] {
   const stellen = verlauf(steps, weg).flatMap((b, i) => (b.speaker === "user" ? [i] : []));
   const jeSkill = new Map<string, Array<Zug & { turn: number }>>();
   (zuege(steps, weg) ?? []).forEach((zug, i) => {
@@ -185,7 +193,7 @@ export function auswertung(steps: DialogSteps, weg: string[], bewertet: Readonly
       skillId,
       principleId: beleg.step.principle,
       observation: beleg.option.why,
-      quote: beleg.option.text,
+      quote: gespeichert[beleg.turn]?.content ?? beleg.option.text,
       nextStep: beleg.step.tip,
       alternative: stark ? null : (beleg.step.options.find((o) => o.effect === "strong")?.text ?? null),
       score: liste.reduce((summe, z) => summe + WERT[z.option.effect], 0) / liste.length,

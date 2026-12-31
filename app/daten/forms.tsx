@@ -33,15 +33,15 @@ export function DeleteAllForm() {
       saved="Alle eigenen Daten sind gelöscht."
       onSaved={raeumeBrowser}
     >
-      <label htmlFor="confirm">Zum Löschen LOESCHEN eintippen</label>
+      <label htmlFor="confirm">Zum Löschen das Wort LÖSCHEN eintippen</label>
       <input
         id="confirm"
         name="confirm"
         required
         pattern="\s*[Ll]([Oo][Ee]|[Öö])[Ss][Cc][Hh][Ee][Nn]\s*"
-        title="Bitte das Wort LOESCHEN eintippen"
+        title="Bitte das Wort LÖSCHEN eintippen"
         autoComplete="off"
-        placeholder="LOESCHEN"
+        placeholder="LÖSCHEN"
       />
       <p style={{ marginTop: 12 }}>
         <button type="submit">Alle eigenen Daten löschen</button>

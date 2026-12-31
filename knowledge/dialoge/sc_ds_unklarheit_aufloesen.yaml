@@ -4,7 +4,7 @@ dialogs:
   - persona: per_ds_gemischte_signale
     steps:
       a:
-        scene: Ihr redet seit einer Weile. Die Person hat dir eben die Hand auf den Arm gelegt, danach zehn Minuten aufs Handy geschaut und jetzt fragt sie nach deinem Lieblingsfilm.
+        scene: Ihr redet seit einer Weile. Die Person hat dir vorhin die Hand auf den Arm gelegt, danach zehn Minuten aufs Handy geschaut, und jetzt fragt sie nach deinem Lieblingsfilm.
         skill: W1
         principle: P13
         tip: Nimm dir vor zu fragen, statt Gesten zusammenzuzählen.

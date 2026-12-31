@@ -23,7 +23,7 @@ dialogs:
             next: b
           - id: a3
             effect: weak
-            text: Hallo zusammen! Worüber redet ihr, stellt ihr mich mal alle vor?
+            text: Hallo zusammen! Worüber redet ihr, stellt ihr euch mal alle vor?
             reply: Die Diskussion stockt. „Äh, wir reden über Pizza.“ Es folgt eine etwas steife Namensrunde. „Also, Ananas, ja oder nein?“
             why: Du hältst das Gespräch an, damit es sich um dich dreht. Namen kommen später von allein.
             next: b
@@ -64,7 +64,7 @@ dialogs:
             next: d
           - id: c2
             effect: break
-            text: Du drehst den anderen den Rücken zu und sagst leise, „Wollen wir zwei uns lieber allein unterhalten? Die sind ja etwas anstrengend.“
+            text: 'Du drehst den anderen den Rücken zu und sagst leise: „Wollen wir zwei uns lieber allein unterhalten? Die sind ja etwas anstrengend.“'
             reply: „Das sind meine Freunde.“ Die Person im grünen Pullover geht einen Schritt zur Gruppe zurück. Das Gespräch läuft ohne dich weiter.
             why: Du trennst jemanden von den eigenen Leuten und redest schlecht über sie. Die Gruppe hält zusammen, zu Recht.
             end: persona

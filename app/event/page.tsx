@@ -106,7 +106,7 @@ export default async function EventPage() {
       </div>
 
       <h2>Trainings davor</h2>
-      {plan.trainings.length === 0 && <p className="empty">Keine passenden Szenarien gefunden.</p>}
+      {plan.trainings.length === 0 && <p className="empty">Keine passende Übung gefunden.</p>}
       {plan.trainings.map((t, index) => {
         const full = scenarios.find((s) => s.id === t.id);
         if (!full) return null;
@@ -148,7 +148,7 @@ export default async function EventPage() {
         return (
           <div className="card" key={m.id}>
             <h3>
-              Level {m.level}: {m.title}
+              Stufe {m.level}: {m.title}
             </h3>
             {full && <p className="muted">{full.template}</p>}
             {full && (

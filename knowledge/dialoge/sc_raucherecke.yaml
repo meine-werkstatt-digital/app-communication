@@ -35,7 +35,7 @@ dialogs:
         options:
           - id: b1
             effect: strong
-            text: Du lässt drei Sekunden Stille und fragst dann, „Gehen Sie nachher noch in den Praxisteil?“
+            text: 'Du lässt drei Sekunden Stille und fragst dann: „Gehen Sie nachher noch in den Praxisteil?“'
             reply: „Mal sehen. Eher nicht.“ Die Person schaut auf die Uhr. Es kommt keine Frage zurück.
             why: Du hältst die Pause aus und machst ein leichtes Angebot. Nun weißt du mehr, ohne gedrängt zu haben.
             next: c
@@ -48,7 +48,7 @@ dialogs:
           - id: b3
             effect: ok
             text: Na ja. Schön ruhig hier draußen.
-            reply: „Stimmt.“ Beide schaut ihr auf den Parkplatz.
+            reply: „Stimmt.“ Ihr schaut beide auf den Parkplatz.
             why: Kein Druck, das passt. Es klärt aber nicht, ob die Person überhaupt reden möchte.
             next: c
       c:

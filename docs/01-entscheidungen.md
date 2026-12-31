@@ -1588,6 +1588,104 @@ Für Rückfragen gilt Free Tier (E90, 0 EUR). Das geht der Vorgabe Paid Tier aus
 
 ---
 
+### E92: Barrierefreiheit wird gemessen. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
+Eine fünfte Browsersuite prüft WCAG 2.2 AA, soweit sich das messen lässt: axe-core auf jeder
+Seite und durch ein ganzes Training mit Replay, hell und dunkel, bei 1280 und 360 px. Dazu
+eigene Regeln, die axe nicht kennt. axe-core ist nur eine Entwicklungsabhängigkeit und kommt
+nicht in den Worker.
+
+**Behoben.**
+- Ränder von Eingabefeldern hatten 1,3 zu 1 Kontrast, gefordert sind 3 zu 1 (1.4.11).
+- Beim Fragen an die KI verlor der Knopf den Fokus. Mit Tastatur oder Vorleseprogramm stand
+  man danach am Seitenanfang (2.4.3).
+- Pflichtfelder waren erst beim Absenden zu erkennen (3.3.2).
+- Nur Leerzeichen im Pflichtfeld meldete der Browser als falsches Format, ohne zu sagen,
+  welches gilt (3.3.3).
+- Die installierte App war auf Hochformat festgelegt (1.3.4). Jetzt dreht sie sich mit.
+- Nach einem falschen Zugangscode nennt das Feld selbst den Grund (3.3.1).
+
+**Grenze.** Ein Programm findet nur einen Teil der Hürden. Mit einem echten Vorleseprogramm ist
+die App nie geprüft worden. "Grün" heißt nicht "konform".
+
+---
+
+### E93: Deutsche Wörter in der Oberfläche. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
+Fachwörter und Anglizismen sind ersetzt, wo es ein gebräuchliches deutsches Wort gibt. Ein
+Browsertest sucht auf allen Seiten und durch ein ganzes Training nach den alten Wörtern.
+
+| Vorher | Jetzt |
+|---|---|
+| Replay | neuer Versuch, neu spielen |
+| Transkript | Gesprächsverlauf |
+| Kalibrierung | Erwartung und Wirklichkeit, Vorhersagen |
+| Auflösen (Mission) | Ergebnis speichern |
+| Level | Stufe |
+| Business Transition, Discovery, Follow-up | Übergang zum Geschäftlichen, Bedarf erfragen, Nachfassen |
+| Ambiguitätstoleranz, Fragen kalibrieren | Ungewissheit aushalten, Fragen dosieren |
+| Modellaufrufe | Anfragen an die KI |
+
+**Bleibt.** "Feedback" und "Networking" sind geläufig. "Event" bleibt nur in der Navigation:
+Mit "Veranstaltung" bräche sie bei 360 px in eine zweite Zeile. Im Code und in dieser
+Dokumentation heißen die Dinge weiter wie bisher, die Kennungen ändern sich nie (Regel 6).
+
+**Auch behoben.** Die Reflexionsseite erklärte sich mit einer "Simulation", die es seit E89
+nicht mehr gibt. Missionsvorlagen zeigten interne Notizen mit Verweis auf eine Datei im
+Repository. Einzahlfehler wie "1 gemessene Modellaufrufe" sind weg.
+
+**Wirkt erst nach dem Deployment.** Namen von Fähigkeiten, Missionen und Szenarien liegen in
+der Datenbank und kommen mit `npm run deploy` dorthin.
+
+---
+
+### E94: Übersichten laden nur, was sie zeigen, und Regeln mit echter Datenbank im Unit-Test. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Gemessen mit 365 erfundenen Gesprächen im gebauten Worker, lokal: Die Startseite
+brauchte im Median 80 ms. Sie lud bei jedem Aufruf jeden eigenen Satz und die Texte aller
+Auswertungen, baute für jedes Datum einen neuen Formatierer und rechnete "heute" für jeden
+Eintrag neu aus.
+
+**Jetzt.** Start- und Trainingsseite holen nur Werte und die Beiträge noch offener Gespräche.
+Formatierer entstehen einmal. Lokal gemessen: Startseite 43 statt 80 ms, Training 29 statt
+42 ms. Wie viel es bei Cloudflare ausmacht, ist nicht gemessen.
+
+**Auch behoben.** Ein gestern begonnenes Gespräch, das heute zu Ende ging, zählt im Tagesplan
+als heute geübt.
+
+**Tests.** `src/engine/__tests__/testdatenbank.ts` stellt eine SQLite im Arbeitsspeicher mit den
+echten Migrationen bereit. Damit laufen Speichern, Rückfragen, Aufbewahrungsfrist, Missionen,
+Reflexion und Löschen jetzt auch als Unit-Tests. Die Eigenheiten von D1 prüfen weiter die
+Browsersuiten.
+
+---
+
+### E95: Das Zitat kommt aus dem Transkript, und Getipptes bleibt beim Warten auf die KI. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
+**Befund 1.** Das Zitat in der Auswertung kam aus dem Dialog, das Transkript aus der Datenbank.
+Wird ein Dialog überarbeitet, während jemand mittendrin ist, zitierte die Auswertung einen
+Satz, der im Transkript nicht steht. Das verletzt Regel 1.
+
+**Jetzt.** Steht der Beitrag schon im Transkript, gilt dessen Wortlaut.
+
+**Befund 2.** Kam die Antwort der KI, leerte die Seite das Feld, auch wenn dort schon die
+nächste Frage stand. Wer beim Warten weiterging, fand die beantwortete Frage dort noch einmal vor.
+
+**Jetzt.** Geleert wird nur, wenn im Feld noch die beantwortete Frage steht.
+
+**Texte.** Alle 41 Gespräche sind einmal ganz gelesen. 28 Stellen sind berichtigt: Doppelpunkt
+vor wörtlicher Rede, einmal "du" statt "Sie", schiefe Sätze. Aussage und Wirkung der Antworten
+sind gleich geblieben.
+
+**Tests.** Export und "Alles löschen" werden gegen die Tabellen der Datenbank selbst geprüft. Eine
+neue Tabelle mit eigenen Daten fällt auf, bis sie in beidem steht. Anmeldung und `/api/health`
+haben jetzt eigene Unit-Tests.
+
+**Offline-Seite.** "Andere Übung" tauschte den Text, ohne dass ein Vorleseprogramm davon
+erfuhr. Jetzt wird die neue Übung angesagt (WCAG 4.1.3).
+
+**Testlücken.** In Kopien der Kernlogik sind 368 kleine Fehler eingebaut worden, etwa "kleiner"
+statt "kleiner gleich". 81 davon bemerkte kein Unit-Test. Die Stellen, die zählen, prüft jetzt
+`src/engine/__tests__/luecken.test.ts`. Ein Fehler in der App war nicht dabei.
+
+---
+
 ## Noch nicht behandelt
 
 - Datenschutzarchitektur im Detail

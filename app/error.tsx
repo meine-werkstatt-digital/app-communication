@@ -21,7 +21,7 @@ export default function ErrorPage({ error }: { error: Error & { digest?: string 
           Zur Startseite
         </a>
       </p>
-      {error.digest && <p className="muted">Kennung für das Serverlog: {error.digest}</p>}
+      {error.digest && <p className="muted">Fehlerkennung: {error.digest}</p>}
     </main>
   );
 }

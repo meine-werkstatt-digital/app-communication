@@ -14,7 +14,7 @@ describe("summarise", () => {
   it("meldet unzureichende Datenlage statt einen Trend zu erfinden", () => {
     const s = summarise([row(8, 3, false), row(7, 4, false)]);
     expect(s.confidence).toBe("insufficient");
-    expect(describeSummary(s)).toContain("reichen");
+    expect(describeSummary(s)).toContain("reicht noch nicht");
   });
 
   it("erkennt systematische Überschätzung", () => {

@@ -179,7 +179,7 @@ await step("Dashboard lädt", async () => {
 await step("Tagesplan zeigt vier Schritte mit Zustand", async () => {
   await page.goto(BASE, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
-  for (const title of ["Aufwärmen und Kalibrierung", "Gespräch", "Feedback und ein Replay", "Mission für die echte Welt"]) {
+  for (const title of ["Aufwärmen und Ergebnisse nachtragen", "Gespräch", "Feedback und ein neuer Versuch", "Mission für die echte Welt"]) {
     if (!text.includes(title)) throw new Error(`Schritt fehlt: ${title}`);
   }
   if (!text.includes("Weiter:")) throw new Error("Kein Hinweis auf den nächsten Schritt");
@@ -233,7 +233,7 @@ await step("Mission auflösen schreibt die Realität", async () => {
   const frage = page.getByLabel(/Deine Befürchtung war: „Sie antwortet einsilbig/);
   if (await frage.evaluate((el) => el.checkValidity())) throw new Error("Antwort ist vorausgefüllt");
   await frage.selectOption("nein");
-  await page.click('button:has-text("Auflösen")');
+  await page.click('button:has-text("Ergebnis speichern")');
   await page.waitForTimeout(1200);
   await page.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
   if (!(await page.getByText("Erwartet: 8 / Erlebt: 3").first().isVisible())) {
@@ -257,7 +257,7 @@ await step("Nicht gemachte Mission zählt nicht als ausgebliebene Befürchtung",
     throw new Error("Frage nach einer Befürchtung, die niemand genannt hat");
   }
   await page.selectOption('select[name="status"]', "skipped");
-  await page.click('button:has-text("Auflösen")');
+  await page.click('button:has-text("Ergebnis speichern")');
   await page.getByText("Abgeschlossen (2)").waitFor();
   // Nur die Karte unter "Abgeschlossen": genau dieser Absatz, ohne Formular.
   const card = page.locator("div.card").filter({
@@ -278,7 +278,7 @@ await step("Doppelklick speichert eine Mission nur einmal", async () => {
   await page.reload({ waitUntil: "networkidle" });
   if (!(await page.getByText("Offen (1)").isVisible())) throw new Error("Mehr als eine Mission");
   await page.selectOption('select[name="status"]', "skipped");
-  await page.click('button:has-text("Auflösen")');
+  await page.click('button:has-text("Ergebnis speichern")');
   await page.getByText("Abgeschlossen (3)").waitFor();
 });
 
@@ -346,7 +346,7 @@ await step("Eine Mission lässt sich mit Rückfrage löschen, samt Vorhersage", 
 await step("Kalibrierung nennt Unsicherheit statt Trend", async () => {
   await page.goto(BASE, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
-  if (!text.includes("reichen")) throw new Error("Keine Unsicherheitsangabe");
+  if (!text.includes("reicht noch nicht für eine Aussage")) throw new Error("Keine Unsicherheitsangabe");
 });
 
 await step("Reflexion speichert Rolle statt Name", async () => {
@@ -377,7 +377,7 @@ await step("Vorschlag folgt einer offenen Mission", async () => {
   // Die erste Mission wurde oben aufgeloest und ist damit nicht mehr offen.
   // Für diesen Test braucht es eine, die offen bleibt.
   await page.goto(`${BASE}/missions`, { waitUntil: "networkidle" });
-  await page.selectOption("#template", { label: "Level 4: Bei einem Thema bleiben" });
+  await page.selectOption("#template", { label: "Stufe 4: Bei einem Thema bleiben" });
   await page.fill("#trigger", "beim nächsten Gespräch merke, dass ich abschweife");
   await page.fill("#location", "egal wo");
   await page.fill("#action", "bleibe ich drei Fragen lang beim selben Thema");
@@ -399,7 +399,7 @@ await step("Vorschlag folgt einer offenen Mission", async () => {
 await step("Fähigkeiten melden fehlende Datenbasis", async () => {
   await page.goto(BASE, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
-  if (!text.includes("Noch keine bewerteten Gespräche")) {
+  if (!text.includes("Noch keine ausgewerteten Gespräche")) {
     throw new Error("Keine Aussage zur Datenlage der Fähigkeiten");
   }
 });
@@ -628,7 +628,7 @@ await step("Offline-Seite kommt von selbst zurück, sobald der Server antwortet"
 await step("Ohne Key: Training läuft ganz durch, nur die Rückfrage erklärt, was fehlt", async () => {
   const id = await starte(page, BASE);
   await page.getByText("Rückfrage an die KI").click();
-  await page.locator(".rueckfrage").getByText("Dafür fehlt ein GEMINI_API_KEY").waitFor();
+  await page.locator(".rueckfrage").getByText("Dafür fehlt noch der Zugang zur KI (GEMINI_API_KEY)").waitFor();
   if (await page.locator("#frage").count()) throw new Error("Fragefeld ohne Key");
   const res = await page.request.post(`${BASE}/api/sessions/${id}/rueckfrage`, {
     data: { weg: [], gewaehlt: false, frage: "Was könnte ich hier sagen?" },
@@ -674,6 +674,8 @@ await step("Offline-Seite zeigt eine Übung und wechselt sie", async () => {
     const erste = await uebung();
     await handy.click("#andere");
     if ((await uebung()) === erste) throw new Error("Andere Übung wechselt nicht");
+    // Ein Vorleseprogramm erfährt nur so, dass eine andere Übung dasteht.
+    if (!(await handy.locator("[aria-live] .uebung:visible").count())) throw new Error("Wechsel wird nicht angesagt");
     await context.setOffline(false);
     await handy.getByRole("heading", { name: "Neue Mission" }).waitFor();
   } finally {

@@ -1,7 +1,7 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { startSession } from "@/lib/actions";
-import { openMissions, sessionIdsWithOwnTurn } from "@/lib/lesen";
+import { bewertungswerte, eigeneBeitraegeOffen, openMissions } from "@/lib/lesen";
 import { progressFromEvaluations } from "@/lib/progress";
 import { DEFAULT_WORLD, practised, suggestionFor } from "@/lib/radar";
 import { StartKnopf } from "../start-knopf";
@@ -33,20 +33,20 @@ export default async function TrainPage({
   const world = WORLDS.some((w) => w.id === welt) ? (welt as string) : DEFAULT_WORLD;
 
   const database = db();
-  const [scenarios, skills, evaluations, recent, missions, spoken] = await Promise.all([
+  const [scenarios, skills, evaluations, recent, missions, turns] = await Promise.all([
     database
       .select()
       .from(schema.scenarios)
       .where(eq(schema.scenarios.world, world))
       .orderBy(asc(schema.scenarios.difficulty), asc(schema.scenarios.id)),
     database.select().from(schema.skills),
-    database.select().from(schema.evaluations),
+    bewertungswerte(),
     database
       .select()
       .from(schema.userSessions)
       .orderBy(desc(schema.userSessions.startedAt)),
     openMissions(),
-    sessionIdsWithOwnTurn(),
+    eigeneBeitraegeOffen(),
   ]);
 
   const suggestion = suggestionFor({
@@ -54,7 +54,7 @@ export default async function TrainPage({
     scenarios,
     progress: progressFromEvaluations(evaluations),
     openMissionSkillIds: missions.flatMap((m) => m.skillIds ?? []),
-    sessions: practised(recent, spoken),
+    sessions: practised(recent, new Set(turns.map((t) => t.sessionId))),
   });
 
   const skillName = (id: string) => skills.find((s) => s.id === id)?.name ?? id;
@@ -112,10 +112,10 @@ export default async function TrainPage({
         </>
       )}
 
-      <h2>{suggested ? "Oder etwas anderes" : "Szenario wählen"}</h2>
+      <h2>{suggested ? "Oder etwas anderes" : "Situation wählen"}</h2>
       <p className="muted">
-        Das System wählt die Figur. Manche Gespräche sind nicht zu gewinnen. Dort ist die
-        richtige Leistung, das zu erkennen und sauber auszusteigen.
+        Dein Gegenüber sucht die App aus. Manche Gespräche sind nicht zu gewinnen. Dann ist die
+        gute Leistung, das zu merken und freundlich auszusteigen.
       </p>
       {scenarios
         // Der Vorschlag steht schon oben, doppelt braucht ihn niemand.

@@ -90,6 +90,7 @@ export function practised<
   T extends { id: string; endedAt: Date | null; replayFromTurn: number | null },
 >(
   sessions: T[],
+  /** Es genügen die noch offenen, beendete zählen ohnehin. */
   sessionIdsWithOwnTurn: Set<string>,
 ): T[] {
   return sessions.filter(
@@ -152,6 +153,7 @@ export function todaysLever(input: {
   openMissionSkillIds: string[];
   /** Neueste zuerst. */
   sessions: RadarSession[];
+  /** Eigene Beiträge, mindestens die der offenen Gespräche. */
   turns: TurnLike[];
 }): Lever | null {
   const turnsOf = (id: string) => input.turns.filter((t) => t.sessionId === id);

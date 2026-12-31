@@ -70,7 +70,7 @@ dialogs:
             end: user
           - id: c3
             effect: break
-            text: Eins noch, hast du Instagram? Dann können wir ja da weiterreden, ganz ohne den Lärm hier.
+            text: 'Eins noch: Hast du Instagram? Dann können wir ja da weiterreden, ganz ohne den Lärm hier.'
             reply: „Nutze ich kaum.“ Die Person dreht sich weg. „Tschüss.“
             why: Das Gespräch wollte die Person nicht, also will sie es auch nicht online. Der Abschied wird dadurch kühl.
             end: persona

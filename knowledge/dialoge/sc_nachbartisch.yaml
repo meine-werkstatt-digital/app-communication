@@ -19,7 +19,7 @@ dialogs:
           - id: a2
             effect: ok
             text: Und, wie ist das so auf dem Bau zurzeit?
-            reply: „Ach, wo soll ich anfangen!“ Er erzählt von Lieferzeiten, Bürgermeistern und einem Bagger im Graben. Am Ende sagt er leiser, „Leute fehlen halt. Einer, der so eine Halle leiten kann.“
+            reply: '„Ach, wo soll ich anfangen!“ Er erzählt von Lieferzeiten, Bürgermeistern und einem Bagger im Graben. Am Ende sagt er leiser: „Leute fehlen halt. Einer, der so eine Halle leiten kann.“'
             why: Für ihn ist jede offene Frage eine Einladung zum Vortrag. Es kommt etwas dabei heraus, aber du hast es nicht gelenkt.
             next: b
           - id: a3
@@ -36,7 +36,7 @@ dialogs:
           - id: b1
             effect: strong
             text: Niemand, der es übernehmen kann. Wie lange schieben Sie das schon vor sich her?
-            reply: Er legt die Gabel weg. „Seit meinem sechzigsten. Meine Tochter könnte es. Ich habe sie nur nie gefragt.“
+            reply: Er legt die Gabel weg. „Seit meinem Sechzigsten. Meine Tochter könnte es. Ich habe sie nur nie gefragt.“
             why: Du bist bei dem Satz geblieben, der ihm schwerfiel. Eine kurze, gezielte Frage bringt ihn auf den Punkt.
             next: c
           - id: b2
@@ -83,7 +83,7 @@ dialogs:
           - id: d1
             effect: strong
             text: Bevor ich zum nächsten Vortrag gehe, eine Frage noch. Was würden Sie sich wünschen, das Ihre Tochter antwortet?
-            reply: Er schweigt, zum ersten Mal an diesem Mittag. „Dass sie sagt, warum fragst du erst jetzt.“ Er gibt dir die Hand. „Das war ein gutes Essen.“
+            reply: 'Er schweigt, zum ersten Mal an diesem Mittag. „Dass sie sagt: ‚Warum fragst du erst jetzt?‘“ Er gibt dir die Hand. „Das war ein gutes Essen.“'
             why: Du kündigst dein Ende an und stellst eine letzte Frage, die zählt. Aus Tischgeplauder ist ein echtes Thema geworden.
             end: user
           - id: d2

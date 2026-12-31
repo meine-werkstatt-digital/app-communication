@@ -69,6 +69,7 @@ describe("strongestGrowth", () => {
 
   it("zählt kleine Schwankungen und Rückschritte nicht als Wachstum", () => {
     expect(strongestGrowth(findings("a", [5, 5, 5.5])).state).toBe("flat");
+    expect(strongestGrowth(findings("a", [5, 5, 6])).state).toBe("grown");
     expect(strongestGrowth(findings("b", [8, 8, 3])).state).toBe("flat");
   });
 

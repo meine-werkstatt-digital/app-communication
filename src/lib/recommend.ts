@@ -154,7 +154,7 @@ export function recommend(input: {
     reason:
       chosen.staleness === -Infinity
         ? "Diese Fähigkeiten hast du hier noch nicht geübt."
-        : "Diese Fähigkeiten liegen am längsten zurück. Verteiltes Üben schlägt Wiederholung am Stück.",
+        : "Diese Fähigkeiten hast du am längsten nicht geübt. Verteilt üben bringt mehr als alles auf einmal.",
   };
 }
 
