@@ -71,6 +71,8 @@ export function Training({
     () => beendetVon(steps, gespeichert) !== null,
   );
   const [fragen, setFragen] = useState(rueckfragen);
+  /** Ein Entwurf ist übernommen oder verworfen, die Seite zeigt den geltenden Stand. */
+  const [bereit, setBereit] = useState(false);
   const [stimme, setStimme] = useState<ReturnType<typeof voiceSource>>("none");
   const [vorlesen, setVorlesen] = useState(false);
   const { stand, fehler, speichern } = useSpeichern(sessionId, gespeichert, replay?.fromTurn ?? null);
@@ -94,14 +96,15 @@ export function Training({
       setRueckmeldung(true);
       speichern(entwurf.weg);
     } else writeDraft(`gespraech:${sessionId}`, null);
+    setBereit(true);
     // Nur beim Öffnen der Seite.
   }, []);
 
-  // Erst wenn die Seite den Stand von oben zeigt, sonst träfe der Tipp den alten.
+  // Erst nach dem Entwurf von oben. Sonst träfe der Tipp auf einem langsamen Gerät noch
+  // die alten Antworten und überschriebe die wiederhergestellte Wahl (E97).
   useEffect(() => {
-    const timer = setTimeout(holeTippNach, 0);
-    return () => clearTimeout(timer);
-  }, []);
+    if (bereit) holeTippNach();
+  }, [bereit]);
 
   // Manche Browser nennen ihre Stimmen erst kurz nach dem Laden. Ist eine da,
   // muss niemand mehr nachsehen: Sonst liefe die Uhr, solange die Seite offen ist.

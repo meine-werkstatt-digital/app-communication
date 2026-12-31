@@ -680,6 +680,23 @@ await step("Langsames Netz: ein Tipp vor dem Laden der Skripte zählt, und zwar 
     await p.waitForLoadState("networkidle");
     gleich(await p.locator(".bubble.user").count(), 1, "Eigene Beiträge");
     if (!(await p.locator(".bubble.user").innerText()).includes(text)) throw new Error("Falsche Antwort gewählt");
+
+    // Eine Wahl, die den Server nie erreicht hat, geht einem frühen Tipp vor. Gebremst,
+    // denn auf einem schnellen Rechner fiele die falsche Reihenfolge nicht auf.
+    await starte(p, BASE);
+    await p.route("**/weg", (route) => route.abort());
+    const erste = await p.locator("button.antwort").first().innerText();
+    await p.locator("button.antwort").first().click();
+    await p.getByText("Noch nicht gespeichert.").waitFor();
+    await p.unroute("**/weg");
+    const cdp = await p.context().newCDPSession(p);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+    await frueh(() => p.locator("button.antwort").nth(1).click());
+    await p.locator(".wirkung").waitFor();
+    await p.waitForLoadState("networkidle");
+    gleich(await p.locator(".bubble.user").count(), 1, "Eigene Beiträge nach dem Entwurf");
+    if (!(await p.locator(".bubble.user").innerText()).includes(erste)) throw new Error("Früher Tipp hat die Wahl überschrieben");
+    gleich(await p.getByText("Noch nicht gespeichert.").count(), 0, "Meldung, dass etwas nicht gespeichert ist");
   }, { serviceWorkers: "block" });
 });
 

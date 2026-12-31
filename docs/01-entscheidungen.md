@@ -1706,6 +1706,7 @@ Werkzeugen für Entwicklung und Build. Zwei Einträge unter `overrides` heben si
 
 **Jetzt.** Der letzte Tipp wird gemerkt, der Knopf zeigt es, und die Wahl wird nachgeholt. Dasselbe
 gilt für Rückfragen. Es ist der Weg, den die Formulare seit E62 gehen (`app/frueh.ts`).
+Eine Wahl, die noch als Entwurf auf dem Gerät liegt (E55), geht dem frühen Tipp vor.
 
 ---
 
