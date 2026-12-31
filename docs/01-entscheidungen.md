@@ -1730,6 +1730,18 @@ LÖSCHEN eintippt, will das.
 
 ---
 
+### E100: Ohne Netz abgeschickt führt zur eigenen Offline-Seite. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Ein Tipp auf einen Startknopf ohne Netz, bevor React bereit ist, endete auf der leeren
+Fehlerseite des Browsers. Von dort ging es auch mit Netz nicht von selbst weiter. Der Service Worker
+fing nur Seitenaufrufe ab, keine Formulare, die der Browser selbst abschickt. Gefunden mit
+zufälligem Tippen auf einem gebremsten Gerät.
+
+**Jetzt.** Der Service Worker leitet so ein Formular ohne Netz auf dieselbe Seite um. Dort steht die
+Offline-Seite, und mit Netz kommt die Seite von selbst zurück. Der Start selbst wird nicht
+nachgeholt, man tippt noch einmal.
+
+---
+
 ## Noch nicht behandelt
 
 - Datenschutzarchitektur im Detail

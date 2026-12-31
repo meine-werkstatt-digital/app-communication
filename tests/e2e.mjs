@@ -625,6 +625,37 @@ await step("Offline-Seite kommt von selbst zurück, sobald der Server antwortet"
   }
 });
 
+await step("Ohne Netz starten, bevor React bereit ist: eigene Offline-Seite, danach geht es weiter", async () => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 800 } });
+  const p = await context.newPage();
+  try {
+    await p.goto(`${BASE}/train`, { waitUntil: "networkidle" });
+    await p.waitForFunction(() => navigator.serviceWorker.controller);
+    // Die Seite steht da, ihre Skripte kommen aber nicht an.
+    await p.addInitScript(() => {
+      if (sessionStorage.getItem("react")) return;
+      new MutationObserver((liste) => {
+        for (const n of liste.flatMap((m) => [...m.addedNodes])) if (n.tagName === "SCRIPT" && n.src) n.type = "text/plain";
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await p.reload({ waitUntil: "load" });
+    await context.setOffline(true);
+    await p.getByRole("button", { name: "Dieses Training starten" }).first().click({ noWaitAfter: true });
+    await p.getByRole("heading", { name: "Keine Verbindung" }).waitFor({ timeout: 5000 });
+    if (new URL(p.url()).pathname !== "/train") throw new Error(`Falsche Adresse: ${p.url()}`);
+    await p.evaluate(() => sessionStorage.setItem("react", "1"));
+    await context.setOffline(false);
+    // Von selbst zurück, ohne Nachfrage des Browsers zum erneuten Senden.
+    const start = p.getByRole("button", { name: "Dieses Training starten" }).first();
+    await start.waitFor({ timeout: 10000 });
+    await p.waitForLoadState("networkidle");
+    await start.click();
+    await p.waitForURL("**/train/ses_*", { timeout: 15000 });
+  } finally {
+    await context.close();
+  }
+});
+
 await step("Offline-Seite: träges Laden bricht sie nicht ab, hängendes versucht sie neu", async () => {
   const context = await browser.newContext({ serviceWorkers: "block" });
   const p = await context.newPage();
