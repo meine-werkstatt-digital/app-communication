@@ -1203,6 +1203,48 @@ await step("Veranstaltung mit unbekannter Art: die Seite bleibt benutzbar, Lösc
   }
 });
 
+await step("Viele offene Einträge: drei stehen da, der Rest ist eingeklappt und lässt sich ausfüllen", async () => {
+  const sql = datenbank();
+  const nummern = [1, 2, 3, 4, 5];
+  try {
+    for (const i of nummern) {
+      // Älter als alles, was die Schritte davor angelegt haben.
+      const zeit = Date.parse("2026-01-10") - i * 86400000;
+      sql.run("insert into missions (id, trigger, location, action, created_at) values (?, 'x', 'y', 'z', ?)", `mis_viele_${i}`, zeit);
+      sql.run("insert into mission_calibrations (id, mission_id) values (?, ?)", `cal_viele_${i}`, `mis_viele_${i}`);
+      sql.run(
+        "insert into reflections (id, situation, person_role, read_interest_estimate, occurred_at) values (?, 'Viele', 'Rolle', 5, ?)",
+        `ref_viele_${i}`,
+        zeit,
+      );
+    }
+    for (const [pfad, knopf, mehr, feld, wert] of [
+      ["/", "Ergebnis speichern", "Weitere offene Missionen", "out-mis_viele_5", "Kurzes Gespräch"],
+      ["/reflect", "Nachtragen", "Weitere Einschätzungen", "act-ref_viele_5", "4"],
+    ]) {
+      await page.goto(BASE + pfad, { waitUntil: "networkidle" });
+      const knoepfe = page.getByRole("button", { name: knopf, exact: true });
+      if ((await knoepfe.count()) !== 3) throw new Error(`${pfad}: ${await knoepfe.count()} Formulare offen statt 3`);
+      const rest = page.locator("summary", { hasText: mehr });
+      const zahl = async () => Number(/\((\d+)\)/.exec(await rest.innerText())[1]);
+      const vorher = await zahl();
+      await rest.click();
+      await page.locator(`[id="${feld}"]`).fill(wert);
+      await page.locator(`form:has([id="${feld}"]) button[type=submit]`).click();
+      await page.locator(`[id="${feld}"]`).waitFor({ state: "detached", timeout: 8000 });
+      if ((await zahl()) !== vorher - 1) throw new Error(`${pfad}: Zahl stimmt nach dem Speichern nicht`);
+      if ((await knoepfe.count()) !== vorher + 2) throw new Error(`${pfad}: Liste klappt nach dem Speichern zu`);
+    }
+  } finally {
+    for (const i of nummern) {
+      sql.run("delete from mission_calibrations where id = ?", `cal_viele_${i}`);
+      sql.run("delete from missions where id = ?", `mis_viele_${i}`);
+      sql.run("delete from reflections where id = ?", `ref_viele_${i}`);
+    }
+    sql.close();
+  }
+});
+
 // Bewusst als letzter Schritt: er raeumt die Daten der vorherigen Schritte ab.
 await step("Löschen entfernt tatsächlich alle eigenen Daten", async () => {
   const before = await (await page.request.get(`${BASE}/api/export`)).json();

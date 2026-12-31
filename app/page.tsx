@@ -15,6 +15,9 @@ import { Missionssatz } from "./missions/satz";
 import { Radar } from "./radar";
 
 export const dynamic = "force-dynamic";
+
+/** So viele offene Missionen stehen da, die übrigen sind eingeklappt. Alle zeigt /missions. */
+const OFFENE = 3;
 // Die Vorlage aus dem Layout gilt erst für Unterseiten, deshalb hier ausgeschrieben.
 export const metadata = { title: { absolute: "Heute · Kommunikationstraining" } };
 
@@ -118,6 +121,21 @@ export default async function Today() {
     const cal = calibrations.find((c) => c.missionId === m.id);
     return cal && cal.resolvedAt === null;
   });
+
+  const ergebnis = (m: (typeof missions)[number]) => (
+    <div className="card" key={m.id}>
+      <Missionssatz
+        trigger={m.trigger}
+        location={m.location}
+        action={m.action}
+        createdAt={m.createdAt}
+      />
+      <ResolveMissionForm
+        missionId={m.id}
+        predictedFear={calibrations.find((c) => c.missionId === m.id)?.predictedFear ?? null}
+      />
+    </div>
+  );
 
   // Schwächste zuerst. Der Wert selbst steht nur eingeklappt (E14).
   const standings = progress
@@ -224,20 +242,13 @@ export default async function Today() {
           Keine offene Mission. <a href="/missions">Eine anlegen.</a>
         </p>
       )}
-      {dueForResolution.map((m) => (
-        <div className="card" key={m.id}>
-          <Missionssatz
-            trigger={m.trigger}
-            location={m.location}
-            action={m.action}
-            createdAt={m.createdAt}
-          />
-          <ResolveMissionForm
-            missionId={m.id}
-            predictedFear={calibrations.find((c) => c.missionId === m.id)?.predictedFear ?? null}
-          />
-        </div>
-      ))}
+      {dueForResolution.slice(0, OFFENE).map(ergebnis)}
+      {dueForResolution.length > OFFENE && (
+        <details className="basis">
+          <summary>Weitere offene Missionen ({dueForResolution.length - OFFENE})</summary>
+          {dueForResolution.slice(OFFENE).map(ergebnis)}
+        </details>
+      )}
 
       <h2>Fähigkeiten</h2>
       <div className="card">

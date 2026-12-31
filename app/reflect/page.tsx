@@ -10,6 +10,9 @@ export const metadata = { title: "Reflexion" };
 /** So viele Notizen stehen offen, ältere sind eingeklappt. */
 const SHOWN = 10;
 
+/** So viele offene Einschätzungen stehen da, die übrigen sind eingeklappt. */
+const OFFENE = 3;
+
 export default async function ReflectPage() {
   const database = db();
   const reflections = await database
@@ -56,6 +59,16 @@ export default async function ReflectPage() {
   /** Positiv heißt: höher geschätzt, als es war. */
   const lean = mean(gaps) ?? 0;
 
+  const nachtrag = (r: (typeof reflections)[number]) => (
+    <div className="card" key={r.id}>
+      <p>
+        {r.situation} · <span className="muted">{r.personRole}</span>
+      </p>
+      <p className="muted">Du hast das Interesse damals auf {r.readInterestEstimate} von 10 geschätzt.</p>
+      <ResolveReadForm reflectionId={r.id} />
+    </div>
+  );
+
   return (
     <main>
       <h2>Reales Gespräch festhalten</h2>
@@ -69,15 +82,13 @@ export default async function ReflectPage() {
         echtes Interesse nicht zeigen. Vergleiche deine Einschätzung mit dem, was daraus wurde.
       </p>
       {open.length === 0 && <p className="empty">Nichts offen.</p>}
-      {open.map((r) => (
-        <div className="card" key={r.id}>
-          <p>
-            {r.situation} · <span className="muted">{r.personRole}</span>
-          </p>
-          <p className="muted">Du hast das Interesse damals auf {r.readInterestEstimate} von 10 geschätzt.</p>
-          <ResolveReadForm reflectionId={r.id} />
-        </div>
-      ))}
+      {open.slice(0, OFFENE).map(nachtrag)}
+      {open.length > OFFENE && (
+        <details className="basis">
+          <summary>Weitere Einschätzungen ({open.length - OFFENE})</summary>
+          {open.slice(OFFENE).map(nachtrag)}
+        </details>
+      )}
 
       <h2>Einschätzung und Wirklichkeit</h2>
       <div className="card">
