@@ -663,6 +663,26 @@ await step("Ohne Netz starten, bevor React bereit ist: eigene Offline-Seite, dan
   }
 });
 
+await step("Anmelden ohne Netz: danach steht wieder die Anmeldung da, mit demselben Ziel", async () => {
+  const context = await browser.newContext();
+  const p = await context.newPage();
+  const seite = `${BASE}/login?weiter=%2Ftrain`;
+  try {
+    await p.goto(seite, { waitUntil: "networkidle" });
+    await p.waitForFunction(() => navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await p.fill("#code", "irgendwas");
+    await p.getByRole("button", { name: "Öffnen" }).click({ noWaitAfter: true });
+    await p.getByRole("heading", { name: "Keine Verbindung" }).waitFor({ timeout: 5000 });
+    await context.setOffline(false);
+    await p.getByRole("heading", { name: "Keine Verbindung" }).waitFor({ state: "detached", timeout: 10000 });
+    await p.waitForLoadState("networkidle");
+    if (p.url() !== seite) throw new Error(`Gelandet auf ${p.url()}`);
+  } finally {
+    await context.close();
+  }
+});
+
 await step("Offline-Seite: träges Laden bricht sie nicht ab, hängendes versucht sie neu", async () => {
   const context = await browser.newContext({ serviceWorkers: "block" });
   const p = await context.newPage();
@@ -1235,6 +1255,16 @@ await step("Viele offene Einträge: drei stehen da, der Rest ist eingeklappt und
       if ((await zahl()) !== vorher - 1) throw new Error(`${pfad}: Zahl stimmt nach dem Speichern nicht`);
       if ((await knoepfe.count()) !== vorher + 2) throw new Error(`${pfad}: Liste klappt nach dem Speichern zu`);
     }
+    // Eine Einschätzung ist weg, die vierte rückt aus der Klappe nach oben. Ihr Text bleibt.
+    const felder = page.locator('[id^="act-"]:not(p)');
+    const [erste, vierte] = await Promise.all([0, 3].map((n) => felder.nth(n).getAttribute("id")));
+    await page.locator(`[id="${vierte}"]`).fill("7");
+    await page.locator(`[id="${erste}"]`).fill("3");
+    await page.locator(`form:has([id="${erste}"]) button[type=submit]`).click();
+    await page.locator(`[id="${erste}"]`).waitFor({ state: "detached", timeout: 8000 });
+    await page.waitForTimeout(300);
+    const text = await page.locator(`[id="${vierte}"]`).inputValue();
+    if (text !== "7") throw new Error(`Angefangene Einschätzung weg: "${text}"`);
   } finally {
     for (const i of nummern) {
       sql.run("delete from mission_calibrations where id = ?", `cal_viele_${i}`);

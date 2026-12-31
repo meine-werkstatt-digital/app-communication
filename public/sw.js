@@ -41,10 +41,10 @@ async function refreshOffline() {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   // Ein Formular, das der Browser selbst abschickt, weil React noch nicht bereit ist.
-  // Ohne Netz geht es als Aufruf derselben Seite weiter, also zur Offline-Seite. Direkt
-  // gezeigt, fragte der Browser beim Neuladen, ob er noch einmal senden soll.
+  // Ohne Netz geht es als Aufruf der Seite weiter, auf der es stand, also zur Offline-Seite.
+  // Direkt gezeigt, fragte der Browser beim Neuladen, ob er noch einmal senden soll.
   if (request.method === "POST" && request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => Response.redirect(request.url, 303)));
+    event.respondWith(fetch(request).catch(() => Response.redirect(request.referrer || request.url, 303)));
     return;
   }
   if (request.method !== "GET") return;

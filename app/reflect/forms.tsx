@@ -63,7 +63,8 @@ export function CreateReflectionForm() {
 
 export function ResolveReadForm({ reflectionId }: { reflectionId: string }) {
   return (
-    <SaveForm save={resolveReflectionRead}>
+    // Mit Entwurf: Rückt der Eintrag aus der Klappe nach oben, baut React ihn neu auf.
+    <SaveForm save={resolveReflectionRead} entwurf={`einschaetzung:${reflectionId}`}>
       <input type="hidden" name="reflectionId" value={reflectionId} />
       <label htmlFor={`act-${reflectionId}`}>
         Wie interessiert war die Person tatsächlich, 1 bis 10?
