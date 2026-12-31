@@ -10,6 +10,10 @@ describe("klartext", () => {
     expect(klartext("  Grüße\n\tan 😀  ")).toBe("Grüße\n\tan 😀");
   });
 
+  it("zählt einen Umbruch als ein Zeichen, auch wenn der Browser zwei schickt", () => {
+    expect(klartext("eins\r\nzwei\r\n\r\nvier")).toBe("eins\nzwei\n\nvier");
+  });
+
   it("macht aus fehlenden Werten einen leeren Text", () => {
     expect(klartext(null)).toBe("");
     expect(klartext(undefined)).toBe("");

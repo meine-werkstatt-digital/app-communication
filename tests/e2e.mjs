@@ -1037,6 +1037,22 @@ await step("Zu langer Text: Hinweis mit Grenze, nichts wird abgeschnitten", asyn
   }
 });
 
+await step("Viele Zeilenumbrüche knapp unter der Grenze: gespeichert, wie eingegeben", async () => {
+  // Beim Senden macht der Browser aus jedem Umbruch zwei Zeichen.
+  const text = `${"Stichpunkt\n".repeat(180)}Ende`;
+  await page.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+  await page.fill("#situation", "Viele Umbrüche");
+  await page.fill("#personRole", "Inhaber Tischlerei");
+  await page.fill("#whatWorked", text);
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await page.getByText("Gespeichert. Der Eintrag").or(page.getByText("Nicht gespeichert.")).waitFor();
+  const { reflections } = await (await page.request.get(`${BASE}/api/export`)).json();
+  const notiz = reflections.find((e) => e.situation === "Viele Umbrüche");
+  await page.evaluate(() => sessionStorage.clear());
+  if (!notiz) throw new Error("Nicht gespeichert");
+  if (notiz.whatWorked !== text) throw new Error(`${notiz.whatWorked.length} statt ${text.length} Zeichen`);
+});
+
 await step("Hell und dunkel: Text und Platzhalter sind lesbar", async () => {
   await Promise.all(
     ["light", "dark"].flatMap((colorScheme) =>
