@@ -753,6 +753,33 @@ await step("iPhone: Vorlesen wird mit dem Tipp auf den Schalter freigegeben", as
   });
 });
 
+await step("Vorlesen lässt sich auch bei der letzten Antwort abschalten (WCAG 1.4.2)", async () => {
+  await imFenster(async (p) => {
+    await p.addInitScript(() => {
+      window.spricht = "";
+      window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+      Object.defineProperty(window, "speechSynthesis", {
+        value: {
+          getVoices: () => [{ lang: "de-DE", localService: true, name: "Anna" }],
+          cancel() { window.spricht = ""; },
+          speak(u) { window.spricht = u.text; },
+        },
+      });
+    });
+    await starte(p, BASE);
+    const schalter = p.getByLabel("Die Figur vorlesen lassen");
+    await schalter.check();
+    await bisZumEnde(p);
+    if (!(await p.evaluate(() => window.spricht))) throw new Error("Die letzte Antwort wird nicht vorgelesen");
+    await schalter.uncheck({ timeout: 3000 });
+    gleich(await p.evaluate(() => window.spricht), "", "Spricht nach dem Abschalten");
+    gleich(await schalter.evaluate((el) => el === document.activeElement), true, "Fokus bleibt auf dem Schalter");
+    // Wer nichts vorlesen ließ, braucht ihn am Ende nicht.
+    await p.reload({ waitUntil: "networkidle" });
+    gleich(await schalter.count(), 0, "Schalter im beendeten Gespräch");
+  });
+});
+
 await step("Was nicht bewertet wird, steht im Feedback und bekommt keinen Befund", async () => {
   await imFenster(async (p) => {
     await starte(p, BASE, "sc_gruppe_dazustossen");

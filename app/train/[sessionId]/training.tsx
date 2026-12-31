@@ -75,6 +75,8 @@ export function Training({
   const [bereit, setBereit] = useState(false);
   const [stimme, setStimme] = useState<ReturnType<typeof voiceSource>>("none");
   const [vorlesen, setVorlesen] = useState(false);
+  /** Der Schalter bleibt dann bis zuletzt: Auch die letzte Antwort muss man abstellen können. */
+  const [vorlesenBenutzt, setVorlesenBenutzt] = useState(false);
   const { stand, fehler, speichern } = useSpeichern(sessionId, gespeichert, replay?.fromTurn ?? null);
 
   const ziel = useRef<HTMLHeadingElement>(null);
@@ -296,7 +298,7 @@ export function Training({
           Onlinestimmen nutzt die App nicht, sie würden den Text übertragen.
         </p>
       )}
-      {stimme === "device" && !ende && (
+      {stimme === "device" && (!ende || vorlesenBenutzt) && (
         <div className="muted">
           <label className="check">
             <input
@@ -304,6 +306,7 @@ export function Training({
               checked={vorlesen}
               onChange={(e) => {
                 setVorlesen(e.target.checked);
+                setVorlesenBenutzt(true);
                 // Das iPhone liest nur vor, wenn einmal direkt nach einem Tipp
                 // gesprochen wurde (E86).
                 if (e.target.checked) speak("Vorlesen ist an.");

@@ -1607,6 +1607,17 @@ nicht in den Worker.
 **Grenze.** Ein Programm findet nur einen Teil der Hürden. Mit einem echten Vorleseprogramm ist
 die App nie geprüft worden. "Grün" heißt nicht "konform".
 
+**Durchgang durch alle Kriterien, 31.12.2026.** Ein Fund: Mit der letzten Antwort verschwand der
+Schalter zum Vorlesen, während die Figur noch sprach (1.4.2). Er bleibt jetzt stehen.
+
+| Wie geprüft | Kriterien |
+|---|---|
+| axe, auf jeder Seite | was axe zu A und AA kennt, etwa Kontrast, Namen, Rollen, Sprache, Zielgröße |
+| eigener Browsertest | 1.3.4, 1.4.2, 1.4.4, 1.4.10, 1.4.11 (Feldränder), 1.4.12, 2.1.1, 2.4.2, 2.4.3, 2.4.7, 3.3.1 bis 3.3.4 |
+| am Code gelesen, kein Test | 1.4.1 (Farbe steht nie allein), 2.1.4 (keine Tastenkürzel), 2.2.1 (keine Zeitgrenze bei der Eingabe), 2.4.11 (nichts Schwebendes verdeckt den Fokus), 2.5.2, 2.5.3, 2.5.7 (kein Ziehen), 3.2.1, 3.2.2, 3.3.8 (Passwortmanager und Einfügen gehen) |
+| trifft nicht zu | 1.2 (keine Videos oder Aufnahmen), 1.4.5 (keine Textbilder), 2.3.1 (nichts blinkt), 2.5.4, 3.2.6 (keine Hilfefunktion) |
+| offen | 1.3.1, 1.3.2 und 4.1.3 mit einem echten Vorleseprogramm, alles auf einem echten Handy |
+
 ---
 
 ### E93: Deutsche Wörter in der Oberfläche. **vorgeschlagen, 30.12.2026, Freigabe mit dem Pull Request**
