@@ -134,6 +134,7 @@ export default async function FeedbackPage({
               <StartKnopf
                 className="secondary"
                 label={`Diese Stelle neu spielen: ${skillName(f.skillId)}`}
+                haengt="Lade die Seite neu. Steht dort „Gespräch fortsetzen“, geht es damit weiter."
               >
                 Diese Stelle neu spielen
               </StartKnopf>

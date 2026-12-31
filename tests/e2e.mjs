@@ -625,21 +625,33 @@ await step("Offline-Seite kommt von selbst zurück, sobald der Server antwortet"
   }
 });
 
-await step("Offline-Seite bricht ihr eigenes Laden nicht ab, wenn das Netz träge ist", async () => {
+await step("Offline-Seite: träges Laden bricht sie nicht ab, hängendes versucht sie neu", async () => {
   const context = await browser.newContext({ serviceWorkers: "block" });
   const p = await context.newPage();
   try {
-    await p.goto(`${BASE}/offline.html`);
-    await p.evaluate(() => (window.alteSeite = true));
-    // Länger als der Abstand, in dem die Seite nach dem Server fragt.
-    let geladen = 0;
-    await p.route("**/offline.html", async (route) => {
-      geladen += 1;
-      await new Promise((weiter) => setTimeout(weiter, 6000));
-      await route.continue().catch(() => {});
+    // Alle Fristen der Seite zehnmal kürzer: Nachfrage alle 0,4 Sekunden, verloren nach 2.
+    await p.addInitScript(() => {
+      for (const name of ["setTimeout", "setInterval"]) {
+        const echt = window[name].bind(window);
+        window[name] = (fn, ms) => echt(fn, ms / 10);
+      }
     });
-    await p.waitForFunction(() => !window.alteSeite, null, { timeout: 15000 });
-    if (geladen !== 1) throw new Error(`${geladen} Ladeversuche statt einem`);
+    await p.goto(`${BASE}/offline.html`);
+    const geladen = [];
+    // Das erste Laden bekommt nie eine Antwort. Bis zum zweiten lässt sich die Seite von
+    // hier aus nicht ansprechen, deshalb zählen die Zeitpunkte.
+    const zweites = new Promise((fertig) => {
+      void p.route("**/offline.html", async (route) => {
+        geladen.push(Date.now());
+        if (geladen.length === 1) return;
+        await route.continue();
+        fertig(true);
+      });
+    });
+    const zuSpaet = new Promise((fertig) => setTimeout(fertig, 8000, false));
+    if (!(await Promise.race([zweites, zuSpaet]))) throw new Error(`Nach dem Hängen kein neuer Versuch (${geladen.length})`);
+    const abstand = geladen[1] - geladen[0];
+    if (abstand < 1800) throw new Error(`Laden schon nach ${abstand} ms abgebrochen`);
   } finally {
     await context.close();
   }
@@ -1084,8 +1096,22 @@ await step("Löschen entfernt tatsächlich alle eigenen Daten", async () => {
   const before = await (await page.request.get(`${BASE}/api/export`)).json();
   if (before.missions.length === 0) throw new Error("Testdaten fehlen, Löschen wäre aussagelos");
 
+  // Der Browser räumt vor dem Senden auf. Geht die Antwort verloren, läge sonst eine
+  // angefangene Notiz noch da, obwohl auf dem Server alles gelöscht ist.
+  await page.goto(`${BASE}/reflect`, { waitUntil: "networkidle" });
+  await page.fill("#whatWorked", "Darf nicht bleiben");
   await page.goto(`${BASE}/daten`, { waitUntil: "networkidle" });
+  await page.evaluate(() => localStorage.setItem("persona-pruefung", "{}"));
   await page.fill("#confirm", "LOESCHEN");
+  await page.route("**/daten", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  await page.click('button:has-text("Alle eigenen Daten löschen")');
+  await page.getByText("Nicht gespeichert.").or(page.getByText("Nicht gelöscht.")).first().waitFor();
+  const rest = await page.evaluate(() =>
+    [...Object.keys(sessionStorage), ...Object.keys(localStorage)].filter((k) => /^entwurf:|^persona/.test(k)),
+  );
+  if (rest.length) throw new Error(`Noch im Browser: ${rest.join(", ")}`);
+  await page.unroute("**/daten");
+
   await page.click('button:has-text("Alle eigenen Daten löschen")');
   await page.waitForTimeout(1500);
 

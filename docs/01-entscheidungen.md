@@ -1708,13 +1708,13 @@ Werkzeugen für Entwicklung und Build. Zwei Einträge unter `overrides` heben si
 gilt für Rückfragen. Es ist der Weg, den die Formulare seit E62 gehen (`app/frueh.ts`).
 Eine Wahl, die noch als Entwurf auf dem Gerät liegt (E55), geht dem frühen Tipp vor.
 
-### E98: Die Offline-Seite lädt nur einmal. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
+### E98: Die Offline-Seite bricht ihr Laden nicht ab. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
 **Befund.** Sie fragt alle vier Sekunden nach dem Server und lädt neu, sobald er antwortet. Dauerte
 das Laden länger als vier Sekunden, brach die nächste Nachfrage es ab. In 26 Sekunden geschah das
 fünfmal, und "Keine Verbindung" blieb stehen, obwohl es eine gab.
 
-**Jetzt.** Nach der ersten Antwort lädt sie und fragt nicht weiter. Der Knopf "Erneut versuchen"
-bleibt. Scheitert das Laden, erscheint die Offline-Seite neu und fragt wieder.
+**Jetzt.** Nach der ersten Antwort lädt sie und fragt erst nach 20 Sekunden wieder, falls das Laden
+still stehen bleibt. Der Knopf "Erneut versuchen" bleibt. Scheitert das Laden, erscheint die Offline-Seite neu und fragt wieder.
 
 ### E99: Auch Formulare und der Startknopf warten nicht endlos. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
 **Befund.** Blieb die Verbindung beim Speichern, Löschen oder Starten still stehen, kam nie eine
@@ -1723,6 +1723,10 @@ Meldung, und ein zweiter Tipp zählte nicht. Außerdem erschien "Wird gespeicher
 **Jetzt.** Die Meldung ist da. Nach 20 Sekunden steht dort, dass der Server nicht antwortet, mit
 einem Knopf zum Neuladen. Angefangener Text bleibt als Entwurf (E55), und ein Eintrag, der doch
 ankam, entsteht beim zweiten Senden nicht doppelt (E62). Es ist dieselbe Frist wie im Training (E85).
+
+**Alles löschen** räumt zuerst den Browser auf, dann den Server. Sonst blieben angefangene Notizen
+liegen, wenn die Antwort verloren geht. Scheitert das Löschen, sind die Entwürfe trotzdem weg: Wer
+LÖSCHEN eintippt, will das.
 
 ---
 

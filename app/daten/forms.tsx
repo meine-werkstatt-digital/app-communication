@@ -29,10 +29,14 @@ function raeumeBrowser() {
 export function DeleteAllForm() {
   return (
     <SaveForm
-      save={deleteAllUserData}
+      // Zuerst der Browser: Kommt die Antwort des Servers nie an, bliebe hier sonst Text
+      // liegen, obwohl dort alles gelöscht ist (E99).
+      save={(formData) => {
+        raeumeBrowser();
+        return deleteAllUserData(formData);
+      }}
       saving="Wird gelöscht …"
       saved="Alle eigenen Daten sind gelöscht."
-      onSaved={raeumeBrowser}
     >
       <label htmlFor="confirm">Zum Löschen das Wort LÖSCHEN eintippen</label>
       <input
