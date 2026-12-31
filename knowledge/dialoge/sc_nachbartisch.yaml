@@ -89,7 +89,7 @@ dialogs:
           - id: d2
             effect: ok
             text: Das war sehr unterhaltsam. Ich muss leider weiter, einen schönen Tag noch.
-            reply: „Schon? Ich wollte Ihnen noch vom Elefantenhaus erzählen!“ Er winkt gut gelaunt.
+            reply: „Schon? Ich wollte Ihnen noch von unserer Brücke erzählen!“ Er winkt gut gelaunt.
             why: Bei einem Vielredner ist ein klares Ende eine Leistung. Zum eigentlichen Thema hast du aber nichts mehr gesagt.
             end: user
           - id: d3

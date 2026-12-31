@@ -347,6 +347,47 @@ await step("Größere Zeichen- und Zeilenabstände: nichts läuft über (WCAG 1.
   }
 });
 
+await step("Schrift auf 200 Prozent: alles wächst mit, nichts läuft über (WCAG 1.4.4)", async () => {
+  for (const pfad of ["/", "/train", "/event", "/missions", "/reflect", "/daten", "/personas"]) {
+    await oeffne(pfad);
+    const funde = await page.evaluate(() => {
+      document.querySelectorAll("details").forEach((d) => (d.open = true));
+      const texte = [...document.querySelectorAll("body *")].filter(
+        (el) => el.checkVisibility() && [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.data.trim()),
+      );
+      const groesse = (el) => parseFloat(getComputedStyle(el).fontSize);
+      const vorher = texte.map(groesse);
+      document.documentElement.style.fontSize = "200%";
+      const starr = texte.filter((el, i) => groesse(el) < vorher[i] * 1.9).map((el) => `wächst nicht mit: ${el.textContent.trim().slice(0, 40)}`);
+      const rand = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      return rand > 0 ? [`${rand} px Überlauf`, ...starr] : starr;
+    });
+    if (funde.length) throw new Error(`${pfad}: ${funde[0]}`);
+  }
+});
+
+await step("Mit der Tastatur ist immer zu sehen, wo man ist (WCAG 2.4.7)", async () => {
+  for (const pfad of ["/", "/train", "/event", "/missions", "/reflect", "/daten", "/personas"]) {
+    await oeffne(pfad);
+    let besucht = 0;
+    for (; besucht < 80; besucht++) {
+      await page.keyboard.press("Tab");
+      const fund = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body || el.dataset.besucht) return "ende";
+        el.dataset.besucht = "1";
+        const stil = getComputedStyle(el);
+        const { top, bottom } = el.getBoundingClientRect();
+        const ring = stil.outlineStyle !== "none" && parseFloat(stil.outlineWidth) >= 2;
+        return ring && bottom > 0 && top < innerHeight ? "" : (el.textContent || el.id).trim().slice(0, 40) || el.tagName;
+      });
+      if (fund === "ende") break;
+      if (fund) throw new Error(`${pfad}: Fokus nicht zu sehen auf ${fund}`);
+    }
+    if (besucht < 7) throw new Error(`${pfad}: nur ${besucht} Elemente erreicht`);
+  }
+});
+
 await context.close();
 
 await browser.close();
