@@ -410,8 +410,15 @@ await step("Veranstaltung anlegen erzeugt eine Vorbereitung", async () => {
   await page.fill("#eventDate", inTagen(5));
   await page.selectOption("#type", "unternehmertag");
   await page.fill("#goal", "Drei Betriebe kennenlernen, ein Folgetermin");
-  await page.click('button:has-text("Vorbereitung erzeugen")');
-  await page.waitForTimeout(1200);
+  // Auf dem Handy: Der Plan ersetzt das Formular. Sein Anfang ist die Bestätigung.
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.getByRole("button", { name: "Vorbereitung erzeugen" }).click();
+  const titel = page.getByRole("heading", { name: "Ostdeutscher Unternehmertag" });
+  await titel.waitFor();
+  await page.waitForTimeout(500);
+  const oben = await titel.evaluate((h) => h.getBoundingClientRect().top);
+  await page.setViewportSize({ width: 900, height: 1200 });
+  if (oben < 0 || oben > 640) throw new Error(`Titel nicht im Bild, oberer Rand bei ${Math.round(oben)}`);
   await page.goto(`${BASE}/event`, { waitUntil: "networkidle" });
   const text = await page.textContent("main");
   if (!text.includes("Ostdeutscher Unternehmertag")) throw new Error("Veranstaltung fehlt");

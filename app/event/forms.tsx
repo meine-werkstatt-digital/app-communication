@@ -13,6 +13,8 @@ export function CreateEventForm() {
       saved="Gespeichert."
       ohneNamen={OHNE_NAMEN.veranstaltung}
       entwurf="veranstaltung"
+      // Nur bei der ersten Veranstaltung: Dann steht hier danach der Plan.
+      ersetzt
     >
       <label htmlFor="title">Was steht an? (Pflicht)</label>
       <input id="title" name="title" required pattern={NOT_BLANK} placeholder="Ostdeutscher Unternehmertag" />

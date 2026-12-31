@@ -62,7 +62,7 @@ export function useEarlySubmit(ref: RefObject<HTMLFormElement | null>) {
  * am Seitenanfang. So geht er auf die Überschrift darüber, und ein
  * Vorleseprogramm nennt gleich den neuen Stand, etwa "Offen (0)".
  */
-function useFocusAfterRemoval(ref: RefObject<HTMLFormElement | null>) {
+function useFocusAfterRemoval(ref: RefObject<HTMLFormElement | null>, zeigen = false) {
   const heading = useRef<HTMLHeadingElement | null>(null);
   useEffect(
     () => () => {
@@ -70,8 +70,9 @@ function useFocusAfterRemoval(ref: RefObject<HTMLFormElement | null>) {
       if (!target?.isConnected || document.activeElement !== document.body) return;
       target.tabIndex = -1;
       target.focus({ preventScroll: true });
+      if (zeigen) target.scrollIntoView({ block: "center" });
     },
-    [],
+    [zeigen],
   );
   /** Vor dem Speichern aufrufen, solange das Formular noch da ist. */
   return () => {
@@ -94,6 +95,7 @@ export function SaveForm({
   onSaved,
   ohneNamen = [],
   entwurf,
+  ersetzt,
   children,
 }: {
   save: (formData: FormData) => Promise<void>;
@@ -106,6 +108,8 @@ export function SaveForm({
   ohneNamen?: readonly string[];
   /** Eindeutiger Name, unter dem der angefangene Text gemerkt wird. */
   entwurf?: string;
+  /** Tritt nach dem Speichern das Ergebnis an die Stelle des Formulars, kommt es ins Bild. */
+  ersetzt?: boolean;
   children: ReactNode;
 }) {
   const [state, setState] = useState<"idle" | "restored" | "saving" | "saved" | "failed">("idle");
@@ -113,7 +117,7 @@ export function SaveForm({
   const running = useRef(false);
   /** Bleibt bis zum Speichern gleich, damit ein Eintrag nur einmal entsteht. */
   const vorgang = useRef("");
-  const rememberHeading = useFocusAfterRemoval(form);
+  const rememberHeading = useFocusAfterRemoval(form, ersetzt);
 
   useEffect(() => {
     const draft = entwurf ? readDraft<Record<string, string>>(entwurf) : null;
