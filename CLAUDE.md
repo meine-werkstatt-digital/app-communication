@@ -17,7 +17,7 @@ Rückfrage abschickt.
 
 | Datei | Warum |
 |---|---|
-| `docs/01-entscheidungen.md` | 97 Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
+| `docs/01-entscheidungen.md` | 98 Entscheidungen mit Begründung. Nichts davon ohne Anlass umwerfen. |
 | `docs/04-evidence-map.md` | Die 20 belegten Prinzipien und 8 Mythen. Trainingsinhalte brauchen eine Prinzip-Referenz. |
 | `docs/06-trainingsmethodik.md` | Die Feedback-Regeln. Sie sind nicht Geschmackssache. |
 

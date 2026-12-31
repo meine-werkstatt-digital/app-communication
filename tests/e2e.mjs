@@ -625,6 +625,26 @@ await step("Offline-Seite kommt von selbst zurück, sobald der Server antwortet"
   }
 });
 
+await step("Offline-Seite bricht ihr eigenes Laden nicht ab, wenn das Netz träge ist", async () => {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const p = await context.newPage();
+  try {
+    await p.goto(`${BASE}/offline.html`);
+    await p.evaluate(() => (window.alteSeite = true));
+    // Länger als der Abstand, in dem die Seite nach dem Server fragt.
+    let geladen = 0;
+    await p.route("**/offline.html", async (route) => {
+      geladen += 1;
+      await new Promise((weiter) => setTimeout(weiter, 6000));
+      await route.continue().catch(() => {});
+    });
+    await p.waitForFunction(() => !window.alteSeite, null, { timeout: 15000 });
+    if (geladen !== 1) throw new Error(`${geladen} Ladeversuche statt einem`);
+  } finally {
+    await context.close();
+  }
+});
+
 await step("Ohne Key: Training läuft ganz durch, nur die Rückfrage erklärt, was fehlt", async () => {
   const id = await starte(page, BASE);
   await page.getByText("Rückfrage an die KI").click();

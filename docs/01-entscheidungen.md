@@ -1708,6 +1708,14 @@ Werkzeugen für Entwicklung und Build. Zwei Einträge unter `overrides` heben si
 gilt für Rückfragen. Es ist der Weg, den die Formulare seit E62 gehen (`app/frueh.ts`).
 Eine Wahl, die noch als Entwurf auf dem Gerät liegt (E55), geht dem frühen Tipp vor.
 
+### E98: Die Offline-Seite lädt nur einmal. **vorgeschlagen, 31.12.2026, Freigabe mit dem Pull Request**
+**Befund.** Sie fragt alle vier Sekunden nach dem Server und lädt neu, sobald er antwortet. Dauerte
+das Laden länger als vier Sekunden, brach die nächste Nachfrage es ab. In 26 Sekunden geschah das
+fünfmal, und "Keine Verbindung" blieb stehen, obwohl es eine gab.
+
+**Jetzt.** Nach der ersten Antwort lädt sie und fragt nicht weiter. Der Knopf "Erneut versuchen"
+bleibt. Scheitert das Laden, erscheint die Offline-Seite neu und fragt wieder.
+
 ---
 
 ## Noch nicht behandelt

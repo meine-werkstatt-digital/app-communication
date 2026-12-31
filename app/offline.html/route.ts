@@ -70,7 +70,14 @@ export function GET() {
       const weiter = () => location.pathname.startsWith("/api/") ? location.replace("/daten") : location.reload();
       document.getElementById("erneut").onclick = weiter;
       // Das Netz ist oft gemeldet, bevor es trägt. Deshalb nachfragen, bis der Server antwortet.
-      const pruefe = () => fetch("/manifest.webmanifest", { cache: "no-store" }).then((r) => r.ok && weiter(), () => {});
+      // Nur einmal: Ein zweites Laden bräche das erste ab, auf trägem Netz ohne Ende (E98).
+      // Scheitert es, kommt diese Seite neu und fragt wieder.
+      let laedt = false;
+      const pruefe = () => laedt || fetch("/manifest.webmanifest", { cache: "no-store" }).then((r) => {
+        if (!r.ok || laedt) return;
+        laedt = true;
+        weiter();
+      }, () => {});
       addEventListener("online", pruefe);
       setInterval(pruefe, 4000);
     </script>
